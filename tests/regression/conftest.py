@@ -54,6 +54,7 @@ def order_case(page, code, tmp_path):
 
 
 def pytest_configure(config):
+    config.pluginmanager.import_plugin("tests.regression.helpers.group_runtime")
     global _SETUP_FAILED
     _SETUP_FAILED = None
     config.addinivalue_line("markers", "order_positive: positive A2 Order cases and explicit preparations")

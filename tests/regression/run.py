@@ -1,4 +1,4 @@
-"""Barcha yangi Order guruhlarini qat'iy tartibda ishga tushirish.
+"""Order va Purchase guruhlarini registr tartibida ishga tushirish.
 
 python tests/regression/run.py
 Bitta guruh uchun uning runners/test_*_runner.py faylini pytest bilan Run qiling.
@@ -20,7 +20,7 @@ from scripts.report_lifecycle import generate_test_summary, _open_report
 from scripts.allure_report_cli import AllureCliNotInstalled, generate_report as generate_allure_report
 from tests.regression.helpers.runtime import finalize_run, new_run_id, prepare_run
 
-from tests.regression.test_orders.groups import GROUP_FEATURES, GROUP_NAMES, GROUP_RUNNERS
+from tests.regression.groups import GROUP_FEATURES, RUNNERS, SUITES, SUITE_CATEGORIES
 from tests.regression.test_orders.helpers.reporting import prepare_presentation
 
 def run_pytest(command, environment):
@@ -79,11 +79,16 @@ def generate_run_report(directory, results, environment):
         _open_report(ROOT, report, environment, dry_run=False, background=True)
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Barcha Order guruhlarini registr tartibida ishga tushiradi.")
+def main(*, module_suite=None):
+    parser = argparse.ArgumentParser(description="Tanlangan regression suite guruhlarini registr tartibida ishga tushiradi.")
+    if module_suite is None:
+        parser.add_argument("--suite", choices=SUITES, help="Faqat tanlangan modul. Odatiy ijroda Order va Purchase birga bajariladi.")
+    else:
+        parser.set_defaults(suite=module_suite)
     parser.add_argument("--resume-run", help="Tugagan original run ID: oldingi PASS tayyorlovlardan davom etish")
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--group", metavar="SCN", help="Bitta guruh kodi yoki nomi, masalan SCN-001 yoki statuses")
+    selection.add_argument("--category", metavar="CATEGORY", help="Suite biznes guruhidagi barcha SCNlar. Nomlar uchun --list-groups")
     selection.add_argument("--list-groups", action="store_true", help="Guruh kodlari, biznes nomlari va runner fayllari")
     parser.add_argument("--order-id", help="OL-09 davom ettiradigan saqlangan order IDsi")
     parser.add_argument("--order-retries", type=int, choices=(0, 1), default=1,
@@ -91,17 +96,37 @@ def main():
     parser.add_argument("--maxfail", type=int, default=0,
                         help="Yakuniy xatolar limiti; 0 — mustaqil testlarni davom ettirish")
     args = parser.parse_args()
+    selected = RUNNERS if args.suite is None else SUITES[args.suite]
+    if args.category is not None:
+        # With no module specified, keep existing Order category commands working
+        # (both modules have a payments category).
+        if args.suite is None:
+            args.suite = next((name for name, cats in SUITE_CATEGORIES.items() if args.category in cats), None)
+            if args.suite is None:
+                parser.error("Kategoriya topilmadi. Ro‘yxat uchun --list-groups ishlating.")
+        categories = SUITE_CATEGORIES[args.suite]
+        if args.category not in categories:
+            parser.error(f"{args.suite}: --category uchun tanlang: {', '.join(categories)}")
+        _, members = categories[args.category]
+        selected = {group: selected[group] for group in members}
     if args.list_groups:
         if args.resume_run or args.order_id:
             parser.error("--list-groups bilan resume parametrlari berilmaydi")
-        for group, runner in zip(GROUP_NAMES, GROUP_RUNNERS):
-            print(f"{GROUP_FEATURES[group]}  {runner}")
+        for suite in ([args.suite] if args.suite else SUITES):
+            print(suite)
+            scope = f"--suite {suite} " if module_suite is None else ""
+            for key, (label, groups) in SUITE_CATEGORIES[suite].items():
+                print(f"{label}  ({scope}--category {key})")
+                for group in groups:
+                    print(f"  {GROUP_FEATURES[group]}  {selected[group]}")
         return 0
     if args.group is not None:
-        codes = {GROUP_FEATURES[group].split(" · ", 1)[0]: group for group in GROUP_NAMES}
+        codes = {GROUP_FEATURES[group].split(" · ", 1)[0]: group for group in selected}
         args.group = codes.get(args.group.upper(), args.group)
-        if args.group not in GROUP_NAMES:
-            parser.error("Noma’lum Order guruhi. Ro‘yxat uchun --list-groups ishlating.")
+        if args.group not in selected:
+            parser.error("Noma’lum guruh. Ro‘yxat uchun --list-groups ishlating.")
+        if args.suite is None:
+            args.suite = next(name for name, groups in SUITES.items() if args.group in groups)
     if args.resume_run and args.group not in {"product_limit", "bonus_limit"}:
         parser.error("--resume-run uchun product_limit yoki bonus_limit guruhini tanlang")
     if args.maxfail < 0:
@@ -111,7 +136,7 @@ def main():
     if validate_page_navigation([]):
         return 2
     load_dotenv(ROOT / ".env", override=True)
-    runners = (GROUP_RUNNERS[GROUP_NAMES.index(args.group)],) if args.group else GROUP_RUNNERS
+    runners = (selected[args.group],) if args.group else tuple(selected.values())
     command = [sys.executable, "-m", "pytest", *runners,
                f"--maxfail={args.maxfail}", f"--order-retries={args.order_retries}"]
     started=time.time()
@@ -123,6 +148,7 @@ def main():
     if args.order_id:
         environment["ORDER_RESUME_ORDER_ID"] = args.order_id
     environment["SMARTUP_RUNNER"]="1"
+    environment["REGRESSION_SUITE"] = args.suite or "all"
     environment["REGRESSION_RUN_ID"]=new_run_id()
     directory=prepare_run(environment["REGRESSION_RUN_ID"],environment=environment)
     command.append(f"--alluredir={directory / 'allure-results'}")
@@ -146,8 +172,11 @@ def main():
     try:
         results = prepare_presentation(results, directory / "allure-presentation-results")
     except (OSError, ValueError, KeyError, TypeError) as error:
-        print(f"[ALLURE] Order taqdimoti tayyorlanmadi: {type(error).__name__}; asl natijalar ishlatiladi")
-    description = GROUP_FEATURES[args.group] if args.group else "Order regressiyasi — barcha guruhlar"
+        print(f"[ALLURE] Regression taqdimoti tayyorlanmadi: {type(error).__name__}; asl natijalar ishlatiladi")
+    suite_name = {None: "Order va Purchase", "orders": "Order", "purchases": "Purchase"}[args.suite]
+    description = GROUP_FEATURES[args.group] if args.group else f"{suite_name} regressiyasi — barcha guruhlar"
+    if args.category:
+        description = categories[args.category][0]
     if args.resume_run:
         description += f" (davomi, manba {args.resume_run})"
     generate_test_summary(ROOT, environment, test_exit=result, command_text=description,

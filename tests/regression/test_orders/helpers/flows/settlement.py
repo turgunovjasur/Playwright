@@ -12,8 +12,9 @@ Legacy locator fallback yoki API biznes amali yo'q.
 """
 
 import re
+from contextlib import contextmanager
 from decimal import Decimal
-from urllib.parse import parse_qs, urlparse, unquote
+from urllib.parse import parse_qs, urlparse, urlencode
 
 import allure
 from playwright.sync_api import Error as PlaywrightError
@@ -21,11 +22,27 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from tests.shared.navigation import open_form_from_list
+from tests.shared.tabs import in_named_tab, named_tab, reload_read_only_page
 from tests.shared.list_search import find_list_record, search_list_by_field
 from tests.regression.test_orders.helpers.navigation import OrderPage
-from utils.base_pages.angular_base_page import _lookup_query_finished
 
 CURRENCY = "Узбекский сум"
+DEBTS = "anor/mdeal/order/offset/offset_detail_list"
+
+
+@contextmanager
+def debt_table_loaded(page):
+    """Wait for the detail grid's data response before reading its visible state."""
+    def matches(response):
+        return (urlparse(response.url).path.endswith("/" + DEBTS + ":table")
+                and response.request.method == "POST"
+                and "column" in response.request.post_data_json.get("p", {}))
+
+    with page.expect_response(matches) as loaded:
+        yield loaded
+    if loaded.value.status != 200:
+        raise AssertionError(f"Qarzlar ro‘yxatini yuklash HTTP {loaded.value.status}")
+    loaded.value.finished()
 
 
 def _number(value):
@@ -78,6 +95,7 @@ def search_order_by_id(page, order_id, *, fields=None, id_field="deal_id"):
     return _columns(page, labels)
 
 
+@in_named_tab("settlement")
 def read_settlement(page, client):
     """Aynan klient/UZS agregatlarini o'qiydi; boshqa valyutani nol demaydi."""
     base = OrderPage(page)
@@ -85,28 +103,21 @@ def read_settlement(page, client):
               "prepayment": "Предоплата", "open_order": "Заказ",
               "booked_prepayment": "Забронированная предоплата", "balance": "Баланс"}
     with allure.step("Klient o'zaro hisob-kitoblari ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Взаиморасчеты с клиентами")
+        if not urlparse(page.url).path.endswith("/anor/mdeal/order/offset/offset_list"):
+            base.navigate_to(tab="Продажа", name="Взаиморасчеты с клиентами")
         base.expect_page(heading="Взаиморасчеты с клиентами", url="offset_list")
     with allure.step("Aynan klient va UZS bo'yicha boshlang'ich/joriy balansni o'qish"):
+        # Some grid layouts omit the refresh control. Only this read-only
+        # list may be reloaded, and only when its query would be deduplicated.
+        refresh = page.locator('main smt-data-table-menu smt-button-group-item[smtvalue="reload"] button').first
+        query = page.locator("main input[type='search']:visible").first
+        if not refresh.is_visible() and query.input_value() == client:
+            reload_read_only_page(page, page.url)
+            base.expect_page(heading="Взаиморасчеты с клиентами", url="offset_list")
+            if query.input_value() == client:
+                base.grid_controller(search="")
         cols = _columns(page, fields, search_name="Клиент")
-        def searched(response):
-            return (response.status == 200
-                    and unquote(urlparse(response.url).path).endswith('/anor/mdeal/order/offset/offset_list:table')
-                    and _lookup_query_finished(response.request, client, "person_name"))
-
-        # Returning to this list can restore the same query. The UI dedupes
-        # identical searches, so explicitly refresh that query instead.
-        current_query = base.input(
-            locator=page.locator("main input[type='search']:visible").first,
-            return_value=True,
-        )
-        # Do not decide empty/non-empty from the dataset preceding this read.
-        with page.expect_response(searched) as search_response:
-            if current_query == client:
-                base.grid_controller(reload=True)
-            else:
-                base.grid_controller(search=client)
-        search_response.value.finished()
+        search_list_by_field(base, "offset_list", "person_name", client)
         base.wait_for_loader()
         if not base.grid(client, return_bool=True):
             base.grid(state="empty")
@@ -130,41 +141,76 @@ def open_debt_details(page, client):
     """Hozirgi settlement listdan exact klient/UZS qarz detallariga o'tish."""
     base = OrderPage(page)
     with allure.step("Klientning UZS qarz detallarini ochish"):
-        row = base.grid(re.compile(rf"(?=.*{re.escape(client)})(?=.*{re.escape(CURRENCY)}).*", re.DOTALL), click=True)
+        base.grid(re.compile(rf"(?=.*{re.escape(client)})(?=.*{re.escape(CURRENCY)}).*", re.DOTALL), click=True)
         base.click(name="Детали", exact=True)
         base.expect_page(heading="Детали задолженности", url="offset_detail_list")
 
 
-def read_debts(page, client, *, settlement):
-    """Barcha ko'rinadigan own-client qarz IDlarini oladi, paginationni tekshiradi.
-
-1000dan ko'p qator bo'lsa partial snapshot qaytarmaydi: Next enabled bo'lsa
-test to'xtaydi. Nol agregat bo'lsa detailga o'tish shart emas.
-"""
-    if settlement["debt"] == 0:
-        return {}
+def _check_empty_debt_detail(case, page):
     base = OrderPage(page)
-    open_debt_details(page, client)
-    with allure.step("Klientning barcha mavjud order qarzlarini ID va summa bilan qayd etish"):
-        cols = _columns(page, {"id": "ИД заказа", "debt": "Сумма задолженности",
-                               "client": "Клиент", "currency": "Валюта"})
-        base.grid_controller(search="")
-        if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
-            base.grid_controller(expand="1000")
-        expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
-        expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()
-        rows = page.locator("smt-data-table:visible .smt-data-row")
-        result = {}
-        for row in rows.all():
-            expect(base.grid_cell(row, cols["client"])).to_have_text(client)
-            expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
-            order_id = base.grid_cell(row, cols["id"], return_value=True).strip()
-            if not order_id.isdigit() or order_id in result:
-                raise AssertionError(f"Qarz snapshotida noto'g'ri/takroriy order ID: {order_id}")
-            result[order_id] = _number(base.grid_cell(row, cols["debt"], return_value=True))
-        if sum(result.values(), Decimal("0")) != settlement["debt"]:
-            raise AssertionError(f"Detail qarzlari agregatga teng emas: {result}; {settlement}")
-        return result
+    scope = {"person_id": case.client_id, "currency_id": str(case.baseline["currency_id_uzb"])}
+    with debt_table_loaded(page) as initial:
+        base.open_route(DEBTS + "?" + urlencode(scope), heading="Детали задолженности")
+    response = initial.value
+
+    # The dialog shell appears before its filter controls finish loading.
+    # Reload restores the defaults, so verify the grid response to Apply itself.
+    if response.request.post_data_json["p"].get("filter"):
+        base.grid_controller(open_filter=True)
+        dialog = page.get_by_role("dialog")
+        removable = dialog.get_by_role("button", name=re.compile(r"^Удалить фильтр "))
+        expect(removable.first).to_be_visible()
+        for button in reversed(removable.all()):
+            button.click()
+        expect(removable).to_have_count(0)
+        with debt_table_loaded(page) as applied_query:
+            dialog.get_by_role("button", name="Применить", exact=True).click()
+        expect(dialog).to_be_hidden()
+        response = applied_query.value
+    request = response.request.post_data_json
+    case.check("Jadval so‘rovidagi mijoz va valyuta", scope, {key: str(request["d"][key]) for key in scope})
+    applied = request["p"].get("filter", [])
+    case.check("Qarz sanasi, status yoki buyurtma bo‘yicha qo‘shimcha cheklovlar", [],
+               applied[1] if applied and applied[0] == "and" else applied)
+    result = response.json()
+    case.check("Barcha muddatlar bo‘yicha mijozning UZS qarz qatorlari", (0, []),
+               (int(result["count"]), result["data"]))
+    base.grid(state="empty")
+    expect(page.locator("main:visible .smt-data-row")).to_have_count(0)
+
+
+def read_debts(case, *, settlement):
+    """Read the client's UZS debt detail, including after its summary row disappears."""
+    with named_tab(case.page, "settlement") as page:
+        client = case.client
+        base = OrderPage(page)
+        if settlement["debt"] == 0:
+            # A fully settled client can disappear from the summary. The same detail
+            # page remains accessible by the person and currency IDs from setup.
+            with allure.step("Umumiy qarz nol bo‘lganda mijozning UZS qarz tafsilotini qayta ochish"):
+                _check_empty_debt_detail(case, page)
+            return {}
+        open_debt_details(page, client)
+        with allure.step("Klientning barcha mavjud order qarzlarini ID va summa bilan qayd etish"):
+            cols = _columns(page, {"id": "ИД заказа", "debt": "Сумма задолженности",
+                                   "client": "Клиент", "currency": "Валюта"})
+            base.grid_controller(search="")
+            if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
+                base.grid_controller(expand="1000")
+            expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
+            expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()
+            rows = page.locator("smt-data-table:visible .smt-data-row")
+            result = {}
+            for row in rows.all():
+                expect(base.grid_cell(row, cols["client"])).to_have_text(client)
+                expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
+                order_id = base.grid_cell(row, cols["id"], return_value=True).strip()
+                if not order_id.isdigit() or order_id in result:
+                    raise AssertionError(f"Qarz snapshotida noto'g'ri/takroriy order ID: {order_id}")
+                result[order_id] = _number(base.grid_cell(row, cols["debt"], return_value=True))
+            if sum(result.values(), Decimal("0")) != settlement["debt"]:
+                raise AssertionError(f"Detail qarzlari agregatga teng emas: {result}; {settlement}")
+            return result
 
 
 def _open_saved_order(page, base, view_url, order_id):
@@ -315,69 +361,82 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         return {"id": cashin_id, "number": number, "amount": amount_text, "order_id": order_id}
 
 
-def allocate_to_order(page, *, client, order_id, amount, remaining_debt):
+def allocate_to_order(case, *, order_id, amount, remaining_debt):
     """Qarz detailidan faqat exact orderga berilgan summani ajratish.
 
 Bu forma cashin tanlatmaydi. Consumer boshlang'ich prepayment=0 va yangi
 cashinning yagona mablag' ekanini oldin isbotlashi shart.
 """
-    base = OrderPage(page)
-    from tests.regression.helpers.retry.state import ACTIVE, digest, RetryBlocked
-    from tests.regression.helpers.retry.reconcile import is_retry, allow_absent_ui_write
-    journal = ACTIVE.get()
-    operation = "offset:" + digest({"order_id": str(order_id), "amount": str(amount), "before": str(remaining_debt)})
-    if is_retry():
-        settlement = read_settlement(page, client)
-        debts = read_debts(page, client, settlement=settlement)
-        actual = debts.get(str(order_id), Decimal("0"))
-        prior = journal.source.get("operations", {}).get(operation)
-        prior_request = any(op.get("transport") == "ui" and
-                            op.get("endpoint") == "anor/mdeal/order/offset/offset$post" and
-                            (op.get("logical_key") == operation or
-                             not op.get("logical_key") and (not op.get("identity") or op["identity"] == {"deal_id": str(order_id)}))
-                            for op in journal.source.get("operations", {}).values())
-        if prior or prior_request:
-            raise RetryBlocked("Oldingi qarz yopish amali yuborilgan bo‘lishi mumkin; transaction ID bilan tasdiqlanmaguncha qarz o‘zgarmagan bo‘lsa ham ikkinchi to‘lov yuborilmaydi")
-        if actual != Decimal(remaining_debt):
-            raise RetryBlocked("Order qarzi oldingi yoki tasdiqlangan keyingi holatga mos emas; pul ikkinchi marta ajratilmadi")
-        read_settlement(page, client)
-    # Bind every real POST, including the first attempt, to this exact installment.
-    allow_absent_ui_write("anor/mdeal/order/offset/offset$post", identity={"deal_id": str(order_id)}, operation=operation)
-    if journal:
-        journal.intent(operation, order_id=str(order_id), amount=str(amount), before=str(remaining_debt), transport="logical")
-    # Consumer read_settlementdan so'ng chaqiradi; client-wide autoOffset yo'q.
-    open_debt_details(page, client)
-    with allure.step(f"Order {order_id} uchun predoplata hisob-kitobini ochish"):
-        id_col = _columns(page, {"id": "ИД заказа"})["id"]
-        row = base.grid(order_id, click=True)
-        expect(base.grid_cell(row, id_col)).to_have_text(order_id)
-        base.click(name="Перерасчет", exact=True)
-        base.expect_page(heading="Взаиморасчет по предоплате", url=re.compile(r"/offset/offset(?:[?#]|$)"))
-    with allure.step(f"Faqat order {order_id} uchun {amount} so'mni ajratish"):
-        cols = _columns(page, {"id": "ИД заказа", "client": "Клиент",
-                               "debt": "Сумма задолженности", "amount": "Сумма взаиморасчета"})
-        # Exact detail action faqat tanlangan orderni ochishi talab qilinadi.
-        rows = page.locator("smt-data-table:visible .smt-data-row")
-        expect(rows).to_have_count(1)
-        row = base.grid(order_id)
-        expect(base.grid_cell(row, cols["id"])).to_have_text(order_id)
-        expect(base.grid_cell(row, cols["client"])).to_have_text(client)
-        actual = _number(base.grid_cell(row, cols["debt"], return_value=True))
-        if actual != remaining_debt:
-            raise AssertionError(f"Offset oldidagi own order qarzi: {actual}, expected={remaining_debt}")
-        # Evidence confirms one editable amount in this column; no ng-model.
-        amount_input = base.grid_cell(row, cols["amount"]).locator("input").filter(visible=True)
-        expect(amount_input).to_have_count(1)
-        base.input(locator=amount_input, value=_amount(amount), press_tab=True)
-    with allure.step("Exact order bo'yicha hisob-kitobni o'tkazish"):
-        base.click(name="Провести", exact=True)
-        base.expect_page(heading="Детали задолженности", url="offset_detail_list")
-    if journal:
-        journal.complete(operation)
+    with named_tab(case.page, "settlement") as page:
+        client = case.client
+        base = OrderPage(page)
+        from tests.regression.helpers.retry.state import ACTIVE, digest, RetryBlocked
+        from tests.regression.helpers.retry.reconcile import is_retry, allow_absent_ui_write
+        journal = ACTIVE.get()
+        operation = "offset:" + digest({"order_id": str(order_id), "amount": str(amount), "before": str(remaining_debt)})
+        if is_retry():
+            settlement = read_settlement(page, client)
+            debts = read_debts(case, settlement=settlement)
+            actual = debts.get(str(order_id), Decimal("0"))
+            prior = journal.source.get("operations", {}).get(operation)
+            # Only reconcile the exact installment acknowledged in the first
+            # attempt. An order can have several separate offset payments.
+            requests = [
+                op
+                for op in journal.source.get("operations", {}).values()
+                if op.get("transport") == "ui" and op.get("endpoint") == "anor/mdeal/order/offset/offset$post"
+                and (op.get("logical_key") == operation or
+                     not op.get("logical_key") and (not op.get("identity") or op["identity"] == {"deal_id": str(order_id)}))
+            ]
+            acknowledged = (len(requests) == 1 and requests[0].get("logical_key") == operation
+                            and requests[0].get("http_status") == 200 and requests[0].get("empty_success")
+                            and requests[0].get("send_count", 1) == 1)
+            if prior and acknowledged and actual == Decimal(remaining_debt) - Decimal(amount):
+                offset_id = verify_order_offset(case, order_id=order_id, amount=amount,
+                                                match_installment=True)
+                journal.confirm(operation, entity_id=offset_id, reused=True)
+                return
+            if prior or requests:
+                raise RetryBlocked("Oldingi qarz yopish amali yuborilgan bo‘lishi mumkin; transaction ID bilan tasdiqlanmaguncha qarz o‘zgarmagan bo‘lsa ham ikkinchi to‘lov yuborilmaydi")
+            if actual != Decimal(remaining_debt):
+                raise RetryBlocked("Order qarzi oldingi yoki tasdiqlangan keyingi holatga mos emas; pul ikkinchi marta ajratilmadi")
+            read_settlement(page, client)
+        # Bind every real POST, including the first attempt, to this exact installment.
+        allow_absent_ui_write("anor/mdeal/order/offset/offset$post", identity={"deal_id": str(order_id)}, operation=operation)
+        if journal:
+            journal.intent(operation, order_id=str(order_id), amount=str(amount), before=str(remaining_debt), transport="logical")
+        # Consumer read_settlementdan so'ng chaqiradi; client-wide autoOffset yo'q.
+        open_debt_details(page, client)
+        with allure.step(f"Order {order_id} uchun predoplata hisob-kitobini ochish"):
+            id_col = _columns(page, {"id": "ИД заказа"})["id"]
+            row = base.grid(order_id, click=True)
+            expect(base.grid_cell(row, id_col)).to_have_text(order_id)
+            base.click(name="Перерасчет", exact=True)
+            base.expect_page(heading="Взаиморасчет по предоплате", url=re.compile(r"/offset/offset(?:[?#]|$)"))
+        with allure.step(f"Faqat order {order_id} uchun {amount} so'mni ajratish"):
+            cols = _columns(page, {"id": "ИД заказа", "client": "Клиент",
+                                   "debt": "Сумма задолженности", "amount": "Сумма взаиморасчета"})
+            # Exact detail action faqat tanlangan orderni ochishi talab qilinadi.
+            rows = page.locator("smt-data-table:visible .smt-data-row")
+            expect(rows).to_have_count(1)
+            row = base.grid(order_id)
+            expect(base.grid_cell(row, cols["id"])).to_have_text(order_id)
+            expect(base.grid_cell(row, cols["client"])).to_have_text(client)
+            actual = _number(base.grid_cell(row, cols["debt"], return_value=True))
+            if actual != remaining_debt:
+                raise AssertionError(f"Offset oldidagi own order qarzi: {actual}, expected={remaining_debt}")
+            # Evidence confirms one editable amount in this column; no ng-model.
+            amount_input = base.grid_cell(row, cols["amount"]).locator("input").filter(visible=True)
+            expect(amount_input).to_have_count(1)
+            base.input(locator=amount_input, value=_amount(amount), press_tab=True)
+        with allure.step("Exact order bo'yicha hisob-kitobni o'tkazish"):
+            base.click(name="Провести", exact=True)
+            base.expect_page(heading="Детали задолженности", url="offset_detail_list")
+        if journal:
+            journal.complete(operation)
 
 
-
-def verify_order_offset(case, *, order_id, amount):
+def verify_order_offset(case, *, order_id, amount, match_installment=False):
     """Bitta hisob-kitobli yangi klientning real tarix qatorini orderga bog'laydi."""
     page = case.page
     base = OrderPage(page)
@@ -390,11 +449,24 @@ def verify_order_offset(case, *, order_id, amount):
         }, search_name="Клиент")
         base.grid_controller(search=case.client)
         # Wait for the new client's row before counting. The previous results may still be visible.
-        row = base.grid(case.client, str(order_id))
+        rows = page.locator("smt-data-table:visible .smt-data-row")
+        base.grid(case.client)
+        if match_installment:
+            matches = [
+                candidate for candidate in rows.all()
+                if base.grid_cell(candidate, columns["order"], return_value=True).strip() == str(order_id)
+                and base.grid_cell(candidate, columns["client"], return_value=True).strip() == case.client
+                and base.grid_cell(candidate, columns["currency"], return_value=True).strip() == CURRENCY
+                and _number(base.grid_cell(candidate, columns["amount"], return_value=True)) == Decimal(amount)
+            ]
+            case.check("Aynan shu order va summaga tegishli yagona hisob-kitob", 1, len(matches))
+            row = matches[0]
+        else:
+            expect(rows).to_have_count(1)
+            row = base.grid(case.client, str(order_id))
         expect(base.grid_cell(row, columns["order"])).to_have_text(str(order_id))
         expect(base.grid_cell(row, columns["client"])).to_have_text(case.client)
         expect(base.grid_cell(row, columns["currency"])).to_have_text(CURRENCY)
-        expect(page.locator("smt-data-table:visible .smt-data-row")).to_have_count(1)
         expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
         expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()
         offset_id = base.grid_cell(row, columns["offset"], return_value=True).strip()

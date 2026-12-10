@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# A hosted runner has a clean checkout and one Order run per workflow attempt.
+# A hosted runner has a clean checkout and one regression run per workflow attempt.
 set -euo pipefail
 shopt -s nullglob
 api=(test-results/api/allure-results/*-result.json)
 runs=(test-results/runs/*/run.json)
 if (( ${#runs[@]} > 1 )); then
-  echo "Multiple Order runs in the same CI checkout" >&2
+  echo "Multiple regression runs in the same CI checkout" >&2
   exit 1
 fi
 # The parent pytest hooks may have written to the default results path.
@@ -23,4 +23,4 @@ if (( ${#runs[@]} )); then
   if [[ -d "$source" ]]; then cp -a "$source/." "$dest/"; fi
 fi
 results=("$dest"/*-result.json)
-(( ${#results[@]} )) || { echo "API/Order Allure results not found" >&2; exit 1; }
+(( ${#results[@]} )) || { echo "API/regression Allure results not found" >&2; exit 1; }

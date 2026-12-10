@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 
-from .constants import EVENT_PREFIX, NIGHTLY_TARGETS, PROGRESS_EDIT_INTERVAL_SECONDS
+from .constants import EVENT_PREFIX, NIGHTLY_TARGETS, PROGRESS_EDIT_INTERVAL_SECONDS, REGRESSION_PHASE
 from .formatting import _utc_now_text, now_tashkent
 from .paths import ROOT
 from .progress_delivery import edit_progress
@@ -30,13 +30,13 @@ def run_phase(command, phase, state):
     def publish(path, *, boundary=False):
         if path.is_file():
             progress.update(json.loads(path.read_text(encoding="utf-8")))
-            if phase == "API setup" and "Order regression" not in phases:
-                from tests.regression.test_orders.helpers.ordering import GROUP_NAMES
+            if phase == "API setup" and REGRESSION_PHASE not in phases:
+                from tests.regression.groups import RUNNERS
                 from tests.regression.test_orders.helpers.reporting import group_test_numbers
 
-                phases["Order regression"] = {
+                phases[REGRESSION_PHASE] = {
                     "outcome": "pending",
-                    "total": sum(len(group_test_numbers(group)) for group in GROUP_NAMES),
+                    "total": sum(len(group_test_numbers(group)) for group in RUNNERS),
                 }
         save_state(state)
         if time.time() >= float(state.get("telegram_backoff_until") or 0):

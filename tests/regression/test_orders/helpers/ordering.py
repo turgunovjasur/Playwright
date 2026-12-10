@@ -5,7 +5,7 @@ import os
 import pytest
 
 from tests.regression.helpers.environment import environment_failure
-from tests.regression.test_orders.groups import GROUP_NAMES, GROUP_RUNNERS, VERIFICATION_RUNNERS
+from tests.regression.groups import RUNNERS, VERIFICATION_RUNNERS
 from tests.regression.test_orders.helpers.reporting import SPECS
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -30,20 +30,20 @@ def validate_and_order(config, items, initial):
     for item in initial:
         marker = item.get_closest_marker("order_group")
         path = Path(str(item.path)).resolve()
-        if marker is None or not marker.args or marker.args[0] not in (*GROUP_NAMES, *VERIFICATION_RUNNERS):
+        if marker is None or not marker.args or marker.args[0] not in (*RUNNERS, *VERIFICATION_RUNNERS):
             raise pytest.UsageError(
                 "Order leaf/tayyorlov faylini alohida Run qilmang; "
                 "runners/ ichidagi tegishli to‘liq runner faylini tanlang."
             )
         group = marker.args[0]
-        runner = VERIFICATION_RUNNERS[group] if group in VERIFICATION_RUNNERS else GROUP_RUNNERS[GROUP_NAMES.index(group)]
+        runner = VERIFICATION_RUNNERS[group] if group in VERIFICATION_RUNNERS else RUNNERS[group]
         if path != ROOT / runner:
             raise pytest.UsageError("Order guruhi uchun noma'lum runner fayli")
         groups[group] = item.module
     ordered = []
     if any(group in VERIFICATION_RUNNERS for group in groups) and len(groups) != 1:
         raise pytest.UsageError("Boshqariladigan uzilish verification runneri oddiy suite bilan aralashtirilmaydi")
-    for group in (*GROUP_NAMES, *VERIFICATION_RUNNERS):
+    for group in (*RUNNERS, *VERIFICATION_RUNNERS):
         if group not in groups:
             continue
         module = groups[group]
@@ -84,7 +84,7 @@ def validate_and_order(config, items, initial):
                 f"{item.nodeid}: dependency faqat shu runnerdagi oldingi testga tegishli bo‘lsin"
             )
         required = [earlier[name] for name in names]
-        if group in GROUP_NAMES:
+        if group in RUNNERS:
             spec = SPECS.get((group, item.name))
             if not spec or spec[1] not in {"Tayyorlov", "Biznes testi"}:
                 raise pytest.UsageError(f"{item.nodeid}: tayyorlov yoki biznes turi belgilanmagan")

@@ -66,7 +66,7 @@ def save_discount_draft(case, total, *, payment_type="Наличные день�
     return order_id
 
 
-def check_saved_amounts(case, quantity, line_discount, line_total, order_discount, total, bonus=False):
+def check_saved_amounts(case, quantity, line_discount, line_total, order_discount, total, bonus=False, *, unit_price=7000):
     """Viewdagi signed chegirmalar va ikki alohida hisoblash bazasini tekshirish."""
     page, base = case.page, AutoBasePage(case.page)
     base.form_view(label="ИД заказа", expect_value=case.orders[-1])
@@ -80,7 +80,7 @@ def check_saved_amounts(case, quantity, line_discount, line_total, order_discoun
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.product, root=grid)
     labels = [" ".join(value.split()) for value in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
-    for label, expected in (("Количество заказа", quantity), ("Цена", 7000), ("Сумма скидки/наценки", line_discount), ("Итого", line_total)):
+    for label, expected in (("Количество заказа", quantity), ("Цена", unit_price), ("Сумма скидки/наценки", line_discount), ("Итого", line_total)):
         if labels.count(label) != 1:
             raise AssertionError(f"View goods ustuni topilmadi yoki takrorlangan: {label}")
         cell = base.grid_cell(row, labels.index(label))

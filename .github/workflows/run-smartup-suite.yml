@@ -199,11 +199,21 @@ jobs:
           DEFER_ALLURE_REPORT: "1"
         run: python -u telegram_bot/telegram_progress.py run --phase "API setup" -- python -u scripts/run_tests.py api-setup
 
-      - name: Order regression
+      - name: Load Smartup receiving branch for SCN-041
+        if: inputs.target == 'api-regression' && inputs.server_key == 'smartup' && steps.api.outcome == 'success'
+        env:
+          RECEIVER: ${{ secrets.SMARTUP_INTERORG_RECEIVER }}
+        run: |
+          if [[ -n "$RECEIVER" ]]; then
+            umask 077
+            printf '%s\n' "$RECEIVER" > test-results/api/interorg-receiver.json
+          fi
+
+      - name: Order + Purchase regression
         id: regression
-        if: inputs.target == 'api-regression'
+        if: inputs.target == 'api-regression' && steps.api.outcome == 'success'
         env: *regression_env
-        run: python -u telegram_bot/telegram_progress.py run --phase "Order regression" -- python -u tests/regression/run.py
+        run: python -u telegram_bot/telegram_progress.py run --phase "Order + Purchase regression" -- python -u tests/regression/run.py
 
       - name: Run test suite
         if: inputs.target != 'api-regression'
@@ -322,9 +332,9 @@ jobs:
           )
 
           if [[ "$TEST_TARGET" == api-regression ]]; then
-            SUMMARY="API setup: ${API_STATUS}. Order regression: ${REGRESSION_STATUS}."
+            SUMMARY="API setup: ${API_STATUS}. Order + Purchase regression: ${REGRESSION_STATUS}."
             if [[ "$BROWSER_STATUS" == failure ]]; then
-              SUMMARY="CI runnerda Chromium o‘rnatilmadi. API setup va Order regression boshlanmadi."
+              SUMMARY="CI runnerda Chromium o‘rnatilmadi. API setup va Order + Purchase regression boshlanmadi."
             fi
           fi
           python telegram_bot/telegram_progress.py finish \

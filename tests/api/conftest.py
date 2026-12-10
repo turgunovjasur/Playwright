@@ -20,6 +20,36 @@ from utils.report_safety import safe_text
 ROOT = Path(__file__).resolve().parents[2]
 run_config.load_local_dotenv()
 
+# Direct prerequisites shared by the runner and the standalone step wrappers.
+# A policy skip (e.g. buying a license on smartup.online) is not a failure.
+SETUP_PREREQUISITES = {
+    "test_00_company": (),
+    "test_01_legal_person": ("test_00_company",),
+    "test_02_filial": ("test_01_legal_person",),
+    "test_03_room": ("test_02_filial",),
+    "test_04_robot": ("test_03_room",),
+    "test_05_natural_person": ("test_02_filial",),
+    "test_06_user": ("test_04_robot", "test_05_natural_person"),
+    "test_07_user_attach_form": ("test_06_user",),
+    "test_08_role": ("test_04_robot",),
+    "test_09_role_attach_form": ("test_04_robot",),
+    "test_10_buy_license": ("test_00_company",),
+    "test_11_attach_license": ("test_06_user", "test_10_buy_license"),
+    "test_12_change_password": ("test_06_user", "test_11_attach_license"),
+    "test_13_price_type_uzb": ("test_12_change_password",),
+    "test_14_price_type_usa": ("test_12_change_password",),
+    "test_15_currency": ("test_12_change_password",),
+    "test_16_payment_type": ("test_12_change_password",),
+    "test_17_sector": ("test_12_change_password",),
+    "test_18_product": ("test_17_sector", "test_13_price_type_uzb"),
+    "test_19_product_usa": ("test_17_sector", "test_14_price_type_usa"),
+    "test_20_natural_person_for_client_1": ("test_12_change_password",),
+    "test_21_room_attachment": ("test_16_payment_type", "test_20_natural_person_for_client_1"),
+    "test_22_warehouse": ("test_12_change_password",),
+    "test_23_init_balance": ("test_18_product", "test_19_product_usa", "test_22_warehouse", "test_08_role"),
+    "test_24_balance": ("test_23_init_balance",),
+}
+
 
 def pytest_addoption(parser):
     options = parser.getgroup("smartup-api")
@@ -37,11 +67,18 @@ def pytest_configure(config):
         raise pytest.UsageError("API setup is sequential; run without pytest-xdist workers")
     config.addinivalue_line("markers", "api_setup: sequential HTTP setup chain")
     config.addinivalue_line("markers", "api_external: external-service API integration")
+    config.addinivalue_line("markers", "api_operation: standalone account operation")
     integration_root = (ROOT / "tests/api/integrations").resolve()
     selected_paths = [Path(str(arg).split("::", 1)[0]).resolve() for arg in config.args]
     config._api_external_run = bool(selected_paths) and all(
         path == integration_root or integration_root in path.parents for path in selected_paths
     )
+    operations = ROOT / "tests/api/operations"
+    config._api_operation_run = bool(selected_paths) and all(
+        path == operations or operations in path.parents for path in selected_paths
+    )
+    if any(path == operations or operations in path.parents for path in selected_paths) and not config._api_operation_run:
+        raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
     includes_integration = any(
         path == integration_root or integration_root in path.parents
         or path in integration_root.parents for path in selected_paths
@@ -50,22 +87,23 @@ def pytest_configure(config):
         # Reject before sessionstart invalidates the baseline or Allure cleans
         # setup results. A broad tests/api selection is deliberately ambiguous.
         raise pytest.UsageError("Setup va tashqi kurs integratsiyasini alohida runnerlarda Run qiling")
-    config._api_setup_failure = None
+    config._api_failures = {}
     config._api_failure_summary = ""
     config._api_default_baseline = (
         Path(config.getoption("--api-data-file")).resolve()
         == (ROOT / "test-results/api/data_store.json").resolve()
-        and not config._api_external_run
+        and not config._api_external_run and not config._api_operation_run
     )
-    if config._api_external_run:
+    if config._api_external_run or config._api_operation_run:
+        report_name = "license-operation" if config._api_operation_run else "external-currency"
         # Integration runs must never clean setup results, overwrite its JUnit,
         # or invalidate the successful baseline used by regression.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
-            raise pytest.UsageError("Tashqi kurs testi setup JUnit faylini almashtira olmaydi")
+            raise pytest.UsageError("Alohida API testi setup JUnit faylini almashtira olmaydi")
         if not config.option.xmlpath:
-            config.option.xmlpath = str(ROOT / "test-results/api/external-currency.xml")
+            config.option.xmlpath = str(ROOT / "test-results/api" / f"{report_name}.xml")
         if Path(config.option.allure_report_dir).resolve() == (ROOT / "test-results/api/allure-results").resolve():
-            config.option.allure_report_dir = str(ROOT / "test-results/api/external-currency-results")
+            config.option.allure_report_dir = str(ROOT / "test-results/api" / f"{report_name}-results")
     # Collection/custom baseline eski regression dalilini almashtirmasin.
     if not config.option.collectonly and config._api_default_baseline:
         if not config.pluginmanager.hasplugin("junitxml"):
@@ -91,7 +129,7 @@ def pytest_sessionfinish(session, exitstatus):
     outcome = yield
     outcome.get_result()
     config = session.config
-    if config.option.collectonly or config._api_external_run:
+    if config.option.collectonly or config._api_external_run or config._api_operation_run:
         return
     if session.exitstatus == 0 and config._api_default_baseline:
         _record_completed_setup(session)
@@ -142,6 +180,11 @@ def _record_completed_setup(session):
 
 
 def pytest_collection_modifyitems(config, items):
+    operation_items = [item for item in items if item.get_closest_marker("api_operation")]
+    if operation_items:
+        if not config._api_operation_run or len(operation_items) != len(items):
+            raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
+        return
     external_items = [item for item in items if item.get_closest_marker("api_external")]
     if external_items and (len(external_items) != len(items) or not config._api_external_run):
         raise pytest.UsageError("Tashqi kurs integratsiyasini o‘z runnerida setupdan alohida Run qiling")
@@ -163,9 +206,10 @@ def pytest_collection_modifyitems(config, items):
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
-    if report.failed and item.config._api_setup_failure is None:
-        item.config._api_setup_failure = item.nodeid
-        if not item.config._api_external_run and not run_config.env_flag("SMARTUP_RUNNER"):
+    if report.failed and item.name not in item.config._api_failures:
+        item.config._api_failures[item.name] = item.nodeid
+        if (not item.config._api_failure_summary and not item.config._api_external_run
+                and not run_config.env_flag("SMARTUP_RUNNER")):
             item.config._api_failure_summary = _failure_summary(item, call, report)
 
 
@@ -194,9 +238,26 @@ def _failure_summary(item, call, report):
     return f"Test: {safe_text(title)}\nQadam: {safe_text(step)}\nXato: {safe_text(reason).strip()[:800]}"
 
 
+def _failed_prerequisite(step, failures):
+    for prerequisite in SETUP_PREREQUISITES.get(step, ()):
+        if prerequisite in failures:
+            return failures[prerequisite]
+        blocker = _failed_prerequisite(prerequisite, failures)
+        if blocker:
+            return blocker
+    return None
+
+
 def pytest_runtest_setup(item):
-    if item.config._api_setup_failure:
-        pytest.skip(f"Previous API setup step failed: {item.config._api_setup_failure}")
+    failures = item.config._api_failures
+    if not failures:
+        return
+    if item.get_closest_marker("api_setup"):
+        blocker = _failed_prerequisite(item.name, failures)
+        if blocker:
+            pytest.skip(f"Required API setup step failed: {blocker}")
+    else:
+        pytest.skip(f"Previous API step failed: {next(iter(failures.values()))}")
 
 
 @pytest.fixture(scope="session")

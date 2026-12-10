@@ -217,7 +217,7 @@ def test_11_unknown_offset(ordinary_payment_order, workflow_data):
     operation = "offset:" + digest({"order_id": str(order_id), "amount": "1", "before": "0"})
     journal.source.setdefault("operations", {})[operation] = {"state": "intent", "transport": "logical"}
     with pytest.raises(RetryBlocked, match="ikkinchi to‘lov yuborilmaydi"):
-        allocate_to_order(ordinary_payment_order.page, client=ordinary_payment_order.client,
+        allocate_to_order(ordinary_payment_order,
                           order_id=order_id, amount=Decimal(1), remaining_debt=Decimal(0))
     assert not any(op.get("endpoint") == "anor/mdeal/order/offset/offset$post" for op in journal.data["operations"].values()), "Unknown offset yangi POST yubormasligi kerak"
 

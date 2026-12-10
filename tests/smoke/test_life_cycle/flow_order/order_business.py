@@ -32,9 +32,10 @@ def save_order_by_reference(page, reference):
     with allure.step("Unique TTN bo'yicha aynan yangi orderni topish"):
         column = base.grid_setting(menu_name="Настройка таблицы", field_name="Номер ТТН", search_name="Номер ТТН")
         base.grid_controller(search=reference)
-        row = base.grid(reference, click=True)
         expect(page.locator("smt-data-table:visible .smt-data-row")).to_have_count(1)
-        expect(base.grid_cell(row, column)).to_have_text(reference)
+        cell = base.grid_cell(base.grid(reference), column)
+        expect(cell).to_have_text(reference)
+        base.click(locator=cell.get_by_text(reference, exact=True))
     with allure.step("Saqlangan order viewini ochish"):
         base.click(name="Просмотр", exact=True)
         base.expect_page(heading="Заказ / Просмотр", url="order_view")

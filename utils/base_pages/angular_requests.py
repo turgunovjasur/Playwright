@@ -20,6 +20,7 @@ class AngularPageRequests:
         self.route = None
         self.latest_table = None
         self.pending = set()
+        self.grid_preferences = {}
         self.finished = None
         self.confirmation_route = None
         self.confirmed_requests = set()
@@ -34,6 +35,11 @@ class AngularPageRequests:
             return
         url = urlsplit(request.url)
         path = unquote(url.path)
+        if path.endswith("/b/biruni/m:load_user_large_setting"):
+            data = request.post_data_json
+            code = data.get("setting_code") if isinstance(data, dict) else None
+            if isinstance(code, str):
+                self.grid_preferences[request] = (url.netloc, code.partition(":")[0])
         if self.confirmation_route is not None:
             host, form = self.confirmation_route
             if url.netloc == host and path.startswith((form + "$", form + ":")):
@@ -61,6 +67,7 @@ class AngularPageRequests:
                 self.pending.add(request)
 
     def _finished(self, request):
+        self.grid_preferences.pop(request, None)
         self.confirmed_requests.discard(request)
         if request in self.pending:
             self.pending.discard(request)
@@ -116,7 +123,15 @@ class AngularPageRequests:
                 remaining = max(1, timeout - (monotonic() - start) * 1000)
                 self.page.wait_for_event("requestfinished", predicate=table_finished, timeout=remaining)
 
+    def wait_for_grid_settings(self, timeout):
+        # Late hydration can replace columns just selected in the settings dialog.
+        url = urlsplit(self.page.url)
+        route = (url.netloc, unquote(url.path).removeprefix("/a2"))
+        self.wait_for_initial_table(timeout)
+        self._wait_while(lambda: route in self.grid_preferences.values(), timeout, "A2 jadval sozlamalari")
+
     def _failed(self, request):
+        self.grid_preferences.pop(request, None)
         self.pending.discard(request)
         self.confirmed_requests.discard(request)
 

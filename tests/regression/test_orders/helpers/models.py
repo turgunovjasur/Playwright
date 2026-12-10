@@ -23,6 +23,7 @@ class OrderContext:
     room: str
     staff: str
     client: str
+    client_id: str
     product: str
     bonus_product: str
     price_type: str

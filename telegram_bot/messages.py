@@ -6,7 +6,7 @@ import html
 import re
 import time
 
-from .constants import MANUAL_SUITE, NIGHTLY_TARGETS, AI_CONFIDENCE_LABELS, MAX_MESSAGE_LENGTH, TASHKENT_TZ
+from .constants import MANUAL_SUITE, NIGHTLY_TARGETS, REGRESSION_PHASE, AI_CONFIDENCE_LABELS, MAX_MESSAGE_LENGTH, TASHKENT_TZ
 from .formatting import (
     _clock_text,
     format_duration,
@@ -212,8 +212,8 @@ def _manual_progress_lines(state):
             lines.append(f"⏹ {name} to‘xtatildi")
         else:
             lines.append(f"❌ {name} xato bilan tugadi")
-    if state.get("result") and "Order regression" not in phases and "API setup" in phases:
-        lines.append("⏭ Order regression boshlanmadi")
+    if state.get("result") and set(phases) == {"API setup"}:
+        lines.append(f"⏭ {REGRESSION_PHASE} boshlanmadi")
     counts = phase_counts(phases.values())
     if counts["total"]:
         lines.extend(["", *_progress_counts(**counts)])

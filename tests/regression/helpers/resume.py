@@ -15,6 +15,7 @@ import allure
 import pytest
 
 from tests.regression.helpers.runtime import ROOT, run_directory
+from tests.regression.test_orders.groups import runner_path
 
 
 @dataclass
@@ -50,6 +51,14 @@ def _passed(result):
     )
 
 
+def _current_node(node, group):
+    """Read manifests from before the runner moved into its business category."""
+    old = f"tests/regression/test_orders/runners/test_{group}_runner.py::"
+    if isinstance(node, str) and node.startswith(old):
+        return runner_path(group) + "::" + node[len(old):]
+    return node
+
+
 def _resume_bonus_order(config, items, source):
     from tests.regression.helpers.retry.planning import build_plan, results
     order_id = os.environ.get("ORDER_RESUME_ORDER_ID", "")
@@ -58,14 +67,21 @@ def _resume_bonus_order(config, items, source):
     target = items[-1]
     plan = build_plan(source, saved_order_resume=True)
     prefix = [item.nodeid for item in items[:-1]]
-    if (target.name != "test_09_second_client_reuses_limit" or plan["selected"] != [target.nodeid]
-            or set(prefix) != set(plan["passed"]) or plan["blocked"].get(target.nodeid)):
+    original = {_current_node(node, "bonus_limit"): node for node in plan["selected"]}
+    source_node = original.get(target.nodeid)
+    if (target.name != "test_09_second_client_reuses_limit" or len(plan["selected"]) != 1 or source_node is None
+            or set(prefix) != {_current_node(node, "bonus_limit") for node in plan["passed"]}
+            or plan["blocked"].get(source_node)):
         raise pytest.UsageError("OL-09 uchun oldingi PASS qadamlar va yagona saqlangan urinish kerak")
     old_manifest = _read(source / "retry-manifest.json")
-    if any(list(item._order_required_steps) != row["requires"] or item.nodeid != row["nodeid"]
-           for item, row in zip(items, old_manifest["cases"], strict=True)):
-        raise pytest.UsageError("OL-09 bog‘liqliklari manba run bilan mos emas")
-    prior = results(source)[target.nodeid][0].parent
+    for item, row in zip(items, old_manifest["cases"], strict=True):
+        required = [_current_node(node, "bonus_limit") for node in row["requires"]]
+        if list(item._order_required_steps) != required or item.nodeid != _current_node(row["nodeid"], "bonus_limit"):
+            raise pytest.UsageError("OL-09 bog‘liqliklari manba run bilan mos emas")
+    prior = results(source)[source_node][0].parent
+    for key in ("journals", "readiness"):
+        if source_node != target.nodeid and source_node in plan.get(key, {}):
+            plan[key][target.nodeid] = plan[key].pop(source_node)
     case = _read(prior / "case-data.json")
     ref = case["reference"]
     op = plan["journals"][target.nodeid]["operations"].get("entity:order:" + ref, {})
@@ -108,7 +124,7 @@ def apply_resume(config, items):
         results = {}
         for path in source.glob("*/attempt-*/result.json"):
             result = _read(path)
-            node = result.get("nodeid")
+            node = _current_node(result.get("nodeid"), group)
             if node not in {item.nodeid for item in items}:
                 continue
             if node in results:
@@ -123,7 +139,7 @@ def apply_resume(config, items):
             raise ValueError("09 resume faqat ikkala order yaratilgandan keyingi bekor qilish yoki limitni qayta ishlatishdan boshlanadi")
         checkpoint_path = results[items[first - 1].nodeid][0].parent / "case-data.json"
         checkpoint = _read(checkpoint_path)
-        if checkpoint.get("case") != items[first - 1].nodeid:
+        if _current_node(checkpoint.get("case"), group) != items[first - 1].nodeid:
             raise ValueError("Checkpoint identity oldingi PASS testcase bilan mos emas")
         workflow = deepcopy(checkpoint["workflow"])
         if workflow.get("status") != "passed" or set(workflow.get("orders", {})) != {"first", "second"}:

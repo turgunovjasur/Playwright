@@ -43,6 +43,7 @@ def prepare_run(run_id, *, environment=None):
     if not (directory / "run.json").exists():
         _write_json(directory / "run.json", {
             "run_id": run_id, "status": "process", "started_at_utc": _now(),
+            "suite": environment.get("REGRESSION_SUITE", "orders"),
             "server": safe_url(environment.get("COMPANY_URL", "")),
             "company": environment.get("COMPANY_CODE", ""),
         })
@@ -199,6 +200,9 @@ def record_phase(item, report, call):
         path.write_text(exception, encoding="utf-8")
         allure.attach.file(str(path), f"Order {report.when} xatosi", allure.attachment_type.TEXT)
         page = item.funcargs.get("order_page") or getattr(item, "_regression_runtime_page", None)
+        tabs = getattr(page, "_named_tabs", None)
+        if tabs is not None and tabs.failed_page is not None:
+            page = tabs.failed_page
         if page is not None and not page.is_closed():
             try:
                 state = browser_state(page)

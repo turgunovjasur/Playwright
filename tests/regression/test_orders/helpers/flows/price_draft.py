@@ -40,13 +40,18 @@ def check_saved_price_draft(case, order, price):
         _check_goods(case, grid, row, ("Количество продажи", "Цена", "Итого"), (2, price, 2 * price))
 
 
-def check_edit_price(case, price):
+def check_edit_price(case, price, *, quantity=2, initial_quantity=None):
     page = case.page
     grid = page.locator("smt-table:visible").filter(has=page.get_by_text(case.price_type, exact=True))
     row = grid.locator(".smt-data-row").filter(has=page.get_by_text(case.price_type, exact=True))
     expect(row).to_have_count(1)
     OrderPage(page).b_input(placeholder="Выберите...", root=row, expect_value=case.product)
-    _check_goods(case, grid, row, ("Кол-во", "Цена", "Сумма к оплате"), (2, price, 2 * price))
+    columns = ["Кол-во", "Цена", "Сумма к оплате"]
+    expected = [quantity, price, quantity * price]
+    if initial_quantity is not None:
+        columns.append("Начальное кол-во")
+        expected.append(initial_quantity)
+    _check_goods(case, grid, row, columns, expected)
 
 
 def create_price_draft(case, *, key, price, payment_type="Наличные деньги"):

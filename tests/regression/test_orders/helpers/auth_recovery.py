@@ -14,10 +14,7 @@ import allure
 from tests.api.client import APIError, SmartupAPI
 from tests.api.state import SetupState
 from tests.regression.helpers.session_recovery import recover_session
-from tests.regression.helpers.environment import RegressionEnvironmentError, classify_login_error
-
-
-LICENSE_MESSAGE = "Нет лицензии для входа в систему!"
+from tests.regression.helpers.environment import RegressionEnvironmentError, classify_login_error, is_license_denial
 
 
 def _record(directory, event):
@@ -90,7 +87,7 @@ class RegressionSetupState(SetupState):
                                         "endpoint": "biruni/s$log_in", "wait_seconds": 15})
                     step = "Login HTTP 500 — 15 soniyadan so‘ng bir marta qayta kirish"
                     sleep(15)
-                elif str(error) == f"POST biruni/m:session: HTTP 401 ({LICENSE_MESSAGE})":
+                elif is_license_denial(error, "biruni/m:session"):
                     recovery_kind = "api_login_401"
                     _record(directory, {"kind": recovery_kind, "status": "observed",
                                         "endpoint": "biruni/m:session"})

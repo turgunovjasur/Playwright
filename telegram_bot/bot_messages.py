@@ -12,7 +12,7 @@ from .constants import TASHKENT_TZ
 def help_text():
     return (
         "/run — serverni tanlang va run parolini yuboring. API setup muvaffaqiyatli "
-        "tugagach Order regression testlari boshlanadi. Tayyor Allure hisobotini "
+        "tugagach Order va Purchase regression testlari boshlanadi. Tayyor Allure hisobotini "
         "yakuniy xabardagi tugma orqali oching.\n"
         "/status — oxirgi CI holati. /stop — parol bilan faol runlarni to‘xtatish."
     )

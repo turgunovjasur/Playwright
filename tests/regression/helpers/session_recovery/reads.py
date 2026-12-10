@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.base_pages.angular_base_page import _lookup_query_finished
-from utils.base_pages.angular_page_errors import watch_errors
+from utils.base_pages.angular_page_errors import ERROR_ELEMENTS, check_observed_error, watch_errors
 
 
 class SessionRecoveryError(RuntimeError):
@@ -43,6 +43,11 @@ class ReadRequest:
 
     def matches(self, response):
         return response.status == 200 and self == self.from_response(response)
+
+    def response_predicate(self):
+        # Playwright caches a bound callback on its owner. ReadRequest is an
+        # immutable identity shared by the recovery sets.
+        return lambda response: self.matches(response)
 
     def resolved_by(self, completed):
         if self == completed:
@@ -122,6 +127,33 @@ def _table_query(request):
     return isinstance(params, dict) and isinstance(params.get('column'), list)
 
 
+def dismiss_denied_read(page, response, timeout):
+    """Dismiss only the A2 error dialog for this exact rejected list read."""
+    path = unquote(urlsplit(response.url).path).split('/b/', 1)[-1]
+    reason = response.text().strip()
+    if not reason:
+        return
+    dialog = page.locator('smt-alert-dialog:visible').filter(
+        has=page.get_by_text(path, exact=True)
+    ).filter(has=page.get_by_text(reason, exact=True))
+    if not dialog.count():
+        return
+    message = dialog.inner_text().strip()
+    dialog.get_by_role('button', name='Закрыть', exact=True).click(timeout=timeout)
+    expect(dialog).to_be_hidden(timeout=timeout)
+    if page.locator(ERROR_ELEMENTS).filter(visible=True).count():
+        raise SessionRecoveryError('401 oynasi yopilgach boshqa xato ko‘rinmoqda')
+    # The observer can see the empty dialog shell before its text arrives.
+    # Keep model errors and other application errors; subsequent reads must
+    # still complete through the ordinary guarded UI with an exact HTTP 200.
+    page.evaluate("""message => {
+        const root = document.documentElement;
+        const key = 'data-smartup-test-page-error';
+        const observed = root.getAttribute(key);
+        if (observed === '(empty)' || observed === message) root.removeAttribute(key);
+    }""", message)
+
+
 def pending_list_destination(page_url, responses):
     """During A2 navigation the destination's model can fail before the URL changes."""
     current = urlsplit(page_url)
@@ -153,6 +185,7 @@ class ResumeRead:
 
     def run(self, page, successful, timeout, completed_forms):
         if self.kind == 'list_reload':
+            check_observed_error(page)
             if all(request in successful for request in self.list_requests):
                 return
             # Reopen only the current list document via GET. The application
@@ -160,7 +193,7 @@ class ResumeRead:
             if page.locator('[role="dialog"]:visible, [role="menu"]:visible').count():
                 raise SessionRecoveryError('Ochiq dialog yoki menyuli ro‘yxat qayta yuklanmadi')
             with ExitStack() as stack:
-                pending = [stack.enter_context(page.expect_response(req.matches, timeout=timeout))
+                pending = [stack.enter_context(page.expect_response(req.response_predicate(), timeout=timeout))
                            for req in self.list_requests]
                 page.goto(page.url, wait_until='domcontentloaded', timeout=timeout)
             for read in pending:
@@ -192,7 +225,7 @@ class ResumeRead:
             # menu click is given its original visible target again.
             base = AutoBasePage(page)
             if self.request not in successful:
-                with page.expect_response(self.request.matches, timeout=timeout) as saved:
+                with page.expect_response(self.request.response_predicate(), timeout=timeout) as saved:
                     base.grid_setting(menu_name=self.settings.menu_name,
                                       field_name=self.settings.field_name, timeout=timeout)
                 saved.value.finished()
@@ -211,9 +244,9 @@ class ResumeRead:
         # The response listener is already installed before login. If the app
         # retried a model during unlock, it is in successful and is not retried.
         if self.kind == 'model':
-            page.wait_for_event('response', predicate=self.request.matches, timeout=timeout)
+            page.wait_for_event('response', predicate=self.request.response_predicate(), timeout=timeout)
             return
-        with page.expect_response(self.request.matches, timeout=timeout) as resumed:
+        with page.expect_response(self.request.response_predicate(), timeout=timeout) as resumed:
             if self.kind == 'lookup':
                 expect(self.lookup.input).to_have_value(self.query, timeout=timeout)
                 self.lookup.input.press('Escape', timeout=timeout)

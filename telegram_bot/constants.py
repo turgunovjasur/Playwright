@@ -18,6 +18,7 @@ TASHKENT_TZ = timezone(timedelta(hours=5))
 
 NIGHTLY_TARGETS = {"setup-smoke", "group-report", "forms"}
 MANUAL_SUITE = "api-regression"
+REGRESSION_PHASE = "Order + Purchase regression"
 MANUAL_SUITE_LABEL = "API setup + Regression"
 
 WORKFLOW_JOB_SUITES = ("Smoke", "Report", "Forms", MANUAL_SUITE_LABEL)

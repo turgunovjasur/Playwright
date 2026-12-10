@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 
 from tests.smoke.flows.flow_authorization import authorization
 from utils.base_pages import UI_TIMEOUT_MS
+from tests.shared.warehouse_reports import material_report, material_line
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -46,6 +47,7 @@ def _ensure_posted_balance(base, number, currency, product_code, product_name, q
             cell.click()
     elif existing["posted"] != "Y":
         raise AssertionError(f"{number}: hujjat holati noma’lum")
+    return existing["posted"] == "N"
 
 
 def run_init_balance(page, code):
@@ -69,8 +71,9 @@ def run_init_balance(page, code):
         base.navigate_to(tab="Склад", name="Ввод начальных остатков ТМЦ")
         base.expect_page(heading="Ввод начальных остатков ТМЦ", url="anor/mkw/init_balance/init_inventory_balance_list")
 
-    _ensure_posted_balance(base, document_number, "Узбекский сум", f"c_p_pw{code}",
-                           f"product-pw{code}", quantity, "5000")
+    opening_posted = _ensure_posted_balance(
+        base, document_number, "Узбекский сум", f"c_p_pw{code}", f"product-pw{code}", quantity, "5000",
+    )
 
     with allure.step("5 - UZS provodkalarida miqdor va summani tekshirish"):
         with page.expect_popup(timeout=UI_TIMEOUT_MS) as postings_page_info:
@@ -83,8 +86,21 @@ def run_init_balance(page, code):
     _ensure_posted_balance(base, document_usa_number, "Доллар США", f"c_p_usa_pw{code}",
                            f"product-usa-pw{code}", quantity, "1")
 
+    # A reused branch may already have later orders against this opening document.
+    if opening_posted:
+        with allure.step(f"S1 · {document_number} ochilish hujjatini material hisobotiga solishtirish"):
+            line = material_line(material_report(page), "Основной склад", f"product-pw{code}")
+            expected = {"ИТОГО": 100, "Забронировано": 0, "Доступный остаток": 100, "Цена": 5000}
+            actual = {k: line[k] for k in expected}
+            if actual != expected or line["ИТОГО"] * line["Цена"] != 500000:
+                raise AssertionError(f"{document_number}: {expected=}, {actual=}")
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 
+@allure.parent_suite("S1 Boshlang‘ich qoldiq")
+@allure.suite("G1 Filial ish boshlaydi")
+@allure.sub_suite("Setup")
 @allure.title("UZS va USD mahsulotlari uchun boshlang'ich qoldiqlar")
 def test_init_balance(page, code):
     authorization(page, who="user", code=code)

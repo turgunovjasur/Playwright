@@ -8,8 +8,9 @@ from urllib.parse import urlsplit
 
 import allure
 import allure_commons
+from allure_commons.utils import md5
 
-from scripts.allure_identity import forms_history_id
+from scripts.allure_identity import forms_history_id, previous_regression_full_name
 from scripts.report_lifecycle import ALLURE_RESULTS_DIR, TRACE_DIR
 from tests.shared.progress import emit_progress_event
 from tests.shared.config import env_flag
@@ -27,11 +28,17 @@ _AUTH_RESPONSE_ATTR = "_smartup_first_unauthorized_response"
 _LICENSE_401_MESSAGE = "Нет лицензии для входа в систему!"
 
 
-class FormsAllureIdentity:
+class SmartupAllureIdentity:
     """Set the final identity before Allure writes passed, failed or skipped results."""
 
     @allure_commons.hookimpl(tryfirst=True)
     def report_result(self, result):
+        previous = previous_regression_full_name(result.fullName)
+        if previous:
+            result.testCaseId = md5(previous)
+            if all(parameter.excluded for parameter in result.parameters):
+                result.historyId = result.testCaseId
+            return
         history_id = forms_history_id(
             result.fullName,
             [{"name": p.name, "value": p.value} for p in result.parameters],
@@ -44,7 +51,7 @@ class FormsAllureIdentity:
 
 
 def register_allure_identity(config):
-    plugin = FormsAllureIdentity()
+    plugin = SmartupAllureIdentity()
     allure_commons.plugin_manager.register(plugin)
     config.add_cleanup(lambda: allure_commons.plugin_manager.unregister(plugin))
 

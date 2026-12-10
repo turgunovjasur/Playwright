@@ -135,6 +135,7 @@ class AngularBasePage:
         label,
         *,
         index=0,
+        row_index=0,
         root=None,
         timeout=UI_TIMEOUT_MS,
     ):
@@ -150,7 +151,11 @@ class AngularBasePage:
             has=self.page.locator("span").filter(has_text=label_pattern, visible=True),
             visible=True,
         )
-        controls = controls.or_(inline_controls)
+        # Some data selects have a menu button as the caption just before the control.
+        menu_labeled_controls = root.locator('button[aria-haspopup="menu"]').filter(
+            has_text=label_pattern, visible=True,
+        ).locator(":scope + smt-control:has(smt-data-select)").filter(visible=True)
+        controls = controls.or_(inline_controls).or_(menu_labeled_controls)
         # Route/title can change while the old read-only list is still visible.
         # Its header is not a field: only editable table rows qualify here.
         editable_tables = root.locator("smt-table").filter(
@@ -173,11 +178,13 @@ class AngularBasePage:
             expect(header).to_be_visible(timeout=timeout)
             key = header.get_attribute("data-smt-col-key")
             table = header.locator("xpath=ancestor::smt-table[1]")
-            cell = table.locator(".smt-data-row").first.locator(
+            cell = table.locator(".smt-data-row").nth(row_index).locator(
                 f'[data-smt-col-key="{key}"]'
             )
             expect(cell).to_be_visible(timeout=timeout)
             return cell
+        if row_index:
+            raise ValueError("row_index faqat tahrirlanadigan jadval maydoni uchun")
         control = controls.nth(index)
         expect(control).to_be_visible(timeout=timeout)
         return control
@@ -352,6 +359,7 @@ class AngularBasePage:
         expect_value=_UNSET,
         return_value=False,
         index=0,
+        row_index=0,
         root=None,
         clear=True,
         press_tab=False,
@@ -379,7 +387,7 @@ class AngularBasePage:
             )
 
         if label is not None:
-            control = self._control(label, index=index, root=root)
+            control = self._control(label, index=index, row_index=row_index, root=root)
             input_el = control.locator(
                 "input:not([type='checkbox']):not([type='radio']):not([type='hidden']), "
                 "textarea"
@@ -588,6 +596,7 @@ class AngularBasePage:
         stop_after_select=False,
         delay=50,
         index=0,
+        row_index=0,
         root=None,
         timeout=UI_TIMEOUT_MS,
     ):
@@ -662,7 +671,7 @@ class AngularBasePage:
         if sum(source is not None for source in (label, ng_model, placeholder)) != 1:
             raise ValueError("b_input(): label, ng_model yoki placeholder dan aynan bittasini bering")
         if label is not None:
-            control = self._control(label, index=index, root=root, timeout=timeout)
+            control = self._control(label, index=index, row_index=row_index, root=root, timeout=timeout)
             select = control.locator("smt-data-select").first
         elif ng_model is not None:
             model_name = str(ng_model)
@@ -928,6 +937,16 @@ class AngularBasePage:
                 expect(toggle).to_be_visible(timeout=timeout)
                 return toggle
 
+        if "checkbox" in roles:
+            # UIKit renders the caption around the checkbox or directly before it.
+            # Resolve this field before walking up to a row containing multiple toggles.
+            native = '[smt-checkbox] input[type="checkbox"][aria-hidden="true"]'
+            wrapped = root.locator("label").filter(has_text=pattern).locator(native)
+            adjacent = root.get_by_text(pattern).filter(visible=True).locator(f":scope + {native}")
+            checkboxes = wrapped.or_(adjacent)
+            if checkboxes.count() > index:
+                return checkboxes.nth(index)
+
         controls = root.locator("smt-control").filter(
             has=self.page.locator("label").filter(has_text=pattern)
         )
@@ -994,13 +1013,16 @@ class AngularBasePage:
             expect(self._definite_toggle(toggle)).to_be_checked(checked=expected, timeout=timeout)
 
     def _set_toggle(self, toggle, checked, *, timeout=UI_TIMEOUT_MS):
+        click_target = toggle
+        if toggle.and_(self.page.locator('[smt-checkbox] input[type="checkbox"][aria-hidden="true"]')).count():
+            click_target = toggle.locator("..").locator(":scope > span[tabindex]")
         current = self._toggle_value(toggle, timeout=timeout)
         if current == "mixed":
-            toggle.click(timeout=timeout)
+            click_target.click(timeout=timeout)
             expect(self._definite_toggle(toggle)).to_be_visible(timeout=timeout)
             current = self._toggle_value(toggle, timeout=timeout)
         if current != checked:
-            toggle.click(timeout=timeout)
+            click_target.click(timeout=timeout)
         self._expect_toggle(toggle, checked, timeout=timeout)
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -1876,6 +1898,8 @@ class AngularBasePage:
                 'grid_controller(): search, expand="50"/"100"/"500"/"1000", reload, open_filter yoki open_setting dan bittasini bering'
             )
         expect(action).to_be_visible(timeout=UI_TIMEOUT_MS)
+        if open_setting:
+            self.page._smartup_page_requests.wait_for_grid_settings(UI_TIMEOUT_MS)
         action.click(timeout=UI_TIMEOUT_MS)
         if reload:
             self._wait_for_loader(timeout=UI_TIMEOUT_MS, root=root)

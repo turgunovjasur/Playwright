@@ -1,5 +1,6 @@
 """One A2 reauthentication owner per regression page, independent of testcase."""
 from contextlib import contextmanager
+from itertools import zip_longest
 import re
 import sys
 from urllib.parse import unquote, urlsplit
@@ -8,21 +9,35 @@ from weakref import WeakKeyDictionary
 import allure
 from playwright.sync_api import expect
 
-from .reads import ReadRequest, SessionRecoveryError, observed_form_read, pending_list_destination, prepare_resume
+from .reads import (ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
+                    pending_list_destination, prepare_resume)
 from tests.regression.helpers.environment import RegressionEnvironmentError
-from utils.base_pages.angular_page_errors import MODEL_ALERT, finish_model_recovery
+from utils.base_pages.angular_page_errors import MODEL_ALERT, check_observed_error, finish_model_recovery
 
 
 ACTIVE_SESSIONS = WeakKeyDictionary()
 AUTH_TIMEOUT = 30_000
 
 
-def _draft_values(page):
+def _draft_values(page, *, list_reload=False):
     # Values are compared only in memory, never written to Allure/logs. Exclude
     # the password modal and file inputs. This does not read Angular internals.
     return page.locator('main input:not([type="password"]):not([type="file"]), main textarea, main select').evaluate_all(
-        "elements => elements.filter(e => !e.closest('app-session-lock')).map(e => ({name:e.name, type:e.type, value:e.value, checked:e.checked, disabled:e.disabled}))"
+        """(elements, listReload) => elements.filter(e => !e.closest('app-session-lock')
+            && !(listReload && e.type === 'checkbox' && !e.checked && e.closest('.smt-data-row')))
+            .map(e => ({name:e.name, type:e.type, value:e.value, checked:e.checked, disabled:e.disabled}))""",
+        list_reload,
     )
+
+
+def _verify_draft(page, before, *, list_read):
+    after = _draft_values(page, list_reload=list_read)
+    for index, (old, new) in enumerate(zip_longest(before, after), 1):
+        if old != new:
+            field = old or new
+            raise SessionRecoveryError(
+                f"Formadagi {index}-maydon o‘zgardi: {field['name'] or field['type']}"
+            )
 
 
 class SessionRecovery:
@@ -110,13 +125,16 @@ class SessionRecovery:
         # The Angular dialog appends account details after a middle dot.
         identity = re.compile(r'^' + re.escape(self.display_name) + r'(?:\s*·.*)?$')
         expect(self.lock.get_by_text(identity)).to_be_visible()
-        before_values = _draft_values(self.page)
         plan_error = None
         try:
             plan = prepare_resume(self.page, batch, self.lookup, self.grid_settings, expected_url=expected_url)
         except SessionRecoveryError as error:
             plan_error = error
             plan = None
+        # A list populating its rows adds unchecked selection boxes. Preserve
+        # search, filters, selected rows, and all editable form inputs.
+        list_read = plan is not None and plan.kind in {'list_reload', 'table'}
+        before_values = _draft_values(self.page, list_reload=list_read)
         self.stage = 'license'
         self.verify_license()
         self.stage = 'authentication'
@@ -152,8 +170,8 @@ class SessionRecovery:
                     raise RegressionEnvironmentError('Qayta kirgan user API setup useriga mos emas')
             finally:
                 session.dispose()
-            if (plan is None or plan.kind != 'model') and _draft_values(self.page) != before_values:
-                raise SessionRecoveryError('Qayta kirishda formadagi qiymatlar o‘zgardi')
+            if plan is None or plan.kind != 'model':
+                _verify_draft(self.page, before_values, list_read=list_read)
         # Initial model retry legitimately populates previously empty controls.
         # It still requires exact route/request200 and the test's form assertions.
         if self.on_authenticated is not None:
@@ -163,12 +181,22 @@ class SessionRecovery:
             raise plan_error
         self.stage = 'resume_read'
         with allure.step('Uzilgan o‘qishni tiklash va ayni qadamdan davom etish'):
+            if list_read:
+                reads = plan.list_requests or (plan.request,)
+                for response in batch:
+                    if ReadRequest.from_response(response) in reads:
+                        dismiss_denied_read(self.page, response, AUTH_TIMEOUT)
             plan.run(self.page, self.successful, AUTH_TIMEOUT, self.completed_forms)
+            if list_read:
+                grid = self.page.locator('smt-data-table:visible')
+                expect(grid).to_have_count(1, timeout=AUTH_TIMEOUT)
+                expect(grid.locator('.smt-grid-body[aria-busy="true"]')).to_have_count(0, timeout=AUTH_TIMEOUT)
+                check_observed_error(self.page)
             if plan.kind == 'model':
                 denied = next(r for r in batch if ReadRequest.from_response(r) == plan.request)
                 finish_model_recovery(self.page, denied.text().strip(), AUTH_TIMEOUT)
-            if plan.kind in {'lookup', 'list_reload'} and _draft_values(self.page) != before_values:
-                raise SessionRecoveryError('O‘qishni tiklashda formadagi qiymatlar o‘zgardi')
+            if list_read or plan.kind == 'lookup':
+                _verify_draft(self.page, before_values, list_read=list_read)
         # A second denial during login/reload must not disappear in clear().
         if len(self.rejected) != len(batch):
             raise SessionRecoveryError('Qayta kirish yoki o‘qishni tiklash vaqtida yana 401 qaytdi')

@@ -5,7 +5,7 @@ import hashlib
 import os
 from time import sleep
 from typing import Callable
-from uuid import UUID, uuid4
+from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 from tests.smoke.flows.flow_authorization import current_company_code
 from utils.data_store import load_data, save_data
@@ -253,13 +253,19 @@ def authorize_mobile():
     """Mobile login va target filialni tekshirib authorization qaytaradi."""
     user_password = os.environ["USER_PASSWORD"]
     code = load_data("code")
-    device_code = load_data("mobile_device_code", allow_missing=True)
-    if device_code is None:
-        device_code = str(uuid4())
-        save_data("mobile_device_code", device_code)
-
     user_email = f"user-pw{code}@{current_company_code()}"
     company_url = os.environ["COMPANY_URL"]
+    # Selecting the API baseline replaces the UI data store. Preserve the
+    # existing test client's pairing across runs for this server and account.
+    account = uuid5(NAMESPACE_URL, f"{company_url.rstrip('/')}/{user_email}")
+    pairing = f"mobile-device-{account}"
+    previous = load_data("mobile_device_code", allow_missing=True)
+    paired = load_data("mobile_device_code", pairing, allow_missing=True)
+    device_code = previous or paired or str(uuid4())
+    if device_code != paired:
+        save_data("mobile_device_code", device_code, pairing)
+    if device_code != previous:
+        save_data("mobile_device_code", device_code)
     record_api_context(server=company_url, company=current_company_code(), login=user_email, password=user_password, code=code, authorization="Kirishga urinish")
     authorization = _authorize_with_credentials(
         server_url=company_url,

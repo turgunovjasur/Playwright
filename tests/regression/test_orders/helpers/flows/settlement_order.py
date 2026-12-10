@@ -1,5 +1,6 @@
 """Hisob-kitob testlari uchun arxiv order va klient balansi tekshiruvi."""
 from decimal import Decimal
+from urllib.parse import unquote, urlsplit
 import allure
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.regression.helpers.preparation.stock_guard import require_available
@@ -14,22 +15,36 @@ def verify_balances(case, *, debt, prepayment, debts):
                 "balance": Decimal(prepayment)-Decimal(debt)}
     case.check("Klient balansi: qarz, avans, ochiq order, bronlangan avans, balans", expected, actual)
     case.check("Har bir orderning alohida qarzi", debts,
-               read_debts(case.page, case.client, settlement=actual))
+               read_debts(case, settlement=actual))
 
 
-def create_and_archive(case, *, key, quantity, amount):
+def create_and_archive(case, *, key, quantity, amount, select_room=False, lot=None, warehouse="Основной склад"):
     page, base = case.page, AutoBasePage(case.page)
     identity = existing_order(case)
     if not identity:
-        require_available(case, quantity, bonus_quantity=0)
-        open_new_order(page)
+        require_available(case, quantity, bonus_quantity=0, warehouse=warehouse)
+        if select_room:
+            with page.expect_response(lambda r: unquote(urlsplit(r.url).path).endswith("/order+add:rooms")) as lookup:
+                open_new_order(page)
+            rooms = lookup.value.json()["data"]
+            if len(rooms) != 1 or case.room not in rooms[0]:
+                base.b_input(label="Рабочая зона", value=case.room, lookup_route="order+add:rooms")
+        else:
+            open_new_order(page)
         with allure.step(f"Order: {quantity} dona × 7 000 = {amount} so'm"):
             select_order_client(case.page, case.client, room=case.room, staff=case.staff)
             base.click(name="Далее", exact=True)
-            select_order_product(page, case.product, case.price_type)
+            goods_row = select_order_product(page, case.product, case.price_type, lot=lot, warehouse=warehouse)
             base.input(label="Кол-во", value=str(quantity), press_tab=True)
+            if lot:
+                base.text(lot, root=goods_row)
             base.click(name="Далее", exact=True)
             base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
+            if lot:
+                lines = page.locator("smt-table:visible").filter(
+                    has=page.locator('[data-smt-col-key="card_code"]')
+                )
+                base.grid(case.product, lot, str(quantity), str(amount), root=lines)
             base.input(label="ИТОГО", expect_value=str(amount))
             base.input(label="Сумма скидки/наценки", expect_value="0")
             base.input(label="Номер товарно-транспортной накладной", value=case.reference)

@@ -17,12 +17,15 @@ import re
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
-from tests.regression.test_orders.groups import GROUP_FEATURES
+from tests.regression.groups import GROUP_EPICS, GROUP_FEATURES, RUNNERS, VERIFICATION_RUNNERS
 from tests.regression.helpers.failure_source import failure_locations
 from utils.report_safety import safe_payload, safe_text
 
 VERSION = "order-qa-report-v2"
-PREFIX = ("tests.regression.test_orders.runners.", "tests.regression.test_orders.verification.")
+PREFIX = ("tests.regression.test_orders.runners.", "tests.regression.test_orders.verification.",
+          "tests.regression.test_purchases.runners.") + tuple(
+    runner.removesuffix(".py").replace("/", ".") + "#" for runner in RUNNERS.values()
+)
 SPECS = {
     ("promotions", "test_00_prepare_promotions"): (
         "Bonus ma’lumotlarini tayyorlash · OB-00", "Tayyorlov",
@@ -64,6 +67,11 @@ SPECS = {
 
 
 SPECS.update({
+    ("order_request", "test_00_prepare_client"): (
+        "Ariza uchun mijoz", "Tayyorlov", "Mijozni ish zonasiga biriktirish.", "Mijoz faol."),
+    ("order_request", "test_01_request_to_order"): (
+        "Arizadan buyurtma yaratish", "Biznes testi", "Ikki donalik arizani buyurtmaga aylantirish va yakunlash.",
+        "Yakunlangan ariza va buyurtma IDlari hisobotda bog‘langan. Har ikkisi 2 dona."),
     ("statuses", "test_00_prepare_client"): (
         "Statuslar uchun alohida klient · OS-00", "Tayyorlov",
         "Boshqa testlardan ajratilgan klientni yaratib ish zonasiga biriktirish.",
@@ -265,6 +273,9 @@ SPECS.update({
         "Tahrir: ombor miqdorlari 2/3→3/2 · OW-05", "Biznes testi",
         "Ayni Новый orderning jami miqdorini o‘zgartirmasdan omborlar bo‘yicha taqsimotni almashtirish.",
         "Saved order IDsi va 35 000 jami saqlanadi. View/reopenda 3/2 dona; rezervlar baselinega nisbatan +3/+2, physical o‘zgarmaydi."),
+    ("two_warehouses", "test_07_ship_both"): (
+        "Ikki ombordan jo‘natish", "Biznes testi", "Bitta buyurtmada 2 va 3 donani rezervlab jo‘natish.",
+        "Omborlardan 2 va 3 dona chiqadi. Yo‘lda 5 dona, arxivlangach realizatsiya 5 dona."),
     ("two_warehouses", "test_06_cancel_both"): (
         "Cancel: ikkala ombor rezervi qaytadi · OW-06", "Biznes testi",
         "Aynan shu ikki omborli orderni bekor qilib har omborning fresh baseline qoldig‘ini qaytarish.",
@@ -379,6 +390,10 @@ SPECS.update({
         "Excel importidan keyin saqlashdan oldin bonus tanlash", "Biznes testi",
         "Saqlangan qoralamani tahrirlashga ochish, tovar qatorini olib tashlash, 3 donani Excel’dan import qilib 5 taga oshirish va chegirmalarni kiritish.",
         "Qator 4 500 so‘m, bank o‘tkazmali order 4 300 so‘m. Tahrirni saqlashdan oldin guruh aksiyasi chiqadi va 1 dona bonus tanlanadi."),
+    ("excel_import_promotion", "test_04_saved_excel_bonus"): (
+        "Excel’dan 5 dona yuklab bonus bilan saqlash", "Biznes testi",
+        "Yangi buyurtmaga fayldan 5 dona import qilish, 1 dona bonus tanlash va qoralamani TTN orqali qayta ochish.",
+        "Tovar 5 × 1 000 so‘m, aksiya qatorida 1 dona bepul bonus, buyurtma jami 5 000 so‘m."),
 })
 
 SPECS.update({
@@ -613,7 +628,114 @@ SPECS.update({
 })
 
 
+SPECS.update({
+    ("supplier_return", "test_01_prepare_supplier"): ("Yetkazib beruvchini tayyorlash", "Tayyorlov", "Guruh mahsulotini yetkazib beruvchiga biriktirish.", "Mahsulot biriktirilgan."),
+    ("supplier_return", "test_02_supplier_return"): ("Ikki donani original partiyadan qaytarish", "Biznes testi", "Ikki donani original partiyadan qaytarish.", "10 donadan 8 dona qoladi, avans 10 000 so‘m."),
+    ("supplier_payment", "test_01_prepare_supplier"): ("Yetkazib beruvchini tayyorlash", "Tayyorlov", "Guruh mahsulotini yetkazib beruvchiga biriktirish.", "Mahsulot biriktirilgan."),
+    ("supplier_payment", "test_01_fund_cashbox"): ("Kassani tayyorlash", "Tayyorlov", "Alohida test klientidan kassaga kirim.", "50 000 so‘m sinov to‘lovlari uchun tayyor."),
+    ("supplier_payment", "test_02_supplier_payment"): ("Ikki to‘lovni xarid qarziga yopish", "Biznes testi", "Ikki to‘lovni xarid qarziga yopish.", "50 000 so‘m qarz avval 30 000, keyin 0 bo‘ladi."),
+    ("purchase_request", "test_01_prepare_supplier"): ("Yetkazib beruvchini tayyorlash", "Tayyorlov", "Guruh mahsulotini yetkazib beruvchiga biriktirish.", "Mahsulot biriktirilgan."),
+    ("purchase_request", "test_00_prepare_client"): ("Sotuv uchun mijoz", "Tayyorlov", "Ish zonasiga alohida mijoz biriktirish.", "Mijoz faol va sotuvga tayyor."),
+    ("purchase_request", "test_03_sell_received_lot"): ("Shu partiyadan ikki dona sotish", "Biznes testi", "Qabul qilingan partiyadan 2 dona × 7 000 so‘m sotish.", "Qoldiq 1, buyurtma qarzi 14 000, avans 0."),
+    ("purchase_request", "test_02_purchase_request"): ("So‘rovdan kirimgacha uch dona", "Biznes testi", "So‘rovdan kirimgacha uch dona.", "3 dona × 5 000 so‘m barcha hujjatlarda saqlanadi."),
+    ("purchase_draft", "test_000_catalog"): ("Uchta alohida mahsulot", "Tayyorlov", "Xarid uchun uchta mahsulot yaratish.", "Uchala SKU saqlangan."),
+    ("purchase_draft", "test_01_prepare_supplier"): ("Uch mahsulotni yetkazib beruvchiga biriktirish", "Tayyorlov", "Guruh mahsulotlarini biriktirish.", "Uchala mahsulot yetkazib beruvchiga biriktirilgan."),
+    ("purchase_draft", "test_02_draft_expense"): ("Xarid qoralamasini xarajat bilan tahrirlash", "Biznes testi", "Uch mahsulotli qoralamani saqlash va ikkinchi miqdorni 2 dan 4 ga o‘zgartirish.", "Xarajat saqlanadi. Taqsimot 375, 1 500 va 1 125 so‘m, jami 11 000 so‘m."),
+    ("purchase_writeoff", "test_03_mobile_writeoff"): ("Mobil omborda kirim va hisobdan chiqarish", "Biznes testi", "Mobil klientda 2 donani tasdiqlash va 10 donalik kirimni yakunlash.", "Ikkala hujjat yakunlangan. Shu partiyada mavjud va erkin 8 dona, band 0."),
+    ("purchase_writeoff", "test_01_prepare_supplier"): ("Yetkazib beruvchini tayyorlash", "Tayyorlov", "Guruh mahsulotini yetkazib beruvchiga biriktirish.", "Mahsulot biriktirilgan."),
+    ("purchase_writeoff", "test_02_purchase_writeoff"): ("Bojxonadagi xarid bo‘yicha hisobdan chiqarish", "Biznes testi", "10 donalik xariddan 2 donani tanlash va hujjatni saqlash.", "Hujjat «Новое» holatida. Partiyada 2 dona qayd etilgan, kirimgacha ombor qoldig‘i 0."),
+    ("landed_cost", "test_01_prepare_supplier"): ("Yetkazib beruvchini tayyorlash", "Tayyorlov", "Guruh mahsulotini yetkazib beruvchiga biriktirish.", "Mahsulot biriktirilgan."),
+    ("landed_cost", "test_03_post_without_expense_dimension"): ("Ixtiyoriy analitikasiz xarajatni o‘tkazish", "Biznes testi", "«Статья расходов»ni to‘ldirib, «Расход» analitikasini bo‘sh qoldirish.", "3 000 so‘mlik hujjat o‘z IDsi bo‘yicha ro‘yxatda «Проведено = Да» holatida."),
+    ("landed_cost", "test_02_landed_cost"): ("Qo‘shimcha xarajatni partiyaga taqsimlash", "Biznes testi", "Qo‘shimcha xarajatni partiyaga taqsimlash.", "6 dona uchun tannarx 30 000 + 3 000 = 33 000 so‘m."),
+    ("purchase_receipts", "test_000_catalog"): ("Ikki alohida mahsulot", "Tayyorlov", "Har bir kirim uchun alohida SKU tayyorlash.", "Ikkita noyob SKU saqlangan."),
+    ("purchase_receipts", "test_01_prepare_suppliers"): ("Yetkazib beruvchilar", "Tayyorlov", "Har bir SKU uchun alohida yetkazib beruvchi tayyorlash.", "Har biri o‘z mahsulotiga biriktirilgan."),
+    ("purchase_receipts", "test_02_automatic_receipt"): ("Xarid bilan avtomatik kirim", "Biznes testi", "Omborni tanlab xaridni o‘tkazish.", "Bitta kirim, 10 dona va 50 000 so‘m."),
+    ("purchase_receipts", "test_03_partial_receipts"): ("Bitta xaridni 6 va 4 dona qilib qabul qilish", "Biznes testi", "Bir manbadan ikkita kirimni o‘tkazish.", "Ikki kirim 6 / 30 000 va 4 / 20 000. Ombor hisobotida jami 10, band 0, erkin 10."),
+})
+
+SPECS["purchase_to_return", "test_00_prepare_client"] = (
+    "Alohida savdo mijozini tayyorlash", "Tayyorlov",
+    "Filial uchun yangi mijoz yaratish va ish zonasiga ulash.", "Mijoz o‘z IDsi bilan ish zonasiga biriktirilgan.")
+SPECS["purchase_to_return", "test_01_prepare_supplier"] = (
+    "Yetkazib beruvchiga xarid mahsulotini ulash", "Tayyorlov",
+    "Yetkazib beruvchini saqlash va guruh mahsulotini biriktirish.", "ТМЦ biriktirilgan ro‘yxatda ko‘rinadi.")
+for _step in ("test_02_prepare_return_price", "test_03_prepare_reason"):
+    SPECS["purchase_to_return", _step] = SPECS["returns", _step]
+SPECS["purchase_to_return", "test_04_purchase_to_return"] = (
+    "Xarid → ombor kirimi → sotuv → to‘lov → qaytarish", "Biznes testi",
+    "Guruh mahsuloti va mijozining ombor hamda hisob-kitob natijasini har hujjatdan keyin solishtirish.",
+    "Xariddan keyin 0, kirimdan keyin 10, sotuv va to‘lovdan keyin 6, qaytarishdan keyin 7 dona. "
+    "28 000 so‘m qarz to‘lov bilan yopiladi. Qaytarilganda mijoz avansi 7 000 so‘m.")
+
+for _step in ("test_00_prepare_client", "test_01_prepare_supplier", "test_02_prepare_return_price", "test_03_prepare_reason"):
+    SPECS["unpaid_return", _step] = SPECS["purchase_to_return", _step]
+SPECS["unpaid_return", "test_04_unpaid_return"] = (
+    "Qarzi ochiq buyurtmadan bir dona qaytarish", "Biznes testi",
+    "Asl partiya, hujjat, mijoz qarzi va avansni solishtirish.", "Omborda 7 dona, mijoz saldosi −21 000 so‘m.")
+
+for _step in ("test_00_prepare_client", "test_01_prepare_warehouses"):
+    SPECS["stock_transfer", _step] = SPECS["two_warehouses", _step]
+SPECS.update({
+    ("stock_transfer", "test_02_prepare_stock"): ("Omborlarda 10 va 2 dona", "Tayyorlov", "Sotuv omborini tayyorlash.", "A da 10, B da 2 dona."),
+    ("stock_transfer", "test_03_transfer"): ("3 donani jo‘natish va qabul qilish", "Biznes testi", "A dan B ga ichki ko‘chirish.", "A da 7, B da 5 dona."),
+    ("stock_transfer", "test_04_sell"): ("B ombordan sotuv", "Biznes testi", "B ombordan 5 dona sotish.", "A da 7, B da 0 dona."),
+})
+SPECS.update({
+    ("interorg_transfer", "test_01_receiver"): ("Qabul qiluvchi ombor va operator", "Tayyorlov", "Test filialida qabul formasini ochish.", "Yangi mahsulotning qoldig‘i 0."),
+    ("interorg_transfer", "test_02_prices"): ("Jo‘natish narxi", "Tayyorlov", "Mahsulot qiymatini tekshirish.", "Har dona 7 000 so‘m."),
+    ("interorg_transfer", "test_03_send"): ("4 donani boshqa tashkilotga yuborish", "Biznes testi", "Jo‘natish hisobotini hujjat bilan solishtirish.", "Yuboruvchi omborda 6 dona, yo‘lda 4 dona."),
+    ("interorg_transfer", "test_04_receive"): ("4 donani qabul qiluvchi omborga kiritish", "Biznes testi", "Oldingi jo‘natmani omborga qabul qilish.", "Yuboruvchida 6, qabul qiluvchida 4, yo‘lda 0 dona."),
+})
+for _name, _quantity in (("equal", 10), ("surplus", 11), ("shortage", 9)):
+    SPECS["stocktaking", "test_count_" + _name] = (
+        f"10 donalik qoldiqda {_quantity} dona sanaldi", "Biznes testi",
+        "Sanoq hujjatini o‘tkazish.", f"Inventarizatsiya farqi {_quantity - 10}, qoldiq {_quantity} dona.")
+
 SPECS["delivery_address", "test_001_prices"] = SPECS["catalog_price_history", "test_001_prices"]
+SPECS["exchange_warehouse", "test_01_exchange_warehouse"] = (
+    "Almashuvdan keyin miqdor, to‘lov va qaytarim ombori", "Biznes testi",
+    "Admin qoralamada tovar almashuvini saqlaydi va uni qayta tahrirga ochadi.",
+    "Ombor tanlanmasa saqlash rad etiladi. Ombor qayta tanlangach, shu buyurtma saqlanadi va almashuv summalari saqlanib qoladi.")
+SPECS["order_date_import", "test_001_prices"] = (
+    "Import mahsulotining narxini 1 500 so‘m qilish", "Tayyorlov",
+    "Import uchun tayyorlangan mahsulotga narx belgilash.", "Saqlangan katalog narxi 1 500 so‘m.")
+SPECS["order_date_import", "test_00_prepare_client"] = (
+    "Sanalar bo‘yicha import uchun alohida mijoz", "Tayyorlov",
+    "Mijozni yaratish va ish zonasiga biriktirish.", "Mijoz IDsi va ish zonasiga a’zoligi tasdiqlangan.")
+SPECS["order_date_import", "test_01_import_two_dates"] = (
+    "C01 · Ikki yetkazish sanali Excel faylini import qilish", "Biznes testi",
+    "Ro‘yxatdan bitta faylda buyurtma sanasi bir xil, yetkazish kunlari farqli ikki qatorni saqlash.",
+    "Shu mijozga ikki ID yaratilgan. Kartalarda tegishli sana, 1 va 3 dona, jami 1 500 va 4 500 so‘m.")
+SPECS["partial_refusal", "test_00_prepare_client"] = (
+    "Yetkazishda rad etish uchun alohida mijoz", "Tayyorlov",
+    "Mijozni yaratish va ish zonasiga bog‘lash.", "Mijoz IDsi va ish zonasiga a’zoligi tasdiqlangan.")
+SPECS["partial_refusal", "test_01_prepare_discount"] = (
+    "10 donaga 10 foiz chegirma", "Tayyorlov",
+    "Guruh mahsulotiga miqdor bo‘yicha aksiyani yaratish.", "10 dona chegarasi va 10 foiz chegirma saqlangan.")
+SPECS["partial_refusal", "test_02_partial_refusal"] = (
+    "N03 · Yetkazilgan 10 donadan 3 tasini rad etish", "Biznes testi",
+    "63 000 so‘mlik buyurtmada 3 donani rad etish va operator ko‘rgan summani qayta ochilgan karta bilan solishtirish.",
+    "7 dona sotilgan. Aksiya chegarasidan past miqdor uchun karta, arxiv va shu IDning qarzi 49 000 so‘m.")
+SPECS.update({
+    ("manual_discounts", "test_07_order_discount_mode_roundtrip"): (
+        "N01 · Rejim almashgach bo‘sh chegirmani saqlash", "Biznes testi",
+        "14 000 so‘mlik qoralamada 10% chegirmani saqlash. Tahrirda foiz → summa → foiz o‘tkazib, yangi qiymat yozmasdan saqlash.",
+        "Dastlab 1 400 so‘m chegirma saqlangan. Ikki marta rejim almashtirilgach shu IDda chegirma 0, jami 14 000 so‘m."),
+    ("original_quantity", "test_001_prices"): (
+        "Sotuv narxini 1 500 so‘m qilish", "Tayyorlov",
+        "Shu guruh mahsulotining narxini belgilash.", "Saqlangan bir dona narxi 1 500 so‘m."),
+    ("original_quantity", "test_00_prepare_client"): (
+        "Tahrirlash uchun alohida mijoz", "Tayyorlov",
+        "Mijozni yaratish va ish zonasiga biriktirish.", "Faol mijoz shu zonada mavjud."),
+    ("original_quantity", "test_01_original_quantity"): (
+        "MIG-05 · Buyurtmaning dastlabki va joriy miqdori", "Biznes testi",
+        "Oddiy Заказы orqali 5 dona saqlash, shu buyurtmani 6 donaga tahrirlab uning kartasi va tahririni yana ochish.",
+        "Buyurtma IDsi o‘sha. Dastlabki miqdor 5, joriy miqdor 6 va yakuniy summa 9 000 so‘m."),
+    ("original_quantity", "test_02_ordinary_goods_vat"): (
+        "Oddiy tovar · 1 donadan 2 donaga o‘zgarganda QQS", "Biznes testi",
+        "Admin eski Заказы’da bitta oddiy tovarli qoralamani ochadi. 1 donani 2 donaga o‘zgartirib saqlaydi va o‘sha kartani qayta ochadi.",
+        "1 donada jami 1 120 so‘m, QQS 120 so‘m. 2 donada jami 2 240 so‘m, shundan QQS 240 so‘m."),
+})
 SPECS.update({
     ("delivery_address", "test_000_enable_addresses"): (
         "Yetkazish manzillari sozlamasini tekshirish", "Tayyorlov",
@@ -903,8 +1025,8 @@ def order_report_section(group, test):
 @lru_cache(maxsize=None)
 def group_test_numbers(group):
     """Number tests in runner source order without importing or executing them."""
-    folder = "verification" if group == "recovery" else "runners"
-    runner = Path(__file__).resolve().parent.parent / folder / f"test_{group}_runner.py"
+    relative = RUNNERS[group] if group in RUNNERS else VERIFICATION_RUNNERS[group]
+    runner = Path(__file__).resolve().parents[4] / relative
     functions = (
         node.name for node in ast.parse(runner.read_text(encoding="utf-8")).body
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
@@ -923,16 +1045,62 @@ def order_report_title(group, test, *, rerun=False):
     return f"{scenario}-T{number:02d} · {title}{retry}"
 
 
+def scenario_suite_labels(group, test):
+    scenario_groups = {
+        "interorg_transfer": ("S13 Tashkilotlararo ko‘chirish", "G2 Qabul" if test in {"test_01_receiver", "test_04_receive"} else "G1 Jo‘natish"),
+        "purchase_to_return": ("S9 Mijoz qaytarishi", "G1 To‘langan sotuvdan qaytarish"),
+        "unpaid_return": ("S9 Mijoz qaytarishi", "G2 Qarzi ochiq sotuvdan qaytarish"),
+        "stock_transfer": ("S11 Boshqa ombordan sotuv", "G2 Sotuv omboridan sotish" if test == "test_04_sell" else "G1 Sotuv omboriga kirim"),
+        "stocktaking": ("S12 Inventarizatsiya va hisobdan chiqarish", "G1 Qoldiqni sanash"),
+        "payments": ("S8 Mijoz to‘lovi", "G1 Qisman va to‘liq to‘lov"),
+        "multi_payments": ("S8 Mijoz to‘lovi", "G2 To‘lovni ikkita buyurtmaga ajratish"),
+        "prepayment_first": ("S8 Mijoz to‘lovi", "G3 Oldindan to‘lov"),
+        "supplier_return": ("S10 Yetkazib beruvchi bilan hisob-kitob", "G1 Yetkazib beruvchiga qaytarish"),
+        "supplier_payment": ("S10 Yetkazib beruvchi bilan hisob-kitob", "G2 Yetkazib beruvchiga to‘lash"),
+        "purchase_writeoff": ("S12 Inventarizatsiya va hisobdan chiqarish", "G2 Hisobdan chiqarish"),
+        "delivery_address": ("S5 Buyurtma olish", "G1 Bevosita buyurtma"),
+        "order_request": ("S5 Buyurtma olish", "G2 Arizadan buyurtma"),
+        "landed_cost": ("S4 Qo‘shimcha xarajat va tannarx", "G1 Kirim tannarxi"),
+        "purchase_draft": ("S4 Qo‘shimcha xarajat va tannarx", "G2 Qoralama xarid"),
+        "excel_import_promotion": ("S6 Aksiya, chegirma va limit", "G1 Aksiya va bonus"),
+        "manual_discounts": ("S6 Aksiya, chegirma va limit", "G2 Chegirmali buyurtma"),
+        "product_limit": ("S6 Aksiya, chegirma va limit", "G3 Limit ichida sotuv"),
+        "statuses": ("S7 Rezerv va jo‘natish", "G1 Bitta ombor"),
+        "two_warehouses": ("S7 Rezerv va jo‘natish", "G2 Ikki ombor"),
+    }
+    if group == "purchase_request":
+        scenario = "S3 Xarid so‘rovidan sotuvgacha"
+        sale = test in {"test_001_prices", "test_00_prepare_client", "test_03_sell_received_lot"}
+        subgroup = "G2 Partiyadan sotuv" if sale else "G1 So‘rovdan kirimgacha"
+    elif group == "purchase_receipts":
+        scenario = "S2 Xarid va kirim"
+        subgroup = {"test_02_automatic_receipt": "G1 Avtomatik kirim",
+                    "test_03_partial_receipts": "G2 Qisman kirim"}.get(test, "G1–G2 Umumiy tayyorlov")
+    elif group in scenario_groups:
+        scenario, subgroup = scenario_groups[group]
+    else:
+        return {}
+    section = "Setup" if SPECS[group, test][1] == "Tayyorlov" else "Biznes"
+    return {"parentSuite": scenario, "suite": subgroup, "subSuite": section}
+
+
 def order_report_case(function):
     """Use the same searchable names in raw Allure results and in the final report."""
     group, test = _identity(f"{function.__module__}#{function.__name__}")
     allure.title(order_report_title(group, test))(function)
+    suites = scenario_suite_labels(group, test)
+    for label, name in suites.items():
+        allure.label(label, name)(function)
+    if suites:
+        allure.epic(suites["parentSuite"])(function)
+        allure.feature(suites["suite"])(function)
+        allure.tag(GROUP_FEATURES[group], GROUP_EPICS[group])(function)
     declaration = next((mark for mark in getattr(function, "pytestmark", [])
                         if mark.name == "order_requires"), None)
     if declaration is not None:
         for label in order_dependency_labels(group, declaration.args):
             allure.label(label["name"], label["value"])(function)
-    return allure.story(order_report_section(group, test))(function)
+    return allure.story(suites.get("subSuite", order_report_section(group, test)))(function)
 
 
 def _attempt_number(result):
@@ -1227,10 +1395,14 @@ def enrich_results(directory, *, started_at_ms=None, context=None):
         result.setdefault("attachments", []).insert(0, {
             "name": "Qisqa QA natijasi", "source": summary_file, "type": "text/plain",
         })
-        labels = [l for l in result.get("labels", []) if l["name"] not in {"epic", "feature", "story"}]
-        result["labels"] = labels + [{"name": "epic", "value": "Regression"},
-            {"name": "feature", "value": GROUP_FEATURES[group]},
-            {"name": "story", "value": order_report_section(group, test)}]
+        suites = scenario_suite_labels(group, test)
+        replaced = {"epic", "feature", "story", *suites}
+        labels = [l for l in result.get("labels", []) if l["name"] not in replaced]
+        labels.extend({"name": name, "value": title} for name, title in suites.items())
+        epic = suites.get("parentSuite", GROUP_EPICS.get(group, "Regression"))
+        result["labels"] = labels + [{"name": "epic", "value": epic},
+            {"name": "feature", "value": suites.get("suite", GROUP_FEATURES[group])},
+            {"name": "story", "value": suites.get("subSuite", order_report_section(group, test))}]
         links = result.setdefault("links", [])
         for link in _links(case, preparation):
             if not any(existing.get("url") == link["url"] for existing in links): links.append(link)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import re
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
@@ -12,6 +13,14 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 
 FORMS_FULL_NAME = "tests.smoke.test_forms.test_0_forms_runner#test_form_case"
+
+
+def previous_regression_full_name(full_name):
+    match = re.fullmatch(
+        r"(tests\.regression\.test_(?:orders|purchases))\.test_\w+\.runners\.(test_\w+_runner#test_\w+)",
+        full_name or "",
+    )
+    return f"{match[1]}.runners.{match[2]}" if match else None
 
 
 def forms_history_id(full_name, parameters):

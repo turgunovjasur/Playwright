@@ -29,8 +29,49 @@ GROUP_FEATURES = {
     "goods_service_discount": "SCN-026 · Tovar va xizmatga umumiy chegirma",
     "order_xml": "SCN-027 · Ikki buyurtmani XMLga eksport qilish",
     "bonus_recalculation": "SCN-028 · Narx turi almashganda bonusni qayta hisoblash",
+    "purchase_to_return": "SCN-029 · Xariddan mijoz qaytarishigacha",
+    "interorg_transfer": "SCN-041 · Tashkilotlararo ko‘chirish",
+    "unpaid_return": "SCN-038 · Qarzi ochiq sotuvdan qaytarish",
+    "stock_transfer": "SCN-039 · Sotuv omboriga ko‘chirish",
+    "stocktaking": "SCN-040 · Ombordagi mahsulotni sanash",
+    "order_request": "SCN-037 · Savdo arizasidan buyurtma",
+    "original_quantity": "SCN-042 · Tahrirdan keyingi dastlabki va joriy miqdor",
+    "order_date_import": "SCN-043 · Ikki yetkazish sanasi bilan buyurtmalar importi",
+    "partial_refusal": "SCN-044 · Yetkazishda qisman rad etish",
+    "exchange_warehouse": "SCN-045 · Tovar almashuvida qaytarim omborini qayta tanlash",
 }
 
 VERIFICATION_RUNNERS = {"recovery": "tests/regression/test_orders/verification/test_recovery_runner.py"}
 GROUP_NAMES = tuple(group for group in GROUP_FEATURES if group not in VERIFICATION_RUNNERS)
-GROUP_RUNNERS = tuple(f"tests/regression/test_orders/runners/test_{group}_runner.py" for group in GROUP_NAMES)
+
+# CLI kaliti, Allure nomi va guruhga tegishli ssenariylar.
+CATEGORIES = {
+    "promotions": ("Order + aksiya", ("promotions", "mandatory", "mixed_promotions", "excel_import_promotion", "bonus_recalculation")),
+    "limits": ("Order + limit", ("bonus_limit", "product_limit")),
+    "discounts": ("Order + chegirma", ("manual_discounts", "fractional_quantity", "discount_apply_all", "goods_service_discount")),
+    "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates")),
+    "statuses": ("Order + statuslar", ("statuses", "archive_restore", "service_status")),
+    "stock": ("Order + ombor va rezerv", ("stock", "two_warehouses", "stock_transfer", "stocktaking", "interorg_transfer")),
+    "prices": ("Order + narx", ("catalog_price_history", "bulk_missing_price")),
+    "editing": ("Order + tahrirlash va tarix", ("delivery_address", "line_history", "original_quantity", "exchange_warehouse")),
+    "returns": ("Order + qaytarish", ("returns", "unpaid_return", "partial_refusal")),
+    "requests": ("Order + savdo arizasi", ("order_request",)),
+    "imports": ("Order + ro‘yxatdan import", ("order_date_import",)),
+    "export": ("Order + eksport", ("order_xml",)),
+    "purchase_to_return": ("Xariddan qaytarishgacha", ("purchase_to_return",)),
+}
+CATEGORY_BY_GROUP = {group: key for key, (_, groups) in CATEGORIES.items() for group in groups}
+
+
+def order_epic(group):
+    return CATEGORIES[CATEGORY_BY_GROUP[group]][0]
+
+
+def runner_path(group):
+    directory = "tests/regression/test_orders"
+    if group != "purchase_to_return":
+        directory += f"/test_{CATEGORY_BY_GROUP[group]}"
+    return f"{directory}/runners/test_{group}_runner.py"
+
+
+GROUP_RUNNERS = tuple(runner_path(group) for group in GROUP_NAMES)

@@ -14,7 +14,7 @@ def _has_filter(node, field, pattern):
     return any(_has_filter(child, field, pattern) for child in node if isinstance(child, list))
 
 
-def search_list_by_field(base, table, field, value, *, search_field=None, setting_label=None):
+def search_list_by_field(base, table, field, value, *, search_field=None, setting_label=None, query="table"):
     """Submit a UI search and verify which fields the grid actually sent."""
     value = str(value)
     if not value.strip():
@@ -23,7 +23,7 @@ def search_list_by_field(base, table, field, value, *, search_field=None, settin
     pattern = f"%{escaped}%"
 
     def searched(response):
-        if not unquote(urlsplit(response.url).path).endswith("/" + table + ":table"):
+        if not unquote(urlsplit(response.url).path).endswith(f"/{table}:{query}"):
             return False
         request = response.request
         if request.method != "POST" or not request.post_data:

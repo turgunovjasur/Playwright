@@ -6,6 +6,9 @@ from pathlib import Path
 import json
 from uuid import NAMESPACE_URL, uuid5
 
+from scripts.allure_identity import previous_regression_full_name
+from tests.regression.groups import GROUP_EPICS
+
 
 def _read(path):
     return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
@@ -86,19 +89,19 @@ def reconcile_results(directory, run_directory):
             ledger = ledgers.get((name, attempt))
             state = ledger[0].get("status", "unknown") if ledger else "not_run"
             uid = str(uuid5(NAMESPACE_URL, f"{run['run_id']}:{node}:attempt-{attempt}"))
+            identity = md5((previous_regression_full_name(name) or name).encode()).hexdigest()
             value = {
-                "uuid": uid, "historyId": template.get("historyId") or md5(name.encode()).hexdigest(),
+                "uuid": uid, "historyId": template.get("historyId") or identity,
+                "testCaseId": template.get("testCaseId") or identity,
                 "fullName": name, "name": order_report_title(group, test) if spec else test,
                 "status": state if state in {"passed", "failed", "skipped", "broken"} else "skipped",
                 "statusDetails": {"message": "Allure ijro yozuvi mavjud emas; yakuniy ledger asosida ko‘rsatilgan."},
                 "stage": "finished", "start": end, "stop": end,
                 "parameters": [{"name": "Urinish", "value": f"{attempt} — " + ("dastlabki" if attempt == 1 else "qayta urinish"), "excluded": True}],
-                "labels": [{"name": "epic", "value": "Order regression"},
+                "labels": [{"name": "epic", "value": GROUP_EPICS.get(group, "Regression")},
                            {"name": "feature", "value": GROUP_FEATURES.get(group, "Order")},
                            {"name": "story", "value": order_report_section(group, test) if spec else "Test"}],
             }
-            if template.get("testCaseId"):
-                value["testCaseId"] = template["testCaseId"]
             records.append((directory / f"{uid}-result.json", value))
             synthetic_ids.add(uid)
         for path, value in records:

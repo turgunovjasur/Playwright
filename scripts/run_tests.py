@@ -50,7 +50,7 @@ TARGETS = {
     "regression-setup": (REGRESSION_SETUP_PATH, "--new-code"),
     "regression-products": (REGRESSION_PRODUCTS_PATH, ""),
     "setup-regression-products": ((REGRESSION_SETUP_PATH, REGRESSION_PRODUCTS_PATH), "--new-code"),
-    "regression-order-business": ("tests/regression/test_orders/runners/test_promotions_runner.py", ""),
+    "regression-order-business": ("tests/regression/test_orders/test_promotions/runners/test_promotions_runner.py", ""),
     "regression-orders": (REGRESSION_ORDERS_PATH, ""),
     "setup-regression-orders": ((REGRESSION_SETUP_PATH, REGRESSION_ORDERS_PATH), "--new-code"),
     "setup-group-0": (

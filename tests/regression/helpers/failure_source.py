@@ -20,8 +20,10 @@ def capture_failure_source(item, traceback):
         relative = path.relative_to(ROOT).as_posix()
         if re.fullmatch(PROJECT_PATH, relative):
             source["failure"] = f"{relative}:{entry.lineno + 1}"
-            if relative.startswith(("tests/regression/test_orders/business_cases/",
-                                    "tests/regression/test_orders/setup_cases/")) or relative == runner:
+            if relative == runner or (
+                relative.startswith(("tests/regression/test_orders/", "tests/regression/test_purchases/"))
+                and {"business_cases", "setup_cases"}.intersection(path.relative_to(ROOT).parts)
+            ):
                 source["action"] = source["failure"]
     repository = os.getenv("GITHUB_REPOSITORY", "")
     sha = os.getenv("GITHUB_SHA", "")

@@ -153,6 +153,9 @@ def test_22_warehouse(session_page):
     run_warehouse(session_page)
 
 
+@allure.parent_suite("S1 Boshlang‘ich qoldiq")
+@allure.suite("G1 Filial ish boshlaydi")
+@allure.sub_suite("Setup")
 @allure.title("23 - Init Balance")
 def test_23_init_balance(session_page, code):
     run_init_balance(session_page, code)

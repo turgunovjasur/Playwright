@@ -21,13 +21,20 @@ def environment_failure(error):
     return None
 
 
+def is_license_denial(error, endpoint):
+    status = f"POST {endpoint}: HTTP 401"
+    reason = "Нет лицензии для входа в систему!"
+    return str(error) in {f"{status} — {reason}", f"{status} ({reason})"}
+
+
 def classify_login_error(error):
     # Match the authentication endpoint only. A business HTTP 401 or a loader
     # timeout does not prove that the whole environment is unavailable.
+    if any(is_license_denial(error, route) for route in ("biruni/s$log_in", "biruni/m:session")):
+        raise RegressionEnvironmentError("Smartup API sessiyasiga kirish ERP litsenziyasi sababli rad etildi") from error
     if str(error) in {
         "POST biruni/s$log_in: HTTP 401",
         "POST biruni/s$log_in: HTTP 403",
-        "POST biruni/s$log_in: HTTP 401 (Нет лицензии для входа в систему!)",
         "Login did not produce an authenticated Biruni session",
     }:
         raise RegressionEnvironmentError("API login rad etildi yoki autentifikatsiyalangan sessiya yaratilmagan") from error

@@ -14,7 +14,7 @@ from tests.regression.helpers.retry.state import digest, RetryBlocked
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 
-BUDGETS = {"statuses": (2, 0), "promotions": (10, 1), "payments": (12, 1),
+BUDGETS = {"interorg_transfer": (10, 0), "stock_transfer": (10, 0), "stocktaking": (10, 0), "order_request": (2, 0), "statuses": (2, 0), "promotions": (10, 1), "payments": (12, 1),
     "mandatory": (10, 1), "stock": (2, 0), "bonus_limit": (40, 2),
     "returns": (20, 2), "multi_payments": (5, 0), "manual_discounts": (10, 1),
     "two_warehouses": (5, 0), "mixed_promotions": (10, 1), "recovery": (4, 0),
@@ -22,19 +22,30 @@ BUDGETS = {"statuses": (2, 0), "promotions": (10, 1), "payments": (12, 1),
     "excel_import_promotion": (18, 18), "consignment_due_dates": (8, 0),
     "discount_apply_all": (3, 1), "delivery_address": (1, 0), "line_history": (12, 0),
     "fractional_quantity": (12, 0), "bulk_missing_price": (12, 12),
+    "original_quantity": (6, 0),
+    "order_date_import": (4, 0),
+    "partial_refusal": (10, 0),
     "archive_restore": (12, 12), "order_xml": (4, 0), "goods_service_discount": (2, 0),
+    "supplier_return": (0, 0), "supplier_payment": (0, 0), "purchase_request": (0, 0), "landed_cost": (0, 0),
+    "purchase_writeoff": (0, 0), "purchase_draft": (0, 0),
+    "automatic_receipt": (0, 0), "partial_receipts": (0, 0),
+    "unpaid_return": (0, 0), "purchase_to_return": (0, 0),  # Qoldiq faqat web xaridi va ombor qabuli orqali keladi.
     "bonus_recalculation": (16, 2)}
 
 
-def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False):
+def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, additional_goods=0):
     """1. Exact code lookup. 2. Create only missing own SKU. 3. Saved identity."""
     registry = Registry(baseline)
     parameters = {"bonus": BUDGETS[group][1] > 0}
     if kg_goods:
         parameters["goods_measure"] = "кг"
+    if additional_goods:
+        parameters["additional_goods"] = additional_goods
     spec = PreparationSpec("catalog", group, parameters)
     suffix = digest({"root": registry.data["root_run"], "group": group})[:12]
     wanted = {"goods": {"name": f"Order {group} goods-{suffix}", "code": f"rg-{suffix}-a"}}
+    for index in range(2, 2 + additional_goods):
+        wanted[f"goods_{index}"] = {"name": f"Purchase {group} goods {index}-{suffix}", "code": f"rg-{suffix}-g{index}"}
     if BUDGETS[group][1]:
         second_kind = "piece" if kg_goods else "bonus"
         wanted["bonus"] = {"name": f"Order {group} {second_kind}-{suffix}", "code": f"rg-{suffix}-b"}
@@ -67,7 +78,7 @@ def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False):
             for kind, target in wanted.items():
                 if kind in entry["entities"]:
                     continue
-                payload = state.payload("product" if kind == "goods" else "product_usa")
+                payload = state.payload("product_usa" if kind == "bonus" else "product")
                 payload.update(**target)
                 if kg_goods and kind == "goods":
                     payload["measure_id"] = kg_id
@@ -129,6 +140,8 @@ def _posted_stock(baseline, data, directory, group, *, goods_on_balance, second_
     registry = Registry(baseline)
     goods, bonus = BUDGETS[group]
     targets = [("goods", q, i) for i, q in enumerate((9, 11) if group == "returns" else (goods,))]
+    if group == "stocktaking":
+        targets.extend((kind, goods, 0) for kind in ("goods_2", "goods_3"))
     if bonus:
         targets.append(("bonus", bonus, 0))
     parameters = {"warehouse": str(baseline["warehouse_id"]),
@@ -173,7 +186,7 @@ def _posted_stock(baseline, data, directory, group, *, goods_on_balance, second_
             for document in docs:
                 row = lookup(document)
                 if not row:
-                    is_sale_product = document["kind"] == "goods" or second_sale_product
+                    is_sale_product = document["kind"] != "bonus" or second_sale_product
                     payload = state.payload("init_balance_uzb" if is_sale_product else "init_balance_usa")
                     payload["balance_number"] = document["number"]
                     if is_sale_product:
@@ -199,7 +212,10 @@ def run_prepare_stock(case, data, directory, group, *, goods_on_balance="Y", sec
     with _posted_stock(case.baseline, data, directory, group, goods_on_balance=goods_on_balance,
                        second_sale_product=second_sale_product):
         goods, bonus = BUDGETS[group]
-        for kind, quantity in (("goods", goods), ("bonus", bonus)):
+        targets = [("goods", goods), ("bonus", bonus)]
+        if group == "stocktaking":
+            targets.extend((kind, goods) for kind in ("goods_2", "goods_3"))
+        for kind, quantity in targets:
             if not quantity:
                 continue
             actual = read_stock(case, "Основной склад", product_id=data[kind]["id"])

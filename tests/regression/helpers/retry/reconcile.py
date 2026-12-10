@@ -3,6 +3,7 @@
 No response replay: existing IDs come from a fresh exact-key table query.
 Consumers still run their saved-model/value assertions. Unknown writes stop.
 """
+import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
 from tests.regression.helpers.retry.state import ACTIVE, RetryBlocked, digest
@@ -43,6 +44,7 @@ READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/servi
                 "anor/mr/person/legal_person+edit:name_is_valid",
                 "anor/mdeal/order/order+add$get_last_purchase_prices",
                 "anor/mdeal/order/order+edit$get_last_purchase_prices", "biruni/m$telegram_channel_info",
+                "anor/mkw/purchase/purchase+add:currency_rate",
                 # Excel preview parses the workbook into editor rows before Order Save.
                 "anor/mdeal/order/order_import:import", "anor/mdeal/order/order_import:price_types",
                 "trade/tcs/offset/order_payment:bank_accounts",
@@ -202,8 +204,21 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
     return result
 
 
-def _payload(request):
-    raw = request.post_data or ""
+def _ui_body(request):
+    body = request.post_data_buffer or b""
+    if not request.headers.get("content-type", "").lower().startswith("multipart/"):
+        try:
+            text = body.decode("utf-8")
+            return digest(text), text
+        except UnicodeDecodeError:
+            pass
+    # Files have no trustworthy JSON document identity. Record only their digest.
+    return "binary-" + hashlib.sha256(body).hexdigest(), None
+
+
+def _payload(raw):
+    if raw is None:
+        return {}
     try:
         return json.loads(raw)
     except (ValueError, TypeError):
@@ -246,10 +261,18 @@ def _identity(value, field):
     return {}
 
 
-def _sent_ui_write(operations, endpoint, identity):
-    return any(op.get("transport") == "ui" and op.get("endpoint") == endpoint
-               and (not op.get("identity") or not identity or op["identity"] == identity)
-               for op in operations.values())
+def _sent_ui_write(operations, endpoint, identity, *, allow_login_denial=False):
+    for op in operations.values():
+        if op.get("transport") != "ui" or op.get("endpoint") != endpoint:
+            continue
+        if identity and op.get("identity") and op["identity"] != identity:
+            continue
+        if (allow_login_denial and identity and op.get("identity") == identity
+                and op.get("login_denied") and op.get("http_status") == 401
+                and op.get("send_count") == 1):
+            continue
+        return True
+    return False
 
 
 def _browser_read_only(endpoint, request):
@@ -275,10 +298,12 @@ def bind_browser(context, journal):
         if _browser_read_only(endpoint, request):
             route.continue_()
             return
-        key = "ui:" + endpoint + ":" + digest(request.post_data or "")
-        payload = _payload(request)
+        fingerprint, raw = _ui_body(request)
+        key = "ui:" + endpoint + ":" + fingerprint
+        payload = _payload(raw)
         identity = _identity(payload, UI_IDENTITIES.get(endpoint, "deal_id"))
-        previous = _sent_ui_write(journal.source.get("operations", {}), endpoint, identity)
+        previous = _sent_ui_write(journal.source.get("operations", {}), endpoint, identity,
+                                  allow_login_denial=True)
         allowed = getattr(journal, "allowed_ui", [])
         permission = next((entry for entry in allowed if entry["endpoint"] == endpoint
                            and _contains_identity(payload, entry["identity"])), None)
@@ -296,6 +321,7 @@ def bind_browser(context, journal):
         if permission:
             allowed.remove(permission)
         journal.intent(key, endpoint=endpoint, transport="ui",
+                       send_count=journal.data["operations"].get(key, {}).get("send_count", 0) + 1,
                        identity=identity, logical_key=permission["operation"] if permission else None)
         route.continue_()
     def response_received(response):
@@ -303,12 +329,17 @@ def bind_browser(context, journal):
         endpoint = endpoint_path(request.url)
         if _browser_read_only(endpoint, request):
             return
-        key = "ui:" + endpoint + ":" + digest(request.post_data or "")
+        fingerprint, _ = _ui_body(request)
+        key = "ui:" + endpoint + ":" + fingerprint
         if key in journal.data["operations"]:
             # Only a successful empty offset reply proves server acknowledgement.
             try:
                 acknowledged = response.status == 200 and response.text().strip() == ""
-                journal.complete(key, http_status=response.status, empty_success=acknowledged)
+                login_denied = (endpoint == "anor/mdeal/order/order+add$save"
+                                and response.status == 401
+                                and response.text().strip() == "Нет лицензии для входа в систему!")
+                journal.complete(key, http_status=response.status, empty_success=acknowledged,
+                                 login_denied=login_denied)
             except Exception:
                 journal.event("response_unverified", endpoint=endpoint)
     context.route("**/b/**", guard)
@@ -346,7 +377,8 @@ def allow_absent_ui_write(endpoint, *, identity, operation=None):
     journal = ACTIVE.get()
     if journal:
         operation = operation or endpoint + ":" + digest(identity)
-        previous = _sent_ui_write(journal.source.get("operations", {}), endpoint, identity)
+        previous = _sent_ui_write(journal.source.get("operations", {}), endpoint, identity,
+                                  allow_login_denial=True)
         if previous and ("+add" in endpoint):
             raise RetryBlocked("Oldingi UI Save yuborilgan, ammo yozuv topilmadi; kechikkan commit ehtimoli sabab qayta Save bloklandi")
         journal.allowed_ui = getattr(journal, "allowed_ui", [])

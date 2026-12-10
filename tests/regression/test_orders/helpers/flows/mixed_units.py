@@ -25,14 +25,17 @@ def open_saved(case, order, *, status="Черновик"):
     return base
 
 
-def check_line(case, product, price_type, *, quantity, price, discount, net):
+def check_line(case, product, price_type, *, quantity, price, discount, net, initial_quantity=None):
     base = OrderPage(case.page)
     grid = case.page.locator("smt-table:visible").filter(has=case.page.get_by_text(product, exact=True))
     expect(grid).to_have_count(1)
     row = base.grid(product, price_type, "Основной склад", root=grid)
     columns = [" ".join(label.split()) for label in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
-    for label, expected in (("Количество продажи", quantity), ("Цена", price),
-                            ("Сумма скидки/наценки", discount), ("Итого", net)):
+    expected_values = [("Количество продажи", quantity), ("Цена", price),
+                       ("Сумма скидки/наценки", discount), ("Итого", net)]
+    if initial_quantity is not None:
+        expected_values.append(("Количество заказа", initial_quantity))
+    for label, expected in expected_values:
         if columns.count(label) != 1:
             raise AssertionError(f"Orderda {label} ustuni yagona bo‘lishi kerak")
         value = base.grid_cell(row, columns.index(label), return_value=True).strip()

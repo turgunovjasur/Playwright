@@ -119,6 +119,17 @@ def browser_context(browser, trace_path, *, storage_state=None):
                 raise RuntimeError(message) from cleanup_errors[0][1]
 
 
+def background_page(previous):
+    context = previous.context
+    session = context.new_cdp_session(previous)
+    try:
+        with context.expect_event("page") as created:
+            session.send("Target.createTarget", {"url": "about:blank", "background": True})
+        return created.value
+    finally:
+        session.detach()
+
+
 @contextmanager
 def order_attempt_page(browser, trace_path, storage_state):
     """One visible Chromium window, with a fresh background tab per attempt."""
@@ -131,16 +142,10 @@ def order_attempt_page(browser, trace_path, storage_state):
     profile = browser.contexts[0]
     previous, = profile.pages
     settings = _pending_zoom_settings.pop(browser, None)
-    session = profile.new_cdp_session(previous)
-    try:
-        with profile.expect_event("page") as created:
-            session.send("Target.createTarget", {"url": "about:blank", "background": True})
-        page = created.value
-        if settings is not None:
-            _enter_fullscreen(page)
-            _fit_profile_zoom(page, settings)
-    finally:
-        session.detach()
+    page = background_page(previous)
+    if settings is not None:
+        _enter_fullscreen(page)
+        _fit_profile_zoom(page, settings)
     previous.close()
 
     state = storage_state or {}
@@ -183,14 +188,17 @@ def order_attempt_page(browser, trace_path, storage_state):
 
 
 @contextmanager
-def browser_page(context):
+def browser_page(context, *, alongside=None):
     """Diagnostikali page ochadi va foydalanish tugagach yopadi."""
-    page = context.new_page()
+    if alongside is not None and not config.env_flag("HEADLESS"):
+        page = background_page(alongside)
+    else:
+        page = context.new_page()
     try:
         server = os.environ.get("COMPANY_URL")
         if server and os.environ.get("GITHUB_ACTIONS") != "true":
             enable_asset_cache(page, server, config.ROOT_DIR / "test-results" / "angular-cache")
-        if page.viewport_size is None:
+        if alongside is None and page.viewport_size is None:
             _enter_fullscreen(page)
             browser = context.browser
             settings = _pending_zoom_settings.get(browser)

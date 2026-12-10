@@ -11,4 +11,8 @@ else
   PYTHON_BIN="python"
 fi
 
+if [[ "$OSTYPE" == darwin* ]]; then
+  exec /usr/bin/caffeinate -i "$PYTHON_BIN" scripts/run_tests.py "$@"
+fi
+
 exec "$PYTHON_BIN" scripts/run_tests.py "$@"

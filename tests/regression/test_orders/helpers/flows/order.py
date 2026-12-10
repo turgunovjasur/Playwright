@@ -25,7 +25,7 @@ def open_new_order(page):
         base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
     with allure.step("Oddiy order yaratish formasini ochish"):
         open_form_from_list(page, heading="Заказ (создание)",
-                            url=re.compile(r"/a2/.*/order(?:%2[Bb]|\+)add"))
+                            url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)add(?:[?#]|$)"))
 
 
 def existing_order(case):
@@ -157,7 +157,7 @@ def save_edited_order(page, order_id, reference):
     """
     base = OrderPage(page)
     with allure.step("Tahrirlangan orderni saqlash va o‘sha order viewiga qaytish"):
-        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"order(?:%2[Bb]|\+)edit"))
+        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
         base.click(name="Сохранить", exact=True)
         base.confirm_biruni("Сохранить?")
         base.expect_page(heading="Заказ / Просмотр", url="order_view")
@@ -184,7 +184,7 @@ def reopen_order_goods(page):
     base = OrderPage(page)
     with allure.step("Saqlangan orderni tahrirga qayta ochish"):
         base.click(name="Редактировать", exact=True)
-        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"order(?:%2[Bb]|\+)edit"))
+        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
     with allure.step("Saqlangan mahsulotlar bosqichini ochish"):
         base.click(name="Далее", exact=True)
         base.text("Название", "Кол-во")
@@ -226,16 +226,20 @@ def product_loaded(page, product_id, price_type_id):
     loaded.value.finished()
 
 
-def select_order_product(page, product, price_type, *, warehouse="Основной склад", index=0):
+def select_order_product(page, product, price_type, *, warehouse="Основной склад", index=0, lot=None):
     """Mahsulotni ombor va narx varianti bilan tanlash; pagination b_input ichida."""
     base = OrderPage(page)
+    metadata = (price_type, warehouse)
+    if lot:
+        base.click(name="Разбить по номерам карточек и срокам годности", exact=True, index=index)
+        metadata += (lot,)
     if index == 0:
         base.b_input(label="Название", value=product,
-                     option_contains=(price_type, warehouse), exact=True)
+                     option_contains=metadata, exact=True)
     else:
         grid = page.locator("smt-table:visible").first
         base.b_input(placeholder="Выберите...", index=index, root=grid, value=product,
-                     option_contains=(price_type, warehouse), exact=True)
+                     option_contains=metadata, exact=True)
     row = page.locator(".smt-data-row:visible").filter(
         has=page.get_by_text(price_type, exact=True)).filter(
         has=page.get_by_text(warehouse, exact=True))

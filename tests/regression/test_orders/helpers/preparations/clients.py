@@ -23,6 +23,10 @@ CLIENT_TYPES = {
     "returns": ("Qaytarish klienti", {"promoted"}),
     "multi-payment": ("Ikki order klienti", {"shared"}),
     "discounts": ("Chegirmalar klienti", {"manual"}),
+    "order-request": ("Savdo arizasi klienti", {"request"}),
+    "original-quantity": ("Buyurtma miqdorini tahrirlash klienti", {"edit"}),
+    "order-date-import": ("Sanalar bo‘yicha import klienti", {"dates"}),
+    "partial-refusal": ("Yetkazishda qisman rad etish klienti", {"delivery"}),
     "statuses": ("Status zanjiri klienti", {"cycle"}),
     "two-warehouses": ("Ikki ombor klienti", {"reserve"}),
     "product-limit": ("TMZ limiti klienti", {"shared"}),
@@ -38,6 +42,7 @@ CLIENT_TYPES = {
     "mixed-service": ("Tovar va xizmat klienti", {"discount"}),
     "xml-export": ("XML eksport klienti", {"orders"}),
     "bonus-price": ("Narx turiga bog‘liq aksiya klienti", {"promotion"}),
+    "purchase": ("Xarid va sotuv zanjiri klienti", {"sale", "cashbox"}),
     "excel-import": ("Excel import klienti", {"promotion"}),
 }
 
