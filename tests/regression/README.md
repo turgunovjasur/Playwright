@@ -70,6 +70,14 @@ Butun `tests/regression/` papkasini birga Run qilmang: ichida joriy suite, eski
 suite va verification bor. Ular bitta target emas. API baseline avval tayyor
 bo‘lishi kerak; `run.py` uni yashirincha yaratmaydi.
 
+### SCN-041 · A filialidan B filialiga 4 dona jo‘natish
+
+API setupning 25-qadami B filialini va operatorini tayyorlaydi. SCN-041
+ularni tasdiqlangan `data_store.json` faylining `receiver` bo‘limidan oladi.
+Shundan keyin guruhni `./.venv/bin/python tests/regression/run.py --group SCN-041` bilan ishga tushiring.
+Har safar yangi tovarni jo‘natishdan oldin B filialining «Наборы ТМЦ» to‘plamiga bog‘laydi.
+B operatori ishlatayotgan litsenziya qabul tekshiruvi tugaganda A operatoriga qaytariladi.
+
 ## Ushbu branchdagi retry chegarasi
 
 Yiqilgan testni Allure’da oching. Tavsif boshida xato chiqqan qadam, kutilgan va kuzatilgan natija,

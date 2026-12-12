@@ -1,20 +1,18 @@
 """Four units from an autotest branch to the receiving branch's main warehouse."""
-from contextlib import closing, contextmanager, nullcontext
+from contextlib import closing, contextmanager
 from dataclasses import replace
-import json
-import os
 import re
 
 import allure
-import pytest
 from playwright.sync_api import expect
 
 from tests.api.client import positive_id, require_fields
 from tests.api.license import receiver_license
-from tests.api.state import INTERORG_RECEIVER_PATH, SetupState
+from tests.api.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value, verified, reuse
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.authorization import authorization
+from tests.shared.nps_survey import handle_nps_survey
 from tests.shared.config import browser_context_options
 from tests.shared.navigation import open_form_from_list
 from tests.shared.report_exports import dimension, export_rows, records
@@ -26,37 +24,20 @@ RECEIVE = "Межорг. перемещения: прием"
 VIEW = "Межорганизационные перемещения: прием (просмотр)"
 
 
-def branch_button(page, code):
-    return page.locator("header").get_by_role("button").filter(has=page.get_by_text(f"filial-pw{code}", exact=True))
-
-
 @contextmanager
-def receiving_page(browser, case, operator, branch, receiver_id=None):
-    seat = receiver_license(case.baseline, branch, receiver_id) if receiver_id else nullcontext()
-    with seat, browser.new_context(**browser_context_options()) as context:
+def receiving_page(browser, case):
+    receiver = case.baseline["receiver"]
+    branch = str(receiver["code"])
+    with receiver_license(case.baseline, branch, receiver["user_id"]), browser.new_context(**browser_context_options()) as context:
         page = context.new_page()
-        authorization(page, who="user", code=operator)
-        base = OrderPage(page)
-        if operator != branch:
+        with allure.step("B operatori bilan kirish va qabul qiluvchi filialni tanlash"):
+            handle_nps_survey(page, action="close")
+            authorization(page, who="user", code=branch)
+            base = OrderPage(page)
             base.switch_filial(name=f"filial-pw{branch}")
-        expect(branch_button(page, branch)).to_be_visible()
         base.navigate_to(tab="Склад", name=RECEIVE)
         base.expect_page(heading=RECEIVE, url="to_movement_list")
         yield page
-
-
-def configured_receiver(baseline):
-    branch = os.environ.get("S13_RECEIVER_CODE")
-    user_id = os.environ.get("S13_RECEIVER_USER_ID")
-    if branch or user_id:
-        if not branch:
-            raise ValueError("S13_RECEIVER_USER_ID bilan S13_RECEIVER_CODE ham kerak")
-        return branch, user_id
-    if not INTERORG_RECEIVER_PATH.is_file():
-        return None, None
-    receiver = json.loads(INTERORG_RECEIVER_PATH.read_text(encoding="utf-8"))
-    require_fields(receiver, url=baseline["url"], company_code=baseline["company_code"])
-    return str(receiver["code"]), positive_id(receiver["user_id"])
 
 
 @allure.step("Yangi tovarni qabul qiluvchi filialning ТМЦ to‘plamiga API orqali biriktirish")
@@ -87,30 +68,19 @@ def attach_receiver_product(case, branch, directory):
 
 
 def prepare_recipient(case, data, browser, directory):
-    base = OrderPage(case.page)
-    base.navigate_to(tab="Склад", name=SEND)
-    base.expect_page(heading=SEND, url="from_movement_list")
-    base.click(locator=branch_button(case.page, case.code))
-    options = case.page.get_by_role("list", name="Организации").get_by_role("option")
-    expect(options.first).to_be_visible()
-    available = [s.strip().removeprefix("filial-pw") for s in options.all_inner_texts()
-                 if re.fullmatch(r"filial-pw\d+", s.strip())]
-    case.page.keyboard.press("Escape")
-    branch, receiver_id = configured_receiver(case.baseline)
-    branch = branch or next((n for n in available if n != case.code), None)
-    if not branch or not branch.isdecimal() or branch == case.code:
-        pytest.skip("BLOCKED: S13 uchun qabul qiluvchi test filiali kerak. Ikki filialga biriktirilgan operator "
-                    "yoki litsenziyali test filialining S13_RECEIVER_CODE qiymati kerak.")
-    operator = case.code if branch in available and not receiver_id else branch
+    receiver = case.baseline.get("receiver")
+    if not receiver:
+        raise ValueError("SCN-041 uchun data_store.json faylida receiver yo‘q. API setupni qayta bajaring.")
+    branch = str(receiver["code"])
     attach_receiver_product(case, branch, directory)
-    with receiving_page(browser, case, operator, branch, receiver_id) as page:
+    with receiving_page(browser, case) as page:
         rows = material_report(page, include_empty=True)
         header = next(i for i, row in enumerate(rows) if "Название" in row and WAREHOUSE in row)
         name_col = rows[header].index("Название")
         has_product = any(r[name_col] == case.product for r in rows[header + 3:])
         opening = material_line(rows, WAREHOUSE, case.product)["ИТОГО"] if has_product else 0
         case.check("Qabul qiluvchi filialda test mahsulotining ochilishi", 0, opening or 0)
-    data.update(recipient=branch, operator=operator, receiver_user_id=receiver_id)
+    data.update(recipient=branch)
 
 
 def movement_report(case, branch):
@@ -172,7 +142,7 @@ def send_four(case, data):
 
 def receive_four(case, data, browser):
     identity = data["movement_id"]
-    with receiving_page(browser, case, data["operator"], data["recipient"], data.get("receiver_user_id")) as page:
+    with receiving_page(browser, case) as page:
         base = OrderPage(page)
         route = f"anor/mfm/to_movement_view?movement_id={identity}"
         if not reuse("interorg_accepted"):
@@ -187,14 +157,12 @@ def receive_four(case, data, browser):
         delivery = replace(case, page=page)
         check_movement_totals(delivery, {"Межорг. перемещения: прием": 4, "Остаток на конец": 4})
         receiver_rows = material_report(page, include_empty=True)
-    if data.get("receiver_user_id"):
-        # The sender's old browser session may have expired while B held its seat.
-        with browser.new_context(**browser_context_options()) as context:
-            page = context.new_page()
-            authorization(page, who="user", code=case.code)
-            check_sender_after_receipt(replace(case, page=page), data)
-    else:
-        check_sender_after_receipt(case, data)
+    # The sender's old browser session may have expired while B held its seat.
+    with browser.new_context(**browser_context_options()) as context:
+        page = context.new_page()
+        handle_nps_survey(page, action="close")
+        authorization(page, who="user", code=case.code)
+        check_sender_after_receipt(replace(case, page=page), data)
     # Read both branches while each has the seat, then compare the downloaded report.
     line = material_line(receiver_rows, WAREHOUSE, case.product)
     case.check("B · Материальный отчет · qoldiq, band, mavjud", (4, 0, 4),

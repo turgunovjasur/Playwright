@@ -3,7 +3,7 @@ import re
 import allure
 
 from tests.smoke.flows.flow_authorization import authorization
-from tests.smoke.test_setup.flow_setup.flow_nps_survey import fill_nps_survey
+from tests.shared.nps_survey import handle_nps_survey
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -13,7 +13,7 @@ pytestmark = [allure.epic("Smoke"), allure.feature("Setup"), allure.story("Price
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-def run_price_type_uzb(page, code, logger):
+def run_price_type_uzb(page, code, *, nps_action="submit_10"):
     """Testcase: UZB narx turini yaratib, ish zonasiga biriktirish.
 
     1. Optional NPS Survey modalini qayta ishlash.
@@ -29,7 +29,7 @@ def run_price_type_uzb(page, code, logger):
     base = AutoBasePage(page)
 
     with allure.step("1 - Optional NPS Survey modalini qayta ishlash"):
-        fill_nps_survey(page, logger)
+        handle_nps_survey(page, action=nps_action)
 
     with allure.step("2 - Narxlar ro'yxatiga o'tish"):
         base.navigate_to(tab="Справочники", name="Цены")
@@ -68,6 +68,6 @@ def run_price_type_uzb(page, code, logger):
 # ----------------------------------------------------------------------------------------------------------------------
 
 @allure.title("Narx turi (UZB) yaratish")
-def test_price_type_uzb(page, code, logger):
+def test_price_type_uzb(page, code):
     authorization(page, who="user", code=code)
-    run_price_type_uzb(page, code, logger)
+    run_price_type_uzb(page, code)

@@ -28,6 +28,7 @@ from tests.api.setup.test_21_room_attachment import run_room_attachment
 from tests.api.setup.test_22_warehouse import run_warehouse
 from tests.api.setup.test_23_init_balance import run_init_balance
 from tests.api.setup.test_24_balance import run_balance
+from tests.api.setup.test_25_interorg_receiver import run_interorg_receiver
 
 pytestmark = [pytest.mark.api_setup, allure.epic("API"), allure.feature("Setup"), allure.story("Setup Chain")]
 
@@ -155,3 +156,8 @@ def test_23_init_balance(api_setup):
 @allure.title("API 24 - Balance")
 def test_24_balance(api_setup):
     run_balance(api_setup)
+
+
+@allure.title("API 25 - Qabul qiluvchi filial va operator")
+def test_25_interorg_receiver(api_setup):
+    run_interorg_receiver(api_setup)

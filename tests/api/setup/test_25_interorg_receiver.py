@@ -1,15 +1,9 @@
-"""One-time receiver setup for SCN-041, separate from the sender API baseline."""
+"""Prepare the receiving branch for SCN-041 in the API setup data store."""
 from contextlib import closing
-import json
-import os
-from pathlib import Path
-import secrets
-import sqlite3
 
 import allure
 import pytest
 
-from scripts.api_setup_bridge import validate_api_baseline
 from tests.api.client import require_fields
 from tests.api.license import receiver_license
 from tests.api.setup.test_01_legal_person import run_legal_person
@@ -21,13 +15,36 @@ from tests.api.setup.test_06_user import run_user
 from tests.api.setup.test_12_change_password import run_change_password
 from tests.api.setup.test_17_sector import run_sector
 from tests.api.setup.test_22_warehouse import run_warehouse
-from tests.api.state import INTERORG_RECEIVER_PATH, SetupState
+from tests.api.state import SetupState
 
-pytestmark = [pytest.mark.api_operation, allure.epic("API"), allure.feature("SCN-041 qabul qiluvchi filial")]
-ROOT = Path(__file__).resolve().parents[3]
+pytestmark = [pytest.mark.api_setup, allure.epic("API"), allure.feature("Setup")]
 
 
-def run_interorg_receiver(sender, state):
+class ReceiverState(SetupState):
+    """Checkpoint B's setup steps inside the sender's data store."""
+
+    def __init__(self, sender):
+        self.sender = sender
+        values = dict(sender.values.get("receiver", {}))
+        # Fresh setups use a distinct code derived from their unique sender.
+        values.setdefault("code", "2" + str(sender.code))
+        values.update(url=sender["url"], company_code=sender["company_code"])
+        if str(values["code"]) == str(sender.code):
+            raise ValueError("A va B filial kodlari bir xil")
+        super().__init__(sender.path, values)
+
+    def save(self, **values):
+        self.values.update(values)
+        self.sender.save(receiver=self.values)
+
+
+def run_interorg_receiver(api_setup):
+    with closing(ReceiverState(api_setup)) as state:
+        state.save()
+        prepare_receiver(api_setup.values, state)
+
+
+def prepare_receiver(sender, state):
     """1. Prepare a distinct branch and account. 2. Verify receiver login, warehouse and cash."""
     with allure.step("1 - Qabul qiluvchi filial va unga bog‘langan operatorni tayyorlash"):
         for key, prepare in (("legal_person_id", run_legal_person), ("filial_id", run_filial),
@@ -68,20 +85,6 @@ def run_interorg_receiver(sender, state):
                 api.one(table, [key], filters=match, data=data)
 
 
-@allure.title("SCN-041 uchun B filial va qabul qiluvchi operator")
-def test_interorg_receiver():
-    sender = validate_api_baseline(ROOT, os.environ)
-    path = INTERORG_RECEIVER_PATH
-    with closing(sqlite3.connect(path.with_suffix(".lock"))) as lock:
-        lock.execute("BEGIN IMMEDIATE")
-        if path.exists():
-            values = json.loads(path.read_text(encoding="utf-8"))
-            require_fields(values, url=sender["url"], company_code=sender["company_code"])
-        else:
-            values = {"url": sender["url"], "company_code": sender["company_code"],
-                      "code": str(100000 + secrets.randbelow(900000))}
-        if values["code"] == str(sender["code"]):
-            raise ValueError("A va B filial kodlari bir xil")
-        with closing(SetupState(path, values)) as state:
-            state.save()
-            run_interorg_receiver(sender, state)
+@allure.title("API 25 - Qabul qiluvchi filial va operator")
+def test_25_interorg_receiver(api_setup):
+    run_interorg_receiver(api_setup)

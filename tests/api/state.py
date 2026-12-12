@@ -9,7 +9,6 @@ from zoneinfo import ZoneInfo
 from tests.api.client import APIError, SmartupAPI, positive_id
 
 
-INTERORG_RECEIVER_PATH = Path(__file__).resolve().parents[2] / "test-results/api/interorg-receiver.json"
 CONTRACTS = json.loads(Path(__file__).with_name("contracts.json").read_text(encoding="utf-8"))
 
 

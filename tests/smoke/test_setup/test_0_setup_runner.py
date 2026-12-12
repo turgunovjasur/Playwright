@@ -104,8 +104,8 @@ def test_12_change_password(session_page, code):
 
 
 @allure.title("13 - Price Type UZB")
-def test_13_price_type_uzb(session_page, code, logger):
-    run_price_type_uzb(session_page, code, logger)
+def test_13_price_type_uzb(session_page, code):
+    run_price_type_uzb(session_page, code)
 
 
 @allure.title("14 - Price Type USA")

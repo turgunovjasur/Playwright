@@ -55,8 +55,7 @@ To‘liq runner yoki `NEW_CODE=1` bilan tanlangan qadam eski API baseline’ni h
 
 ## Aksiyalar setupdan ajratilgan — 04.11.2026
 
-API setup `00–24` bazaviy qadamlar bilan tugaydi: jami 25 wrapper,
-mavjud kompaniyada `00 Company` tanlanmagani uchun 24 qadam.
+API setup `00–25` qadamlarini bajaradi. Mavjud kompaniyada `00 Company` tanlanmagani uchun 25 qadam bor.
 `25–29` aksiya yaratuvchi testlar API setupdan chiqarildi.
 Smoke/UI runner ham 00–24 bazaviy qadamlardan iborat. UI’dagi 25–29 aksiya testlari alohida fayllarda saqlangan, ammo setup runner ularni chaqirmaydi.
 
@@ -137,6 +136,7 @@ Group-only run `.env`dagi `NEW_CODE=1` bilan API baseline code'ni qayta ishlatdi
 | 13–17 | UZS/USD narx turlari va room bog'lanishi, USD kursi, 4 to'lov turi, TMC to'plami |
 | 18–20 | Ikki mahsulot, 7000 UZS/1 USD narxlari, client yaratish va qayta o'qish |
 | 21–24 | Roomga kataloglar va `Акция` narx turini ulash, ombor, ikki boshlang'ich qoldiqni o'tkazish, har mahsulotdan 100 dona tekshirish |
+| 25 | SCN-041 uchun B filiali, operatori va omborini tayyorlash hamda API `data_store.json` ichidagi `receiver` bo‘limiga yozish |
 
 Joriy capture mavjud company uchun olingan. `00 Company` mavjud company rejimida
 UI suite kabi deselect qilinadi. `COMPANY_CODE=1` uchun company create/security

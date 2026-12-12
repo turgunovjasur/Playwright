@@ -3,7 +3,7 @@ import re
 import allure
 
 from tests.smoke.flows.flow_authorization import authorization
-from tests.smoke.test_setup.flow_setup.flow_nps_survey import fill_nps_survey
+from tests.shared.nps_survey import handle_nps_survey
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -13,7 +13,7 @@ pytestmark = [allure.epic("Smoke"), allure.feature("Setup"), allure.story("Price
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-def run_price_type_usa(page, code):
+def run_price_type_usa(page, code, *, nps_action="submit_10"):
     """Testcase: USA narx turini yaratib, ish zonasiga biriktirish.
 
     1. Справочники -> Цены ro'yxatini ochish.
@@ -26,6 +26,9 @@ def run_price_type_usa(page, code):
     price_type_name = f"Price Type USA-pw{code}"
     room_name = f"room-pw{code}"
     base = AutoBasePage(page)
+
+    with allure.step("Precondition - Optional NPS Survey modalini qayta ishlash"):
+        handle_nps_survey(page, action=nps_action)
 
     with allure.step("1 - Narxlar ro'yxatiga o'tish"):
         base.navigate_to(tab="Справочники", name="Цены")
@@ -64,8 +67,6 @@ def run_price_type_usa(page, code):
 # ----------------------------------------------------------------------------------------------------------------------
 
 @allure.title("Narx turi (USA) yaratish")
-def test_price_type_usa(page, code, logger):
+def test_price_type_usa(page, code):
     authorization(page, who="user", code=code)
-    with allure.step("Precondition - Optional NPS Survey modalini qayta ishlash"):
-        fill_nps_survey(page, logger)
     run_price_type_usa(page, code)

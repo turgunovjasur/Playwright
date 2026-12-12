@@ -11,6 +11,7 @@ from decimal import Decimal
 import json
 from pathlib import Path
 import re
+from urllib.parse import unquote, urlsplit
 from tests.regression.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -137,7 +138,13 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10"):
                 base.grid_controller(search=margin["name"])
                 base.grid(margin["name"], margin["code"], click=True)
                 base.click(name="Прикрепить", exact=True)
-                base.confirm_biruni(f"Прикрепить {margin['name']}?")
+                with page.expect_response(lambda response: unquote(urlsplit(response.url).path).endswith(
+                    "/anor/mkr/margin_list+attach$attach"
+                )) as attaching:
+                    base.confirm_biruni(f"Прикрепить {margin['name']}?")
+                if not attaching.value.ok:
+                    raise APIError(f"Chegirmani filialga biriktirishda HTTP {attaching.value.status}")
+                attaching.value.finished()
                 base.wait_for_loader()
                 persist("filial_attached")
                 api = state.admin()

@@ -1,6 +1,7 @@
 """N03. Yetkazilgan buyurtmadagi 10 donadan 3 tasini «Отказ» qilish."""
 from decimal import Decimal
 import re
+from urllib.parse import urlsplit
 
 import allure
 from playwright.sync_api import expect
@@ -53,7 +54,17 @@ def _refuse_three(case, order):
     row = base.grid(case.product, "Основной склад")
     quantity = row.get_by_role("textbox")
     expect(quantity).to_have_count(1)
-    base.input(locator=quantity, value="3", press_tab=True)
+    def recalculated(response):
+        if not urlsplit(response.url).path.endswith("/anor/mdeal/order/return:get_actions"):
+            return False
+        payload = response.request.post_data_json
+        return str(payload["deal_id"]) == order["id"] and payload["quant"] == ["7"]
+
+    with page.expect_response(recalculated) as offers:
+        base.input(locator=quantity, value="3", press_tab=True)
+    case.check("7 dona uchun aksiya hisoblash javobi", 200, offers.value.status)
+    case.check("7 dona uchun qo‘llanadigan aksiya bonuslari", [], offers.value.json()["bonuses"])
+    base.wait_for_loader()
 
     # Oynadagi qiymatni alohida qayd qilamiz. Saqlangach aksiya chegarasi
     # qolgan miqdorga qo‘llanadi.

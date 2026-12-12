@@ -116,8 +116,11 @@ def validate_api_baseline(root, env):
         )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     runner, expected = _expected_steps(root, env)
+    # Older signed baselines remain usable by groups that do not need a receiver.
+    before_receiver = expected - {"test_25_interorg_receiver"}
+    supported_steps = (sorted(expected), sorted(before_receiver), sorted(before_receiver | LEGACY_PROMOTION_STEPS))
     if (not isinstance(manifest, dict)
-            or manifest.get("steps") not in (sorted(expected), sorted(expected | LEGACY_PROMOTION_STEPS))
+            or manifest.get("steps") not in supported_steps
             or manifest.get("runner") != str(runner.relative_to(root))):
         raise ValueError("API setup tasdig'i joriy runner qadamlariga mos emas")
     if manifest.get("status") != "passed" or manifest.get("baseline_sha256") != hashlib.sha256(path.read_bytes()).hexdigest():

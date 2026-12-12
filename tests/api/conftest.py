@@ -48,6 +48,7 @@ SETUP_PREREQUISITES = {
     "test_22_warehouse": ("test_12_change_password",),
     "test_23_init_balance": ("test_18_product", "test_19_product_usa", "test_22_warehouse", "test_08_role"),
     "test_24_balance": ("test_23_init_balance",),
+    "test_25_interorg_receiver": ("test_12_change_password",),
 }
 
 
@@ -276,6 +277,21 @@ def api_setup(pytestconfig, request):
             (backups / f"{hashlib.sha256(previous).hexdigest()}.json").write_bytes(previous)
         values = {"code": str(random.SystemRandom().randint(100000, 999999)),
                   "url": url, "company_code": company, "suite": "api_setup"}
+        # The sender is new on every full setup. Retain the receiver only in its own environment.
+        if path.exists():
+            try:
+                old_store = json.loads(previous)
+            except ValueError:
+                old_store = {}
+            if isinstance(old_store, dict) and old_store.get("url") == url and old_store.get("company_code") == company:
+                if old_store.get("receiver"):
+                    values["receiver"] = old_store["receiver"]
+        # Import a receiver made by the old standalone setup on its first upgrade.
+        legacy = path.with_name("interorg-receiver.json")
+        if "receiver" not in values and pytestconfig._api_default_baseline and legacy.is_file():
+            old_receiver = json.loads(legacy.read_text(encoding="utf-8"))
+            if old_receiver.get("url") == url and old_receiver.get("company_code") == company:
+                values["receiver"] = old_receiver
     else:
         try:
             values = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}

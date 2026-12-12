@@ -1,13 +1,14 @@
 """Saldo for the named customer after a posted transaction."""
 import allure
 
+from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.report_exports import export_rows, records
 from utils.base_pages.auto_base_page import AutoBasePage
 
 
 def check_client_turnover(case, expected):
     with allure.step(f"Обороты по контрагентам · {case.client}"):
-        base = AutoBasePage(case.page)
+        base = OrderPage(case.page)
         base.navigate_to(tab="Финансы", name="Обороты по контрагентам")
         base.expect_page(url="anor/rep/person_turnovers")
         rows = records(export_rows(case.page, "Сформировать"), ("Клиент", "Остаток на конец"))

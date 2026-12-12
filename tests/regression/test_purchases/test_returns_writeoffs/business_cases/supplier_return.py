@@ -27,15 +27,19 @@ def supplier_return(case):
         base.expect_page(heading="Возвраты поставщику", url="return_list")
         with lookup_prefill(case.page, "return+add:warehouses") as candidates:
             open_form_from_list(case.page, heading="Возврат поставщику (создание)", url=re.compile(r"return(?:%2[bB]|\+)add"))
-        base.b_input(placeholder="Поиск закупки", search_text=purchase, exact=False, stop_after_select=True)
+        base.b_input(placeholder="Поиск закупки", search_text=purchase, exact=False,
+                     lookup_route="return+add:purchases", stop_after_select=True)
         base.input(label="Номер закупки", expect_value=purchase)
         base.input(label="Поставщик", expect_value=supplier)
         base.input(label="Номер", value=reference)
         select_warehouse(base, candidates)
         base.checkbox(label="Заполнить возврат по оприходованным на склад ТМЦ", checked=True)
+        base.checkbox(label="Заполнить возврат по неоприходованным на склад ТМЦ", checked=False)
         base.click(name="Далее", exact=True)
-        base.grid(lot, "10")
-        base.input(label="Количество возврата", value="2", press_tab=True)
+        base.b_input(placeholder="Поиск", search_text=case.product, exact=False,
+                     option_contains=(lot,), lookup_route=":fast_search_query", stop_after_select=True)
+        row = base.grid(lot, "10")
+        base.input(locator=row.locator("[data-smt-col-key=quantity] input"), value="2", press_tab=True)
         base.click(name="Далее", exact=True)
         base.text("Общее кол-во", "Завершить")
         base.input(label="ИТОГО", expect_value="10000")
@@ -45,10 +49,12 @@ def supplier_return(case):
         base.confirm_biruni("Завершить?")
         base.expect_page(heading="Возвраты поставщику", url="return_list")
         record = find_list_record(base, "return_list", "return_number", reference, setting_label="Номер")
-        value("supplier_return_id", record["return_id"])
+        return_id = record["return_id"]
+        value("supplier_return_id", return_id)
         base.grid(reference, supplier, "Завершен")
         verified("return_posted")
-    return_id = value("supplier_return_id")
+    else:
+        return_id = value("supplier_return_id")
     check_supplier_reconciliation(case, supplier, purchase_id, {f"Возвраты поставщику: {return_id}": 10000})
     check_stock(case, 8)
     check_accounts(case, supplier, debt=50000, advance=10000)
