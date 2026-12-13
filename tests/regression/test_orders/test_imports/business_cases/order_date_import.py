@@ -8,6 +8,7 @@ from openpyxl import Workbook
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.api.client import positive_id
 from tests.regression.helpers.preparation.stock_guard import require_available
 from tests.regression.helpers.retry.checkpoints import value
@@ -189,7 +190,18 @@ def run_order_date_import(case, catalog, directory):
             case.check("Importdan avval alohida klientda buyurtma yo‘q", [], _client_orders(api, case.client_id))
             require_available(case, 4)
             with allure.step("Eski Заказы ro‘yxatidan sanalar bo‘yicha importni ochish"):
-                base.action("Импорт по датам", menu="Создать")
+                try:
+                    base.action("Импорт по датам", menu="Создать")
+                except AssertionError as error:
+                    if is_meros(page.url):
+                        options = page.get_by_role("menu").filter(visible=True).get_by_role("menuitem")
+                        names = [name.strip() for name in options.all_inner_texts()]
+                        if "Импорт" in names and "Импорт по датам" not in names:
+                            raise AssertionError(
+                                "Meros: «Создать» menyusida «Импорт по датам» mavjud emas. "
+                                "Ko‘rinadigan buyruqlar: " + ", ".join(names)
+                            ) from error
+                    raise
                 base.expect_page(heading="Заказ / Импорт", url="/a2/" + ROUTE)
                 base.ui_select(label="Статус", expect_value="Черновик")
                 today = base.input(label="Дата доставки по умолчанию", expect_value=re.compile(r"^\d{2}\.\d{2}\.\d{4}$"),
