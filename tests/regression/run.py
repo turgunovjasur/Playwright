@@ -91,6 +91,7 @@ def main(*, module_suite=None):
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--group", metavar="SCN", help="Bitta guruh kodi yoki nomi, masalan SCN-001 yoki statuses")
     selection.add_argument("--from-group", metavar="SCN", help="Tanlangan guruhdan boshlab qolgan to‘liq guruhlarni ketma-ket bajarish")
+    parser.add_argument("--from-case", help="--from-group ichidagi mustaqil testdan davom etish")
     selection.add_argument("--category", metavar="CATEGORY", help="Suite biznes guruhidagi barcha SCNlar. Nomlar uchun --list-groups")
     selection.add_argument("--list-groups", action="store_true", help="Guruh kodlari, biznes nomlari va runner fayllari")
     parser.add_argument("--order-id", help="OL-09 davom ettiradigan saqlangan order IDsi")
@@ -123,6 +124,8 @@ def main(*, module_suite=None):
                 for group in groups:
                     print(f"  {GROUP_FEATURES[group]}  {selected[group]}")
         return 0
+    if args.from_case and not args.from_group:
+        parser.error("--from-case uchun --from-group kerak")
     if args.from_group is not None:
         codes = {GROUP_FEATURES[group].split(" · ", 1)[0]: group for group in selected}
         first = codes.get(args.from_group.upper(), args.from_group)
@@ -154,6 +157,9 @@ def main(*, module_suite=None):
     environment=os.environ.copy()
     for key in ("ORDER_RESUME_RUN", "ORDER_RESUME_GROUP", "ORDER_RESUME_ORDER_ID", "ORDER_RETRY_PLAN"):
         environment.pop(key, None)
+    environment.pop("REGRESSION_FROM_CASE", None)
+    if args.from_case:
+        environment["REGRESSION_FROM_CASE"] = selected[first] + "::" + args.from_case
     if args.resume_run:
         environment.update(ORDER_RESUME_RUN=args.resume_run, ORDER_RESUME_GROUP=args.group)
     if args.order_id:

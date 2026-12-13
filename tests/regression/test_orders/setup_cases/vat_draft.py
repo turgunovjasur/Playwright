@@ -5,9 +5,14 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.api.client import positive_id
 from tests.api.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value
+from tests.regression.helpers.retry.state import stable_uuid
+from tests.regression.test_orders.helpers.flows.order import (
+    open_new_order, open_order_summary, save_order_by_reference, select_client_product,
+)
 from tests.regression.test_orders.helpers.discounts import parse_amount
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_orders.test_imports.business_cases.order_date_import import (
@@ -35,7 +40,7 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
             ("price_type", "ИД типа цены", "anor/mkr/price_type_list", "price_type_id", "price"),
             ("goods", "ТМЦ", "anor/mr/product/inventory_list", "product_id", "Base"),
         ):
-            item = api.one(route + ":table", [column, "name"], filters=["code", "=", prefix + "-" + suffix])
+            item = api.one(route + ":table", [column, "name"], filters=["code", "=", prefix + "-" + suffix], data={})
             ids[label], names[key] = int(item[column]), item["name"]
         for label, route, column, name in (
             ("Тип оплаты", "anor/mkr/payment_type_list", "payment_type_id", "Наличные деньги"),
@@ -44,14 +49,23 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
             ids[label] = int(api.one(route + ":table", [column], filters=["name", "=", name])[column])
         if exchange:
             names["swap"] = api.one("anor/mr/product/inventory_list:table", ["name"],
-                                    filters=["code", "=", prefix + "-Swap"])["name"]
+                                    filters=["code", "=", prefix + "-Swap"], data={})["name"]
             attached = api.table("anor/mrf/room_attachment:table_warehouse", ["warehouse_id", "name"],
                                  data={"room_id": ids["Рабочая зона"], "attached": "Y"})
             names["return_warehouse"] = next((item["name"] for item in attached
                                               if int(item["warehouse_id"]) != ids["Склад"]), None)
+        if is_meros(baseline["url"]):
+            # Use the admin session that just verified this VAT fixture.
+            page.context.add_cookies([
+                {"name": cookie.name, "value": cookie.value, "url": baseline["url"]}
+                for cookie in api.session.cookies
+            ])
     finally:
         state.close()
-    login(page, email="admin@" + baseline["company_code"], profile="admin")
+    if is_meros(baseline["url"]):
+        page.goto(baseline["url"].rstrip("/") + "/a2/trade/intro/dashboard")
+    else:
+        login(page, email="admin@" + baseline["company_code"], profile="admin")
     dashboard(page)
     base = OrderPage(page)
     if not page.get_by_role("button", name="SFA " + branch, exact=True).is_visible():
@@ -60,9 +74,24 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
     return {"branch": branch, "ids": ids, **names}
 
 
-@allure.step("Eski «Заказы → Создать → Импорт по датам» orqali 1 dona uchun yangi qoralama saqlash")
+@allure.step("12% QQS bilan bir donalik qoralama tayyorlash")
 def prepare_vat_draft(base, fixture, *, checkpoint="vat_draft_id"):
     page = base.page
+    if is_meros(page.url):
+        open_new_order(page)
+        for label, name in (("Рабочая зона", fixture["room"]), ("Штат", fixture["staff"])):
+            if base.b_input(label=label, return_value=True) != name:
+                base.b_input(label=label, value=name)
+        select_client_product(page, fixture["client"], fixture["goods"], fixture["price_type"])
+        base.input(label="Кол-во", value="1", press_tab=True)
+        open_order_summary(page, expected_total=1120)
+        base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
+        reference = "V" + stable_uuid(checkpoint).hex[:11]
+        base.input(label="Номер товарно-транспортной накладной", value=reference)
+        base.ui_select(label="Статус", value="Черновик")
+        order_id = save_order_by_reference(page, reference)
+        value(checkpoint, order_id)
+        return order_id
     base.navigate_to(tab="Продажа", name="Заказы")
     base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
     base.action("Импорт по датам", menu="Создать")

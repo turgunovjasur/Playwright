@@ -105,6 +105,18 @@ def validate_and_order(config, items, initial):
         and not os.environ.get("ORDER_RETRY_PLAN")
         and not os.environ.get("ORDER_RESUME_RUN")
     )
+    start = os.environ.get("REGRESSION_FROM_CASE")
+    if start:
+        nodes = [item.nodeid for item in items]
+        if start not in nodes:
+            raise pytest.UsageError(f"Davom ettiriladigan test topilmadi: {start}")
+        index = nodes.index(start)
+        excluded = items[:index]
+        excluded_ids = set(nodes[:index])
+        if any(excluded_ids.intersection(item._order_required_steps) for item in items[index:]):
+            raise pytest.UsageError("Bu testlar oldingi ma’lumotlarga bog‘liq. Guruh tayyorlovidan boshlang.")
+        del items[:index]
+        config.hook.pytest_deselected(items=excluded)
     record_collection(config, items)
     apply_retry(config, items)
     from tests.regression.helpers.resume import apply_resume
