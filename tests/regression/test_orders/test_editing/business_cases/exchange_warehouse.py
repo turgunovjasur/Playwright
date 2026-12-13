@@ -1,10 +1,12 @@
 """Eski Заказы kartasida almashuvning ikki tomoni va qaytarim ombori."""
 import json
 import re
+from urllib.parse import urlsplit
 
 import allure
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.api.client import positive_id
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
@@ -76,12 +78,26 @@ def run_exchange_warehouse(page, baseline, directory):
                                                         encoding="utf-8")
 
     record()
-    base.open_route(route, heading="Заказ / Просмотр")
+    saved_return = 0
+    if is_retry() and is_meros(baseline["url"]):
+        # On a draft with zero returns the view hides the return amount field.
+        # Read the same card's persisted amount before deciding whether to edit.
+        with page.expect_response(lambda r: r.request.method == "POST" and
+                                  urlsplit(r.url).path.endswith("/trade/tdeal/order/order_view:model")) as opened:
+            base.open_route(route, heading="Заказ / Просмотр")
+        assert opened.value.ok, f"Buyurtma kartasi: HTTP {opened.value.status}"
+        envelope = opened.value.json()
+        assert envelope[0] == "(^_^)"
+        card = envelope[2]
+        assert str(card["deal_id"]) == order_id
+        saved_return = parse_amount(str(card["exchange_return_amount"]))
+    else:
+        base.open_route(route, heading="Заказ / Просмотр")
+        if is_retry():
+            saved_return = parse_amount(base.form_view(label="Сумма возврата", return_value=True) or "0")
     base.form_view(label="ИД заказа", expect_value=order_id)
     base.form_view(label="Клиент", expect_value=fixture["client"])
-    saved_return = 0
     if is_retry():
-        saved_return = parse_amount(base.form_view(label="Сумма возврата", return_value=True) or "0")
         assert saved_return in (0, 1120, 2240), f"№{order_id}: noma’lum qaytarim summasi {saved_return}"
     for quantity in (1, 2):
         checkpoint = f"exchange_view_{quantity}"
