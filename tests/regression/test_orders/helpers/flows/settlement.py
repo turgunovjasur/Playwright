@@ -21,6 +21,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.shared.navigation import open_form_from_list
 from tests.shared.tabs import in_named_tab, named_tab, reload_read_only_page
 from tests.shared.list_search import find_list_record, search_list_by_field
@@ -28,6 +29,14 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 
 CURRENCY = "Узбекский сум"
 DEBTS = "anor/mdeal/order/offset/offset_detail_list"
+
+
+def expect_client_cell(cell, client):
+    """Meros may display the customer's tax number on a second line."""
+    expected = client
+    if is_meros(cell.page.url):
+        expected = re.compile(rf"^\s*{re.escape(client)}(?:\s*ИНН:\s*[0-9]{{9}})?\s*$")
+    expect(cell).to_have_text(expected)
 
 
 @contextmanager
@@ -123,7 +132,7 @@ def read_settlement(page, client):
             base.grid(state="empty")
             return {key: Decimal("0") for key in fields if key not in {"client", "currency"}}
         row = base.grid(re.compile(rf"(?=.*{re.escape(client)})(?=.*{re.escape(CURRENCY)}).*", re.DOTALL))
-        expect(base.grid_cell(row, cols["client"])).to_have_text(client)
+        expect_client_cell(base.grid_cell(row, cols["client"]), client)
         expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
         # Offset list nol summani bo'sh katak bilan ko'rsatadi (return kreditidan
         # keyingi UI va footer bilan tasdiqlangan). Faqat shu jadvalda bo'sh
@@ -202,7 +211,7 @@ def read_debts(case, *, settlement):
             rows = page.locator("smt-data-table:visible .smt-data-row")
             result = {}
             for row in rows.all():
-                expect(base.grid_cell(row, cols["client"])).to_have_text(client)
+                expect_client_cell(base.grid_cell(row, cols["client"]), client)
                 expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
                 order_id = base.grid_cell(row, cols["id"], return_value=True).strip()
                 if not order_id.isdigit() or order_id in result:
@@ -421,7 +430,7 @@ cashinning yagona mablag' ekanini oldin isbotlashi shart.
             expect(rows).to_have_count(1)
             row = base.grid(order_id)
             expect(base.grid_cell(row, cols["id"])).to_have_text(order_id)
-            expect(base.grid_cell(row, cols["client"])).to_have_text(client)
+            expect_client_cell(base.grid_cell(row, cols["client"]), client)
             actual = _number(base.grid_cell(row, cols["debt"], return_value=True))
             if actual != remaining_debt:
                 raise AssertionError(f"Offset oldidagi own order qarzi: {actual}, expected={remaining_debt}")
@@ -465,7 +474,7 @@ def verify_order_offset(case, *, order_id, amount, match_installment=False):
             expect(rows).to_have_count(1)
             row = base.grid(case.client, str(order_id))
         expect(base.grid_cell(row, columns["order"])).to_have_text(str(order_id))
-        expect(base.grid_cell(row, columns["client"])).to_have_text(case.client)
+        expect_client_cell(base.grid_cell(row, columns["client"]), case.client)
         expect(base.grid_cell(row, columns["currency"])).to_have_text(CURRENCY)
         expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
         expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()

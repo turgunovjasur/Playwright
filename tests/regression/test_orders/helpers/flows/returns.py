@@ -10,7 +10,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.regression.test_orders.helpers.flows.settlement import _columns, _number, search_order_by_id
+from tests.regression.test_orders.helpers.flows.settlement import _columns, _number, expect_client_cell, search_order_by_id
 from tests.regression.test_orders.helpers.navigation import OrderPage
 
 
@@ -25,7 +25,7 @@ def open_return_from_order(page, *, order_id, client, warehouse):
         columns = search_order_by_id(page, order_id, fields={"client": "Клиент"})
         row = base.grid(order_id, client, click=True)
         expect(base.grid_cell(row, columns["id"])).to_have_text(order_id)
-        expect(base.grid_cell(row, columns["client"])).to_have_text(client)
+        expect_client_cell(base.grid_cell(row, columns["client"]), client)
     with allure.step("Shu orderdan qisman qaytarish formasini ochish"):
         base.click(name="Возврат", exact=True)
         base.expect_page(heading="Возврат (создание)", url=re.compile(r"return(?:\+|%2[bB])add"))
