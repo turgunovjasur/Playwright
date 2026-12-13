@@ -25,6 +25,7 @@ def post_payment(case, supplier, number, amount):
             base.input(label="Номер оплаты", value=number)
             base.b_input(label="Поставщик", value=supplier)
             base.b_input(label="Тип оплаты", value="Наличные деньги")
+            base.b_input(label="Тип оплаты", expect_value="Наличные деньги")
             base.b_input(label="Касса", value="Основная касса")
             expect(base.input(label="Баланс")).to_have_value(re.compile(r".*\d.*"))
             base.input(label="Сумма", value=str(amount), press_tab=True)

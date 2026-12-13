@@ -1,4 +1,5 @@
 """Web purchase and warehouse receipt steps shared by SCN-029 and SCN-030."""
+from contextlib import nullcontext
 from decimal import Decimal
 import re
 from urllib.parse import unquote, urlsplit
@@ -6,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.helpers.retry.reconcile import ui_row
 from tests.regression.helpers.retry.state import RetryBlocked
@@ -71,15 +73,29 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
         base.grid(number, supplier, status, str(quantity * 5000))
         return number
     with allure.step("Xarid yaratish va ombor qabul usulini belgilash"):
-        open_form_from_list(page, heading="Закупка (создание)", url=re.compile(r"purchase(?:%2[Bb]|\+)add"),
-                            button="Создать закуп")
+        template = page.expect_response(
+            lambda r: r.request.method == "POST" and
+            unquote(urlsplit(r.url).path).endswith("/purchase/purchase+add:coa_template_info")
+        ) if payment_type and is_meros(page.url) else nullcontext()
+        with template as loaded:
+            open_form_from_list(page, heading="Закупка (создание)", url=re.compile(r"purchase(?:%2[Bb]|\+)add"),
+                                button="Создать закуп")
         base.b_input(label="Валюта", expect_value="Узбекский сум")
         if order:
             base.b_input(label="Заказ на закупку", search_text=order, exact=False, stop_after_select=True)
         else:
             base.b_input(label="Поставщик", value=supplier)
-        if payment_type:
+        if loaded:
+            assert loaded.value.ok, f"Xarid hisobi shabloni: HTTP {loaded.value.status}"
+            account = loaded.value.json()
+            dimensions = {ref["ref_type_name"] for ref in account["ref_types"]}
+        if payment_type and (not loaded or "Тип оплаты" in dimensions):
             base.b_input(label="Тип оплаты", value=payment_type)
+        elif payment_type:
+            # Meros 6010 carries supplier and contract. Cash settlement uses the
+            # payment document's payment type for both installments.
+            case.check("Xarid shablonidagi hisob", "6010", account["gen_name"].split(".")[0])
+            case.check("6010 hisobining subkontolari", ["Договор", "Поставщик"], sorted(dimensions))
         base.input(label="Номер счет-фактуры", value=case.reference)
         base.checkbox(label="С поступлением на склад", checked=with_receipt)
         if with_receipt:
