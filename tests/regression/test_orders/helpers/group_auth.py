@@ -15,6 +15,7 @@ from playwright.sync_api import expect
 
 from tests.regression.helpers.environment import RegressionEnvironmentError, authorization
 from tests.regression.test_orders.helpers.auth_recovery import _record, verify_license
+from scripts.meros_profile import is_meros
 from tests.shared.authorization import dashboard, install_announcement_handler
 from tests.shared.nps_survey import handle_nps_survey
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS, UI_TIMEOUT_MS
@@ -99,6 +100,9 @@ class GroupLogin:
             raise RegressionEnvironmentError('Guruh login konteksti server/user/filialga mos emas')
         handle_nps_survey(page, action="close")
         started = monotonic()
+        if is_meros(baseline["url"]):
+            # Some menu routes open the legacy shell on this deployment.
+            order_entry = None
         reused = self.storage is not None
         mode = 'reused' if reused else 'first_login'
         with allure.step('Guruh sessiyasini yangi test oynasida tekshirish' if reused else 'Guruh uchun bir marta UI login'):

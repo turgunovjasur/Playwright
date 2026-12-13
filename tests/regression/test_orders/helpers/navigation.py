@@ -1,4 +1,5 @@
 """Order guruhida saqlangan sessiyani testning birinchi sahifasida ochish."""
+from scripts.meros_profile import is_meros
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -34,6 +35,10 @@ class OrderPage(AutoBasePage):
         if self._enter_session(route):
             return  # GroupLogin already verified the exact destination URL.
         menu = AutoBasePage(self.page)
+        if (tab, name) == ("Продажа", "Заказы") and is_meros(self.page.url):
+            # Both old Order and Order Beta appear under the same menu label.
+            menu.open_route(route, heading="Заказы", timeout=timeout)
+            return
         menu.navigate_to(tab=tab, name=name, timeout=timeout)
         if route is not None:
             menu.expect_page(url=route, timeout=timeout)

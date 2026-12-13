@@ -83,7 +83,7 @@ def _refuse_three(case, order):
 def _check_refusal_document(case, submission):
     page, base = case.page, OrderPage(case.page)
     base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
     base.page_link("Отказы")
     base.expect_page(heading="Отказы", url="anor/mdeal/order/sales_return_list")
     _columns(page, {"id": "ИД заказа", "client": "Клиент"})

@@ -16,7 +16,7 @@ from tests.regression.test_orders.setup_cases.vat_draft import open_vat_branch, 
 
 def _read_card(base, order_id, fixture):
     base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
     base.open_route(f"trade/tdeal/order/order_view?deal_id={positive_id(order_id)}", heading="Заказ / Просмотр")
     for label, expected in (("ИД заказа", order_id), ("Клиент", fixture["client"]),
                             ("Статус", "Черновик"), ("Кем создан", "Admin")):

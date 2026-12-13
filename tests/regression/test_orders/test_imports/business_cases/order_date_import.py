@@ -180,7 +180,7 @@ def run_order_date_import(case, catalog, directory):
     """Ayni klientga Excelni bir marta saqlab, ikkala IDning sanasi va tovar qatorini qayta ochish."""
     base, page = OrderPage(case.page), case.page
     base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
     state = RegressionSetupState(directory / "order-date-import-state.json", dict(case.baseline))
     try:
         api = state.user()
@@ -212,7 +212,7 @@ def run_order_date_import(case, catalog, directory):
             identity = orders[str(quantity)]
             with allure.step(f"№{identity}: {delivery} uchun {quantity} dona × 1 500 so‘m"):
                 base.navigate_to(tab="Продажа", name="Заказы")
-                base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+                base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
                 search_list_by_field(base, "order_list", "person_name", case.client)
                 rows = page.locator("smt-data-table:visible .smt-data-row")
                 expect(rows).to_have_count(2)

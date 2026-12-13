@@ -64,7 +64,7 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
 def prepare_vat_draft(base, fixture, *, checkpoint="vat_draft_id"):
     page = base.page
     base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
     base.action("Импорт по датам", menu="Создать")
     base.expect_page(heading="Заказ / Импорт", url="trade/tdeal/order/import_many")
     base.ui_select(label="Статус", expect_value="Черновик")

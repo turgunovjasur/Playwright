@@ -22,10 +22,10 @@ def open_new_order(page):
     base = OrderPage(page)
     with allure.step("Order ro'yxatini ochish"):
         base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+        base.expect_page(heading="Заказы", url="/trade/tdeal/order/order_list")
     with allure.step("Oddiy order yaratish formasini ochish"):
         open_form_from_list(page, heading="Заказ (создание)",
-                            url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)add(?:[?#]|$)"))
+                            url=re.compile(r"/anor/mdeal/order/order(?:%2[Bb]|\+)add(?:[?#]|$)"))
 
 
 def existing_order(case):
@@ -157,7 +157,7 @@ def save_edited_order(page, order_id, reference):
     """
     base = OrderPage(page)
     with allure.step("Tahrirlangan orderni saqlash va o‘sha order viewiga qaytish"):
-        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
+        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
         base.click(name="Сохранить", exact=True)
         base.confirm_biruni("Сохранить?")
         base.expect_page(heading="Заказ / Просмотр", url="order_view")
@@ -184,7 +184,7 @@ def reopen_order_goods(page):
     base = OrderPage(page)
     with allure.step("Saqlangan orderni tahrirga qayta ochish"):
         base.click(name="Редактировать", exact=True)
-        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
+        base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
     with allure.step("Saqlangan mahsulotlar bosqichini ochish"):
         base.click(name="Далее", exact=True)
         base.text("Название", "Кол-во")
