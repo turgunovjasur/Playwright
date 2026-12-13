@@ -1084,6 +1084,20 @@ def scenario_suite_labels(group, test):
     return {"parentSuite": scenario, "suite": subgroup, "subSuite": section}
 
 
+def presentation_labels(labels, group, test):
+    """Use one path in the report tree even when raw pytest markers supply multiple epics."""
+    suites = scenario_suite_labels(group, test)
+    hierarchy = {
+        **suites,
+        "epic": suites.get("parentSuite", GROUP_EPICS.get(group, "Regression")),
+        "feature": suites.get("suite", GROUP_FEATURES[group]),
+        "story": suites.get("subSuite", order_report_section(group, test)),
+    }
+    return [label for label in labels if label["name"] not in hierarchy] + [
+        {"name": key, "value": value} for key, value in hierarchy.items()
+    ]
+
+
 def order_report_case(function):
     """Use the same searchable names in raw Allure results and in the final report."""
     group, test = _identity(f"{function.__module__}#{function.__name__}")
@@ -1395,14 +1409,7 @@ def enrich_results(directory, *, started_at_ms=None, context=None):
         result.setdefault("attachments", []).insert(0, {
             "name": "Qisqa QA natijasi", "source": summary_file, "type": "text/plain",
         })
-        suites = scenario_suite_labels(group, test)
-        replaced = {"epic", "feature", "story", *suites}
-        labels = [l for l in result.get("labels", []) if l["name"] not in replaced]
-        labels.extend({"name": name, "value": title} for name, title in suites.items())
-        epic = suites.get("parentSuite", GROUP_EPICS.get(group, "Regression"))
-        result["labels"] = labels + [{"name": "epic", "value": epic},
-            {"name": "feature", "value": suites.get("suite", GROUP_FEATURES[group])},
-            {"name": "story", "value": suites.get("subSuite", order_report_section(group, test))}]
+        result["labels"] = presentation_labels(result.get("labels", []), group, test)
         links = result.setdefault("links", [])
         for link in _links(case, preparation):
             if not any(existing.get("url") == link["url"] for existing in links): links.append(link)
