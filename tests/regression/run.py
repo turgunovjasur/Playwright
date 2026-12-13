@@ -91,6 +91,8 @@ def main(*, module_suite=None):
     selection = parser.add_mutually_exclusive_group()
     selection.add_argument("--group", metavar="SCN", help="Bitta guruh kodi yoki nomi, masalan SCN-001 yoki statuses")
     selection.add_argument("--from-group", metavar="SCN", help="Tanlangan guruhdan boshlab qolgan to‘liq guruhlarni ketma-ket bajarish")
+    parser.add_argument("--failure-run", help="Meros: yiqilgan testning jurnalidan davom etish")
+    parser.add_argument("--after-failure", action="store_true", help="Qayta tasdiqlangan xatoni qayd qilib keyingi testga o‘tish")
     parser.add_argument("--from-case", help="--from-group ichidagi mustaqil testdan davom etish")
     selection.add_argument("--category", metavar="CATEGORY", help="Suite biznes guruhidagi barcha SCNlar. Nomlar uchun --list-groups")
     selection.add_argument("--list-groups", action="store_true", help="Guruh kodlari, biznes nomlari va runner fayllari")
@@ -124,6 +126,10 @@ def main(*, module_suite=None):
                 for group in groups:
                     print(f"  {GROUP_FEATURES[group]}  {selected[group]}")
         return 0
+    if args.after_failure and not args.failure_run:
+        parser.error("--after-failure uchun --failure-run kerak")
+    if args.failure_run and (args.from_case or args.resume_run or not (args.group or args.from_group)):
+        parser.error("--failure-run uchun --group yoki --from-group kerak")
     if args.from_case and not args.from_group:
         parser.error("--from-case uchun --from-group kerak")
     if args.from_group is not None:
@@ -158,6 +164,10 @@ def main(*, module_suite=None):
     for key in ("ORDER_RESUME_RUN", "ORDER_RESUME_GROUP", "ORDER_RESUME_ORDER_ID", "ORDER_RETRY_PLAN"):
         environment.pop(key, None)
     environment.pop("REGRESSION_FROM_CASE", None)
+    environment.pop("MEROS_FAILURE_RUN", None)
+    environment.pop("MEROS_AFTER_FAILURE", None)
+    if args.failure_run:
+        environment.update(MEROS_FAILURE_RUN=args.failure_run, MEROS_AFTER_FAILURE=str(int(args.after_failure)))
     if args.from_case:
         environment["REGRESSION_FROM_CASE"] = selected[first] + "::" + args.from_case
     if args.resume_run:

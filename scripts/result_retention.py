@@ -90,9 +90,9 @@ def prune_results(results, environment):
     required.add(newest[0])
     if current in runs:
         required.add(current)
-    resume = environment.get("ORDER_RESUME_RUN")
-    if resume:
-        required.add(resume)
+    for key in ("ORDER_RESUME_RUN", "MEROS_FAILURE_RUN"):
+        if environment.get(key):
+            required.add(environment[key])
     retry = environment.get("ORDER_RETRY_PLAN")
     if retry:
         required.add(Path(retry).parent.name)

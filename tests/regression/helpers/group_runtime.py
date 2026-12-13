@@ -60,6 +60,8 @@ def api_business_baseline():
         config = journal.item.config
         plan = getattr(config, "_retry_plan", {})
         signature = digest(baseline)
+        if getattr(config, "_meros_baseline", signature) != signature:
+            raise RegressionEnvironmentError("Meros davomiy runida API baseline o‘zgargan")
         if plan and plan.get("baseline_signature") != signature:
             raise RegressionEnvironmentError("Retry API baseline dastlabki urinishga mos emas")
         from tests.regression.helpers.runtime import run_directory

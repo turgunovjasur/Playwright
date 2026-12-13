@@ -117,6 +117,8 @@ def validate_and_order(config, items, initial):
             raise pytest.UsageError("Bu testlar oldingi ma’lumotlarga bog‘liq. Guruh tayyorlovidan boshlang.")
         del items[:index]
         config.hook.pytest_deselected(items=excluded)
+    from tests.regression.helpers.meros_checkpoint import restore_failure
+    restore_failure(config, items)
     record_collection(config, items)
     apply_retry(config, items)
     from tests.regression.helpers.resume import apply_resume

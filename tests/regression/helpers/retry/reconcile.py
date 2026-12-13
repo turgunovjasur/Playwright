@@ -108,6 +108,12 @@ def exact_row(api, table, identity, field, value):
 
 def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
     journal = ACTIVE.get()
+    # Login has already selected an allowed session from the current account's
+    # prompt. Its ID is ephemeral and cannot be replayed as a business write.
+    if endpoint == "biruni/kauth/concurrent_session_list:close_session":
+        from scripts.meros_profile import is_meros
+        if is_meros(api.base_url):
+            return original(api, endpoint, payload=payload, form=form, timeout=timeout)
     if journal is None or read_only(endpoint, payload=payload if form is None else None):
         return original(api, endpoint, payload=payload, form=form, timeout=timeout)
     natural = CREATES.get(endpoint)
