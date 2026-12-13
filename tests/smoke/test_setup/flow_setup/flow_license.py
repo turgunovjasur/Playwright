@@ -6,6 +6,8 @@ from urllib.parse import urlparse
 import allure
 import pytest
 
+from scripts.meros_profile import LICENSE_SKIP, is_meros
+
 def open_admin_licenses(page, base):
     """On A2 the admin menu is rebuilt after switching back to the dashboard."""
     if "/a2/" in urlparse(page.url).path:
@@ -59,6 +61,8 @@ def license_purchase_server_unsupported():
 
 def skip_license_flow_if_needed(logger, step_name):
     """Policy o'chirilgan bo'lsa license flowdan chiqadi."""
+    if is_meros(os.environ["COMPANY_URL"]):
+        pytest.skip(LICENSE_SKIP)
     if license_policy_disabled():
         attach_license_policy_skip_note(logger, step_name)
         return True

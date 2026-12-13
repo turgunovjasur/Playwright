@@ -1,4 +1,5 @@
 import allure
+from scripts.meros_profile import is_meros
 
 from tests.smoke.flows.flow_authorization import authorization
 from tests.smoke.test_setup.flow_setup.flow_natural_person import (
@@ -37,7 +38,9 @@ def run_natural_person_for_client_1(page, code):
     open_natural_person_list(page, step_name="1 - Jismoniy shaxslar ro'yxatini ochish")
     if find_list_record(base, "natural_person_list", "code", person_code, search_field="search_code") is None:
         open_natural_person_create(page, step_name="2 - Yangi jismoniy shaxs formasini ochish")
-        create_natural_person(page, person_name, person_code, step_name="3 - 'Клиент' belgili jismoniy shaxsni saqlash", client=True)
+        tin = f"5{int(code):08d}" if is_meros(page.url) else None
+        create_natural_person(page, person_name, person_code, tin=tin, client=True,
+                              step_name="3 - 'Клиент' belgili jismoniy shaxsni saqlash")
 
     with allure.step("4 - Ro'yxatda yaratilgan mijozni tekshirish"):
         base.grid_controller(search=person_code)

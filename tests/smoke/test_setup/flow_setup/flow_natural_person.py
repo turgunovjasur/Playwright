@@ -27,7 +27,8 @@ def open_natural_person_create(page: Page, *, step_name: str) -> None:
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-def create_natural_person(page: Page, name: str, person_code: str, *, step_name: str, client: bool = False) -> None:
+def create_natural_person(page: Page, name: str, person_code: str, *, step_name: str,
+                          client: bool = False, tin: str | None = None) -> None:
     """Ochiq create formani to'ldirib, jismoniy shaxsni saqlaydi."""
     base = AutoBasePage(page)
     with allure.step(step_name):
@@ -36,6 +37,8 @@ def create_natural_person(page: Page, name: str, person_code: str, *, step_name:
             search_text=name, lookup_route=":table_persons",
         )
         base.input(label="Код", value=person_code)
+        if tin is not None:
+            base.input(placeholder="Впишите ИНН или ПИНФЛ и нажмите на кнопку поиск", value=tin)
         if client:
             base.checkbox(label="Клиент", checked=True)
         base.checkbox(label="Статус", expect_checked=True)

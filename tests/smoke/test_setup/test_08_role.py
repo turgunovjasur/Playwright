@@ -2,6 +2,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 import allure
+from scripts.meros_profile import is_meros
 from tests.smoke.flows.flow_authorization import authorization
 from utils.base_pages import ROLE_PERMISSIONS_SAVE_TIMEOUT_SECONDS, UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -45,6 +46,12 @@ ROLE_PERMISSIONS = (
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+def setup_role_permissions(url):
+    if is_meros(url):
+        return tuple(name for name in ROLE_PERMISSIONS if name != "Внутренняя агрегация")
+    return ROLE_PERMISSIONS
+
+
 def run_role(page):
     """Testcase: Admin roliga barcha ruxsatlarni (switchlarni) yoqish.
 
@@ -73,7 +80,8 @@ def run_role(page):
     with allure.step("4 - Barcha ruxsat switchlarini yoqish"):
         base.hide_ui("#onboarding-launcher, .b24-widget-button-popup, .b24-widget-button-popup-image")
 
-        for permission in ROLE_PERMISSIONS:
+        permissions = setup_role_permissions(page.url)
+        for permission in permissions:
             base.checkbox(label=permission, checked=True)
 
     with allure.step("5 - Rolni saqlab, ro'yxatga qaytish"):
@@ -114,7 +122,7 @@ def run_role(page):
             base.grid("Админ", click=True)
         base.click(name="Изменить", exact=True)
         base.expect_page(heading="Роль (изменение)", url=re.compile(r"/role(?:\+|%2[bB])edit(?:[?#]|$)"))
-        for permission in ROLE_PERMISSIONS:
+        for permission in permissions:
             base.checkbox(label=permission, expect_checked=True)
 
     with allure.step("7 - Rollar ro'yxatiga qaytish"):

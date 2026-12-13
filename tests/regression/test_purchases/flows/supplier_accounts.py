@@ -4,6 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.receipts import guard_submit
@@ -33,6 +34,9 @@ def apply_advance(case, supplier, reference):
         base.grid(supplier, "Узбекский сум", checkbox="row")
         base.click(name="Взаиморасчет 1", exact=True)
         dialog = case.page.get_by_role("dialog")
+        if is_meros(case.page.url):
+            # Meros 6010 records the purchase without a payment type. The cashout has one.
+            base.checkbox(label="по типу оплаты", checked=False, root=dialog)
         guard_submit("offset_" + reference, reference)
         base.click(name="Подтвердить", exact=True, root=dialog)
         expect(dialog).to_be_hidden()

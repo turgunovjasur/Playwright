@@ -2,6 +2,7 @@ import re
 
 import allure
 from faker import Faker
+from scripts.meros_profile import is_meros
 
 from tests.smoke.flows.flow_authorization import authorization
 from utils.data_store import save_data
@@ -47,6 +48,9 @@ def run_legal_person(page, code):
             base.expect_page(heading="Юридическое лицо (создание)", url=re.compile(r"anor/mr/person/legal_person(?:\+|%2[bB])add(?:[?#]|$)"))
             base.input(label="Код", value=legal_code)
             base.input(label="Полное название", value=legal_name)
+            if is_meros(page.url):
+                base.input(placeholder="Впишите ИНН или ПИНФЛ и нажмите на кнопку поиск",
+                           value=f"3{int(code):08d}")
             base.checkbox(label="Статус", expect_checked=True)
 
         with allure.step("4 - Saqlash va ro'yxatga qaytishni tasdiqlash"):

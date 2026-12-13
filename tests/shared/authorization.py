@@ -54,15 +54,20 @@ def login(page, email=None, password=None, *, profile=None):
         page.get_by_placeholder("Логин@компания", exact=True)), value=email)
     base.input(locator=page.get_by_label("Пароль", exact=True).or_(
         page.get_by_placeholder("Пароль", exact=True)), value=password)
-    base.click(name="Войти")
     if (is_meros(company_url) and profile == "admin" and email == f"admin@{current_company_code()}"
             and os.environ.get("MEROS_CLOSE_ADMIN_SESSIONS") == "1"):
-        # Meros may redirect this opted-in account to the active sessions page after login.
-        routes = re.compile(r"/(?:dashboard|concurrent_session_list)(?:[/?#]|$)")
-        page.wait_for_url(routes, timeout=UI_TIMEOUT_MS)
-        if "/concurrent_session_list" in page.url:
+        # The dashboard URL appears before the shell receives a session-limit response.
+        with page.expect_response(
+            lambda response: response.url.split("?", 1)[0].endswith("/trade/tcc/app$widget_session"),
+            timeout=UI_TIMEOUT_MS,
+        ) as access:
+            base.click(name="Войти")
+        if access.value.status == 409:
+            page.wait_for_url(re.compile(r"/concurrent_session_list(?:[/?#]|$)"), timeout=UI_TIMEOUT_MS)
             sessions = page.get_by_role("button", name=re.compile(r"^Close session "))
             sessions.last.click(timeout=UI_TIMEOUT_MS)
+    else:
+        base.click(name="Войти")
     if is_meros(company_url) and profile == "user" and match:
         # This is the setup-created operator. The UI lists its other sessions.
         close_session = page.get_by_role("button", name=re.compile(r"^Close session "))
