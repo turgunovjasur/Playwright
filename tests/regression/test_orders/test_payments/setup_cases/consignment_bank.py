@@ -18,7 +18,7 @@ FINANCE = "trade/pref/finance_setting"
 PAYMENT_ACCOUNTS = "trade/tcs/offset/order_payment:bank_accounts"
 CURRENCY = "Узбекский сум"
 TRANSFER = "Перечисление"
-BANK = "Центр расчетов Центрального банка по г. Ташкенту"
+BANK_CODE = "00001"
 TRIPLE = ("payment_type_id", "currency_id", "bank_account_id")
 
 
@@ -134,6 +134,11 @@ def run_prepare_consignment_bank(case):
         raise AssertionError("Filial kartasida aynan tayyorlangan bank nomi va raqami topilmadi")
     if not identity and matches:
         raise AssertionError("Filialda shu nom yoki raqamli hisob bor, yangi hisob yaratilmadi")
+    banks = _rows(page, case.baseline, "anor/mr/person/legal_person+edit:banks", headers, {},
+                  ["bank_id", "name", "bank_code"], ["bank_code", "=", BANK_CODE])
+    if len(banks) != 1 or banks[0]["bank_code"] != BANK_CODE:
+        raise AssertionError(f"Bank kodi {BANK_CODE} bo‘yicha yagona bank topilmadi")
+    bank_name = banks[0]["name"]
     base.tab(name="Расчетный счет")
     if not identity:
         base.click(name="Создать", exact=True, root=page.locator("main:visible").last)
@@ -143,14 +148,14 @@ def run_prepare_consignment_bank(case):
         expect(modal).to_have_count(1)
         base.input(label="Название счета", value=bank["name"], root=modal)
         base.input(label="Расчетный счет", value=bank["number"], root=modal)
-        base.b_input(label="Банк", action="search", search_text="00001", root=modal)
-        option = page.get_by_role("listitem").filter(has_text=BANK).filter(visible=True)
+        base.b_input(label="Банк", action="search", search_text=BANK_CODE, root=modal)
+        option = page.get_by_role("listitem").filter(has_text=bank_name).filter(visible=True)
         expect(option).to_have_count(1)
         option.click()
         base.b_input(label="Валюта", expect_value=CURRENCY, root=modal)
         base.click(name="Создать и закрыть", exact=True, root=modal)
         expect(modal).to_be_hidden()
-    base.grid(bank["name"], bank["number"], BANK)
+    base.grid(bank["name"], bank["number"], bank_name)
     if not identity:
         if owner_model() != initial:
             raise AssertionError("Filial kartasi tahrir vaqtida o‘zgardi, hisob saqlanmadi")
