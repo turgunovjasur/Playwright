@@ -8,6 +8,7 @@ from tempfile import gettempdir
 
 import allure
 
+from scripts.meros_profile import is_meros
 from tests.api.client import APIError, SmartupAPI, positive_id, require_fields
 
 
@@ -77,6 +78,9 @@ def run_change_license(api, license_id, *, source=None, target=None):
 
 @contextmanager
 def receiver_license(baseline, receiver_code, receiver_id):
+    if is_meros(baseline["url"]):
+        yield
+        return
     source = positive_id(baseline["user_id"])
     target = positive_id(receiver_id)
     with license_admin(baseline) as (api, license_id):

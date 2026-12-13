@@ -12,6 +12,7 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 
 import allure
 
+from scripts.meros_profile import is_meros
 from tests.api.client import APIError, positive_id, require_fields
 from tests.api.state import CONTRACTS
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
@@ -104,6 +105,8 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
             persist("room_snapshot")
         with allure.step(f"2 - {purpose}/{kind} uchun alohida aktiv klient yaratish"):
             payload = state.payload("natural_client")
+            if is_meros(baseline["url"]):
+                payload["tin"] = f"6{int(run_id, 16) % 100_000_000:08d}"
             payload.update(first_name=metadata["name"], code=metadata["code"])
             if purpose == "delivery-address":
                 payload["addresses"] = [

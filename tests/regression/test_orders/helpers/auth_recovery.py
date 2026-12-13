@@ -11,6 +11,7 @@ from pathlib import Path
 
 import allure
 
+from scripts.meros_profile import is_meros
 from tests.api.client import APIError, SmartupAPI
 from tests.api.state import SetupState
 from tests.regression.helpers.session_recovery import recover_session
@@ -33,6 +34,9 @@ def _record(directory, event):
 
 def verify_license(baseline, directory):
     """Read the exact setup license and membership; never attach/detach users."""
+    if is_meros(baseline["url"]):
+        _record(directory, {"kind": "license_check", "status": "not_applicable"})
+        return
     state = SetupState(Path(directory) / "auth-check-state.json", dict(baseline))
     try:
         api = state.admin(head_filial=True)

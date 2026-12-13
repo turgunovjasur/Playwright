@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import allure
 import pytest
 
+from scripts.meros_profile import LICENSE_SKIP, is_meros
 from tests.api.client import APIError
 from tests.smoke.test_setup.flow_setup.flow_license import license_policy_disabled, license_purchase_server_unsupported
 
@@ -15,6 +16,8 @@ pytestmark = [pytest.mark.api_setup, allure.epic("API"),
 
 def run_buy_license(api_setup):
     s = api_setup
+    if is_meros(s["url"]):
+        pytest.skip(LICENSE_SKIP)
     if license_policy_disabled():
         pytest.skip("Licensing policy is disabled for the new company")
     if license_purchase_server_unsupported():

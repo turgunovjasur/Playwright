@@ -3,6 +3,7 @@
 import allure
 import pytest
 
+from scripts.meros_profile import is_meros
 from tests.api.client import require_fields
 
 
@@ -18,7 +19,8 @@ def run_natural_person_for_client_1(api_setup):
     s = api_setup
     with allure.step("1 - Create a natural person with the Client flag"):
         api = s.user()
-        result = s.send(api, "natural_client")
+        fields = {"tin": f"5{int(s.code):08d}"} if is_meros(s["url"]) else {}
+        result = s.send(api, "natural_client", **fields)
         s.save_id("client_person_id", result["person_id"])
     with allure.step("2 - Read back the natural person"):
         view = api.model("anor/mr/person/natural_person_view", person_id=s["client_person_id"])

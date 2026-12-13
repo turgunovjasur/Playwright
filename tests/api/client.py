@@ -1,10 +1,16 @@
 """Biruni HTTP protocol observed in the setup browser network trace."""
 
+import os
+import re
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
+from scripts.meros_profile import is_meros
 from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIError, BaseAPI
 from utils.report_safety import safe_text
+
+
+_login_cookies = {}
 
 
 class SmartupAPI(BaseAPI):
@@ -12,6 +18,8 @@ class SmartupAPI(BaseAPI):
 
     def __init__(self, base_url):
         super().__init__(base_url)
+        if is_meros(base_url):
+            self.timeout = (120, 600)
         self.company_id = None
         self.user_id = None
         self.filial_id = None
@@ -36,6 +44,8 @@ class SmartupAPI(BaseAPI):
         response = self.post("b/" + endpoint, **kwargs)
         if response.status_code != 200:
             raise _http_error(response, endpoint)
+        if endpoint == "biruni/kauth/concurrent_session_list:close_session" and response.text.strip().startswith("/trade/intro/"):
+            return response.text.strip()
         if not response.text.strip():
             return None
         try:
@@ -59,6 +69,14 @@ class SmartupAPI(BaseAPI):
         # Dropping the cookie would create another server session/license lease.
         for key in ("company_id", "user_id", "filial_id", "project_code"):
             self.default_headers.pop(key, None)
+        company = os.environ.get("COMPANY_CODE", "")
+        run_user = re.fullmatch(r"user-pw[0-9]+@" + re.escape(company), login)
+        manage_sessions = is_meros(self.base_url) and (
+            run_user or (login == f"admin@{company}" and os.getenv("MEROS_CLOSE_ADMIN_SESSIONS") == "1")
+        )
+        identity = (self.base_url, login)
+        if manage_sessions and not self.session.cookies and identity in _login_cookies:
+            self.session.cookies.update(_login_cookies[identity])
         self._send("biruni/s$log_in", form={"login": login, "password": password, "lang_code": "ru"})
         info = self.call("biruni/m:session")
         if not isinstance(info, dict) or not info.get("user", {}).get("user_id"):
@@ -73,7 +91,24 @@ class SmartupAPI(BaseAPI):
             self.admin_filial_id = str(admin[0]) if admin else None
             if filials:
                 self.use_filial(self.admin_filial_id or filials[0][0])
+        if manage_sessions and info["user"].get("password_change_required") == "N":
+            self._confirm_session()
+            _login_cookies[identity] = self.session.cookies.copy()
         return info
+
+    def _confirm_session(self):
+        """Resolve the concurrent-session prompt before sending any business writes."""
+        try:
+            self.call("trade/intro/dashboard:model", self.context())
+        except APIError as error:
+            if not str(error).startswith("POST trade/intro/dashboard:model: HTTP 409"):
+                raise
+            route = "biruni/kauth/concurrent_session_list"
+            sessions = self.model(route).get("sessions", [])
+            if not sessions:
+                raise
+            self.call(route + ":close_session", {"session_id": sessions[-1]["session_id"]})
+            self.call("trade/intro/dashboard:model", self.context())
 
     def use_filial(self, filial_id):
         if not filial_id:

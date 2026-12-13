@@ -4,6 +4,7 @@ import allure
 import pytest
 
 from utils.base_pages import ROLE_PERMISSIONS_SAVE_TIMEOUT_SECONDS
+from scripts.meros_profile import is_meros
 from tests.api.client import APIError
 from tests.smoke.test_setup.test_08_role import ROLE_PERMISSIONS
 
@@ -26,6 +27,9 @@ def run_role(api_setup):
             raise APIError("Admin role returned no permission functions")
         requested_ids = set()
         for name in ROLE_PERMISSIONS:
+            if is_meros(s["url"]) and name == "Внутренняя агрегация":
+                allure.attach(name, name="Meros’da qo‘llanmaydigan huquq")
+                continue
             matches = [row for row in functions if row["name"] == name]
             if len(matches) != 1:
                 raise APIError(f"Admin permission {name!r}: expected one function, found {len(matches)}")

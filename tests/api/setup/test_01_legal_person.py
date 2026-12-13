@@ -28,7 +28,8 @@ def run_legal_person(api_setup):
                 "Bu setup uchun yuridik shaxs IDsi avval saqlangan. "
                 "Yakka yaratish qadamini yangi kod bilan bajarish uchun .env da NEW_CODE=1 qo‘ying."
             )
-        result = s.send(api, "legal_person", name=legal_name, person_types=[{"person_group_id": row[0]} for row in model.get("person_groups", [])])
+        details = {"tin": f"3{int(s.code):08d}"} if model.get("tin_required") == "Y" else {}
+        result = s.send(api, "legal_person", details=details, name=legal_name, person_types=[{"person_group_id": row[0]} for row in model.get("person_groups", [])])
         s.save_id("legal_person_id", result["person_id"])
     with allure.step("3 - Read back name, code and active state"):
         view = api.model("anor/mr/person/legal_person_view", person_id=s["legal_person_id"])

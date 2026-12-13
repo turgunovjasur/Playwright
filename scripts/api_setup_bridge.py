@@ -13,6 +13,12 @@ from urllib.parse import urlparse
 from xml.etree import ElementTree
 
 
+if __package__:
+    from .meros_profile import LICENSE_SKIP, is_meros
+else:
+    from meros_profile import LICENSE_SKIP, is_meros
+
+
 REQUIRED_KEYS = (
     "code", "url", "company_code", "filial_id", "filial_name", "user_id",
     "product_id", "product_id_usa", "client_person_id", "warehouse_id",
@@ -84,6 +90,8 @@ def record_setup_success(root, env, *, started_at, junit_path=None):
         if row.find("skipped") is not None:
             allowed = name == "test_10_buy_license" and (
                 host == "smartup.online" or host.endswith(".smartup.online"))
+            if is_meros(env["COMPANY_URL"]) and name in {"test_10_buy_license", "test_11_attach_license"}:
+                allowed = LICENSE_SKIP in row.find("skipped").get("message", "")
             if not allowed:
                 raise ValueError(f"Majburiy API setup qadami bajarilmagan: {name}")
     path, _ = _read_baseline(root, env)

@@ -3,6 +3,7 @@
 import allure
 import pytest
 
+from scripts.meros_profile import LICENSE_SKIP, is_meros
 from tests.api.client import APIError
 from tests.smoke.test_setup.flow_setup.flow_license import license_policy_disabled
 
@@ -16,6 +17,8 @@ def run_attach_license(api_setup):
     3 - Attach and verify the setup user
     """
     s = api_setup
+    if is_meros(s["url"]):
+        pytest.skip(LICENSE_SKIP)
     if license_policy_disabled():
         pytest.skip("Licensing policy is disabled for the new company")
     with allure.step("1 - Resolve the active ERP users license"):

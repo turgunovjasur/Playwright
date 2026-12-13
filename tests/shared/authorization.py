@@ -4,6 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.base_page import BasePage
 from utils.base_pages.page_reporting import capture_filial
@@ -54,6 +55,10 @@ def login(page, email=None, password=None, *, profile=None):
     base.input(locator=page.get_by_label("Пароль", exact=True).or_(
         page.get_by_placeholder("Пароль", exact=True)), value=password)
     base.click(name="Войти")
+    if is_meros(company_url) and profile == "user" and match:
+        # This is the setup-created operator. The UI lists its other sessions.
+        close_session = page.get_by_role("button", name=re.compile(r"^Close session "))
+        page.add_locator_handler(close_session.first, lambda: close_session.last.click(), times=1)
 
 # ----------------------------------------------------------------------------------------------------------------------
 
