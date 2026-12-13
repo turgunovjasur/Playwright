@@ -1,9 +1,11 @@
 """Yetkazib beruvchi kartasini yangi yoki mavjud yuridik shaxs bilan to‘ldirish."""
 import re
+from uuid import NAMESPACE_URL, uuid5
 
 import allure
 from playwright.sync_api import expect
 
+from scripts.meros_profile import is_meros
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -35,6 +37,11 @@ def fill_new_supplier(page, *, supplier_name, supplier_code):
             drawer = page.get_by_role("main").last
             base.input(label="Код", value=supplier_code, root=drawer)
             base.input(label="Полное название", value=supplier_name, root=drawer)
+            if is_meros(page.url):
+                # Reopening the same supplier must give its legal person the same test TIN.
+                suffix = uuid5(NAMESPACE_URL, supplier_code).int % 100_000_000
+                base.input(placeholder="Впишите ИНН или ПИНФЛ и нажмите на кнопку поиск",
+                           value=f"7{suffix:08d}", root=drawer)
             base.click(name="Сохранить", exact=True, root=drawer)
             base.confirm_biruni("Сохранить")
             expect(page.get_by_role("heading", name="Юридическое лицо (создание)", exact=True)).to_be_hidden()

@@ -24,7 +24,9 @@ def count_stock(case, product, quantity):
         with allure.step("Ombor va sanoq hujjatini tanlash"):
             open_form_from_list(case.page, heading="Инвентаризация (создание)", url=re.compile(r"stocktaking(?:%2[Bb]|\+)add"))
             base.input(label="Номер", value=reference)
-            base.b_input(label="Склад", value=warehouse)
+            if base.b_input(label="Склад", return_value=True) != warehouse:
+                base.b_input(label="Склад", value=warehouse)
+            base.b_input(label="Склад", expect_value=warehouse)
         with allure.step(f"Ombordagi 10 donani sanash · haqiqiy miqdor {quantity}"):
             base.click(name="Подбор", exact=True)
             heading = case.page.get_by_role("heading", name="Инвентаризация (подбор)", exact=True)
