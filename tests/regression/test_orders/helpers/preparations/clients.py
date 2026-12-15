@@ -18,6 +18,7 @@ from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupSt
 
 
 CLIENT_TYPES = {
+    "bulk_ttn": ("Tanlangan ikki qoralamaga ommaviy TTN berish", {"primary"}),
     "partial_request": ("Arizadan qisman buyurtma va qoldiqni tiklash", {"primary"}),
     "repeat_save": ("Ikki oynadagi takroriy saqlash", {"primary"}),
     "last_unit": ("Oxirgi donani ikki oynadan band qilish", {"primary", "second"}),
