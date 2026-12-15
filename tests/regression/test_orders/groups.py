@@ -43,6 +43,7 @@ FLOW_CATALOG = {
     "service_markup": ("S4-F7", "SCN-047 · QQSli xizmat ustamasi va 4010 debeti"),
     "last_unit": ("S6-F6", "SCN-048 · Oxirgi donani ikki oynadan band qilish"),
     "repeat_save": ("S8-F5", "SCN-049 · Ikki oynadagi takroriy saqlash"),
+    "partial_request": ("S10-F2", "SCN-050 · Arizadan qisman buyurtma va qoldiqni tiklash"),
 }
 GROUP_FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 
@@ -60,7 +61,7 @@ CATEGORIES = {
     "prices": ("Order + narx", ("catalog_price_history", "bulk_missing_price")),
     "editing": ("Order + tahrirlash va tarix", ("delivery_address", "line_history", "original_quantity", "exchange_warehouse", "repeat_save")),
     "returns": ("Order + qaytarish", ("returns", "unpaid_return", "partial_refusal")),
-    "requests": ("Order + savdo arizasi", ("order_request",)),
+    "requests": ("Order + savdo arizasi", ("order_request", "partial_request")),
     "imports": ("Order + ro‘yxatdan import", ("order_date_import",)),
     "export": ("Order + eksport", ("order_xml",)),
     "purchase_to_return": ("Xariddan qaytarishgacha", ("purchase_to_return",)),

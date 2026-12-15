@@ -7,13 +7,14 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.report_exports import export_rows, records
 
 
-def request_to_order(case):
+def create_request(case, *, quantity):
+    """Create one identified request and return to the request list."""
     base = OrderPage(case.page)
     base.navigate_to(tab="Продажа", name="Заявки на заказ")
     base.expect_page(heading="Заявки на заказ", url="order_request_list")
     request_id = value("request_id")
     if not value("request_submitted"):
-        with allure.step("Mijozdan 2 dona mahsulot uchun ariza olish"):
+        with allure.step(f"Mijozdan {quantity} dona mahsulot uchun ariza olish"):
             base.click(name="Создать", exact=True)
             base.expect_page(heading="Заявка (создания)", url="order_request")
             base.b_input(label="Рабочая зона", expect_value=case.room)
@@ -21,7 +22,7 @@ def request_to_order(case):
             base.b_input(label="Клиент", value=case.client, lookup_route="order_request+add:persons")
             base.click(name="Далее", exact=True)
             base.b_input(label="ТМЦ", value=case.product, option_contains=("Основной склад", case.price_type))
-            base.input(label="Кол-во запроса", value="2", press_tab=True)
+            base.input(label="Кол-во запроса", value=str(quantity), press_tab=True)
             base.click(name="Далее", exact=True)
             base.input(label="Номер заявки", value=case.reference)
             base.b_input(label="Тип оплаты", value="Наличные деньги")
@@ -41,6 +42,12 @@ def request_to_order(case):
         base.click(name="Закрыть", exact=True)
         base.expect_page(heading="Заявки на заказ", url="order_request_list")
 
+    return request_id
+
+
+def request_to_order(case):
+    base = OrderPage(case.page)
+    request_id = create_request(case, quantity=2)
     if not value("finish_submitted"):
         with allure.step(f"Ariza {request_id} dan bitta buyurtma yaratish"):
             if not value("conversion_submitted"):
