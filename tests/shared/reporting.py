@@ -1,6 +1,7 @@
 """Smartup test progressi, xato diagnostikasi va Allure report boshqaruvi."""
 
 import json
+import os
 import re
 import shutil
 from pathlib import Path
