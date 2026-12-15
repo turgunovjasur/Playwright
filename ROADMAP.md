@@ -1,11 +1,11 @@
 # Smartup QA ish rejasi
 
-**2026-yil 15-dekabr · Smartup Online.** So‘nggi relizda 44 guruhdagi 318 qadam yakunda o‘tdi. Sessiyani tiklash kodi yangilangach, uchta guruhning oxirgi alohida ijrolarida 27 qadam o‘tdi. To‘liq regressiya qayta ishga tushirilmadi.
+**15-dekabr 2026 · Smartup Online.** 2-bosqichda 3 guruhning oxirgi ijrolari 27/27 o‘tdi. 3-bosqichda 6 yangi guruh yozildi va alohida ishga tushirildi. 5 guruh o‘tdi. SCN-047 da 2 ta summa mos kelmadi. To‘liq regressiya qayta ishga tushirilmadi.
 
 [Holat](#holat) · [Barqarorlik](#barqarorlik) · [Yangi oltitalik](#keyingi) · [Choraklar](#choraklar) · [Ssenariylar va kod](#xarita) · [Eski rejalar](#tarix) · [Meros](#meros)
 
 <a id="holat"></a>
-## 1. Bajarilgan ishlar
+## 1. Yangi guruhlar qo‘shilishidan oldingi reliz
 
 | 15-dekabrdagi lokal ijro | Birinchi urinishda o‘tdi | Qayta urinishda o‘tdi | Yakunda o‘tdi | O‘tkazib yuborildi |
 |---|---:|---:|---:|---:|
@@ -47,7 +47,7 @@ Uchala birinchi urinishda Smartup `HTTP 401` va «Нет лицензии для
 
 ### Tuzatishdan keyingi tekshiruvlar
 
-Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Ijro raqami bo‘yicha `test-results/runs/` ichidagi `suite-outcome.json` va `auth-recovery.jsonl`ni tekshirish mumkin.
+Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Natijalar ijro vaqtida `suite-outcome.json` va sessiya jurnalidan o‘qilgan. Yangi ijrolarda eski lokal papkalar avtomatik tozalanadi.
 
 - [x] **SCN-003** · `20261215T103559Z-50334066` · 7 tayyorlov va 2 biznes testi birinchi urinishda o‘tdi. №314225541 aksiyali buyurtmada qarz qolmadi. Sessiyani tiklash talab qilinmadi.
 - [x] **SCN-011** · `20261215T104105Z-f68ca94f` · 6 tayyorlov va 5 biznes testi birinchi urinishda o‘tdi. №314226741 jo‘natilgach omborlarda 3 va 2 dona qoldi, rezerv 0. Yakunda 5 dona sotildi, yo‘lda 0. Sessiyani tiklash talab qilinmadi.
@@ -57,9 +57,11 @@ Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Ijro raqami bo�
 - [ ] **Tezlik.** 15-dekabr Allure hisobotida eng uzoq muvaffaqiyatli qadamlar oddiy to‘lov (220 s), xariddan qaytarishgacha (201 s) va statuslar (140 s). Kutish, tablar va ombor tayyorlovini bir xil qadamlar bo‘yicha solishtirish. Natijada vaqt va takroriy urinishlar sonini birga qayd etish. [Tezlik rejasi](docs/regressiyani-tezlashtirish-rejasi.md) · [Tablar piloti](docs/regressiyada-tablar-rejasi.md) · [UI kutishlari](docs/ui-kutish-rejasi.md)
 
 <a id="keyingi"></a>
-## 3. Keyingi oltita biznes holati
+## 3. Yangi oltita biznes holati
 
-**5/6 yangi ssenariy Smartup Online’da o‘tdi.** Kirish yo‘li — «Продажа → Заказы», rol — «Админ». Ikki oynali sinovlar uchun bir hisobdan foydalaniladi. [Qo‘lda tekshirilgan holatlar](docs/Order-avtotest-katalogi.md#flows)
+**6/6 ssenariy yozildi va ishga tushirildi. 5/6 o‘tdi.** 21 ta tayyorlovdan 21 tasi, 12 ta biznes tekshiruvidan 10 tasi o‘tdi. Jami 31/33. Har bir guruhning oxirgi ijrosi bir marta sanaldi. Ochiq belgi tekshiruvdagi tafovutni bildiradi.
+
+Smartup Online · autotest · eski «Продажа → Заказы» · «Админ». Asosiy filial `filial-pw378418`. Ikki oynali sinovlarda bitta login ishlatildi. Har bir guruh alohida, avtomatik qayta urinishsiz bajarildi. [Ssenariylar manbasi](docs/Order-avtotest-katalogi.md#flows)
 
 - [x] **P0 · F05 — avans yetmaydi.** [SCN-046 · S4-F6](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py) · `20261215T105525Z-cacaf618` · 4 tayyorlov va 5 biznes testi o‘tdi. 20 500 so‘mdan №314230459 uchun 7 000, №314230714 uchun 13 500 ajratildi. Kartalar va to‘lov tarixi qayta ochildi. Qarzlar 0 va 500, erkin va band avans 0, saldo −500 so‘m.
 - [ ] **P0 · B08 — xizmat ustamasi.** [SCN-047 · S4-F7](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py) · `20261215T112935Z-a330c3ee` · 2/4 o‘tdi, 2 ta tafovut. №314240258 · 1 000 + 20% = 1 200, QQS 128,57. Xizmat qatorida 1 200, yakunlashda ustama 20 va jami 1 020 (180 kam). Saqlangan karta 1 200, 4010 debeti 892,86 + 200 + 128,57 = 1 221,43 (21,43 ortiq). Codex ichida №314234408 va №314239475 da ham tasdiqlandi. `QA-Order-MIG-0412`da bitta «Админ» rolli QA operatori o‘z hujjatini yaratadi va arxivlaydi. Ikkala tekshiruvni birga ko‘rish uchun faqat shu guruhda `--maxfail 0` ishlatildi.
@@ -67,6 +69,12 @@ Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Ijro raqami bo�
 - [x] **P0 · F03 — qayta saqlash.** [SCN-049 · S8-F5](tests/regression/test_orders/test_editing/runners/test_repeat_save_runner.py) · `20261215T113909Z-46ed398c` · 5/5 o‘tdi. Tasdiq ikki marta bosilganda bitta №314241981 saqlandi. 10 → 11 donadan so‘ng eski oynada izoh saqlash A02-16-145 bilan rad etildi. Keyingi izoh serverda saqlandi, sinov faqat uning javobini shu oynada uzdi. Mustaqil ochilganda izoh, 11 dona, 77 000 so‘m va yagona ID tasdiqlandi. Codex ichida №314238017 da ikki marta bosish va eski nusxa alohida tekshirildi (1 donasi 1 000 so‘m).
 - [x] **P1 · F06 — arizani qisman bajarish.** [SCN-050 · S10-F2](tests/regression/test_orders/test_requests/runners/test_partial_request_runner.py) · `20261215T114405Z-bc75d2d9` · 5/5 o‘tdi. №15963 arizadan 6 dona uchun bitta №314242969 qoralama (42 000 so‘m). Boshqa oynada 4 dona qoldi. Excel hisobotida «В процессе» va «Черновик» bo‘yicha aynan bir juft ID tasdiqlandi. Buyurtma bekor qilingach 10 dona qayta tanlandi. Birinchi ijroda test hisobotning «Завершен» filtrini o‘zgartirmagan. Shu filtr tuzatildi.
 - [x] **P1 · MIG-15 — ommaviy TTN.** [SCN-051 · S8-F6](tests/regression/test_orders/test_editing/runners/test_bulk_ttn_runner.py) · `20261215T114930Z-e671dbff` · 5/5 o‘tdi. «Прикрепить к заказам (2)» saqlagach №314243877 va №314243953 da `Be1fe9890a54`, tanlanmagan №314244017 da avvalgi `Be1fe9890a53` qoldi. Uchala kartada 1, 2, 3 dona va 7 000, 14 000, 21 000 so‘m tekshirildi. Birinchi ijroda yangi test ortiqcha tasdiq oynasini kutdi. Codex ichida saqlangan uchta karta tekshirildi. Endi test serverdagi 2/2 natijani ham tekshiradi.
+
+### SCN-047 ni qanday takrorlash mumkin?
+
+1. Smartup Online’da `autotest` kompaniyasining `QA-Order-MIG-0412` filialini tanlang. [№314234408 qoralamasi](https://smartup.online/a2/trade/tdeal/order/order_view?deal_id=314234408) → «Редактировать» → «Далее» → «Услуга». 1 000 so‘mlik bitta xizmatga 20% ustama qo‘shilgan. Qatorda 200 va 1 200, pastdagi jami satrida hamda «Завершение»da 20 va 1 020 ko‘rinadi. Ikkala joyda ham 200 va 1 200 chiqishi kerak. Saqlamay chiqing.
+2. [№314240258 arxiv kartasida](https://smartup.online/a2/trade/tdeal/order/order_view?deal_id=314240258) «Услуга»ni oching. Jami 1 200 so‘m. «Продажа → Архив заказов»da shu IDni topib, «Проводки»ni bosing. 4010 debeti bo‘yicha uch qator jami 1 221,43 so‘m. Kartaga mos kelishi uchun 1 200 bo‘lishi kerak.
+3. Avtotest yangi hujjat yaratadi. Faqat shu guruhni ikkala tekshiruv bilan bajarish uchun `./.venv/bin/python tests/regression/run.py --group SCN-047 --order-retries 0 --maxfail 0` ishlatiladi. Yangi QA hisob `user-pw4722940158@autotest` shu filialda saqlandi. Litsenziya qayta tekshirildi, asosiy `user-pw378418@autotest` profilida 1 ta, vaqtinchalik foydalanuvchida 0 ta. Mahalliy rasmlar `test-results/order-checks/20261215-SCN-047/` ichida.
 
 **Alohida ochiq variantlar**
 
@@ -98,13 +106,15 @@ Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotes
 <a id="xarita"></a>
 ## 5. Ssenariydan avtotestga
 
-**SCN** havolasi guruh faylini ochadi. **T** havolalari shu guruhdagi biznes testlarining kodiga olib boradi. Masalan, SCN-003 qatoridagi T09 ni Allure’da `S4-F1-T09` orqali topish mumkin. **Jami** ustuniga guruh tayyorlovi ham kiradi. Barcha qatorlar 15-dekabrda yakunda o‘tgan. **↻** belgilangan qadam ikkinchi urinishda o‘tgan.
+**SCN** havolasi guruh faylini ochadi. **T** havolalari shu guruhdagi biznes testlarining kodiga olib boradi. Masalan, SCN-003 qatoridagi T09 ni Allure’da `S4-F1-T09` orqali topish mumkin. **Jami** ustuniga guruh tayyorlovi ham kiradi. SCN-045 gacha bo‘lgan guruhlar avvalgi relizga tegishli. SCN-046–051 bo‘yicha oxirgi alohida ijrolar [3-bosqichda](#keyingi). **↻** belgilangan qadam ikkinchi urinishda o‘tgan.
 
 [Order guruhlari](tests/regression/test_orders/groups.py) · [Purchase guruhlari](tests/regression/test_purchases/groups.py) · [Umumiy runner](tests/regression/run.py)
 
 [SCN-015](tests/regression/test_orders/verification/test_recovery_runner.py) ataylab uzilish hosil qilib, qayta urinish mexanizmini sinaydi. U alohida ishga tushiriladi va 318 qadam hisobiga kirmaydi.
 
-### Order · 290 qadam
+### Order · 43 guruh, 323 qadam
+
+Order va Purchase birga 50 guruh, 351 qadam. Bu koddagi testlar soni. 318 tasi avvalgi to‘liq ijroda, 33 tasi oltita yangi guruhda tekshirilgan.
 
 | Guruh | Allure | Tekshiriladigan natija | Jami | Biznes qadamlari |
 |---|---|---|---:|---|
@@ -145,6 +155,12 @@ Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotes
 | [SCN-043](tests/regression/test_orders/test_imports/runners/test_order_date_import_runner.py) | S11-F1 | Excel orqali ikki yetkazish sanasiga ikkita buyurtma | 5 | [T05](tests/regression/test_orders/test_imports/runners/test_order_date_import_runner.py#L57) |
 | [SCN-044](tests/regression/test_orders/test_returns/runners/test_partial_refusal_runner.py) | S9-F3 | Yetkazilgan 10 donadan 3 tasini rad etish va aksiyani qayta hisoblash | 6 | [T06](tests/regression/test_orders/test_returns/runners/test_partial_refusal_runner.py#L66) |
 | [SCN-045](tests/regression/test_orders/test_editing/runners/test_exchange_warehouse_runner.py) | S8-F4 | Almashuvda miqdor, yakuniy to‘lov va qaytarim ombori | 1 | [T01](tests/regression/test_orders/test_editing/runners/test_exchange_warehouse_runner.py#L18) |
+| [SCN-046](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py) | S4-F6 | 20 500 so‘m avansdan ikki buyurtmaga to‘lov va 500 so‘m qarz | 9 | [T05](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py#L58) [T06](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py#L69) [T07](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py#L80) [T08](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py#L91) [T09](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py#L102) |
+| [SCN-047](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py) | S4-F7 | QQSli xizmatning jami summasi va 4010 debeti. T03, T04 da tafovut bor | 4 | [T02](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py#L32) [T03](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py#L44) [T04](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py#L56) |
+| [SCN-048](tests/regression/test_orders/test_stock/runners/test_last_unit_runner.py) | S6-F6 | Oxirgi donani ikki oynadan band qilish | 5 | [T05](tests/regression/test_orders/test_stock/runners/test_last_unit_runner.py#L61) |
+| [SCN-049](tests/regression/test_orders/test_editing/runners/test_repeat_save_runner.py) | S8-F5 | Takroriy tasdiq, eski nusxa va server javobining uzilishi | 5 | [T05](tests/regression/test_orders/test_editing/runners/test_repeat_save_runner.py#L56) |
+| [SCN-050](tests/regression/test_orders/test_requests/runners/test_partial_request_runner.py) | S10-F2 | Ariza qoldig‘i va bekor qilinganda tiklanishi | 5 | [T05](tests/regression/test_orders/test_requests/runners/test_partial_request_runner.py#L56) |
+| [SCN-051](tests/regression/test_orders/test_editing/runners/test_bulk_ttn_runner.py) | S8-F6 | Faqat ikkita tanlangan qoralamaga TTN berish | 5 | [T05](tests/regression/test_orders/test_editing/runners/test_bulk_ttn_runner.py#L56) |
 
 ### Purchase · 28 qadam
 
@@ -171,10 +187,10 @@ Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotes
 | S2 · Xarid va kirim | SCN-030 | Avtomatik va qisman kirim |
 | S3 · Xarid so‘rovi | SCN-033 | Partiyaning sotuvgacha harakati |
 | S4 · Tannarx | SCN-034, 036 | Kirim xarajati va qoralama tahriri |
-| S5 · Buyurtma | SCN-023, 037 | Bevosita va ariza orqali. Qisman bajarish F06 da rejalangan. |
+| S5 · Buyurtma | SCN-023, 037, 049, 050, 051 | Bevosita, arizadan to‘liq va qisman olish, takroriy saqlash, ommaviy TTN. |
 | S6 · Aksiya va limit | SCN-002, 006, 009, 010, 017 | Bonus, chegirma, limit va Excel |
-| S7 · Rezerv | SCN-001, 005, 011 | Bitta va ikkita ombordan jo‘natish |
-| S8 · Mijoz puli | SCN-003, 008, 013, 014, 018 | To‘lov va avans. Yetishmagan avans F05 da rejalangan. |
+| S7 · Rezerv | SCN-001, 005, 011, 048 | Bitta va ikkita ombordan jo‘natish, oxirgi dona uchun ikkita savat |
+| S8 · Mijoz puli | SCN-003, 008, 013, 014, 018, 046, 047 | To‘lov, yetarli bo‘lmagan avans va xizmat ustamasining 4010 debeti. |
 | S9 · Qaytarish | SCN-007, 029, 038 | To‘langan va qarzi ochiq sotuv |
 | S10 · Yetkazib beruvchi | SCN-031, 032 | Qaytarish va qarzni yopish |
 | S11 · Omborlararo harakat | SCN-039 | Qabul va sotuv |
@@ -188,7 +204,7 @@ Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotes
 - [ ] **P07–P08.** Boshlang‘ich qoldiqni oddiy jadval, «Подбор» va import orqali bittadan hamda bir nechta tovar bilan kiritish. Har birida ombor, miqdor va narxni solishtirish.
 - [ ] **P10.** [Sentabrdagi 88 holat](reliz.md), [Order katalogi](docs/Order-avtotest-katalogi.md) va [ORD ro‘yxati](skills/write-test/references/order-test-coverage.md)dagi qo‘lda sinovlarni bir xil boshlang‘ich shart, amal va natija bo‘yicha solishtirish. 244 ta UI holati, 46 ta aksiya, 149 ta Beta bandi va 16 ta migratsiya bandi orasida takrorlar bor. Testga mosligi tasdiqlanmagan bandlar ochiq qoladi.
 - [ ] **Alohida smoke.** [TTN va statuslar](tests/smoke/test_life_cycle/test_order.py) uchun alohida smoke ijrosi dalilini qo‘shish. SCN-001 statuslarni regressionda tekshiradi.
-- [ ] **Migratsiya.** [MIG-01–16](docs/Order-avtotest-katalogi.md#migration) tarixiy taqqoslash uchun saqlangan. MIG-05 va almashuvning eski «Заказы»dagi qismi SCN-042 va SCN-045 da bor. MIG-06 uchun SCN-037, MIG-07 uchun SCN-007/038, MIG-16 uchun SCN-020 yaqin misollar. NEW’dagi filtr, ustun va ommaviy amallar alohida tasdiq talab qiladi. MIG-15 keyingi oltitalikda. Tavsiyalar bilan bog‘liq MIG-01, 02 va 11 hozirgi oltitalikdan tashqarida. MIG-03, 04 va 08–10 uchun NEW’da to‘liq avtotest dalili ochiq.
+- [ ] **Migratsiya.** [MIG-01–16](docs/Order-avtotest-katalogi.md#migration) tarixiy taqqoslash uchun saqlangan. MIG-05 va almashuvning eski «Заказы»dagi qismi SCN-042 va SCN-045 da bor. MIG-06 uchun SCN-037, MIG-07 uchun SCN-007/038, MIG-16 uchun SCN-020 yaqin misollar. NEW’dagi filtr, ustun va ommaviy amallar alohida tasdiq talab qiladi. MIG-15 dagi ommaviy TTN eski «Заказы»da SCN-051 bilan tekshirildi. Tavsiyalar bilan bog‘liq MIG-01, 02 va 11 hozirgi oltitalikdan tashqarida. MIG-03, 04 va 08–10 uchun NEW’da to‘liq avtotest dalili ochiq.
 
 <a id="meros"></a>
 ## 7. Meros
