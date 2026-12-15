@@ -41,6 +41,7 @@ FLOW_CATALOG = {
     "exchange_warehouse": ("S8-F4", "SCN-045 · Tovar almashuvida qaytarim omborini qayta tanlash"),
     "short_advance": ("S4-F6", "SCN-046 · Ikki qarz uchun yetarli bo‘lmagan avans"),
     "service_markup": ("S4-F7", "SCN-047 · QQSli xizmat ustamasi va 4010 debeti"),
+    "last_unit": ("S6-F6", "SCN-048 · Oxirgi donani ikki oynadan band qilish"),
 }
 GROUP_FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 
@@ -54,7 +55,7 @@ CATEGORIES = {
     "discounts": ("Order + chegirma", ("manual_discounts", "fractional_quantity", "discount_apply_all", "goods_service_discount")),
     "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates", "short_advance", "service_markup")),
     "statuses": ("Order + statuslar", ("statuses", "archive_restore", "service_status")),
-    "stock": ("Order + ombor va rezerv", ("stock", "two_warehouses", "stock_transfer", "stocktaking", "interorg_transfer")),
+    "stock": ("Order + ombor va rezerv", ("stock", "two_warehouses", "stock_transfer", "stocktaking", "interorg_transfer", "last_unit")),
     "prices": ("Order + narx", ("catalog_price_history", "bulk_missing_price")),
     "editing": ("Order + tahrirlash va tarix", ("delivery_address", "line_history", "original_quantity", "exchange_warehouse")),
     "returns": ("Order + qaytarish", ("returns", "unpaid_return", "partial_refusal")),
