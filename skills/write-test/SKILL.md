@@ -15,6 +15,19 @@ test execution va run summary `run-smoke` ownerligida qoladi.
 
 Yangi autotest qamrovini tanlashda [Smartup QA yo‘l xaritasi](../project-guide/references/autotest-roadmap.md)dan tegishli chorak va biznes natijasini ol.
 
+### Biznes testi uchun UI yoki API tanlash
+
+Status: user-reported
+Verified: 2026-11-27
+Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidasi
+
+- Biznes amalini boshidan oxirigacha UI’da bajarib, natijasini tekshirish mumkin bo‘lsa, testni UI’da yoz. Shu amalni alohida API testi bilan takrorlama.
+- Amalni UI’da bajarish imkoni bo‘lmasa yoki tashqi tizim bilan ma’lumot almashinuvi tekshirilsa, tegishli bosqichni API orqali tekshir.
+- Bir xil amal ko‘p marta kerak bo‘lsa, birinchi bajarilishini UI’da tekshir. Keyingi takrorlarni tezlashtirish uchun API’dan foydalanish mumkin.
+- Kundalik runlarda API setup test ma’lumotlarini tez tayyorlaydi. Relizda UI setup ham ishga tushiriladi.
+
+### Vazifaga mos manbalar
+
 1. Smartup forma/UI vazifasida `skills/smartup-guide/SKILL.md` va aniq
    `references/forms/<slug>.md` dossierini o'qi.
 2. Batafsil loyiha qoidalari uchun
@@ -54,8 +67,9 @@ Yangi autotest qamrovini tanlashda [Smartup QA yo‘l xaritasi](../project-guide
 - Mavjud page-object helperi bo'lsa raw locator/local wrapper yozma.
 - Shell shartlari va yetishmayotgan base-page API uchun
   [AutoBasePage tasdiq qoidasi](../project-guide/SKILL.md#autobasepage-va-base-page-api-tasdigi)ga amal qil.
-- Har testda `pytestmark`, `@allure.title`, raqamlangan docstring qadamlar va
-  mos `allure.step`lar bo'lsin.
+- Har testda `pytestmark`, o‘qiladigan Allure nomi, raqamlangan docstring qadamlar
+  va mos `allure.step`lar bo‘lsin. API setup va regressiya uchun
+  [Allure nomlash qoidasiga](../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari) amal qiling.
 - Har bir yangi page/form/modal ochilishi alohida `with allure.step(...)`
   chegarasida bo'lsin: transition actioni va undan keyingi
   `base.expect_page(heading=...)` bir step ichida turadi; bitta step ichida

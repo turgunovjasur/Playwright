@@ -82,6 +82,7 @@ domain bilimni bir faylda takrorlama.
 - Forma dossierlari: [references/forms/](references/forms/)
 - Contract va contract shartlari: [references/contracts.md](references/contracts.md)
 - Order biznes qoidalari va flowlar: [references/orders.md](references/orders.md)
+- [Order Beta uchun Telegramdagi QA ssenariylari](references/order-beta-telegram-scenarios.md)
 - Order yopish va client settlement scenario coverage:
   [references/order-settlement-scenarios.md](references/order-settlement-scenarios.md)
 - Smoke runner setup zanjiri: [references/smoke-runner.md](references/smoke-runner.md)
