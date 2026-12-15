@@ -71,8 +71,7 @@ Smartup reference ownershipi:
   keyin `learn` orqali skill yoki reference faylini o'zgartirsin.
 - `yoz`, `o'zgartir`, `tuzat`, `amalga oshir`, `qoidaga qo'sh` faqat aytilgan
   scope'ni implement qilishga ruxsat beradi; scope'ni kengaytirma.
-- Boshqa branch aniq aytilmasa kod tahriridan oldin branchni tekshir va
-  `dev`da ishlagin.
+- Tahrirdan avval [Git ish tartibi](#git-ish-tartibi) bo‘yicha branch, ish papkasi va o‘zgarishlarni tekshir.
 - Testlarni, collectionni yoki smoke targetni faqat foydalanuvchi aynan
   `run qil` desa ishlat; aks holda handoffda `run qilinmadi` de.
 - Secret, token, real credential, email, session code va PII'ni skillga yozma.
@@ -82,6 +81,21 @@ Smartup reference ownershipi:
 - Escalation kerak bo'lsa xavfsiz, qayta ishlatiladigan `prefix_rule` taklif qil.
 - Uzun inline Python o'rniga workspace scriptidan foydalan.
 
+### Git ish tartibi
+
+Status: user-reported
+Verified: 2026-12-15
+Source: foydalanuvchining Smartup Online va Meros uchun tasdiqlagan Git tartibi
+
+- Har bir vazifani `git worktree list`, `git status -sb` va joriy branchni tekshirishdan boshla. Ishchi fayllar o‘zgargan bo‘lsa, ularni saqla. Boshqa ishlarni yangi vazifaga qo‘shma. Zarur bo‘lsa yangilangan `origin/dev`dan alohida worktree och.
+- Smartup Online uchun yangi ishni yangilangan `dev`dan qisqa muddatli vazifa branchida boshla. Masalan, `codex/feature/SCN-042` yoki `codex/fix/order-payment`. Mavjud vazifani shu branchda davom ettir. `dev` tayyor ishlarni birlashtiradi, `main` Telegram CI ishlatadigan barqaror versiyani saqlaydi. Ikkala branchga o‘zgarishlar pull request orqali kiradi.
+- Merosga xos o‘zgarishlarni `codex/meros-regression` worktree’sida yurit. Meros relizlari uchun `meros-YYYY-MM-DD` tegidan foydalan. Har bir ish papkasining lokal `.env`i alohida bo‘lsin. Run oldidan server va QA kompaniyasini tanlangan muhit bilan solishtir.
+- Tugallangan ishlarni mazmuniga qarab `test:`, `fix:`, `refactor:`, `ci:` yoki `docs:` bilan alohida commit qil. Fayllarni aniq tanla, `git diff --cached --check` va staged diffni tekshir. Maxfiy ma’lumot, lokal natija, skrinshot va avtomatik hisobotlarni commitdan chiqar. Yakunda `git status -sb`ni tekshir.
+- Push va reliz uchun foydalanuvchining amaldagi topshirig‘i doirasida ishlagin. Avval lokal statik tekshiruvlarni, skill o‘zgarsa skill validatorini bajar. Vazifa branchini push qil, `dev`ga PR och va majburiy CI tekshiruvlarini aynan shu commit uchun tekshir.
+- `dev`ga birlashtirilgach, reliz uchun tegishli ruxsat bilan Smartup Online’da API setup va Order + Purchase regressionni tekshir. Muvaffaqiyatli natijani aniq `dev` commitiga bog‘la. Kod o‘zgarsa yangi holatni tekshir. Xato bo‘lsa tuzatishni vazifa branchi va PR orqali kirit. Barcha majburiy tekshiruvlar o‘tgach `dev`dan `main`ga release PR och.
+- Release PR qo‘shilgach, `main`ning yakuniy commiti tekshirilgan fayllarga mosligini va CI holatini tasdiqla. Toshkent sanasi bo‘yicha `vYYYY.MM.DD` izohli tegini aynan shu commitga qo‘y. Shu kundagi keyingi relizlarga `.1`, `.2` qo‘sh. Oldingi teglarni ko‘chirma. Tegni push qil va GitHub Release’da testlar, tuzatishlar hamda regression natijalarini ko‘rsat.
+- `dev` va `main` uchun PR, majburiy CI hamda force-push va o‘chirishdan himoyani saqla. Ishni yakunlashda lokal `dev`ni `origin/dev`ga fast-forward qilib, ochiq ishlar va qolgan cheklovlarni ayt.
+
 ### Pushdan oldingi CI tekshiruvi
 
 Status: user-reported
@@ -90,6 +104,21 @@ Source: user; GitHub Actions run `45797860054`, `.github/workflows/run-smartup-s
 
 - Pushdan oldin yuboriladigan commit uchun workflow talab qiladigan lokal statik tekshiruvlarni bajar. Smartup suite uchun `python scripts/validate_page_navigation.py`ni repo ildizidan to‘liq ishga tushir. Tekshiruv xato bersa, tuzat va shu buyruqni qayta bajar.
 - Natijada lokal testlar, statik tekshiruvlar va GitHub’dagi CI holatini alohida ko‘rsat. Pushdan keyin shu commit uchun avtomatik boshlangan majburiy tekshiruv natijasini tekshir.
+
+### Keng topshiriqning qamrovi va ishni boshlash
+
+Status: user-reported
+Verified: 2026-12-01
+Source: user
+
+- Keng topshiriqda foydalanuvchi kutgan yakuniy natijani va unga ta'sir
+  qiladigan asosiy jarayonlarni aniqlang. Masalan, Order Beta yuklama sinovida
+  ro'yxat tezligidan tashqari katta buyurtmani kiritish, bir vaqtda tahrirlash
+  va saqlangan summaning to'g'riligi ham ahamiyatli. Xulosada amalda
+  tekshirilgan qamrovni, dalilni va ochiq qolgan qismlarni ko'rsating.
+- Foydalanuvchi oldingi ishni muhokama qilsa, tushuntirish yoki qoidani
+  saqlashni so'rasa, aynan shu so'rovni bajaring. Bu avvalgi sinovni qayta
+  boshlashga ruxsat bermaydi. Sinovni davom ettirish uchun aniq topshiriqni kuting.
 
 ### Takrorlanadigan xatoni umumiy joyida tuzatish
 
@@ -104,12 +133,18 @@ Source: user — har o‘zgarishdan oldin sabab va ta’sirni tekshirish, umumiy
 ### AutoBasePage va base-page API tasdig'i
 
 Status: user-reported
-Verified: 2026-10-14
-Source: user — testlardagi takroriy legacy/A2 shartlarini tuzatish va qoidani eslab qolish buyrug'i
+Verified: 2026-11-26
+Source: user — legacy/A2 shartlarini markazlashtirish va SCN-029 da UIKit maydonini real brauzerda tekshirish talabi
 
 - Migratsiyaga mos test/flow UI primitive'ini `AutoBasePage` orqali chaqiradi.
   Mos metod ikkala base-page'da mavjud va kerakli kontraktni bajarsa, testda
   URLga qarab `BasePage`/`AngularBasePage`ni yoki turli UI metodlarini tanlama.
+- UIKit maydoni uchun mavjud base metodining semantik parametridan foydalan
+  (masalan, `b_input(label=..., value=...)`). Maydon qanday bog‘langani noaniq
+  bo‘lsa, avval [UIKit katalogi](https://uikit.greenwhite.uz/data-select)dan
+  tegishli komponent misoli va API’sini ko‘r. So‘ng aynan shu metodni real
+  Smartup formasida bajar va natijani maydondan o‘qi. Testga DOM zanjiri, CSS/XPath yoki
+  maydonning tartib raqamini yozib bu tekshiruvni chetlab o‘tma.
 - Mos metod, bir shell implementatsiyasi yoki kerakli kontrakt yetishmasa,
   foydalanuvchiga qaysi harakat va qaysi implementation yetishmasligini,
   taklif qilinayotgan API va ta'sirlangan consumerlarni ko'rsat.

@@ -1,11 +1,9 @@
 name: Validate page navigation
 
 on:
+  # Required for every PR to the protected branches, including docs-only changes.
   pull_request:
-    paths:
-      - "tests/**/*.py"
-      - "scripts/validate_page_navigation.py"
-      - ".github/workflows/validate-page-navigation.yml"
+    branches: [dev, main]
   push:
     paths:
       - "tests/**/*.py"
