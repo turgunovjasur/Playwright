@@ -1,6 +1,6 @@
 # Smartup QA ish rejasi
 
-**2026-yil 15-dekabr · Smartup Online.** So‘nggi relizda 44 guruhdagi 318 qadam yakunda o‘tdi. Ikkinchi urinishda o‘tgan uchta qadam uchun sessiyani tiklash kodi yangilandi. **Navbatdagi ish** — tuzatishlarni uchta guruhda, keyin to‘liq oqimda tekshirish.
+**2026-yil 15-dekabr · Smartup Online.** So‘nggi relizda 44 guruhdagi 318 qadam yakunda o‘tdi. Sessiyani tiklash kodi yangilangach, uchta guruhning oxirgi alohida ijrolarida 27 qadam o‘tdi. To‘liq regressiya qayta ishga tushirilmadi.
 
 [Holat](#holat) · [Barqarorlik](#barqarorlik) · [Yangi oltitalik](#keyingi) · [Choraklar](#choraklar) · [Ssenariylar va kod](#xarita) · [Eski rejalar](#tarix) · [Meros](#meros)
 
@@ -37,14 +37,23 @@ Olti holat beshta guruhda bajariladi. SCN-042 ikkita mustaqil natijani tekshirad
 <a id="barqarorlik"></a>
 ## 2. Davom etayotgan ishlar
 
-**2-bosqich · 3 ta test tahlil qilindi, uchalasi uchun kod yangilandi.** Quyidagi natijalar 15-dekabrdagi avvalgi ijroning ikki urinishidan olindi. Yangilangan kod hali Smartup Online’da tekshirilmagan.
+**2-bosqich · 3 ta test tahlil qilindi, uchalasi uchun kod yangilandi.** Xato tavsiflari 15-dekabrdagi avvalgi ijroning ikki urinishidan olindi. Tuzatishdan keyingi alohida ijrolar quyida.
 
 Uchala birinchi urinishda Smartup `HTTP 401` va «Нет лицензии для входа в систему!» xabarini qaytargan. SCN-003 va SCN-011 da tekshiruv vaqtida litsenziya faol va foydalanuvchiga biriktirilgan. SCN-038 da birinchi urinishda bu tekshiruv bo‘lmagan. Server nega 401 qaytargani brauzer yozuvidan aniqlanmadi.
 
 - [x] **SCN-003 · S4-F1-T09 · Aksiyali buyurtma to‘lovi.** Qarzni tekshirishda bildirishnomalar so‘rovi (`m:notifications`) rad etilgan. Litsenziya tekshirilguncha parol oynasi yopilgan, test esa 30 soniya parol maydonini kutgan. Endi oyna yopilgan bo‘lsa, test profil va sahifani tekshirib, qarz jadvalini o‘qishni davom ettiradi. To‘lov qayta yuborilmaydi. Avvalgi ijroda bitta 63 000 so‘mlik kirim, yakuniy qarz 0 so‘m.
 - [x] **SCN-011 · S6-F2-T11 · Ikki ombordan jo‘natish.** Buyurtma kartasini ochish (`order_view:model`) rad etilgan. Parol oynasi yopilgan, lekin kartada xato qolgan. Endi test zarur bo‘lsa «Обновить страницу»ni bir marta bosadi va ayni buyurtma uchun HTTP 200 talab qiladi. Jo‘natish takrorlanmaydi. Avvalgi ijroda omborlarda 3 va 2 dona qolgan, rezerv 0.
 - [x] **SCN-038 · S9-F2-T07 · Qaytarimdan keyingi saldo.** «Обороты по контрагентам» hisoboti (`person_turnovers:run`) yangi oynada rad etilgan. Asosiy oyna 60 soniya Excel faylini kutgan. Endi test yangi oynadagi rad javobini aniqlaydi. Litsenziya, profil va filial tasdiqlansa, o‘sha hisobotni yana bir marta so‘raydi. Avvalgi ijroda yakuniy saldo −21 000 so‘m.
-- [ ] **Yakuniy tekshiruv.** Uchala qadam o‘z guruhida va to‘liq oqimda birinchi urinishdayoq o‘tishini tasdiqlash. `auth-recovery.jsonl` orqali test ichida sessiya tiklangan holatlarni alohida sanash. 401 takrorlanmasa, tiklash yo‘li sinovdan o‘tgan deb belgilanmaydi. [Sessiya](tests/regression/helpers/session_recovery/controller.py) · [Buyurtmani o‘qish](tests/regression/helpers/session_recovery/reads.py) · [Excel](tests/shared/report_exports.py)
+
+### Tuzatishdan keyingi tekshiruvlar
+
+Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Ijro raqami bo‘yicha `test-results/runs/` ichidagi `suite-outcome.json` va `auth-recovery.jsonl`ni tekshirish mumkin.
+
+- [x] **SCN-003** · `20261215T103559Z-50334066` · 7 tayyorlov va 2 biznes testi birinchi urinishda o‘tdi. №314225541 aksiyali buyurtmada qarz qolmadi. Sessiyani tiklash talab qilinmadi.
+- [x] **SCN-011** · `20261215T104105Z-f68ca94f` · 6 tayyorlov va 5 biznes testi birinchi urinishda o‘tdi. №314226741 jo‘natilgach omborlarda 3 va 2 dona qoldi, rezerv 0. Yakunda 5 dona sotildi, yo‘lda 0. Sessiyani tiklash talab qilinmadi.
+- [x] **SCN-038** · `20261215T104519Z-f3c8af18` da 6 tayyorlov o‘tdi. Tovar qoldig‘i so‘rovi `inventory_view:balances` 401 qaytargan, test qayta kirgach bu jadvalni yangilay olmadi. Mahsulot IDsi mos kelganda tiklash qo‘shildi. `20261215T105055Z-f5078c33` da 6 tayyorlov va 1 biznes testi o‘tdi. №314229787 uchun 10 − 4 + 1 = 7 dona, saldo −21 000 so‘m. Oxirgi ijroda sessiya uzilmadi.
+- [ ] **401 paytidagi tiklash.** 401 takrorlanmasa, tiklash yo‘li sinovdan o‘tgan deb belgilanmaydi. [Sessiya](tests/regression/helpers/session_recovery/controller.py) · [Buyurtmani o‘qish](tests/regression/helpers/session_recovery/reads.py) · [Excel](tests/shared/report_exports.py)
+- [ ] **To‘liq oqim.** Rejalashtirilgan regressiyada uchala qadamni qayta tekshirish. Alohida vazifalar uchun faqat tegishli guruhlar ishga tushiriladi.
 - [ ] **Tezlik.** 15-dekabr Allure hisobotida eng uzoq muvaffaqiyatli qadamlar oddiy to‘lov (220 s), xariddan qaytarishgacha (201 s) va statuslar (140 s). Kutish, tablar va ombor tayyorlovini bir xil qadamlar bo‘yicha solishtirish. Natijada vaqt va takroriy urinishlar sonini birga qayd etish. [Tezlik rejasi](docs/regressiyani-tezlashtirish-rejasi.md) · [Tablar piloti](docs/regressiyada-tablar-rejasi.md) · [UI kutishlari](docs/ui-kutish-rejasi.md)
 
 <a id="keyingi"></a>
