@@ -204,22 +204,37 @@ def run_price_change(case):
         base.text('Название', 'Кол-во')
     for kind, action in (('terminal', None), ('bank', data['actions']['bank'])):
         price = data['prices'][kind]
-        with allure.step(f'Narx turini {price["name"]} ga almashtirish'):
-            # Lookup matches the same product in the new price variant.
-            base.b_input(label='Название', value=case.product, option_contains=(price['name'], 'Основной склад'), exact=True, clear=True)
-            if kind == 'terminal':
-                # Changing the saved action's price type opens this notice on the goods step.
-                # Acknowledge it before interacting with the underlying form.
-                with allure.step('Narx o‘zgargani uchun «Акция изменена!» xabarini tekshirish va yopish'):
-                    base.close_biruni_alert('H02-ANOR279-009', 'Акция изменена!')
-            goods_row = case.page.locator('.smt-data-row').filter(has=case.page.get_by_text(price['name'], exact=True))
-            expect(goods_row).to_have_count(1)
-            expect(goods_row.locator('[data-smt-col-key=price]')).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
-            base.input(label='Кол-во', expect_value='10')
-            case.price_type = price['name']
-            case.checkpoint()
-        with allure.step('Bank payment va 70 000 jami saqlangan yakunlash bosqichi'):
+
+        def recalculated(response):
+            if not unquote(urlsplit(response.url).path).endswith('/order/order+edit:find_extra_data'):
+                return False
+            request = response.request.post_data_json
+            return (str(request['deal_id']) == original_id
+                    and request['price_type_ids'] == [str(price['id'])]
+                    and request['quants'] == ['10'])
+
+        # The total stays at 70 000 even while the mandatory bonus is still being calculated.
+        with case.page.expect_response(recalculated) as offers:
+            with allure.step(f'Narx turini {price["name"]} ga almashtirish'):
+                # Lookup matches the same product in the new price variant.
+                base.b_input(label='Название', value=case.product, option_contains=(price['name'], 'Основной склад'), exact=True, clear=True)
+                if kind == 'terminal':
+                    # Changing the saved action's price type opens this notice on the goods step.
+                    # Acknowledge it before interacting with the underlying form.
+                    with allure.step('Narx o‘zgargani uchun «Акция изменена!» xabarini tekshirish va yopish'):
+                        base.close_biruni_alert('H02-ANOR279-009', 'Акция изменена!')
+                goods_row = case.page.locator('.smt-data-row').filter(has=case.page.get_by_text(price['name'], exact=True))
+                expect(goods_row).to_have_count(1)
+                expect(goods_row.locator('[data-smt-col-key=price]')).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
+                base.input(label='Кол-во', expect_value='10')
+                case.price_type = price['name']
+                case.checkpoint()
             base.click(name='Далее', exact=True)
+        with allure.step('Yangi narx turi bo‘yicha aksiya hisoblanishini kutish'):
+            case.check('Aksiyani hisoblash javobi', 200, offers.value.status)
+            offers.value.finished()
+            base.wait_for_loader()
+        with allure.step('Bank payment va 70 000 jami saqlangan yakunlash bosqichi'):
             base.b_input(label='Тип оплаты', expect_value=data['payments']['bank']['name'])
             base.input(label='ИТОГО', expect_value='70000')
         saved_id = save_edited_order(case.page, original_id, case.reference)
