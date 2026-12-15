@@ -1,5 +1,4 @@
 import re
-import allure
 from contextlib import nullcontext
 from time import monotonic
 from urllib.parse import unquote, urlsplit, urlunsplit

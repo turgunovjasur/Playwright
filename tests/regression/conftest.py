@@ -11,7 +11,7 @@ import pytest
 
 from utils.data_store import load_data_file
 from tests.regression.helpers.runtime import (
-    begin_case, case_directory, finalize_run, order_page_context, record_phase, run_directory,
+    case_directory, finalize_run, order_page_context, record_phase, run_directory,
 )
 from tests.shared.reporting import reporting_warning
 from utils.report_safety import safe_text
