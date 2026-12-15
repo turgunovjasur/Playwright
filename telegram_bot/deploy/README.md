@@ -49,7 +49,7 @@ Production scheduling authoritysi GitHub cron emas, shu
 yuboradi.
 
 Botdagi `/run` kabi, avval API setup bajariladi. U muvaffaqiyatli tugagach
-Order regression boshlanadi. Active workflow mavjud bo‘lsa joriy slot skip qilinadi.
+Order va Purchase regression boshlanadi. Active workflow mavjud bo‘lsa joriy slot skip qilinadi.
 Container `06:00` vaqtida ishlamagan bo‘lsa, o‘tkazib yuborilgan slot keyin
 qoplanmaydi.
 
@@ -117,7 +117,7 @@ Compose konfiguratsiyasi containerga `0.25 CPU`, `128 MB` RAM, read-only root
 filesystem, `no-new-privileges`, dropped Linux capabilities va log rotation
 chegaralarini beradi.
 
-## API setup va Order regression hisobotlari
+## API setup va Order va Purchase regression hisobotlari
 
 Botda `/run` → Online yoki Xtrade → run paroli. Bitta CI jobda
 `scripts/run_tests.py api-setup` tasdiqlagan baseline ustida
@@ -133,6 +133,7 @@ kerakli baytlarni HTTP Range orqali oladi. Asl fayl, hisobot oynasi va
 biriktirmalar bir xil viewer paroli bilan himoyalangan. Publisher eski
 hisobotni o'chirganda uning `.view` faylini ham o'chiradi.
 GitHub Actions sozlamalari:
+
 
 - `ALLURE_REPORT_BASE_URL` repository variable — HTTPS manzili va
   `/playwright-reports` prefiksi.

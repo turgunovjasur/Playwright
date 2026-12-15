@@ -4,11 +4,12 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.regression.helpers.retry.state import ACTIVE, RetryBlocked
 from tests.regression.test_orders.helpers.discounts import parse_amount
-from tests.regression.test_orders.helpers.flows.settlement import DEBTS, _columns, change_order_status, debt_table_loaded
+from tests.regression.test_orders.helpers.flows.settlement import DEBTS, change_order_status, debt_table_loaded
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from utils.date_utils import format_date, resolve_date
 
@@ -80,7 +81,7 @@ def _debts(case, order_id):
     rows = grid.locator(".smt-data-row")
     fields = {"order": "ИД заказа", "client": "Клиент", "day": "Срок оплаты", "currency": "Валюта",
               "advance": "Предоплата", "debt": "Сумма задолженности", "status": "Статус"}
-    columns = _columns(page, fields)
+    columns = grid_columns(page, fields)
     amounts = {}
     if not rows.count():
         expect(grid.get_by_text("Нет результатов", exact=True)).to_be_visible()
@@ -166,7 +167,7 @@ def _history(case, order_id, dates):
     with allure.step("Hisob-kitoblar tarixida aynan shu klient va order to‘lovlarini ochish"):
         base.page_link("История взаиморасчетов")
         base.expect_page(heading="История взаиморасчетов", url="offset_history_list")
-        cols = _columns(page, {"order": "ИД заказа", "offset": "ИД взаиморасчета", "client": "Клиент",
+        cols = grid_columns(page, {"order": "ИД заказа", "offset": "ИД взаиморасчета", "client": "Клиент",
                                "amount": "Сумма", "currency": "Валюта"}, search_name="Клиент")
         base.grid_controller(search=case.client)
         rows = page.locator("main:visible smt-table:visible .smt-data-row")

@@ -12,7 +12,7 @@
 ## Current architecture
 
 Status: code-confirmed
-Verified: 2026-11-16
+Verified: 2026-12-10
 Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 `.github/workflows/run-smartup-suite.yml`; `telegram_bot/telegram_progress.py`;
 `tests/smoke/progress.py`; `scripts/analyze_test_result.py`;
@@ -21,8 +21,9 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 - GitHub Actions testlarni bajaradi. Botdagi kunlik jadvalni
   `HOURLY_SCHEDULE_ENABLED=1` yoqadi (mavjud env nomi saqlangan).
   Vaqt, vaqt mintaqasi va server botning JSON konfiguratsiyasidan olinadi.
-  Repodagi jadval bo‘yicha har kuni Toshkent vaqti bilan 02:00 da
-  `suite=all`, `server=smartup` uchun dispatch yuboriladi. Faol workflow
+  Repodagi jadval bo‘yicha har kuni Toshkent vaqti bilan 06:00 da
+  `suite=api-regression`, `server=smartup` uchun dispatch yuboriladi. API setup
+  muvaffaqiyatli tugagach, `tests/regression/run.py` Order va Purchase guruhlarini bajaradi. Faol workflow
   bo‘lsa slot o‘tkaziladi. O‘tgan slot keyin qoplanmaydi.
 - `all` dispatch `Smoke` va `Report`ni parallel reusable workflow
   job sifatida boshlaydi. Forms job `if: always()` bilan Smoke tugagach, uning
@@ -34,7 +35,7 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 - Telegram botning manual buyruqlari va kunlik scheduler bir processda ishlaydi;
   manual va scheduled dispatch bitta process-local lock bilan serialize qilinadi.
   Scheduler exceptioni Telegram polling loopini to'xtatmaydi.
-- Telegram bot manual flowida avval suite (`Smoke` yoki `Forms`), keyin server (`Online` yoki
+- Telegram bot manual flowida API setup va regression uchun avval server (`Online` yoki
   `Xtrade`), so'ng run password authorizationi tanlanadi.
 - `/stop` repo bo'yicha `queued`, `waiting`, `pending`, `requested` va
   `in_progress` GitHub Actions runlarini topib, force-cancel qiladi. Buyruq
@@ -60,7 +61,7 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
   Telegram xabari bilan rad etiladi.
 - Bot workflow'ni `main` ref va `daily-smoke.yml` bilan dispatch qiladi;
   `smartup` va `app3` serverlari alohida secret source ishlatadi.
-- GitHub Actions UI manual dispatchi `All`, `Smoke`, `Report` yoki `Forms`ni tanlaydi;
+- GitHub Actions UI manual dispatchi `api-regression`, `All`, `Smoke`, `Report` yoki `Forms`ni tanlaydi;
   Telegram bot menyusiga alohida Report tugmasi qo'shilmagan.
 - GitHub status polling vaqtinchalik API/network xatosini retry qiladi; ketma-ket
   5 xatodan keyin failure sifatida chiqaradi.

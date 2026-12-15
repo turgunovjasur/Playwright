@@ -5,11 +5,11 @@ import pytest
 
 from utils.base_pages import ROLE_PERMISSIONS_SAVE_TIMEOUT_SECONDS
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 from tests.smoke.test_setup.test_08_role import ROLE_PERMISSIONS
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Role")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_role(api_setup):
@@ -48,6 +48,6 @@ def run_role(api_setup):
             raise APIError("Admin role permissions differ from the UI setup selection")
 
 
-@allure.title("API 08 - Role")
+@api_setup_case
 def test_08_role(api_setup):
     run_role(api_setup)

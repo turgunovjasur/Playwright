@@ -4,7 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.regression.test_orders.helpers.flows.settlement import _columns
+from tests.shared.grid_columns import grid_columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.receipts import guard_submit
 
@@ -14,7 +14,7 @@ def check_accounts(case, supplier, *, debt, advance):
     with allure.step("Yetkazib beruvchining qarzi va avansini tekshirish"):
         base.navigate_to(tab="Склад", name="Поставщики")
         base.expect_page(heading="Поставщики", url="supplier_list")
-        cols = _columns(case.page, {"name": "Название", "debt": "Сумма по дебету",
+        cols = grid_columns(case.page, {"name": "Название", "debt": "Сумма по дебету",
                                     "advance": "Сумма предоплаты"})
         base.grid_controller(search=supplier)
         row = base.grid(supplier)

@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError, require_fields
+from tests.api.setup.reporting import api_setup_case
 from decimal import Decimal
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Product USD")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_product_usa(api_setup):
@@ -45,6 +45,6 @@ def run_product_usa(api_setup):
             raise APIError("Product selling price was not persisted")
 
 
-@allure.title("API 19 - Product USD")
+@api_setup_case
 def test_19_product_usa(api_setup):
     run_product_usa(api_setup)

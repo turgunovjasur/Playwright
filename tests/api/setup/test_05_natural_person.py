@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Natural Person")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_natural_person(api_setup):
@@ -24,6 +24,6 @@ def run_natural_person(api_setup):
         require_fields(view, name=f"natural_person-pw{s.code}", code=f"c_n_p_pw{s.code}", state="A")
 
 
-@allure.title("API 05 - Natural Person")
+@api_setup_case
 def test_05_natural_person(api_setup):
     run_natural_person(api_setup)

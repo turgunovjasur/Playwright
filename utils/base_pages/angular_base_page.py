@@ -1,5 +1,5 @@
 import re
-import allure
+from contextlib import nullcontext
 from time import monotonic
 from urllib.parse import unquote, urlsplit, urlunsplit
 
@@ -96,9 +96,9 @@ class AngularBasePage:
         for name, value in options.items():
             if value is _UNSET:
                 continue
-            if name == "index":
+            if name in {"index", "row_index"}:
                 if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                    raise ValueError(f"{method}(): index manfiy bo'lmagan int bo'lishi kerak")
+                    raise ValueError(f"{method}(): {name} manfiy bo'lmagan int bo'lishi kerak")
             elif name in {"timeout", "delay"}:
                 if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
                     raise ValueError(f"{method}(): {name} manfiy bo'lmagan son bo'lishi kerak")
@@ -328,6 +328,25 @@ class AngularBasePage:
     # ------------------------------------------------------------------------------------------------------------------
 
     @angular_action
+    def autocomplete(self, label, value, *, ng_model=None, query_response=None,
+                     empty_text=None, root=None, timeout=UI_TIMEOUT_MS):
+        """Enter a custom value and wait for its lookup before closing suggestions."""
+        query = str(value)
+        wait = self.page.expect_response(query_response, timeout=timeout) if query_response is not None else nullcontext()
+        with wait as pending:
+            field = self.b_input(label=label, ng_model=None if label is not None else ng_model,
+                                 action="search", search_text=query, root=root, timeout=timeout)
+        if pending is not None and not pending.value.ok:
+            raise AssertionError(f"autocomplete(): lookup failed (HTTP {pending.value.status})")
+        dropdown = self.page.locator(".cdk-overlay-container smt-select-dropdown:visible").last
+        if empty_text is not None:
+            expect(dropdown.get_by_text(empty_text, exact=True)).to_be_visible(timeout=timeout)
+        field.press("Escape", timeout=timeout)
+        expect(dropdown).to_be_hidden(timeout=timeout)
+        expect(field).to_have_value(query, timeout=timeout)
+        return field
+
+    @angular_action
     def open_route(self, route, *, heading=None, timeout=UI_TIMEOUT_MS):
         """Joriy A2 app prefixidagi relative route'ni ochadi."""
         self._validate_options('open_route', timeout=timeout)
@@ -374,6 +393,7 @@ class AngularBasePage:
             'input',
             return_value=return_value,
             index=index,
+            row_index=row_index,
             clear=clear,
             press_tab=press_tab,
         )
@@ -386,6 +406,8 @@ class AngularBasePage:
                 "input(): locator, label, ng_model yoki placeholder dan aynan bittasini bering"
             )
 
+        if row_index and label is None:
+            raise ValueError("row_index uchun jadval ustuni label bilan berilishi kerak")
         if label is not None:
             control = self._control(label, index=index, row_index=row_index, root=root)
             input_el = control.locator(
@@ -641,6 +663,7 @@ class AngularBasePage:
             stop_after_select=stop_after_select,
             delay=delay,
             index=index,
+            row_index=row_index,
             timeout=timeout,
         )
         if action is not None:
@@ -666,6 +689,8 @@ class AngularBasePage:
         if stop_after_select and return_value:
             raise ValueError("b_input(): stop_after_select va return_value birga berilmaydi")
         root = self._resolve_root(root)
+        if row_index and label is None:
+            raise ValueError("row_index uchun jadval ustuni label bilan berilishi kerak")
         if action == "enter_new" and label is not None:
             ng_model = None  # Shared flows can supply a model hint for the legacy input.
         if sum(source is not None for source in (label, ng_model, placeholder)) != 1:

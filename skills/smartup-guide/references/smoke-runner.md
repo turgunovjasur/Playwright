@@ -376,10 +376,10 @@ Source: `tests/smoke/test_setup/test_12_change_password.py::run_change_password`
 ### 13 Price Type UZB
 Tags: price-type, room, nps
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_13_price_type_uzb.py::run_price_type_uzb`; `tests/smoke/test_setup/flow_setup/flow_nps_survey.py::fill_nps_survey`
+Verified: 2026-12-12
+Source: `tests/smoke/test_setup/test_13_price_type_uzb.py::run_price_type_uzb`, `tests/shared/nps_survey.py::handle_nps_survey`
 - Fayl: `tests/smoke/test_setup/test_13_price_type_uzb.py`.
-- Nima qiladi: NPS Survey modal chiqsa 10 ball bilan yuboradi; `Справочники` -> `Цены` sahifasida UZB price type yaratadi.
+- `Справочники` → `Цены` sahifasida UZB narx turini yaratadi. UZS va USD setupdagi [NPS Survey qadami](forms/price-type.md#nps-survey-modali) umumiy helperdan foydalanadi.
 - Kodi `c_p_t_uzb_pw{code}`. `room-pw{code}` ish zonasi va `Узбекский сум` valyutasi ulanadi, `Цена продажи` tanlangani tekshiriladi.
 - Tekshiruv: `Price Type UZB-pw{code}` searchdan keyin ro'yxatda ko'rinadi.
 - Data store: `price_type_name_UZB` bilan birga view URLdagi

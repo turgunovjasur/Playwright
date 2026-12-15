@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Company")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_company(api_setup):
@@ -21,6 +21,6 @@ def run_company(api_setup):
         )
 
 
-@allure.title("API 00 - Company")
+@api_setup_case
 def test_00_company(api_setup):
     run_company(api_setup)

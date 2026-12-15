@@ -24,6 +24,11 @@ HEARTBEAT_TIMEOUT_SECONDS = 120
 SERVER_STATUS_PATH = "/__allure_status"
 SERVER_HEARTBEAT_PATH = "/__allure_heartbeat"
 SERVER_STATE_VERSION = 1
+REPORT_PAGES = {
+    f"/{view}{suffix}": f"{view}index.html"
+    for view in ("", "awesome/", "classic/", "dashboard/", "allure2/")
+    for suffix in ("", "index.html")
+}
 
 
 def _log(message: str) -> None:
@@ -112,8 +117,8 @@ class ReportHandler(SimpleHTTPRequestHandler):
             self.wfile.write(encoded)
             return
 
-        if path in {"/", "/index.html"}:
-            index = Path(self.directory) / "index.html"
+        if path in REPORT_PAGES:
+            index = Path(self.directory) / REPORT_PAGES[path]
             if index.exists():
                 content = index.read_text(encoding="utf-8")
                 content = _inject_heartbeat(content)

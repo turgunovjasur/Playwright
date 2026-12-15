@@ -1,20 +1,25 @@
 # Regression: qayerdan boshlash kerak?
 
-**Joriy Order guruhlarining asosiy runneri — [run.py](run.py).**
-Guruhlar ro‘yxati va tartibi [groups.py](test_orders/groups.py)dagi
-`GROUP_RUNNERS` va `GROUP_NAMES`da. Har bir guruhdagi testlar soni [runnerlar jadvalida](test_orders/runners/README.md) ko‘rsatilgan.
+**[Asosiy runner](run.py) avval Order, keyin Purchase guruhlarini bitta ijroda bajaradi.**
+Modullar va bajarilish tartibi [groups.py](groups.py)da berilgan.
 
 ```text
 regression/
-├── run.py                        ← ASOSIY RUNNER: barcha Order guruhlari
+├── run.py                        ← Order va Purchase guruhlari
 ├── conftest.py                   ← umumiy pytest fixture va hooklar
 ├── test_orders/
-│   ├── runners/                  ← GURUH RUNNERLARI: tartib + dependency
-│   ├── setup_cases/              ← TESTLAR: katalog, narx, qoldiq, klient, aksiya
-│   ├── business_cases/           ← TESTLAR: to‘lov, status, qaytarish, limit...
+│   ├── run.py                    ← faqat Order
+│   ├── test_<guruh>/             ← aksiya, limit, chegirma va boshqa biznes guruhlari
+│   │   ├── runners/              ← SCN runnerlari, setup va biznes testlari
+│   │   ├── setup_cases/          ← guruhga xos tayyorlov qadamlari mavjud bo‘lsa
+│   │   └── business_cases/       ← guruhga xos biznes qadamlari
+│   ├── runners/                  ← SCN-029
+│   ├── setup_cases/              ← guruhlararo tayyorlov
+│   ├── business_cases/           ← SCN-029
 │   ├── helpers/                  ← YORDAMCHILAR: flow, login, model, hisobot
 │   ├── verification/             ← mexanizmni tekshiruvchi alohida runner
 │   └── conftest.py               ← Order fixturelari va retry/dependency hooklari
+├── test_purchases/run.py         ← faqat Purchase
 ├── helpers/                      ← umumiy runtime, retry, readiness, sessiya
 └── legacy/                       ← ESKI suite; asosiy suite tarkibiga kirmaydi
 ```
@@ -26,8 +31,8 @@ regression/
 | Barcha joriy guruhlarni boshlash | [run.py](run.py) |
 | Guruhni tanlash, uning testlarini ko‘rish | [runners/](test_orders/runners/README.md) |
 | Test kimga bog‘liqligini ko‘rish | Runnerdagi test tepasidagi `@pytest.mark.order_requires(...)` |
-| Setupning qadamlarini o‘zgartirish | [setup_cases/](test_orders/setup_cases/) |
-| Biznes testining qadam va expected natijasini o‘zgartirish | [business_cases/](test_orders/business_cases/) |
+| Setupning qadamlarini o‘zgartirish | [Guruhlar](test_orders/README.md) va [umumiy tayyorlov](test_orders/setup_cases/) |
+| Biznes testining qadam va expected natijasini o‘zgartirish | [Guruhlar bo‘yicha testcase’lar](test_orders/README.md) |
 | Takror ishlatiladigan UI amallarini topish | [helpers/flows/](test_orders/helpers/flows/) |
 | Login/context/fixturelarni tushunish | [Order conftest.py](test_orders/conftest.py), [group_auth.py](test_orders/helpers/group_auth.py) |
 | Retry qarorini ko‘rish | [immediate.py](helpers/retry/immediate.py) |
@@ -38,7 +43,7 @@ regression/
 ## Runner, test va helper farqi
 
 **Runner** testlar tartibini belgilaydi. Uning `test_*` funksiyasi dependency va
-hisobot nomiga ega. SCN-001 ning beshta testi va buyurtma statuslari bo‘yicha biznes qadamlari [bitta faylda](test_orders/runners/test_statuses_runner.py).
+hisobot nomiga ega. SCN-001 ning beshta testi va buyurtma statuslari bo‘yicha biznes qadamlari [bitta faylda](test_orders/test_statuses/runners/test_statuses_runner.py).
 
 **Testcase** — setup yoki biznes tekshiruvining qadamlari va kutilgan natijasi.
 Ular `setup_cases/` va `business_cases/` ichida. Bu yerdagi `run_*` funksiyalarni
@@ -47,8 +52,8 @@ runner chaqiradi; ishga tushiriladigan `test_*` funksiyalar `runners/` ichida.
 **Helper** — testlar qayta ishlatadigan kod. Uni alohida test sifatida Run qilish
 kerak emas. `conftest.py`ni pytest o‘zi yuklaydi.
 
-Misol: [to‘lov runneri](test_orders/runners/test_payments_runner.py) →
-[to‘lov testcase’i](test_orders/business_cases/payments/partial_full_payment.py) →
+Misol: [to‘lov runneri](test_orders/test_payments/runners/test_payments_runner.py) →
+[to‘lov testcase’i](test_orders/test_payments/business_cases/partial_full_payment.py) →
 [hisob-kitob amallari](test_orders/helpers/flows/settlement.py).
 
 ## Ishga tushirish yo‘llari
@@ -56,11 +61,26 @@ Misol: [to‘lov runneri](test_orders/runners/test_payments_runner.py) →
 Buyruqlar repo ildizidan bajariladi. Bu qo‘llanma; faylni o‘qish testni boshlamaydi.
 
 ```sh
-# Joriy barcha Order guruhlari
+# Barcha Order va Purchase guruhlari
 ./.venv/bin/python tests/regression/run.py
+
+# Faqat Order
+./.venv/bin/python tests/regression/test_orders/run.py
 
 # Guruh kodlari, biznes nomlari va fayl yo‘llarini ko‘rish
 ./.venv/bin/python tests/regression/run.py --list-groups
+
+# Order + aksiya guruhidagi barcha SCNlar
+./.venv/bin/python tests/regression/run.py --category promotions
+
+# Faqat Purchase (SCN-030–036)
+./.venv/bin/python tests/regression/test_purchases/run.py
+
+# Ombor kirimi guruhi (SCN-030 va SCN-033)
+./.venv/bin/python tests/regression/run.py --suite purchases --category receipts
+
+# Faqat avtomatik va qisman ombor kirimi
+./.venv/bin/python tests/regression/run.py --suite purchases --group SCN-030
 
 # Faqat SCN-001 — Order statuslari
 ./.venv/bin/python tests/regression/run.py --group SCN-001
@@ -77,6 +97,29 @@ ularni tasdiqlangan `data_store.json` faylining `receiver` bo‘limidan oladi.
 Shundan keyin guruhni `./.venv/bin/python tests/regression/run.py --group SCN-041` bilan ishga tushiring.
 Har safar yangi tovarni jo‘natishdan oldin B filialining «Наборы ТМЦ» to‘plamiga bog‘laydi.
 B operatori ishlatayotgan litsenziya qabul tekshiruvi tugaganda A operatoriga qaytariladi.
+
+### Purchase guruhlari
+
+| `--category` | Allure guruhi | SCN |
+|---|---|---|
+| `receipts` | Purchase + ombor kirimi | 030, 033 |
+| `returns_writeoffs` | Purchase + qaytarish va hisobdan chiqarish | 031, 035 |
+| `payments` | Purchase + yetkazib beruvchiga to‘lov | 032 |
+| `expenses` | Purchase + qo‘shimcha xarajat va tannarx | 034, 036 |
+
+Allure’da bo‘lim, flow va test kodlari bir-biriga bog‘langan. Masalan, **S1 · Order + chegirma → S1-F1 · Tayyor va qo‘lda chegirma → S1-F1 · Biznes flow → S1-F1-T07**.
+Repo ildizidan `./.venv/bin/python tests/regression/run.py --locate S1-F1-T07` testning fayli va funksiyasini chiqaradi. `--category S1` bo‘limni, `--group S1-F1` flow’ni tanlaydi. Avvalgi `--group SCN-009` ham shu flow’ni tanlaydi.
+SCN-029 xarid, kirim, sotuv, mijoz to‘lovi va qaytarishni bog‘laydi. Bu ssenariy Order modulida bir marta bajariladi.
+
+| Guruh | Biznes tekshiruvi |
+|---|---|
+| SCN-030 | Avtomatik kirim va bir xaridni ikki qismda qabul qilish. |
+| SCN-031 | Qabul qilingan partiyadan yetkazib beruvchiga qaytarish, ombor qoldig‘i, qarz va avans. |
+| SCN-032 | Yetkazib beruvchiga qisman va yakuniy to‘lov, avansni qarzga yopish. |
+| SCN-033 | Qabul qilingan so‘rov → xarid buyurtmasi → xarid → ombor kirimi. |
+| SCN-034 | Qo‘shimcha xarajatni qisman qabul qilingan partiya tannarxiga qo‘shish. «Прочие операционные расходы» uchun «Расход» ixtiyoriy: 3 000 so‘mlik hujjat analitika bo‘sh holda o‘tkaziladi va ro‘yxatdan qayta tekshiriladi. |
+| SCN-035 | «На таможне» xarididan 2 dona hisobdan chiqarishni webda yaratish. Mobil ombor API orqali 2 donani tasdiqlash va 10 donalik kirimni yakunlash. Webda ikkala hujjat «Завершено», shu partiyada 8 dona mavjud, 8 dona erkin va 0 dona band. |
+| SCN-036 | Uch mahsulotli xarid qoralamasidagi xarajatni miqdorga ko‘ra taqsimlash. Miqdorni tahrirlash va qayta saqlashdan keyin xarajat hujjatda qoladi. [DEV-11027](https://smartupx.atlassian.net/browse/DEV-11027). |
 
 ## Ushbu branchdagi retry chegarasi
 

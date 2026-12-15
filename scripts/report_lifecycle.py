@@ -116,9 +116,10 @@ def generate_report(root_dir, env, *, open_report=False, dry_run=False, backgrou
     except (AllureCliNotInstalled, OSError, ValueError) as error:
         print(f"[ALLURE] Report generate failed: {error}")
         return 2
-    if result.returncode != 0:
+    if result.returncode not in (0, 4):
         print(f"[ALLURE] Report generate failed: exit_code={result.returncode}")
         return result.returncode
     if open_report:
-        return _open_report(root_dir, report_dir, env, dry_run=dry_run, background=background)
-    return 0
+        open_exit = _open_report(root_dir, report_dir, env, dry_run=dry_run, background=background)
+        return result.returncode or open_exit
+    return result.returncode

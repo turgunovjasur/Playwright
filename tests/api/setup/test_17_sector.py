@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Sector")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_sector(api_setup):
@@ -24,6 +24,6 @@ def run_sector(api_setup):
         require_fields(row, name=f"sector-pw{s.code}", code=f"c_s_pw{s.code}", state="A")
 
 
-@allure.title("API 17 - Sector")
+@api_setup_case
 def test_17_sector(api_setup):
     run_sector(api_setup)

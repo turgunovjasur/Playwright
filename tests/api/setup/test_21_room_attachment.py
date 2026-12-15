@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Room Attachment")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_room_attachment(api_setup):
@@ -60,6 +60,6 @@ def run_room_attachment(api_setup):
             raise APIError("Promotion price type is missing from the room")
 
 
-@allure.title("API 21 - Room Attachment")
+@api_setup_case
 def test_21_room_attachment(api_setup):
     run_room_attachment(api_setup)

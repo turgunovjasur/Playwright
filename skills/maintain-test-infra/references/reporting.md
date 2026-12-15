@@ -4,20 +4,26 @@
 
 - [Teardown va run artefaktlari bo‘yicha tasdiqlangan kelishuv](#teardown-va-run-artefaktlari-boyicha-tasdiqlangan-kelishuv)
 - [Current architecture](#current-architecture)
+- [API setup va regressiyada test nomlari](#api-setup-va-regressiyada-test-nomlari)
 - [User-facing execution phase contract](#user-facing-execution-phase-contract)
 - [Forms central monitoring](#forms-central-monitoring)
 - [Failure artifacts](#failure-artifacts)
 - [Local Allure lifecycle](#local-allure-lifecycle)
 - [Verification](#verification)
 
-## Order regression guruhlarining Allure hisoboti
+## API setup va regressiyada test nomlari
 
-14 guruh uchun daraxt `Regression → guruh → Setup / Biznes flow → test` tartibida ko‘rinadi.
-Runner dekoratorlari va yakuniy hisobot guruh hamda test nomlarini
-`tests/regression/test_orders/helpers/reporting.py`dan oladi. SCN-002 va SCN-005 guruh nomida
-ham, guruhning har bir test sarlavhasida ham qidiriladi. ↻ belgisi ikkinchi urinishning
-pytest `call` bosqichiga yetgan testida ko‘rinadi. Setupda bloklangan SKIP belgilanmaydi.
-Testning asl fullName va historyId qiymatlari urinishlarni bog‘lash uchun saqlanadi.
+Status: user-reported
+Verified: 2026-12-12
+Source: user, [API setup nomlari](../../../tests/api/setup/reporting.py), [regressiya hisoboti](../../../tests/regression/test_orders/helpers/reporting.py)
+
+- Test nomi `kod · tushunarli nom` shaklida yoziladi. Masalan, `API-02 · Filial yaratish va yuridik shaxsga bog‘lash` va `S1-F1-T01 · Alohida mahsulot tayyorlash`.
+- API setup runneri va alohida qadam bir xil `@api_setup_case` dekoratoridan foydalanadi. Order va Purchase testining sarlavhasi va turi `@order_report_case` yoki umumiy tayyorlov dekoratorida beriladi.
+- Regressiyada bo‘lim `S1`, uning flow’lari `S1-F1`, `S1-F2` kabi doimiy kod oladi. Yangi flow’ga bo‘sh kod bering. Katalog tartibi o‘zgarganda mavjud kodlar saqlanadi. Test kodi flow kodi va runnerdagi tartib raqamidan tuziladi.
+- Jonli va yakuniy hisobotda har bir test bitta yo‘lda ko‘rinadi. Masalan, `S1 · Order + chegirma → S1-F1 · Tayyor va qo‘lda chegirma → S1-F1 · Setup → S1-F1-T01 · Alohida mahsulot tayyorlash`. Dekorator va runner bir xil [guruhlar katalogidan](../../../tests/regression/groups.py) foydalanadi. `--locate S1-F1-T01` test fayli va funksiyasini ko‘rsatadi. Avvalgi SCN kodi teg va runnerda qidirish uchun saqlanadi.
+- API setup yo‘li `API → API · Setup → API · Muhitni tayyorlash`. Har bir natijada bittadan `epic`, `feature` va `story` bo‘ladi.
+- Qayta urinishlarda asl `fullName` va `historyId` saqlanadi. ↻ belgisi ikkinchi urinishda test tanasi bajarilganda ko‘rsatiladi.
+
 Jonli Allure ochilganda birinchi urinish katalogi faqat o‘sha urinishni ko‘rsatadi.
 Retry natijalari ham ko‘rinishi uchun watch manbalariga `retry-execution.json`dagi
 child running `allure-results` katalogini ham kiriting. Yakuniy hisobot ikkala urinishni birlashtiradi.
@@ -409,17 +415,16 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
   saqlaydi; bir xil test ikkita primary leaf bo'lib ko'rinmaydi.
 
 - Status: code-confirmed
-- Verified: 2026-08-24
+- Verified: 2026-12-12
 - Source: `allurerc.mjs`, `scripts/allure_report_cli.py`,
-  `scripts/run_tests.py`, `tests/smoke/smoke_reporting.py`,
+  `scripts/generate_allure.mjs`, `scripts/allure_run_metadata.py`, `scripts/pack_allure_report.py`,
   `scripts/open_allure_report.py`, `.github/workflows/run-smartup-suite.yml`
-- Allure Report 3 CLI `package-lock.json`da `3.14.3`ga pin qilingan va faqat
-  `node_modules/.bin/allure[.cmd]` orqali resolve qilinadi; global CLI yoki Java
-  fallback yo'q.
-- Direct pytest run `OPEN_REPORT=1` bo'lsa shared helper bilan Awesome report
-  generate/open qiladi; `SMARTUP_RUNNER=1` bo'lsa runner lifecycle'ni
-  boshqaradi. CI `DEFER_ALLURE_REPORT=1` bilan runner generationini o'tkazib,
-  `if: always()` workflow stepida shu helperni bir marta chaqiradi.
+- `npm ci` repoda pinlangan Allure 3.34.1 va uning hisobot modullarini o‘rnatadi. CI Node.js 22 ishlatadi. Yakuniy hisobotni `scripts/allure_report_cli.py generate` orqali yig‘ing. U Node.js yordamida shu lokal modullarni chaqiradi.
+- Lokal API va regressiya runnerlari yakuniy hisobotni yaratadi. Direct pytest uchun `OPEN_REPORT=1` uni ochadi. CI `DEFER_ALLURE_REPORT=1` bilan natijalarni bir marta birlashtiradi va sifat tekshiruvi yiqilganda ham hisobotni saqlaydi.
+- Yakuniy `index.html` sahifasidan Awesome, Dashboard, Classic va Allure 2 ko‘rinishlari ochiladi. CI tarqatadigan HTML ichida Awesome ochiladi. Boshqa ko‘rinishlar arxivi Global Attachments ichida.
+- Awesome’dagi Charts to‘liq standart grafiklar to‘plamini ko‘rsatadi. Timeline va Metrics API hamda Chromium testlarining qayd etilgan vaqtlaridan foydalanadi. Oldingi mos run bo‘lsa tarix va barqarorlik taqqoslanadi.
+- Quality Gates kamida bitta yakuniy test natijasi bo‘lishini va muvaffaqiyatsiz testlar soni nol bo‘lishini tekshiradi. Qayta urinish bitta testning yakuniy natijasiga kiradi. Ruxsat etilgan skip sifat mezonidan o‘tadi.
+- Global Attachments ichida run xulosasi, CSV, lokal metrikalar eksporti va test rejasi bor. Failed yoki broken test bo‘lsa ularning alohida qayta ijro rejasi ham yoziladi. Global Errors’da runner, collection va CI bosqichi xatolari ko‘rinadi. Test assertion xatosi o‘z testida qoladi.
 - Allure 3 config primary daraxtni `epic → feature → story`, report nomini
   `Smartup test hisoboti`, tilni `en`, light theme va multi-file outputni
   explicit belgilaydi.
@@ -433,6 +438,7 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
 - History default `test-results/allure-history/history.jsonl`, append yoqilgan
   va 50 entry bilan cheklangan. CI cache `server_key + target` prefixi bilan
   izolyatsiyalanadi; har run unique cache key saqlaydi.
+- Lokal regressiya tarixni har bir run papkasida saqlaydi. U oldingi runlardan serveri va rejalashtirilgan testlari mos keladigan eng yangi tarixni oladi.
 - Eski Allure 2 `allure-report/history → allure-results/history` copy qilinmaydi
   va avtomatik convert qilinmaydi; yangi JSONL history migratsiyadan keyingi
   birinchi generationdan boshlanadi.

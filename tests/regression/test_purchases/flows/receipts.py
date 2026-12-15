@@ -6,10 +6,10 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.helpers.retry.reconcile import ui_row
 from tests.regression.helpers.retry.state import RetryBlocked
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import search_list_by_field
@@ -108,7 +108,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
         base.click(name="Провести", exact=True)
         base.confirm_biruni("Провести?")
         base.expect_page(heading="Закупки", url="purchase_list")
-        columns = _columns(page, {"number": "Номер закупки", "supplier": "Поставщик",
+        columns = grid_columns(page, {"number": "Номер закупки", "supplier": "Поставщик",
                                   "total": "Сумма", "status": "Статус"})
         search_list_by_field(base, "purchase_list", "supplier_name", supplier, setting_label="Поставщик")
         row = base.grid(supplier, status)
@@ -176,6 +176,6 @@ def post_receipt(case, supplier, purchase_number, lot, receipt, *, quantity=10, 
         base.confirm_biruni('Сохранить в состоянии "Новое"?' if for_mobile else "Завершить?")
         base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
     with allure.step("Saqlangan kirimni raqami bo‘yicha tekshirish"):
-        _columns(case.page, {"number": "Номер"})
+        grid_columns(case.page, {"number": "Номер"})
         search_list_by_field(base, "input_list", "input_number", receipt, setting_label="Номер")
         base.grid(receipt, supplier, WAREHOUSE, status, str(quantity * 5000))

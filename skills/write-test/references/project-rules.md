@@ -120,7 +120,7 @@ Source: user
   - `code` — sessionning 6 xonali qiymati; `logger` — test loggeri
 - **Data-store funksiyalari** — `save_data` / `load_data` fixture emas;
   `utils.data_store`dan keraklisini import qil.
-- **Allure**: har bir test `@allure.title()` va `with allure.step()` bilan bo'lishi SHART
+- Smoke testida sarlavha `@allure.title()` bilan, biznes qadamlari `with allure.step()` bilan beriladi.
 - **Locator**: `page.locator()` ishlatilsin, `page.find_element()` EMAS
 - **Assert**: `expect(locator).to_be_visible()` ishlatilsin, Python `assert` EMAS
 - **Project helper first**: sahifa ochilishi, heading, semantic click, grid row/cell, form input, checkbox/switch, b-input/multiselect va loader kutish uchun avval mavjud loyiha helperlarini ishlat (`base.expect_page(...)`, `base.click(...)`, `base.grid(...)`, `base.grid_cell(...)`, `base.input(...)`, `base.checkbox(...)`, `base.wait_for_loader(...)`). `utils/base_pages/base_page.py` ichida mos method bor bo'lsa raw `page.locator(...)`, raw `page.get_by_role(...)` yoki yangi local helper yozilmaydi; raw `expect(...)` faqat mos helper yo'q bo'lsa yoki yangi reusable helper yozishdan oldin lokal tekshiruv uchun ishlatiladi.

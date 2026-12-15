@@ -11,7 +11,7 @@ import pytest
 
 from utils.data_store import load_data_file
 from tests.regression.helpers.runtime import (
-    begin_case, case_directory, finalize_run, order_page_context, record_phase, run_directory,
+    case_directory, finalize_run, order_page_context, record_phase, run_directory,
 )
 from tests.shared.reporting import reporting_warning
 from utils.report_safety import safe_text
@@ -205,13 +205,17 @@ def pytest_sessionfinish(session, exitstatus):
                     combined_results(directory, retry_directory), directory / "allure-presentation-results",
                 )
                 from scripts.report_lifecycle import generate_test_summary
+                from scripts.allure_run_metadata import record_regression
+                record_regression(presentation, directory, run, int(session.exitstatus))
                 generate_test_summary(
                     REGRESSION_DIR.parents[1], dict(os.environ),
                     test_exit=int(session.exitstatus), command_text="Order regression — direct pytest",
                     started_at=session.config._smartup_started_at,
                     results_dir=presentation, output_dir=directory,
                 )
-                generate_run_report(directory, presentation, dict(os.environ))
+                report_exit = generate_run_report(directory, presentation, dict(os.environ))
+                if report_exit and not session.exitstatus:
+                    session.exitstatus = pytest.ExitCode.TESTS_FAILED
             except Exception as error:
                 (directory / "reporting-error.json").write_text(json.dumps({
                     "error_type": type(error).__name__,

@@ -11,6 +11,10 @@ truth emas: implementatsiyadan oldin tegishli form dossieri va joriy kod/UI
 bilan qayta tasdiqlanadi. Actual automation coverage source of truth'i joriy
 setup/group runnerlaridir.
 
+Lokal `docs/Order-avtotest-katalogi.md` mavjud bo‘lsa, Order, Order Beta va
+Order NEW uchun qo‘lda sinovlarni, Xtrade va Online retestlarini hamda tegishli
+runnerlarni case ID bo‘yicha shu katalogdan topish mumkin.
+
 Verified UI date: **2026-07-31**
 
 Scope:
@@ -40,12 +44,16 @@ tekshirilishi kerak bo'lgan test case sifatida berilgan.
 ## Yangi Order biznes oqimini suite’ga qo‘shish
 
 Status: code-confirmed
-Verified: 2026-11-09
-Source: foydalanuvchining mustaqil guruh talabi; `tests/regression/test_orders/helpers/ordering.py` va [Order runnerlari](../../../tests/regression/test_orders/README.md).
+Verified: 2026-12-12
+Source: [Guruhlar](../../../tests/regression/test_orders/groups.py), [runner tartibi](../../../tests/regression/test_orders/helpers/ordering.py) va [SCN-041 deklaratsiyalari](../../../tests/regression/test_orders/test_stock/runners/test_interorg_transfer_runner.py).
 
-Har yangi biznes oqimi uchun suite oxirida alohida runner yarating. Uning nomi va faylini
-`GROUP_NAMES` va `GROUP_RUNNERS`ga bir xil tartibda qo‘shing. Barcha tayyorlov va
-biznes qadamlarini Allure `SPECS`da belgilang. Umumiy API baseline’dan foydalaniladi.
+Har yangi biznes oqimi uchun alohida runner yarating. Guruhni `GROUP_FEATURES` oxiriga
+va tegishli `CATEGORIES` bo‘limiga qo‘shing. Allure uchun [nomlash va guruhlash qoidasiga](../../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari) amal qiling. Runner yo‘li guruh va bo‘lim nomidan olinadi.
+Har test yonida `@order_report_case(sarlavha, kind=..., purpose=..., expected=...)`
+orqali test turi, maqsadi va kutilgan natijani belgilang. `kind` uchun
+`Tayyorlov` yoki `Biznes testi` qiymatini ishlating. Standart katalog, narx va qoldiq
+tayyorloviga mos ravishda `@catalog_setup_case`, `@price_setup_case` va
+`@stock_setup_case` tayyor deklaratsiyalari bor. Umumiy API baseline’dan foydalaniladi.
 Oqim uchun kerakli klient, TMZ, narx va qoldiqni guruhning o‘z tayyorlovlari beradi.
 `order_requires` faqat shu guruhning avvalgi qadamlariga murojaat qiladi.
 Settlement case’larining kodi va live ijro holatini [ssenariylar registrida](../../smartup-guide/references/order-settlement-scenarios.md) yuriting.

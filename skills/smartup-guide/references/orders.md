@@ -4,7 +4,9 @@
 
 - [Order navigation](#order-navigation)
 - [Mavjud order flowlar](#mavjud-order-flowlar)
+- [Ombor harakati va xariddan sotuvgacha foydalanuvchi yo‘llari](#ombor-harakati-va-xariddan-sotuvgacha-foydalanuvchi-yollari)
 - [Order settlement scenario coverage](#order-settlement-scenario-coverage)
+- [Order Beta uchun Telegramdan olingan 23 ta test holati](order-beta-telegram-scenarios.md)
 - [Order flow chegarasi](#order-flow-chegarasi--target-architecture)
 - [Minimal setup entitylar](#minimal-order-setup-entitylar)
 - [Contract limit](#contract-limit-order-case)
@@ -28,6 +30,19 @@ Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_l
   - add: `*/order+add`
   - view: `*/order_view`
 - Testda ishlatish: list heading `Заказы`, add content `Заказ (создание)`, view content `Заказ / Просмотр`.
+
+<a id="ombor-harakati-va-xariddan-sotuvgacha-foydalanuvchi-yollari"></a>
+
+### Ombor harakati va xariddan sotuvgacha foydalanuvchi yo‘llari
+Tags: order, purchase, stock, inventory, transfer, settlement
+Status: user-reported
+Verified: pending
+Source: user — 2026-11-27, ombor harakati va real foydalanuvchilarning xariddan sotuvgacha yo‘llari
+
+- Ombor qoldig‘i o‘zgarishi mumkin bo‘lgan oltita forma — `Ввод начальных остатков ТМЦ`, `Закупки`, `Инвентаризации`, `Списания`, `Внутренние перемещения` va `Межорг. перемещения`. Ssenariyni tuzishda qaysi hujjat va qaysi bosqichda qaysi ombor qoldig‘i o‘zgarishini aniqlash kerak.
+- Asosiy foydalanuvchi yo‘li — `Запросы на закупку → Заказы на закупку → Закупки → Поступления ТМЦ на склад → Заказы → Взаиморасчеты с клиентами`.
+- Xarid va ombor tomonida `Дополнительные расходы`, `Возвраты поставщику`, `Списания`, `Инвентаризации` va `Взаиморасчеты с поставщиками` qatnashadigan variantlar bor. Sotuv tomonida `Заявки на заказ` va `Возвраты` orqali o‘tiladigan yo‘llar ham bor.
+- Testlarni real vaziyat bo‘yicha ajratish kerak. Har bir yo‘l uchun boshlang‘ich qoldiq, hujjatlar orasidagi bog‘lanish va kutilgan ombor yoki hisob-kitob natijasi ko‘rsatiladi. Bitta yo‘ldan o‘tgan test boshqa variantlarga qamrov bermaydi.
 
 ### Mavjud Order Flowlar
 Tags: order, flow
@@ -137,7 +152,7 @@ B-group tarixiy case’i ikki sana bo‘yicha ajratilgan summalarni tekshirgan. 
 Tags: order, product, balance, booking, setup
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/regression/test_orders/business_cases/stock/cancel_reserve.py::run_cancel_reserve`; `tests/smoke/test_setup/test_23_init_balance.py::run_init_balance`
+Source: `tests/regression/test_orders/test_stock/business_cases/cancel_reserve.py::run_cancel_reserve`; `tests/smoke/test_setup/test_23_init_balance.py::run_init_balance`
 
 - Diagnostikada shu mahsulot va ombor uchun mavjud hamda bronlangan miqdorni
   tekshir. Stock regression case yangi order miqdorini baseline bilan

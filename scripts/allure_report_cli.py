@@ -9,6 +9,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Mapping, Sequence
 
 if __package__:
@@ -57,14 +58,15 @@ def build_generate_command(
 ) -> tuple[str, ...]:
     """Build an explicit Allure 3 report generation command."""
     project_root = project_root.resolve()
-    executable = resolve_allure_executable(project_root)
+    resolve_allure_executable(project_root)
+    node = shutil.which("node")
+    if not node:
+        raise AllureCliNotInstalled("Allure hisoboti uchun Node.js kerak.")
     return (
-        str(executable),
-        "generate",
+        node,
+        str(project_root / "scripts" / "generate_allure.mjs"),
         str(_absolute_path(results_dir, project_root)),
-        "--output",
         str(_absolute_path(output_dir, project_root)),
-        "--config",
         str(_absolute_path(config_path, project_root)),
     )
 
@@ -91,26 +93,36 @@ def generate_report(
     if dry_run:
         return AllureCommandResult(command=command, returncode=0)
 
-    changed, backup = prepare_report_results(_absolute_path(results_dir, project_root))
+    inputs = _absolute_path(results_dir, project_root)
+    if output_dir == project_root or output_dir in project_root.parents or (
+        inputs == output_dir or inputs in output_dir.parents or output_dir in inputs.parents
+    ):
+        raise ValueError(f"Unsafe Allure output directory: {output_dir}")
+    changed, backup = prepare_report_results(inputs)
     if changed:
         print(f"[ALLURE] Results updated for display: {changed}; backup: {backup}")
 
-    if clean_output and output_dir.exists():
-        filesystem_root = Path(output_dir.anchor)
-        if output_dir in {filesystem_root, project_root}:
-            raise ValueError(f"Unsafe Allure output directory: {output_dir}")
-        if output_dir.is_symlink() or output_dir.is_file():
-            output_dir.unlink()
-        else:
-            shutil.rmtree(output_dir)
+    environment = {**(os.environ if env is None else env), "SMARTUP_ALLURE_VIEWS": "1", "ALLURE_NO_ANALYTICS": "true"}
+    if not clean_output:
+        completed = subprocess.run(command, cwd=project_root, env=environment, check=False)
+        return AllureCommandResult(command=command, returncode=completed.returncode)
 
-    completed = subprocess.run(
-        command,
-        cwd=project_root,
-        env=dict(env) if env is not None else None,
-        check=False,
-    )
-    return AllureCommandResult(command=command, returncode=completed.returncode)
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=output_dir.parent, prefix=".allure-build-") as work:
+        staging = Path(work) / "report"
+        stage_command = build_generate_command(inputs, staging, config_path, project_root=project_root)
+        completed = subprocess.run(stage_command, cwd=project_root, env=environment, check=False)
+        if completed.returncode in (0, 4) and (staging / "index.html").is_file():
+            previous = Path(work) / "previous"
+            if output_dir.exists():
+                output_dir.rename(previous)
+            try:
+                staging.rename(output_dir)
+            except OSError:
+                if previous.exists():
+                    previous.rename(output_dir)
+                raise
+        return AllureCommandResult(command=command, returncode=completed.returncode)
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
