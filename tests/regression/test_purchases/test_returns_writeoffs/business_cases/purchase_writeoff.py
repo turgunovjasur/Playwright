@@ -3,8 +3,8 @@ import re
 
 import allure
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import reuse, verified
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.receipts import guard_submit, lookup_prefill, post_purchase, check_stock
 from tests.shared.list_search import search_list_by_field
@@ -31,7 +31,7 @@ def purchase_writeoff(case):
             base.b_input(label="Покупка", expect_value=number)
             base.input(label="Поставщик", expect_value=supplier)
             base.input(label="Номер списания", value=case.reference)
-            columns = _columns(page, {"purchased": "Кол-во закупа", "quantity": "Кол-во"})
+            columns = grid_columns(page, {"purchased": "Кол-во закупа", "quantity": "Кол-во"})
             row = base.grid(lot, "Товар")
             base.grid_cell(row, columns["purchased"], expect_value="10")
             cell = base.grid_cell(row, columns["quantity"])
@@ -44,14 +44,14 @@ def purchase_writeoff(case):
             verified("writeoff_saved")
 
     with allure.step("Saqlangan hujjatdagi xarid, partiya va miqdorni qayta o‘qish"):
-        columns = _columns(page, {"number": "Номер"}, search_name="Номер")
+        columns = grid_columns(page, {"number": "Номер"}, search_name="Номер")
         search_list_by_field(base, "purchase_writeoff_list", "writeoff_number", case.reference)
         record = base.grid(case.reference, number, supplier, "Новое")
         base.grid_cell(record, columns["number"]).click()
         base.click(name="Просмотреть", exact=True)
         base.expect_page(heading="Списания при закупке (просмотр)", url="purchase_writeoff_view")
         base.tab(name="ТМЦ")
-        quantity = _columns(page, {"quantity": "Кол-во"})["quantity"]
+        quantity = grid_columns(page, {"quantity": "Кол-во"})["quantity"]
         base.grid_cell(base.grid(case.product, lot), quantity, expect_value="2")
     check_stock(case, 0)
     case.workflow["writeoff_purchase"] = {"number": number, "invoice": case.reference, "lot": lot}

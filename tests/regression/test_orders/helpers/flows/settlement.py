@@ -21,6 +21,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.shared.navigation import open_form_from_list
 from tests.shared.tabs import in_named_tab, named_tab, reload_read_only_page
 from tests.shared.list_search import find_list_record, search_list_by_field
@@ -54,45 +55,15 @@ def _amount(value):
     return format(Decimal(value).normalize(), "f")
 
 
-def _columns(page, fields, *, search_name=None):
-    """Joriy headerlardan indeks oladi; faqat yetishmagan ustunni yoqadi.
-
-    A2 header DOMi AngularBasePage.grid_setting bilan bir xil. Indekslar
-    cache qilinmaydi: sozlamadan keyin barcha indekslar qayta o'qiladi.
-    So‘ralgan qidiruv maydoni joriy jadvalda yoqiladi.
-    """
-    base = OrderPage(page)
-    grid = page.locator("smt-data-table:visible").first
-    expect(grid).to_be_visible()
-    base.wait_for_loader()
-    headers = grid.locator(".smt-grid-header").first.locator(":scope > div[data-smt-col-key]")
-
-    def labels():
-        return [" ".join(label.split()) for label in headers.all_text_contents()]
-
-    for label in fields.values():
-        if label != search_name and label not in labels():
-            base.grid_setting(menu_name="Настройка таблицы", field_name=label)
-    if search_name is not None:
-        base.grid_setting(menu_name="Настройка таблицы", field_name=search_name, search_name=search_name)
-    current = labels()
-    result = {}
-    for key, label in fields.items():
-        if current.count(label) != 1:
-            raise AssertionError(f"Ustun yagona emas yoki topilmadi: {label}; headers={current}")
-        result[key] = current.index(label)
-    return result
-
-
 def search_order_by_id(page, order_id, *, fields=None, id_field="deal_id"):
     """Search the current order grid, including its exact ID field in the server filter."""
     labels = {"id": "ИД заказа", **(fields or {})}
-    _columns(page, labels)
+    grid_columns(page, labels)
     base = OrderPage(page)
     table = urlparse(page.url).path.rsplit("/", 1)[-1]
     search_list_by_field(base, table, id_field, order_id, setting_label="ИД заказа")
     # Enabling search may save a new layout. Read current column positions.
-    return _columns(page, labels)
+    return grid_columns(page, labels)
 
 
 @in_named_tab("settlement")
@@ -116,7 +87,7 @@ def read_settlement(page, client):
             base.expect_page(heading="Взаиморасчеты с клиентами", url="offset_list")
             if query.input_value() == client:
                 base.grid_controller(search="")
-        cols = _columns(page, fields, search_name="Клиент")
+        cols = grid_columns(page, fields, search_name="Клиент")
         search_list_by_field(base, "offset_list", "person_name", client)
         base.wait_for_loader()
         if not base.grid(client, return_bool=True):
@@ -192,7 +163,7 @@ def read_debts(case, *, settlement):
             return {}
         open_debt_details(page, client)
         with allure.step("Klientning barcha mavjud order qarzlarini ID va summa bilan qayd etish"):
-            cols = _columns(page, {"id": "ИД заказа", "debt": "Сумма задолженности",
+            cols = grid_columns(page, {"id": "ИД заказа", "debt": "Сумма задолженности",
                                    "client": "Клиент", "currency": "Валюта"})
             base.grid_controller(search="")
             if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
@@ -295,7 +266,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         base.navigate_to(tab="Финансы", name="Оплаты от клиентов")
         base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
     from tests.regression.helpers.retry.reconcile import is_retry, ui_row, allow_absent_ui_write
-    _columns(page, {"number": "Номер оплаты"}, search_name="Номер оплаты")
+    grid_columns(page, {"number": "Номер оплаты"}, search_name="Номер оплаты")
     existing = find_list_record(base, "cashin_list", "cashin_number", number)
     if is_retry():
         confirmed = ui_row(page, "trade/tcs/cashin_list:table",
@@ -337,7 +308,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         with allure.step("O'tkazilgan own to'lovni raqami bilan listdan topish"):
             base.click(name="Закрыть", exact=True)
             base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
-            number_col = _columns(page, {"number": "Номер оплаты"}, search_name="Номер оплаты")["number"]
+            number_col = grid_columns(page, {"number": "Номер оплаты"}, search_name="Номер оплаты")["number"]
             base.grid_controller(search=number)
             expect(page.locator("smt-data-table:visible .smt-data-row")).to_have_count(1)
             row = base.grid(number, client, click=True)
@@ -408,13 +379,13 @@ cashinning yagona mablag' ekanini oldin isbotlashi shart.
         # Consumer read_settlementdan so'ng chaqiradi; client-wide autoOffset yo'q.
         open_debt_details(page, client)
         with allure.step(f"Order {order_id} uchun predoplata hisob-kitobini ochish"):
-            id_col = _columns(page, {"id": "ИД заказа"})["id"]
+            id_col = grid_columns(page, {"id": "ИД заказа"})["id"]
             row = base.grid(order_id, click=True)
             expect(base.grid_cell(row, id_col)).to_have_text(order_id)
             base.click(name="Перерасчет", exact=True)
             base.expect_page(heading="Взаиморасчет по предоплате", url=re.compile(r"/offset/offset(?:[?#]|$)"))
         with allure.step(f"Faqat order {order_id} uchun {amount} so'mni ajratish"):
-            cols = _columns(page, {"id": "ИД заказа", "client": "Клиент",
+            cols = grid_columns(page, {"id": "ИД заказа", "client": "Клиент",
                                    "debt": "Сумма задолженности", "amount": "Сумма взаиморасчета"})
             # Exact detail action faqat tanlangan orderni ochishi talab qilinadi.
             rows = page.locator("smt-data-table:visible .smt-data-row")
@@ -443,7 +414,7 @@ def verify_order_offset(case, *, order_id, amount, match_installment=False):
     with allure.step("Klient hisob-kitoblari tarixini ochish"):
         base.open_route("anor/mdeal/order/offset/offset_history_list", heading="История взаиморасчетов")
     with allure.step("Yagona tarix qatoridagi order IDsi, klient, valyuta va summani tekshirish"):
-        columns = _columns(page, {
+        columns = grid_columns(page, {
             "order": "ИД заказа", "offset": "ИД взаиморасчета", "client": "Клиент",
             "currency": "Валюта", "amount": "Сумма",
         }, search_name="Клиент")

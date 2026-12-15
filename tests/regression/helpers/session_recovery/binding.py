@@ -25,7 +25,7 @@ def bind_lookup_context(monkeypatch):
             return original(base, *args, **kwargs)
         # Use the existing helper to resolve the input, not a second copy of its
         # label/model/root logic. The probe does not clear or select anything.
-        target = {key: arguments[key] for key in ('label', 'ng_model', 'placeholder', 'index', 'root', 'timeout') if key in arguments}
+        target = {key: arguments[key] for key in ('label', 'ng_model', 'placeholder', 'index', 'row_index', 'root', 'timeout') if key in arguments}
         if arguments.get('action') == 'enter_new' and target.get('label') is not None:
             target.pop('ng_model', None)  # Shared flow supplies this hint for the legacy form.
         field = original(base, **target)

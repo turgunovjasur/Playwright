@@ -3,8 +3,8 @@ import re
 
 import allure
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import value
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.expenses import post_expense
 from tests.regression.test_purchases.flows.receipts import guard_submit
@@ -69,7 +69,7 @@ def check_draft_expense(case, products):
             value("draft_created", True)
     with allure.step("Saqlangan qoralamadan dastlabki xarajatni qayta o‘qish"):
         search_list_by_field(base, "purchase_list", "supplier_name", supplier)
-        columns = _columns(case.page, {"number": "Номер закупки"})
+        columns = grid_columns(case.page, {"number": "Номер закупки"})
         row = base.grid(supplier, "Черновик")
         base.grid_cell(row, columns["number"]).click()
         base.click(name="Просмотреть", exact=True)

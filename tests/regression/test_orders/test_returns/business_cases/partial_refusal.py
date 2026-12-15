@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
 from tests.regression.helpers.retry.state import RetryBlocked
 from tests.regression.test_orders.helpers.discounts import (
@@ -16,7 +17,7 @@ from tests.regression.test_orders.helpers.flows.order import (
     existing_order, open_order_summary, promotion_card, saved_quantities,
 )
 from tests.regression.test_orders.helpers.flows.settlement import (
-    _columns, change_order_status, read_debts, read_settlement,
+    change_order_status, read_debts, read_settlement,
 )
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.regression.test_orders.helpers.navigation import OrderPage
@@ -86,7 +87,7 @@ def _check_refusal_document(case, submission):
     base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
     base.page_link("Отказы")
     base.expect_page(heading="Отказы", url="anor/mdeal/order/sales_return_list")
-    _columns(page, {"id": "ИД заказа", "client": "Клиент"})
+    grid_columns(page, {"id": "ИД заказа", "client": "Клиент"})
     order_id = submission["order_id"]
     record = find_list_record(base, "sales_return_list", "deal_id", order_id, setting_label="ИД заказа")
     case.check("«Отказы» ro‘yxatida aynan shu ID uchun alohida hujjat",

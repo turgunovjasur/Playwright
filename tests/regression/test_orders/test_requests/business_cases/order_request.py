@@ -1,8 +1,8 @@
 """SCN-037 · Заявки на заказ → Заказы → Отчет по заявкам."""
 import allure
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import value
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.report_exports import export_rows, records
 
@@ -30,7 +30,7 @@ def request_to_order(case):
             base.confirm_biruni("Сохранить?")
             base.expect_page(heading="Заявки на заказ", url="order_request_list")
     if not request_id:
-        number = _columns(case.page, {"number": "Номер заявки"})["number"]
+        number = grid_columns(case.page, {"number": "Номер заявки"})["number"]
         row = base.grid(case.reference, case.client, "Новый")
         base.grid_cell(row, number).click()
         base.click(name="Просмотр", exact=True)

@@ -12,9 +12,10 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.test_orders.helpers.flows.order import existing_order, open_new_order, promotion_card, save_order_by_reference, select_client_product
 from tests.regression.test_orders.helpers.flows.returns import _return_lot_row, archive_return, fill_return_items, finish_return, open_return_from_order, open_return_view, save_return_draft
-from tests.regression.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement, _columns, _number
+from tests.regression.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement, _number
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.shared.list_search import find_list_record
 from tests.regression.test_orders.helpers.navigation import OrderPage
@@ -201,7 +202,7 @@ def _return(case, *, key, goods, bonus, credit, previous_credit, goods_remaining
     with allure.step("Qaytarishni order IDsi orqali qidirish va TTN bo‘yicha tekshirish"):
         base.navigate_to(tab="Продажа", name="Возвраты")
         base.expect_page(heading="Возвраты", url="return_list")
-        _columns(case.page, {"reference": "Номер товарно-транспортной накладной", "source_id": "ИД заказа"})
+        grid_columns(case.page, {"reference": "Номер товарно-транспортной накладной", "source_id": "ИД заказа"})
         saved = find_list_record(base, "return_list", "order_deal_id", source["id"],
                                  also_match={"delivery_number": reference}, setting_label="ИД заказа")
         # Order search is scoped to one source. Check the TTN across orders before a new Save.
