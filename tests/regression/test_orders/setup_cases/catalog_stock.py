@@ -23,6 +23,7 @@ BUDGETS = {"interorg_transfer": (10, 0), "stock_transfer": (10, 0), "stocktaking
     "discount_apply_all": (3, 1), "delivery_address": (1, 0), "line_history": (12, 0),
     "fractional_quantity": (12, 0), "bulk_missing_price": (12, 12),
     "original_quantity": (6, 0),
+    "repeat_save": (12, 0),
     "last_unit": (1, 0),
     "short_advance": (3, 0),
     "order_date_import": (4, 0),
