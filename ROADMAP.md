@@ -1,6 +1,6 @@
 # Smartup QA ish rejasi
 
-**2026-yil 15-dekabr · Smartup Online.** Xariddan qaytarishgacha bo‘lgan Web jarayoni ishlaydi. So‘nggi relizda 44 guruhdagi 318 qadam yakunda o‘tdi. **Navbatdagi ish** — qayta urinish talab qilgan uchta qadamni barqarorlashtirish. Keyin eski «Заказы» uchun oltita yangi holatni avtomatlashtirish.
+**2026-yil 15-dekabr · Smartup Online.** So‘nggi relizda 44 guruhdagi 318 qadam yakunda o‘tdi. Ikkinchi urinishda o‘tgan uchta qadam uchun sessiyani tiklash kodi yangilandi. **Navbatdagi ish** — tuzatishlarni uchta guruhda, keyin to‘liq oqimda tekshirish.
 
 [Holat](#holat) · [Barqarorlik](#barqarorlik) · [Yangi oltitalik](#keyingi) · [Choraklar](#choraklar) · [Ssenariylar va kod](#xarita) · [Eski rejalar](#tarix) · [Meros](#meros)
 
@@ -37,12 +37,14 @@ Olti holat beshta guruhda bajariladi. SCN-042 ikkita mustaqil natijani tekshirad
 <a id="barqarorlik"></a>
 ## 2. Davom etayotgan ishlar
 
-15-dekabrdagi uchta test ikkinchi urinishda o‘tdi. Birinchi urinishdagi kuzatuvlar sababni tekshirish uchun boshlang‘ich dalil bo‘ladi.
+**2-bosqich · 3 ta test tahlil qilindi, uchalasi uchun kod yangilandi.** Quyidagi natijalar 15-dekabrdagi avvalgi ijroning ikki urinishidan olindi. Yangilangan kod hali Smartup Online’da tekshirilmagan.
 
-- [ ] **SCN-003 · S4-F1-T09.** Aksiyali buyurtma to‘lovida sessiyani tiklash vaqti tugagan. Qaysi so‘rovdan keyin tiklash boshlanganini aniqlash. Qayta kirgach o‘sha buyurtma qarzi yopilganini va kirim bir marta yozilganini tekshirish.
-- [ ] **SCN-011 · S6-F2-T11.** Ikki ombordan jo‘natishda sessiya tiklanmagan. Har ombordagi rezerv va chiqimni shu buyurtma bo‘yicha tekshirish.
-- [ ] **SCN-038 · S9-F2-T07.** Qarzi ochiq buyurtma qaytarimida fayl yuklanishi 60 soniyada boshlanmagan. Hisobot so‘rovi va brauzerning yuklash hodisasini solishtirish.
-- [ ] **Yakuniy tekshiruv.** Uchala qadamni o‘z guruhi bilan va to‘liq oqimda birinchi urinishdayoq o‘tgan natija bilan tasdiqlash. [Sessiyani tiklash kodi](tests/regression/helpers/session_recovery) · [Hisobot yuklash kodi](tests/shared/report_exports.py)
+Uchala birinchi urinishda Smartup `HTTP 401` va «Нет лицензии для входа в систему!» xabarini qaytargan. SCN-003 va SCN-011 da tekshiruv vaqtida litsenziya faol va foydalanuvchiga biriktirilgan. SCN-038 da birinchi urinishda bu tekshiruv bo‘lmagan. Server nega 401 qaytargani brauzer yozuvidan aniqlanmadi.
+
+- [x] **SCN-003 · S4-F1-T09 · Aksiyali buyurtma to‘lovi.** Qarzni tekshirishda bildirishnomalar so‘rovi (`m:notifications`) rad etilgan. Litsenziya tekshirilguncha parol oynasi yopilgan, test esa 30 soniya parol maydonini kutgan. Endi oyna yopilgan bo‘lsa, test profil va sahifani tekshirib, qarz jadvalini o‘qishni davom ettiradi. To‘lov qayta yuborilmaydi. Avvalgi ijroda bitta 63 000 so‘mlik kirim, yakuniy qarz 0 so‘m.
+- [x] **SCN-011 · S6-F2-T11 · Ikki ombordan jo‘natish.** Buyurtma kartasini ochish (`order_view:model`) rad etilgan. Parol oynasi yopilgan, lekin kartada xato qolgan. Endi test zarur bo‘lsa «Обновить страницу»ni bir marta bosadi va ayni buyurtma uchun HTTP 200 talab qiladi. Jo‘natish takrorlanmaydi. Avvalgi ijroda omborlarda 3 va 2 dona qolgan, rezerv 0.
+- [x] **SCN-038 · S9-F2-T07 · Qaytarimdan keyingi saldo.** «Обороты по контрагентам» hisoboti (`person_turnovers:run`) yangi oynada rad etilgan. Asosiy oyna 60 soniya Excel faylini kutgan. Endi test yangi oynadagi rad javobini aniqlaydi. Litsenziya, profil va filial tasdiqlansa, o‘sha hisobotni yana bir marta so‘raydi. Avvalgi ijroda yakuniy saldo −21 000 so‘m.
+- [ ] **Yakuniy tekshiruv.** Uchala qadam o‘z guruhida va to‘liq oqimda birinchi urinishdayoq o‘tishini tasdiqlash. `auth-recovery.jsonl` orqali test ichida sessiya tiklangan holatlarni alohida sanash. 401 takrorlanmasa, tiklash yo‘li sinovdan o‘tgan deb belgilanmaydi. [Sessiya](tests/regression/helpers/session_recovery/controller.py) · [Buyurtmani o‘qish](tests/regression/helpers/session_recovery/reads.py) · [Excel](tests/shared/report_exports.py)
 - [ ] **Tezlik.** 15-dekabr Allure hisobotida eng uzoq muvaffaqiyatli qadamlar oddiy to‘lov (220 s), xariddan qaytarishgacha (201 s) va statuslar (140 s). Kutish, tablar va ombor tayyorlovini bir xil qadamlar bo‘yicha solishtirish. Natijada vaqt va takroriy urinishlar sonini birga qayd etish. [Tezlik rejasi](docs/regressiyani-tezlashtirish-rejasi.md) · [Tablar piloti](docs/regressiyada-tablar-rejasi.md) · [UI kutishlari](docs/ui-kutish-rejasi.md)
 
 <a id="keyingi"></a>
