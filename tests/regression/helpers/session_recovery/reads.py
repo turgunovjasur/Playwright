@@ -2,13 +2,13 @@
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 import json
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import expect
 
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.base_pages.angular_base_page import _lookup_query_finished
-from utils.base_pages.angular_page_errors import ERROR_ELEMENTS, check_observed_error, watch_errors
+from utils.base_pages.angular_page_errors import ERROR_ELEMENTS, MODEL_ALERT, check_observed_error, watch_errors
 
 
 class SessionRecoveryError(RuntimeError):
@@ -18,6 +18,7 @@ class SessionRecoveryError(RuntimeError):
 ORDER_EDIT_QUANTITY = '/b/anor/mdeal/order/order+edit:get_box_quant'
 ORDER_ADD_PERSONS = '/b/anor/mdeal/order/order+add:persons'
 SURVEY_DATA = '/b/trade/tr/plugin:get_survey_data'
+LICENSE_DENIAL = 'Нет лицензии для входа в систему!'
 
 
 def observed_form_read(path):
@@ -182,6 +183,7 @@ class ResumeRead:
     query: str | None = field(default=None, repr=False)
     started_at: float = 0
     list_requests: tuple[ReadRequest, ...] = ()
+    model_error: str | None = field(default=None, repr=False)
 
     def run(self, page, successful, timeout, completed_forms):
         if self.kind == 'list_reload':
@@ -244,6 +246,25 @@ class ResumeRead:
         # The response listener is already installed before login. If the app
         # retried a model during unlock, it is in successful and is not retried.
         if self.kind == 'model':
+            # The lock can disappear while Order View still shows the rejected
+            # initial model. Use its own reload action only for this exact order.
+            if self.model_error == LICENSE_DENIAL and self._same_order_view(page.url):
+                alert = page.locator(MODEL_ALERT).filter(has_text=LICENSE_DENIAL)
+                reload_button = alert.get_by_role('button', name='Обновить страницу', exact=True)
+                if reload_button.is_visible() and self.request not in successful:
+                    def same_model(response):
+                        return response.url == self.request.url and ReadRequest.from_response(response) == self.request
+
+                    with page.expect_response(same_model, timeout=timeout) as loaded:
+                        reload_button.click(timeout=timeout)
+                    if loaded.value.status != 200:
+                        raise SessionRecoveryError(f'Buyurtmani qayta ochishda HTTP {loaded.value.status} qaytdi')
+                    loaded.value.finished()
+                    if getattr(page, '_smartup_watching_page_errors', False):
+                        watch_errors(page)
+                    return
+            if self.request in successful:
+                return
             page.wait_for_event('response', predicate=self.request.response_predicate(), timeout=timeout)
             return
         with page.expect_response(self.request.response_predicate(), timeout=timeout) as resumed:
@@ -261,6 +282,13 @@ class ResumeRead:
         if self.kind == 'lookup':
             expect(page.locator('.cdk-overlay-container smt-select-dropdown:visible')).to_have_count(1, timeout=timeout)
             expect(self.lookup.input).to_have_value(self.query, timeout=timeout)
+
+    def _same_order_view(self, url):
+        route = urlsplit(url)
+        deal = parse_qs(route.query).get('deal_id', [])
+        return (route.path.endswith('/a2/trade/tdeal/order/order_view')
+                and len(deal) == 1 and deal[0].isdigit()
+                and json.loads(self.request.payload) == {'deal_id': deal[0]})
 
 
 def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None):
@@ -283,7 +311,9 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
             continue
         if path.endswith(('/biruni/m:session', '/util/session_info')):
             continue  # The controller verifies the authenticated user explicitly.
-        if path.endswith('/b/biruni/m:announcements'):
+        if (path.endswith('/b/biruni/m:announcements')
+                or (path.endswith('/b/biruni/m:notifications') and request.payload == 'null'
+                    and response.text().strip() == LICENSE_DENIAL)):
             # Observed background shell poll, not the interrupted order action.
             # Do not replay it. Authentication, route/draft and the original
             # business assertions still have to succeed before the case passes.
@@ -317,7 +347,8 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
         if operation.startswith('table') and _table_query(request):
             reads.append(ResumeRead('table', request))
         elif operation == 'model' and unquote(urlsplit(expected_url or page.url).path).replace('/a2/', '/b/', 1) == path.removesuffix(':model'):
-            reads.append(ResumeRead('model', request))
+            # A full reload can invalidate the original response body.
+            reads.append(ResumeRead('model', request, model_error=response.text().strip()))
         else:
             raise SessionRecoveryError(f'401 dan keyingi o‘qish hali qo‘llanmaydi: {operation}; avtomatik takrorlanmadi')
     if any(read.kind == 'list_reload' for read in reads):

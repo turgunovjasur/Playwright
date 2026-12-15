@@ -9,7 +9,7 @@ from weakref import WeakKeyDictionary
 import allure
 from playwright.sync_api import expect
 
-from .reads import (ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
+from .reads import (LICENSE_DENIAL, ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
                     pending_list_destination, prepare_resume)
 from tests.regression.helpers.environment import RegressionEnvironmentError
 from utils.base_pages.angular_page_errors import MODEL_ALERT, check_observed_error, finish_model_recovery
@@ -30,8 +30,14 @@ def _draft_values(page, *, list_reload=False):
     )
 
 
-def _verify_draft(page, before, *, list_read):
+def _verify_draft(page, before, *, list_read, initial_grid=False):
     after = _draft_values(page, list_reload=list_read)
+    if initial_grid and not before:
+        # A late empty search and unchecked select-all are not edits.
+        after = [item for item in after if not (
+            (item['type'] == 'search' and not item['value'])
+            or (item['type'] == 'checkbox' and not item['checked'])
+        )]
     for index, (old, new) in enumerate(zip_longest(before, after), 1):
         if old != new:
             field = old or new
@@ -41,11 +47,13 @@ def _verify_draft(page, before, *, list_read):
 
 
 class SessionRecovery:
-    def __init__(self, page, *, server, user_id, display_name, password, verify_license, record, max_attempts=1, on_authenticated=None):
+    def __init__(self, page, *, server, user_id, display_name, password, verify_license, record,
+                 filial_id=None, max_attempts=1, on_authenticated=None):
         self.page = page
         self.origin = urlsplit(server)
         self.server = server.rstrip('/')
         self.user_id = str(user_id)
+        self.filial_id = str(filial_id) if filial_id is not None else None
         self.display_name = display_name
         self.password_value = password  # Callable; credentials never enter events.
         self.verify_license = verify_license
@@ -135,43 +143,29 @@ class SessionRecovery:
         # search, filters, selected rows, and all editable form inputs.
         list_read = plan is not None and plan.kind in {'list_reload', 'table'}
         before_values = _draft_values(self.page, list_reload=list_read)
+        initial_grid = (plan is not None and plan.kind == 'none' and bool(batch)
+                        and urlsplit(before_url).path.endswith('/a2/anor/mdeal/order/offset/offset_detail_list')
+                        and all(urlsplit(r.url).path.endswith('/b/biruni/m:notifications') for r in batch))
         self.stage = 'license'
         self.verify_license()
         self.stage = 'authentication'
-        with allure.step('Sessiya oynasi: ayni foydalanuvchi parolini qayta tasdiqlash'):
-            self.stage = 'password_fill'
-            self.password_input.fill(self.password_value(), timeout=AUTH_TIMEOUT)
-            self.stage = 'login_submit'
-            # Another dialog can mark app-root aria-hidden while the lock is on screen.
-            def visible_button(label):
-                return self.lock.get_by_role(
-                    'button', name=label, exact=True, include_hidden=True
-                ).filter(visible=True)
-
-            unlock_button = visible_button('Разблокировать')
-            login_button = visible_button('Войти')
-            expect(unlock_button.or_(login_button)).to_be_visible(timeout=AUTH_TIMEOUT)
-            if unlock_button.is_visible():
-                unlock_button.click(timeout=AUTH_TIMEOUT)
+        with allure.step('Sessiya va joriy foydalanuvchini tasdiqlash'):
+            # A parallel shell session response may have dismissed the lock
+            # while the license was checked. Never fill a stale password field.
+            if self.password_input.is_visible():
+                expect(self.lock.get_by_text(identity)).to_be_visible()
+                self._submit_password()
             else:
-                self.submit_legacy_login(login_button)
-            expect(self.password_input).to_be_hidden(timeout=AUTH_TIMEOUT)
+                expect(self.lock).to_be_hidden(timeout=AUTH_TIMEOUT)
+                self.event('lock_dismissed')
             self.stage = 'verify_session'
             if expected_url != before_url:
                 expect(self.page).to_have_url(expected_url, timeout=AUTH_TIMEOUT)
             elif self.page.url != expected_url:
                 raise SessionRecoveryError('Qayta kirishda sahifa o‘zgardi; test davom ettirilmadi')
-            session = self.page.request.post(self.server + '/b/biruni/m:session', data={},
-                headers={'X-Requested-With': 'XMLHttpRequest', 'lang_code': 'ru'}, timeout=AUTH_TIMEOUT)
-            try:
-                if session.status != 200:
-                    raise SessionRecoveryError('Qayta kirgan foydalanuvchi tasdiqlanmadi')
-                if str(session.json().get('user', {}).get('user_id')) != self.user_id:
-                    raise RegressionEnvironmentError('Qayta kirgan user API setup useriga mos emas')
-            finally:
-                session.dispose()
+            self._verify_user()
             if plan is None or plan.kind != 'model':
-                _verify_draft(self.page, before_values, list_read=list_read)
+                _verify_draft(self.page, before_values, list_read=list_read, initial_grid=initial_grid)
         # Initial model retry legitimately populates previously empty controls.
         # It still requires exact route/request200 and the test's form assertions.
         if self.on_authenticated is not None:
@@ -193,8 +187,7 @@ class SessionRecovery:
                 expect(grid.locator('.smt-grid-body[aria-busy="true"]')).to_have_count(0, timeout=AUTH_TIMEOUT)
                 check_observed_error(self.page)
             if plan.kind == 'model':
-                denied = next(r for r in batch if ReadRequest.from_response(r) == plan.request)
-                finish_model_recovery(self.page, denied.text().strip(), AUTH_TIMEOUT)
+                finish_model_recovery(self.page, plan.model_error, AUTH_TIMEOUT)
             if list_read or plan.kind == 'lookup':
                 _verify_draft(self.page, before_values, list_read=list_read)
         # A second denial during login/reload must not disappear in clear().
@@ -205,6 +198,58 @@ class SessionRecovery:
         del self.rejected[:len(batch)]
         self.recovering = False
         self.event('recovered', user_id=self.user_id, resumed_read=plan.kind)
+
+    def _verify_user(self):
+        session = self.page.request.post(self.server + '/b/biruni/m:session', data={},
+            headers={'X-Requested-With': 'XMLHttpRequest', 'lang_code': 'ru'}, timeout=AUTH_TIMEOUT)
+        try:
+            if session.status != 200:
+                raise SessionRecoveryError('Qayta kirgan foydalanuvchi tasdiqlanmadi')
+            if str(session.json().get('user', {}).get('user_id')) != self.user_id:
+                raise RegressionEnvironmentError('Qayta kirgan user API setup useriga mos emas')
+        finally:
+            session.dispose()
+
+    @contextmanager
+    def verify_report_session(self, reason, user_id, filial_id):
+        """A popup GET can be denied without opening a lock on the main page."""
+        if (reason != LICENSE_DENIAL or user_id != self.user_id or not filial_id
+                or filial_id != self.filial_id or self.failure or self.rejected
+                or self.recovering or self.attempts >= self.max_attempts):
+            raise SessionRecoveryError('Hisobot HTTP 401 bilan rad etildi. Qayta so‘ralmadi.')
+        self.attempts += 1
+        self.event('report_denied')
+        try:
+            self.verify_license()
+            self._verify_user()
+            if self.rejected or self.password_input.is_visible():
+                raise SessionRecoveryError('Hisobot uchun faol UI sessiyasi tasdiqlanmadi')
+            yield
+            if self.rejected or self.failure:
+                raise SessionRecoveryError('Hisobotni qayta olishda sessiya yana uzildi')
+        except Exception as error:
+            self.event('failed', error_type=type(error).__name__, stage='report_download')
+            raise
+        self.event('recovered', user_id=self.user_id, resumed_read='report_download')
+
+    def _submit_password(self):
+        self.stage = 'password_fill'
+        self.password_input.fill(self.password_value(), timeout=AUTH_TIMEOUT)
+        self.stage = 'login_submit'
+        # Another dialog can mark app-root aria-hidden while the lock is on screen.
+        def visible_button(label):
+            return self.lock.get_by_role(
+                'button', name=label, exact=True, include_hidden=True
+            ).filter(visible=True)
+
+        unlock_button = visible_button('Разблокировать')
+        login_button = visible_button('Войти')
+        expect(unlock_button.or_(login_button)).to_be_visible(timeout=AUTH_TIMEOUT)
+        if unlock_button.is_visible():
+            unlock_button.click(timeout=AUTH_TIMEOUT)
+        else:
+            self.submit_legacy_login(login_button)
+        expect(self.password_input).to_be_hidden(timeout=AUTH_TIMEOUT)
 
     def submit_legacy_login(self, login_button):
         login_path = self.origin.path.rstrip('/') + '/b/biruni/s$log_in'
@@ -236,6 +281,7 @@ def recover_session(page, **options):
         page.add_locator_handler(controller.password_input, controller.unlock)
         handling = True
         page._smartup_handle_pending_lock = controller.handle_pending_lock
+        page._smartup_verify_report_session = controller.verify_report_session
         try:
             yield controller
         except Exception as error:
@@ -259,3 +305,4 @@ def recover_session(page, **options):
         finally:
             if handling:
                 del page._smartup_handle_pending_lock
+                del page._smartup_verify_report_session
