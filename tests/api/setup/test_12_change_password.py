@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Change Password")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_change_password(api_setup):
@@ -29,6 +29,6 @@ def run_change_password(api_setup):
         require_fields(info["user"], password_change_required="N")
 
 
-@allure.title("API 12 - Change Password")
+@api_setup_case
 def test_12_change_password(api_setup):
     run_change_password(api_setup)

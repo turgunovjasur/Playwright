@@ -6,23 +6,21 @@ import allure
 import pytest
 
 from tests.regression.helpers.retry.checkpoints import decimal_map, reuse, value as retry_value, verified
-from tests.regression.test_orders.groups import GROUP_FEATURES, order_epic
 from tests.regression.test_orders.helpers.discounts import open_discount_goods, save_discount_draft
 from tests.regression.test_orders.helpers.flows.order import existing_order, open_order_summary
 from tests.regression.test_orders.helpers.flows.settlement import change_order_status, read_debts, read_settlement
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.shared.warehouse_reports import check_report_balances, check_dispatch
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client
-from tests.regression.test_orders.helpers.reporting import order_report_case
+from tests.regression.test_orders.helpers.reporting import (
+    catalog_setup_case, order_report_case, price_setup_case, stock_setup_case,
+)
 from tests.regression.test_orders.setup_cases.catalog_stock import (
     run_prepare_catalog, run_prepare_prices, run_prepare_stock,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
 
-pytestmark = [
-    pytest.mark.regression, pytest.mark.order_positive, pytest.mark.order_group("statuses"),
-    allure.epic(order_epic("statuses")), allure.feature(GROUP_FEATURES["statuses"]),
-]
+pytestmark = [pytest.mark.regression, pytest.mark.order_positive, pytest.mark.order_group("statuses")]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -47,28 +45,32 @@ ZERO_SETTLEMENT = dict.fromkeys(("debt", "prepayment", "open_order", "booked_pre
 
 
 # Tayyorlov
-@order_report_case
+@catalog_setup_case
 @pytest.mark.order_requires()
 def test_000_catalog(business_baseline, catalog_data, regression_case_dir):
     """API orqali guruh mahsulotini kodi bilan topish yoki yaratish va faol holatini tekshirish."""
     run_prepare_catalog(business_baseline, catalog_data, regression_case_dir, "statuses")
 
 
-@order_report_case
+@price_setup_case
 @pytest.mark.order_requires('test_000_catalog')
 def test_001_prices(business_baseline, catalog_data, regression_case_dir):
     """API orqali shu mahsulot narxini 7 000 so‘mga tayyorlash va tekshirish."""
     run_prepare_prices(business_baseline, catalog_data, regression_case_dir, "statuses")
 
 
-@order_report_case
+@stock_setup_case
 @pytest.mark.order_requires('test_001_prices')
 def test_002_stock(catalog_order, catalog_data, regression_case_dir):
     """2 dona kirimni API orqali tayyorlash va brauzerda ombor qoldig‘ini tekshirish."""
     run_prepare_stock(catalog_order, catalog_data, regression_case_dir, "statuses")
 
 
-@order_report_case
+@order_report_case(
+    "Statuslar uchun alohida klient · OS-00", kind="Tayyorlov",
+    purpose="Boshqa testlardan ajratilgan klientni yaratib ish zonasiga biriktirish.",
+    expected="Klient faol, saved ID va xona bog‘lanishi mos; oldingi bog‘lanishlar saqlanadi.",
+)
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, regression_case_dir):
     """Faol mijozni API orqali yaratish va ish zonasiga biriktirish."""
@@ -78,7 +80,11 @@ def test_00_prepare_client(business_baseline, workflow_data, regression_case_dir
 
 
 # Biznes testi
-@order_report_case
+@order_report_case(
+    "Bitta orderda olti status o‘tishi · OS-01", kind="Biznes testi",
+    purpose="Qoralama → Новый → В обработке → В ожидании → Отгружен → Доставлен → Архив.",
+    expected="Har status saqlanadi. 2 dona rezerv bir marta olinadi; jo‘natishda fizik qoldiq 2 dona kamayadi. Arxivda aynan shu order qarzi 14 000 so‘m.",
+)
 @pytest.mark.order_requires('test_002_stock', 'test_00_prepare_client')
 def test_01_status_cycle(workflow_order):
     """Bir buyurtmada rezerv, jo‘natish va arxivdagi qarzni har statusda tekshirish."""

@@ -5,10 +5,10 @@ import pytest
 from faker import Faker
 
 from tests.api.client import APIError, require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Legal Person")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_legal_person(api_setup):
@@ -36,6 +36,6 @@ def run_legal_person(api_setup):
         s.save(legal_person_code=legal_code, legal_person_name=view["name"])
 
 
-@allure.title("API 01 - Legal Person")
+@api_setup_case
 def test_01_legal_person(api_setup):
     run_legal_person(api_setup)

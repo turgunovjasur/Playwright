@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Payment Type")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_payment_type(api_setup):
@@ -31,6 +31,6 @@ def run_payment_type(api_setup):
         s.save_id("payment_type_id", cash["payment_type_id"])
 
 
-@allure.title("API 16 - Payment Type")
+@api_setup_case
 def test_16_payment_type(api_setup):
     run_payment_type(api_setup)

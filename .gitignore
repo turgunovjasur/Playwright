@@ -207,6 +207,9 @@ marimo/_lsp/
 __marimo__/
 
 # Test run outputs
+/output/
+/outputs/
+/docs/eski-order-run-*/
 test-results/
 tests/regression/test_products/data_store.json
 tests/regression/test_products/data_store.json.tmp

@@ -19,12 +19,14 @@ def canonical_form_path(url):
     """Legacy token/query va A2 prefiksini olib, forma pathini qaytaradi."""
     parsed = urlsplit(str(url or ""))
     fragment = parsed.fragment.lstrip("/")
+    if "/a2/" in parsed.path:
+        route = parsed.path.split("/a2/", 1)[1].strip("/")
+        if route:
+            return normalize_expected_path(route)
     if fragment.startswith("!"):
         parts = fragment.split("/", 1)
         fragment = parts[1] if len(parts) == 2 else ""
-    if not fragment and "/a2/" in parsed.path:
-        fragment = parsed.path.split("/a2/", 1)[1]
-    return unquote(fragment.split("?", 1)[0]).strip("/")
+    return normalize_expected_path(fragment)
 
 
 def normalize_expected_path(expected_path):
@@ -33,29 +35,27 @@ def normalize_expected_path(expected_path):
 
 def detect_shell(url):
     """Actual browser URLidan destination shellni aniqlaydi."""
-    actual_url = str(url or "")
-    if "/a2/" in actual_url:
+    parsed = urlsplit(str(url or ""))
+    if "/a2/" in parsed.path:
         return "a2"
-    fragment = urlsplit(actual_url).fragment.lstrip("/")
+    fragment = parsed.fragment.lstrip("/")
     if fragment.startswith("!"):
         return "legacy"
     return None
 
 
-def _url_contains_path(url, expected_path):
-    # URI escaping changes the representation, not the route (e.g. + → %2B).
-    # unquote keeps literal + intact; unquote_plus would turn it into a space.
-    return bool(expected_path) and unquote(expected_path) in unquote(str(url or ""))
+def _url_matches_path(url, expected_path):
+    return bool(expected_path) and canonical_form_path(url) == expected_path
 
 
 def _wait_for_expected_path(page, expected_path, *, timeout):
-    if _url_contains_path(getattr(page, "url", ""), expected_path):
+    if _url_matches_path(getattr(page, "url", ""), expected_path):
         return True
     try:
-        page.wait_for_url(lambda value: _url_contains_path(value, expected_path), timeout=timeout)
+        page.wait_for_url(lambda value: _url_matches_path(value, expected_path), timeout=timeout)
     except (PlaywrightTimeoutError, PlaywrightError, AssertionError, AttributeError, TypeError):
-        return _url_contains_path(getattr(page, "url", ""), expected_path)
-    return _url_contains_path(getattr(page, "url", ""), expected_path)
+        return _url_matches_path(getattr(page, "url", ""), expected_path)
+    return _url_matches_path(getattr(page, "url", ""), expected_path)
 
 
 def build_direct_form_url(current_url, expected_path, *, shell):
@@ -96,7 +96,7 @@ def _direct_probe(page, result, *, expected_path, shell, timeout, capture_eviden
         except (PlaywrightTimeoutError, PlaywrightError, AssertionError, AttributeError, TypeError) as exc:
             result["direct_error"] = str(exc)
         remaining = max(0, int((deadline - time.monotonic()) * 1000))
-        result["direct_url_reached"] = _url_contains_path(getattr(page, "url", ""), expected_path)
+        result["direct_url_reached"] = _url_matches_path(getattr(page, "url", ""), expected_path)
         if not result["direct_url_reached"] and remaining:
             result["direct_url_reached"] = _wait_for_expected_path(page, expected_path, timeout=remaining)
     elif not result["direct_error"]:
@@ -128,6 +128,7 @@ def check_url(page, expected_path, *, timeout=None, try_direct_url=True, capture
     actual_url = str(getattr(page, "url", "") or "")
     actual_path = canonical_form_path(actual_url)
     shell = detect_shell(actual_url)
+    path_found = path_found and actual_path == expected
     passed = path_found and shell is not None
     reason_code = (
         ""

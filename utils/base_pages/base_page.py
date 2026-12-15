@@ -41,9 +41,9 @@ class BasePage:
         for name, value in options.items():
             if value is _UNSET:
                 continue
-            if name == "index":
+            if name in {"index", "row_index"}:
                 if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                    raise ValueError(f"{method}(): index manfiy bo'lmagan int bo'lishi kerak")
+                    raise ValueError(f"{method}(): {name} manfiy bo'lmagan int bo'lishi kerak")
             elif name in {"timeout", "delay"}:
                 if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
                     raise ValueError(f"{method}(): {name} manfiy bo'lmagan son bo'lishi kerak")
@@ -128,7 +128,7 @@ class BasePage:
     # ------------------------------------------------------------------------------------------------------------------
 
     @report_web_action
-    def choice(self, label, option, *, index=0, root=None, timeout=UI_TIMEOUT_MS):
+    def choice(self, label, option=None, *, index=0, root=None, timeout=UI_TIMEOUT_MS):
         """Label bilan bog'langan segmented button optionni tanlaydi."""
         self._validate_options(
             'choice',
@@ -142,6 +142,12 @@ class BasePage:
             "xpath=ancestor::*[self::div or self::section or self::fieldset][.//button][1]"
         )
         expect(container).to_be_visible(timeout=timeout)
+        if option is None:
+            active = container.get_by_role("button").and_(
+                self.page.locator('[aria-pressed="true"], button.active')
+            ).filter(visible=True)
+            expect(active).to_have_count(1, timeout=timeout)
+            return active.inner_text(timeout=timeout).strip()
         button = container.get_by_role("button", name=option, exact=True).first
         expect(button).to_be_visible(timeout=timeout)
         button.click(timeout=timeout)
@@ -343,7 +349,8 @@ class BasePage:
         label,
         *,
         click=False,
-        expect_checked=True,
+        press=None,
+        expect_checked=_UNSET,
         return_value=False,
         index=0,
         root=None,
@@ -353,6 +360,10 @@ class BasePage:
         ``click=True`` bo'lsa styled inputning o'zini emas, ko'rinadigan parent
         labelni bosadi. Masalan: ``radio("Цена продажи", click=True)``.
         """
+        if press is not None and press not in ("Space", "Enter", "Tab", "Shift+Tab"):
+            raise ValueError("radio(): press must be Space, Enter, Tab or Shift+Tab")
+        if click and press is not None:
+            raise ValueError("radio(): choose either click or press")
         self._validate_options(
             'radio',
             click=click,
@@ -364,6 +375,9 @@ class BasePage:
         root = self._resolve_root(root)
         radio_el = self._field_locator_by_label(label, index=index, root=root, target="radio")
 
+        moves_focus = press in ("Tab", "Shift+Tab")
+        if expect_checked is _UNSET:
+            expect_checked = radio_el.is_checked() if moves_focus else True
         if click:
             label_el = radio_el.locator("xpath=ancestor::label[1]")
             if label_el.count() > 0 and label_el.first.is_visible():
@@ -371,8 +385,14 @@ class BasePage:
             else:
                 radio_el.click(timeout=UI_TIMEOUT_MS)
 
-        if expect_checked is not _UNSET:
-            expect(radio_el).to_be_checked(timeout=UI_TIMEOUT_MS) if expect_checked else expect(radio_el).not_to_be_checked(timeout=UI_TIMEOUT_MS)
+        elif press is not None:
+            radio_el.focus(timeout=UI_TIMEOUT_MS)
+            expect(radio_el).to_be_focused(timeout=UI_TIMEOUT_MS)
+            radio_el.press(press, timeout=UI_TIMEOUT_MS)
+            if moves_focus:
+                expect(radio_el).not_to_be_focused(timeout=UI_TIMEOUT_MS)
+
+        expect(radio_el).to_be_checked(checked=expect_checked, timeout=UI_TIMEOUT_MS)
         if return_value:
             return radio_el.is_checked()
         return radio_el
@@ -1136,6 +1156,8 @@ class BasePage:
         date="today",
         *,
         auto_fill=False,
+        calendar=False,
+        clear=False,
         index=0,
         root=None,
         timeout=UI_TIMEOUT_MS,
@@ -1150,15 +1172,30 @@ class BasePage:
         self._validate_options(
             'date_picker',
             auto_fill=auto_fill,
+            calendar=calendar,
+            clear=clear,
             index=index,
             timeout=timeout,
         )
+
+        if sum((auto_fill, calendar, clear)) > 1 or (clear and date != "today"):
+            raise ValueError("date_picker(): use one operation and omit date when clearing")
 
         target_date = resolve_date(date)
         target_value = target_date.strftime("%d.%m.%Y")
         root = self._resolve_root(root)
         input_el = self._field_locator_by_label(label, index=index, root=root, target="input", timeout=timeout)
         expect(input_el).to_be_visible(timeout=timeout)
+
+        if clear:
+            if not input_el.is_editable():
+                input_el.click(timeout=timeout)
+                self.page.locator('.bootstrap-datetimepicker-widget:visible [data-action="clear"]').click(timeout=timeout)
+            else:
+                input_el.fill("", timeout=timeout)
+            input_el.press("Tab", timeout=timeout)
+            expect(input_el).to_have_value("", timeout=timeout)
+            return input_el
 
         if auto_fill:
             expect(input_el).to_have_value(target_value, timeout=timeout)
@@ -1206,6 +1243,7 @@ class BasePage:
         expect_value=_UNSET,
         return_value=False,
         clear=False,
+        remove=None,
         select_first=False,
         index=0,
         close=True,
@@ -1247,6 +1285,9 @@ class BasePage:
             exact=exact,
             timeout=timeout,
         )
+        if remove is not None and (not isinstance(remove, str) or not remove.strip()
+                                   or clear or select_first or value is not _UNSET):
+            raise ValueError("multiselect(): remove needs one chip name and no other selection action")
         if select_first and value is not _UNSET:
             raise ValueError("multiselect(): select_first va value birga berilmaydi")
         root = self._resolve_root(root)
@@ -1282,6 +1323,14 @@ class BasePage:
             if clear_button.count() > 0 and clear_button.is_visible():
                 clear_button.click(timeout=timeout)
             expect(chips).to_have_count(0, timeout=timeout)
+
+        if remove is not None:
+            chip = chips.filter(has_text=re.compile(rf"^\s*{re.escape(remove)}\s*$"))
+            if not chip.is_visible() and multiple.locator(".title").is_visible():
+                multiple.locator(".title").click(timeout=timeout)
+            expect(chip).to_have_count(1, timeout=timeout)
+            chip.locator('[ng-click="_$bInput.onDeleteClick(row, $index)"]').click(timeout=timeout)
+            expect(chip).to_have_count(0, timeout=timeout)
 
         selected_values = values_list(value)
         for option_text in selected_values:
@@ -1381,7 +1430,7 @@ class BasePage:
 
     # ------------------------------------------------------------------------------------------------------------------
 
-    def _field_locator_by_grid_header(self, label, *, index=0, root=None, target="input", timeout=UI_TIMEOUT_MS):
+    def _field_locator_by_grid_header(self, label, *, index=0, row_index=0, root=None, target="input", timeout=UI_TIMEOUT_MS):
         """b-pg-grid ichida column header matni bo'yicha shu column inputini topadi.
 
         Smartup editable gridlarida `Кол-во`, `Цена`, `Название` kabi matnlar
@@ -1420,6 +1469,10 @@ class BasePage:
         if header_box is None:
             raise AssertionError(f"Grid header has no bounding box: {label}")
 
+        if row_index:
+            grid = grid.locator(".tbl-row:visible").nth(row_index)
+            expect(grid).to_be_visible(timeout=timeout)
+
         if target == "b-input":
             candidates = grid.locator("b-input:visible")
         elif target == "ui-select":
@@ -1455,8 +1508,12 @@ class BasePage:
 
     # ------------------------------------------------------------------------------------------------------------------
 
-    def _field_locator_by_label(self, label, *, index=0, root=None, target="input", timeout=UI_TIMEOUT_MS):
+    def _field_locator_by_label(self, label, *, index=0, row_index=0, root=None, target="input", timeout=UI_TIMEOUT_MS):
         root = self._resolve_root(root)
+        if row_index:
+            return self._field_locator_by_grid_header(
+                label, index=index, row_index=row_index, root=root, target=target, timeout=timeout,
+            )
         label_locator = root.locator(
             "label, .control-label, .col-form-label, .form-label"
         ).filter(has_text=self._label_pattern(label), visible=True)
@@ -1566,10 +1623,12 @@ class BasePage:
         clear=False,
         exact=True,
         server_search=False,
+        smart_search=_UNSET,
         select_first=False,
         stop_after_select=False,
         delay=50,
         index=0,
+        row_index=0,
         root=None,
         timeout=UI_TIMEOUT_MS,
     ):
@@ -1594,6 +1653,8 @@ class BasePage:
         """
         if action == "enter_new" and isinstance(search_text, str):
             # On this shell the editable name is a plain input.
+            if row_index or smart_search is not _UNSET:
+                raise ValueError("enter_new(): oddiy legacy maydonda jadval qatori va aqlli qidiruv mavjud emas")
             return self.autocomplete(label, search_text, ng_model=ng_model, root=root, timeout=timeout)
         if action is not None or lookup_route is not None:
             raise ValueError("b_input(): unsupported legacy lookup action or route")
@@ -1603,10 +1664,12 @@ class BasePage:
             clear=clear,
             exact=exact,
             server_search=server_search,
+            smart_search=smart_search,
             select_first=select_first,
             stop_after_select=stop_after_select,
             delay=delay,
             index=index,
+            row_index=row_index,
             timeout=timeout,
         )
         if isinstance(option_contains, str):
@@ -1622,8 +1685,10 @@ class BasePage:
         root = self._resolve_root(root)
         if sum(source is not None for source in (label, ng_model, placeholder)) != 1:
             raise ValueError("b_input(): label, ng_model yoki placeholder dan aynan bittasini bering")
+        if row_index and label is None:
+            raise ValueError("row_index uchun jadval ustuni label bilan berilishi kerak")
         if label is not None:
-            b_input = self._field_locator_by_label(label, index=index, root=root, target="b-input", timeout=timeout)
+            b_input = self._field_locator_by_label(label, index=index, row_index=row_index, root=root, target="b-input", timeout=timeout)
         elif ng_model is not None:
             b_input = root.locator(f'b-input:has(input[ng-model="{ng_model}"])').nth(index)
         else:
@@ -1633,6 +1698,17 @@ class BasePage:
 
         search = b_input.locator("input[placeholder]").first
         expect(search).to_be_visible(timeout=timeout)
+
+        if smart_search is not _UNSET:
+            toggle = b_input.locator("button.ts-toggle-button")
+            icon = toggle.locator("i.fa-magic")
+            enabled = icon.and_(self.page.locator(".text-warning"))
+            disabled = icon.and_(self.page.locator(".text-default"))
+            expect(enabled.or_(disabled)).to_be_visible(timeout=timeout)
+            requested = enabled if smart_search else disabled
+            if not requested.is_visible():
+                toggle.click(timeout=timeout)
+            expect(requested).to_be_visible(timeout=timeout)
 
         if clear:
             edit = b_input.locator(".edit")
@@ -1725,6 +1801,7 @@ class BasePage:
         ng_model=None,
         expect_value=_UNSET,
         return_value=False,
+        clear=False,
         search_text=None,
         exact=True,
         index=0,
@@ -1741,6 +1818,7 @@ class BasePage:
         self._validate_options(
             'ui_select',
             return_value=return_value,
+            clear=clear,
             exact=exact,
             index=index,
             timeout=timeout,
@@ -1767,6 +1845,14 @@ class BasePage:
         toggle = ui_select.locator(".ui-select-toggle").first
         selected = ui_select.locator(".ui-select-match-text").first
         expect(toggle).to_be_visible(timeout=timeout)
+
+        if clear:
+            placeholder = ui_select.locator(".ui-select-placeholder")
+            if not placeholder.is_visible():
+                ui_select.locator('[aria-label="Select box clear"]').click(timeout=timeout)
+            expect(placeholder).to_be_visible(timeout=timeout)
+            if value is _UNSET and (expect_value is _UNSET or expect_value == ""):
+                return "" if return_value else ui_select
 
         if value is not _UNSET:
             option_text = str(value)
@@ -1823,6 +1909,7 @@ class BasePage:
         expect_value=_UNSET,
         return_value=False,
         index=0,
+        row_index=0,
         root=None,
         clear=True,
         press_tab=False,
@@ -1854,6 +1941,7 @@ class BasePage:
             'input',
             return_value=return_value,
             index=index,
+            row_index=row_index,
             clear=clear,
             press_tab=press_tab,
         )
@@ -1866,8 +1954,10 @@ class BasePage:
                 "input(): locator, label, ng_model yoki placeholder dan aynan bittasini bering"
             )
 
+        if row_index and label is None:
+            raise ValueError("row_index uchun jadval ustuni label bilan berilishi kerak")
         if label is not None:
-            input_el = self._field_locator_by_label(label, index=index, root=root, target="input")
+            input_el = self._field_locator_by_label(label, index=index, row_index=row_index, root=root, target="input")
         elif ng_model is not None:
             input_el = root.locator(
                 f'input[ng-model="{ng_model}"]:visible, textarea[ng-model="{ng_model}"]:visible'

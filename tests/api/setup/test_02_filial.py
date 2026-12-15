@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Filial")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_filial(api_setup):
@@ -30,6 +30,6 @@ def run_filial(api_setup):
         s.save(filial_name=view["name"], filial_legal_person_code=s["legal_person_code"], filial_currency="Узбекский сум")
 
 
-@allure.title("API 02 - Filial")
+@api_setup_case
 def test_02_filial(api_setup):
     run_filial(api_setup)

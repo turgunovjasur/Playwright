@@ -2,11 +2,11 @@
 from decimal import Decimal
 
 import allure
+from tests.shared.grid_columns import grid_columns
 from tests.shared.warehouse_reports import check_movement_totals, check_writeoff_report
 from tests.regression.test_purchases.flows.reports import check_material_report
 
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.receipts import WAREHOUSE, guard_submit, post_receipt
@@ -94,14 +94,14 @@ def mobile_writeoff(case):
     with allure.step("Webda kirim va hisobdan chiqarish hujjatlari yakunlanganini tekshirish"):
         base.navigate_to(tab="Склад", name="Поступления ТМЦ на склад")
         base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
-        _columns(case.page, {"number": "Номер"}, search_name="Номер")
+        grid_columns(case.page, {"number": "Номер"}, search_name="Номер")
         search_list_by_field(base, "input_list", "input_number", receipt)
         base.grid(receipt, supplier, WAREHOUSE, "Завершено", "50 000")
         base.navigate_to(tab="Склад", name="Закупки")
         base.expect_page(heading="Закупки", url="purchase_list")
         base.click(role="link", name="Списания при закупке", exact=True)
         base.expect_page(heading="Списания при закупке", url="purchase_writeoff_list")
-        _columns(case.page, {"number": "Номер"}, search_name="Номер")
+        grid_columns(case.page, {"number": "Номер"}, search_name="Номер")
         search_list_by_field(base, "purchase_writeoff_list", "writeoff_number", purchase["invoice"])
         base.grid(purchase["invoice"], purchase["number"], supplier, "Завершено")
     case.check(f"{WAREHOUSE}, {purchase['lot']}: 10 dona kirimdan 2 dona chiqim",

@@ -1,12 +1,31 @@
 # Joriy Order testlari
 
-Barcha guruhlar: [../run.py](../run.py). Bitta guruh: [runnerlar ro‘yxati](runners/README.md).
+[Order runneri](run.py) butun Order moduli, biznes guruhi yoki bitta SCNni ishga tushiradi. Har bir SCN runnerida avval shu ssenariyning setup testlari, keyin biznes testlari turadi.
+
+| Allure guruhi | Papka | SCN |
+|---|---|---|
+| Order + aksiya | [test_promotions/](test_promotions/) | SCN-002, SCN-004, SCN-012, SCN-017, SCN-028 |
+| Order + limit | [test_limits/](test_limits/) | SCN-006, SCN-010 |
+| Order + chegirma | [test_discounts/](test_discounts/) | SCN-009, SCN-021, SCN-022, SCN-026 |
+| Order + to‘lov va qarz | [test_payments/](test_payments/) | SCN-003, SCN-008, SCN-013, SCN-014, SCN-018 |
+| Order + statuslar | [test_statuses/](test_statuses/) | SCN-001, SCN-019, SCN-025 |
+| Order + ombor va rezerv | [test_stock/](test_stock/) | SCN-005, SCN-011 |
+| Order + narx | [test_prices/](test_prices/) | SCN-016, SCN-020 |
+| Order + tahrirlash va tarix | [test_editing/](test_editing/) | SCN-023, SCN-024 |
+| Order + qaytarish | [test_returns/](test_returns/) | SCN-007 |
+| Order + eksport | [test_export/](test_export/) | SCN-027 |
+| Xariddan qaytarishgacha | [Order runneri](runners/test_purchase_to_return_runner.py) | SCN-029 |
+
+Masalan, aksiya guruhini `python tests/regression/test_orders/run.py --category promotions` tanlaydi. `--group S2-F4` yoki `--group SCN-017` Excel va bonus ssenariysini bajaradi. Allure uni **S2 · Order + aksiya → S2-F4 · Excel importidan keyin bonus aksiyasi** ostida ko‘rsatadi.
+
+[Har bir SCN uchun runner va testlar soni](runners/README.md)
 
 | Papka/fayl | Vazifasi |
 |---|---|
-| `runners/` | Guruhlarning pytest testlari va bog‘liqliklari. [SCN-001](runners/test_statuses_runner.py) ichida tayyorlov va biznes qadamlari ketma-ket berilgan. |
-| `setup_cases/` | Ma’lumot tayyorlovchi testcase qadamlari |
-| `business_cases/` | Biznes qadamlari va assertionlar, mavzular bo‘yicha |
+| `test_<guruh>/runners/` | Shu guruhning setup va biznes testlari hamda ularning bog‘liqliklari |
+| `test_<guruh>/setup_cases/`, `test_<guruh>/business_cases/` | Guruhga xos qadamlar |
+| `setup_cases/` | Bir nechta guruh ishlatadigan tayyorlov |
+| `business_cases/purchase_to_return.py` | SCN-029 ning xariddan mijoz qaytarishigacha bo‘lgan biznes qadamlari |
 | `helpers/flows/` | Takror ishlatiladigan UI amallari |
 | `helpers/preparations/` | Klient/aksiya tayyorlov yordamchilari va resurs readiness |
 | `groups.py` | SCN kodi, guruh nomi va ishga tushirish tartibi |

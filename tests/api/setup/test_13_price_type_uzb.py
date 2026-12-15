@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError, require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Price Type UZB")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_price_type_uzb(api_setup):
@@ -28,6 +28,6 @@ def run_price_type_uzb(api_setup):
         s.save(**{"price_type_name_UZB": model["name"]})
 
 
-@allure.title("API 13 - Price Type UZB")
+@api_setup_case
 def test_13_price_type_uzb(api_setup):
     run_price_type_uzb(api_setup)

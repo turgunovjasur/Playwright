@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 
+from .url import canonical_form_path, normalize_expected_path
+
 
 PASSED = "PASSED"
 OBSERVED_ONLY = "OBSERVED_ONLY"
@@ -71,10 +73,12 @@ def clean_text(value):
 
 
 def path_matches(case, state):
-    expected_path = (case.get("expected_path") or "").strip("/")
-    actual_url = str(state.get("actual_url") or "")
-    actual_path = (state.get("canonical_path") or "").strip("/")
-    return not expected_path or expected_path in (actual_url or actual_path)
+    expected = normalize_expected_path(case.get("expected_path"))
+    if state.get("actual_url"):
+        actual = canonical_form_path(state["actual_url"])
+    else:
+        actual = (state.get("canonical_path") or "").strip("/")
+    return not expected or actual == expected
 
 
 def title_candidates(state):

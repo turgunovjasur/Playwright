@@ -27,24 +27,26 @@ Source: user
   verification commandi test execution ruxsati emas. Faqat userning aynan
   `run qil` buyrug'i execution authoritysi bo'ladi.
 
-### Lokal run vaqtida test CI'ni to'xtatish
+### Daily Smoke jadvali va lokal testlar
 Status: user-reported
-Verified: 2026-10-29
-Source: user — lokal test run vaqtida CI'ni to'xtatish va qoidani eslab qolish buyrug'i
+Verified: 2026-12-07
+Source: user
 
-- Lokal UI yoki API test runidan oldin shu test muhitidan foydalanadigan CI
-  workflow holatini tekshir. Active va queued test runlarini to'xtatib,
-  yakunlanganini tasdiqla; shundan keyin lokal testni boshlagin.
-- Lokal run davomida scheduled/manual CI qayta boshlanmasligini ta'minla:
-  tegishli test workflow'ni vaqtincha disable qilish mumkin. Uning oldingi
-  holatini saqla; run tugagach faqat o'zing vaqtincha to'xtatgan workflow'ni
-  avvalgi holatiga qaytar. Oldindan disabled workflow'ni yoqma.
-- Test muhitini ishlatmaydigan lint/validation workflowlariga tegma. CI'ni
-  to'xtatish yoki holatini tekshirish imkoni bo'lmasa, parallel runni boshlamay,
-  aniq to'siqni foydalanuvchiga bildir.
-- Yakuniy javobda CI'ning tiklangan yoki hali to'xtatilgan holatini ayt.
+- `Daily Smoke` har kuni bir marta, Toshkent vaqti bilan 06:00 da ishga tushadi.
+- Lokal UI va API testlarini CI holatini o‘zgartirmasdan ishga tushir.
 
 ## Qaysi buyruqni ishlating
+
+### Mac’da lokal autotestni ishga tushirish
+Status: code-confirmed
+Verified: 2026-12-10
+Source: user, `run_tests.sh`
+
+- Mac’da quyidagi `python scripts/run_tests.py` buyruqlari o‘rniga repo
+  ildizidan `./run_tests.sh`ni shu target va argumentlar bilan ishlating.
+  Skript `caffeinate -i` orqali test tugaguncha Mac’ning harakatsizlik sababli
+  uyquga kirishini to‘xtatadi. Ekran o‘z taymeri bo‘yicha o‘chishi mumkin.
+- Bitta testni bevosita pytest bilan ishga tushirganda `caffeinate -i ./.venv/bin/python -m pytest` buyrug‘iga test yo‘li va argumentlarini qo‘shing.
 
 ### Barcha smoke testlar (to'liq run):
 ```bash

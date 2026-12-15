@@ -1,20 +1,21 @@
-import { defineConfig } from "allure";
+import { defineConfig } from "@allurereport/plugin-api";
+import { defaultChartsConfig } from "@allurereport/charts-api";
 
 const failedOrBroken = ["failed", "broken"];
 const historyPath =
   process.env.ALLURE_HISTORY_PATH?.trim() ||
   "./test-results/allure-history/history.jsonl";
 
-const minimalCharts = [
-  {
-    type: "currentStatus",
-    title: "Joriy holat",
-  },
-  {
-    type: "statusDynamics",
-    title: "Natijalar dinamikasi",
-  },
-];
+const groupBy = ["epic", "feature", "story"];
+export const visibleTest = (test) =>
+  !["system.test.summary", "ai.test.summary"].includes(test.fullName);
+const chartTitles = { currentStatus: "Joriy holat", statusDynamics: "Natijalar dinamikasi" };
+const charts = defaultChartsConfig.map((chart) => ({
+  ...chart,
+  title: chartTitles[chart.type] ?? chart.title,
+}));
+const hasPackage = (labels, pattern) =>
+  labels.some(({ name, value }) => name === "package" && pattern.test(value));
 
 export default defineConfig({
   name: "Smartup test hisoboti",
@@ -22,6 +23,26 @@ export default defineConfig({
   historyPath,
   historyLimit: 50,
   appendHistory: true,
+  qualityGate: { rules: [{ maxFailures: 0, minTestsCount: 1 }] },
+  metrics: {
+    groups: { execution: { title: "Test davomiyligi" } },
+    metrics: {
+      "api.duration": { title: "API testi", unit: "ms", better: "lower", group: "execution" },
+      "ui.duration": { title: "UI testi", unit: "ms", better: "lower", group: "execution" },
+    },
+  },
+  environments: {
+    api: {
+      name: "HTTP API",
+      variables: { Client: "HTTP API" },
+      matcher: ({ labels }) => hasPackage(labels, /^(?:tests\.api\.|setup\.|operations\.|integrations\.)/),
+    },
+    browser: {
+      name: "Chromium UI",
+      variables: { Client: "Playwright Chromium" },
+      matcher: ({ labels }) => hasPackage(labels, /^tests\.(?:smoke|regression)\./),
+    },
+  },
   hideLabels: [
     "host",
     "thread",
@@ -113,14 +134,21 @@ export default defineConfig({
         reportName: "Smartup test hisoboti",
         reportLanguage: "en",
         theme: "light",
-        groupBy: ["epic", "feature", "story"],
-        filter: (testResult) => !["system.test.summary", "ai.test.summary"].includes(testResult.fullName),
+        groupBy,
+        filter: visibleTest,
         defaultSection: "report",
-        charts: minimalCharts,
+        charts,
+        timeline: { minDuration: 0 },
         stepTreeExpansion: "expand_failed_only",
         defaultSortBy: "order,asc",
         singleFile: process.env.ALLURE_SINGLE_FILE === "1",
       },
     },
+    // Keep the single-file entry point and live watch lightweight.
+    ...(process.env.SMARTUP_ALLURE_VIEWS === "1" && process.env.ALLURE_SINGLE_FILE !== "1" ? {
+      dashboard: { options: { reportName: "Smartup · Dashboard", layout: charts, filter: visibleTest } },
+      classic: { options: { reportName: "Smartup · Classic", groupBy, filter: visibleTest } },
+      allure2: { options: { reportName: "Smartup · Allure 2" } },
+    } : {}),
   },
 });

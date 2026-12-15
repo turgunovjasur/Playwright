@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Role Attach Form")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_role_attach_form(api_setup):
@@ -24,6 +24,6 @@ def run_role_attach_form(api_setup):
             raise APIError("Admin role still has unavailable forms")
 
 
-@allure.title("API 09 - Role Attach Form")
+@api_setup_case
 def test_09_role_attach_form(api_setup):
     run_role_attach_form(api_setup)

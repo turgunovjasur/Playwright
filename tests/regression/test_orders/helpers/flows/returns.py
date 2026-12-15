@@ -10,7 +10,8 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.regression.test_orders.helpers.flows.settlement import _columns, _number, search_order_by_id
+from tests.shared.grid_columns import grid_columns
+from tests.regression.test_orders.helpers.flows.settlement import _number, search_order_by_id
 from tests.regression.test_orders.helpers.navigation import OrderPage
 
 
@@ -160,7 +161,7 @@ def open_return_view(page, *, reference, source_id, client, status, net_amount, 
     base = OrderPage(page)
     row = find_return(page, reference=reference, source_id=source_id)
     with allure.step("Qaytarish ro'yxatidagi net summa va saqlangan IDni tekshirish"):
-        columns = _columns(page, {"total": "ИТОГО"})
+        columns = grid_columns(page, {"total": "ИТОГО"})
         actual = _number(base.grid_cell(row, columns["total"], return_value=True))
         if actual != _number(str(net_amount)):
             raise AssertionError(f"Return ro'yxatidagi net summa: expected={net_amount}, actual={actual}")

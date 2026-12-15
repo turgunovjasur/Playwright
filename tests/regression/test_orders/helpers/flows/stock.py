@@ -3,9 +3,9 @@ from contextlib import nullcontext
 from decimal import Decimal
 from urllib.parse import urlsplit, unquote, parse_qs
 import allure
+from tests.shared.grid_columns import grid_columns
 from tests.shared.tabs import named_tab, reload_read_only_page
 from playwright.sync_api import expect
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS
 from tests.regression.test_orders.helpers.navigation import OrderPage
 
@@ -81,7 +81,7 @@ def _read_stock(page, warehouse, *, product_id, observed, lot):
         fields = {"warehouse": "Склад", "physical": "В наличии", "booked": "Забронировано", "available": "Доступный остаток"}
         if lot is not None:
             fields["lot"] = "Номер карточки"
-        cols = _columns(page, fields)
+        cols = grid_columns(page, fields)
         if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
             base.grid_controller(expand="1000")
         expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()

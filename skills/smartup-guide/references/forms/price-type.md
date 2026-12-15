@@ -85,20 +85,16 @@ Source: `tests/smoke/test_setup/test_13_price_type_uzb.py:40`; `tests/smoke/test
 
 ### NPS Survey modali
 
-Bu test `fill_nps_survey(page, logger)` bilan boshlanadi — step 0. NPS modal chiqsa helper 10 ni tanlab, javobni yuboradi.
-
-#### NPS helper failure'ni yashirishi mumkin
-
-Tags: nps, modal, timeout, exception, flaky
+Tags: nps, modal, timeout
 Status: code-confirmed
-Verified: 2026-08-14
-Source: `tests/smoke/test_setup/flow_setup/flow_nps_survey.py::fill_nps_survey`
+Verified: 2026-12-12
+Source: [NPS helperi](../../../../tests/shared/nps_survey.py), [UZS setup](../../../../tests/smoke/test_setup/test_13_price_type_uzb.py) va [USD setup](../../../../tests/smoke/test_setup/test_14_price_type_usa.py).
 
-- Helper modalni `UI_TIMEOUT_MS` davomida kutadi va butun flow'ni `except Exception` bilan
-  yutadi. Modal chiqib, rating yoki submit bosqichi xato qilsa ham log uni
-  “modal yo'q” deb ko'rsatishi mumkin.
-- Root cause tahlilida bu helperni optional-modal absence bilan real interaction
-  failure'ni ajratmaydigan known risk deb hisobla.
+UZS va USD setup testlari `handle_nps_survey(page, action="submit_10")` orqali
+ixtiyoriy modalni kutadi. Modal kutish vaqtida ochilmasa, setup davom etadi.
+Ochilsa, helper 10 ballni tanlaydi, javobni yuboradi va oyna yopilganini
+tekshiradi. Shu amallardan biri muvaffaqiyatsiz bo‘lsa, test xato beradi.
+Regressiyada shu helperning `action="close"` rejimi modal paydo bo‘lganda uni yopadi.
 
 ## Saqlash
 

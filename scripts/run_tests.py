@@ -10,6 +10,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from api_setup_bridge import select_api_baseline, validate_api_baseline
+from allure_run_metadata import record_phase
 
 from report_lifecycle import generate_report, generate_test_summary, show_trace
 from smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
@@ -332,13 +333,21 @@ def main():
     test_exit = run(pytest_command, env, dry_run=args.dry_run)
 
     if args.target == "api-setup":
+        results = ROOT / "test-results/api/allure-results"
         if test_exit == 0 and not args.dry_run:
             try:
                 validate_api_baseline(ROOT, env)
             except (OSError, ValueError, KeyError, TypeError) as error:
                 print(f"API setup baseline tasdiqlanmadi: {error}", file=sys.stderr)
-                return 2
+                test_exit = 2
+                record_phase(results, "API", test_exit, problem="API setup bazasi tasdiqlanmadi")
         print("API natijalari: test-results/api/allure-results; baseline: test-results/api/data_store.json")
+        if not env_flag(env, "DEFER_ALLURE_REPORT"):
+            env.setdefault("ALLURE_HISTORY_PATH", str(ROOT / "test-results/api/allure-history/history.jsonl"))
+            report_exit = generate_report(ROOT, env, results_dir=results,
+                                          report_dir="test-results/api/allure-report",
+                                          open_report=env_flag(env, "OPEN_REPORT"), dry_run=args.dry_run)
+            return test_exit or report_exit
         return test_exit
 
     generate_test_summary(
@@ -351,12 +360,13 @@ def main():
     )
 
     if not env_flag(env, "DEFER_ALLURE_REPORT"):
-        generate_report(
+        report_exit = generate_report(
             ROOT,
             env,
             open_report=args.open_report or env_flag(env, "OPEN_REPORT"),
             dry_run=args.dry_run,
         )
+        test_exit = test_exit or report_exit
     if args.show_trace or env_flag(env, "SHOW_TRACE"):
         show_trace(ROOT, env, dry_run=args.dry_run)
 

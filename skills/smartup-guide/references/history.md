@@ -6,6 +6,8 @@ fayldagi ma'lumotni current truth sifatida ishlatmasin.
 
 ## Mundarija
 
+- [Oldingi Git ish tartibi](#oldingi-git-ish-tartibi)
+
 - [Entry formati](#entry-formati)
 - [Order va contract testlarining eski qamrovi](#order-va-contract-testlarining-eski-qamrovi)
 - [Forms inventari va filial tanlashning eski natijalari](#forms-inventari-va-filial-tanlashning-eski-natijalari)
@@ -33,6 +35,15 @@ Source: <fayl, trace yoki live UI>
 Replaced by: <joriy reference heading yoki kod path>
 - Old behavior: <eski qoida>
 ```
+
+## Oldingi Git ish tartibi
+
+Status: superseded
+Superseded: 2026-12-15
+Source: `ffe7016e` dagi `skills/project-guide/SKILL.md`, foydalanuvchi tasdiqlagan yangi tartib
+Replaced by: [Git ish tartibi](../../project-guide/SKILL.md#git-ish-tartibi)
+
+Avval boshqa branch aytilmasa bevosita `dev`da ishlash belgilangan edi.
 
 ## Order va contract testlarining eski qamrovi
 

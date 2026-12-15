@@ -2,8 +2,8 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.receipts import WAREHOUSE, open_receipt, post_purchase, post_receipt, check_stock
 from tests.regression.test_purchases.flows.reports import check_material_report, check_purchase_report, check_receipt_report
@@ -26,7 +26,7 @@ def check_automatic_document(case, supplier, amount, *, read_number=False):
         fields = {"supplier": "Поставщик", "total": "Сумма"}
         if read_number:
             fields["number"] = "Номер"
-        columns = _columns(case.page, fields)
+        columns = grid_columns(case.page, fields)
         response = search_list_by_field(base, "input_list", "supplier_names", supplier, setting_label="Поставщик")
         case.check("Yetkazib beruvchining kirim hujjatlari soni", 1, int(response.json()["count"]))
         row = base.grid(supplier, WAREHOUSE, "Завершено")

@@ -2,15 +2,16 @@
 
 GROUP = "purchase_receipts"
 FEATURE = "SCN-030 · Avtomatik va qisman ombor kirimi"
-FEATURES = {
-    GROUP: FEATURE,
-    "supplier_return": "SCN-031 · Yetkazib beruvchiga qaytarish",
-    "supplier_payment": "SCN-032 · Yetkazib beruvchiga qisman va to‘liq to‘lov",
-    "purchase_request": "SCN-033 · Xarid so‘rovidan sotuvgacha",
-    "landed_cost": "SCN-034 · Kirim tannarxiga qo‘shimcha xarajat",
-    "purchase_writeoff": "SCN-035 · Bojxonadagi xarid bo‘yicha hisobdan chiqarish",
-    "purchase_draft": "SCN-036 · Xarid qoralamasida xarajatni saqlash va qayta taqsimlash",
+FLOW_CATALOG = {
+    GROUP: ("S14-F1", FEATURE),
+    "supplier_return": ("S15-F1", "SCN-031 · Yetkazib beruvchiga qaytarish"),
+    "supplier_payment": ("S16-F1", "SCN-032 · Yetkazib beruvchiga qisman va to‘liq to‘lov"),
+    "purchase_request": ("S14-F2", "SCN-033 · Xarid so‘rovidan sotuvgacha"),
+    "landed_cost": ("S17-F1", "SCN-034 · Kirim tannarxiga qo‘shimcha xarajat"),
+    "purchase_writeoff": ("S15-F2", "SCN-035 · Bojxonadagi xarid bo‘yicha hisobdan chiqarish"),
+    "purchase_draft": ("S17-F2", "SCN-036 · Xarid qoralamasida xarajatni saqlash va qayta taqsimlash"),
 }
+FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 CATEGORIES = {
     "receipts": ("Purchase + ombor kirimi", ("purchase_receipts", "purchase_request")),
     "returns_writeoffs": (

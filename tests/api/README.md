@@ -39,8 +39,9 @@ API natijalari:
 
 UI `test-results/data/data_store.json` fayli o'zgarmaydi. API suite UI baselinega
 qaramaydi. API yaratgan data serverda qoladi. Filial, user va mahsulot
-nomlari UI setupdagi `*-pw{code}` ko'rinishida bo'ladi. Birinchi xatodan keyin
-qolgan setup qadamlari dependency sabab skip qilinadi. Parallel workerlar bilan
+nomlari UI setupdagi `*-pw{code}` ko'rinishida bo'ladi. Qadam yiqilsa, runner
+unga bevosita yoki boshqa qadam orqali bog‘liq testlarni skip qiladi va sababida
+yiqilgan test nomini ko‘rsatadi. Mustaqil qadamlar davom etadi. Parallel workerlar bilan
 run qilish qo'llanmaydi.
 
 Yakka qadam uchun `.env`da `NEW_CODE=0` qilib, oldingi API baseline'dan foydalaning:

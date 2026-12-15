@@ -4,8 +4,8 @@ from urllib.parse import unquote, urlsplit
 
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import grid_columns
 from tests.regression.helpers.retry.checkpoints import value
-from tests.regression.test_orders.helpers.flows.settlement import _columns
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_purchases.flows.receipts import guard_submit
 from tests.shared.list_search import search_list_by_field
@@ -66,7 +66,7 @@ def post_expense(case, method, *, fill_dimension=True):
             value("extra_cost_id", identity)
             base.expect_page(heading="Дополнительные расходы", url="extra_cost_list")
         search_list_by_field(base, "extra_cost_list", "extra_cost_id", identity, setting_label="ИД")
-        columns = _columns(case.page, {"number": "Номер", "article": "Статья расходов"})
+        columns = grid_columns(case.page, {"number": "Номер", "article": "Статья расходов"})
         row = base.grid(article, "3 000", "Да")
         number = base.grid_cell(row, columns["number"], return_value=True)
         value("extra_cost_number", number)

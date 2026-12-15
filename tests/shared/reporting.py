@@ -396,6 +396,12 @@ def prepare_allure_results(run_info, root_dir, *, results_dir=None):
         "buildName": "Smartup test run",
         "reportName": "Smartup test hisoboti",
     }
+    if os.getenv("GITHUB_ACTIONS") == "true":
+        executor_data.update(name="GitHub Actions", type="github",
+                             buildName=os.getenv("GITHUB_WORKFLOW", "Smartup CI"))
+        repository, run_id = os.getenv("GITHUB_REPOSITORY"), os.getenv("GITHUB_RUN_ID")
+        if repository and run_id:
+            executor_data["buildUrl"] = f"{os.environ['GITHUB_SERVER_URL']}/{repository}/actions/runs/{run_id}"
     with executor_path.open("w", encoding="utf-8") as executor_file:
         json.dump(executor_data, executor_file, indent=2)
 
