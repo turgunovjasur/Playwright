@@ -344,6 +344,17 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
                 and route.replace('/a2/', '/b/', 1) == path.rsplit(':', 1)[0]):
             reads.append(ResumeRead('form_read', request, started_at=response.request.timing['startTime']))
             continue
+        # Inventory balances use the visible grid's reload button, but its
+        # operation is named :balances. Only resume the product on this card.
+        if (route.endswith('/a2/anor/mr/product/inventory_view')
+                and path == route.replace('/a2/', '/b/', 1) + ':balances'
+                and _table_query(request) and response.text().strip() == LICENSE_DENIAL):
+            product = parse_qs(urlsplit(page.url).query, keep_blank_values=True).get('product_id', [])
+            body = json.loads(request.payload)
+            if (len(product) == 1 and product[0].isdigit() and set(body) == {'p', 'd'}
+                    and body['d'] == {'product_id': product[0]}):
+                reads.append(ResumeRead('table', request))
+                continue
         if operation.startswith('table') and _table_query(request):
             reads.append(ResumeRead('table', request))
         elif operation == 'model' and unquote(urlsplit(expected_url or page.url).path).replace('/a2/', '/b/', 1) == path.removesuffix(':model'):
