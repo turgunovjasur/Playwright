@@ -1,8 +1,8 @@
 """HTTP-only base environment setup; promotions belong to consuming Order groups."""
 
-import allure
 import pytest
 
+from tests.api.setup.reporting import api_setup_case
 from tests.api.setup.test_00_company import run_company
 from tests.api.setup.test_01_legal_person import run_legal_person
 from tests.api.setup.test_02_filial import run_filial
@@ -30,134 +30,134 @@ from tests.api.setup.test_23_init_balance import run_init_balance
 from tests.api.setup.test_24_balance import run_balance
 from tests.api.setup.test_25_interorg_receiver import run_interorg_receiver
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"), allure.feature("Setup"), allure.story("Setup Chain")]
+pytestmark = pytest.mark.api_setup
 
 
-@allure.title("API 00 - Company")
+@api_setup_case
 def test_00_company(api_setup):
     run_company(api_setup)
 
 
-@allure.title("API 01 - Legal Person")
+@api_setup_case
 def test_01_legal_person(api_setup):
     run_legal_person(api_setup)
 
 
-@allure.title("API 02 - Filial")
+@api_setup_case
 def test_02_filial(api_setup):
     run_filial(api_setup)
 
 
-@allure.title("API 03 - Room")
+@api_setup_case
 def test_03_room(api_setup):
     run_room(api_setup)
 
 
-@allure.title("API 04 - Robot")
+@api_setup_case
 def test_04_robot(api_setup):
     run_robot(api_setup)
 
 
-@allure.title("API 05 - Natural Person")
+@api_setup_case
 def test_05_natural_person(api_setup):
     run_natural_person(api_setup)
 
 
-@allure.title("API 06 - User")
+@api_setup_case
 def test_06_user(api_setup):
     run_user(api_setup)
 
 
-@allure.title("API 07 - User Attach Form")
+@api_setup_case
 def test_07_user_attach_form(api_setup):
     run_user_attach_form(api_setup)
 
 
-@allure.title("API 08 - Role")
+@api_setup_case
 def test_08_role(api_setup):
     run_role(api_setup)
 
 
-@allure.title("API 09 - Role Attach Form")
+@api_setup_case
 def test_09_role_attach_form(api_setup):
     run_role_attach_form(api_setup)
 
 
-@allure.title("API 10 - Buy License")
+@api_setup_case
 def test_10_buy_license(api_setup):
     run_buy_license(api_setup)
 
 
-@allure.title("API 11 - Attach License")
+@api_setup_case
 def test_11_attach_license(api_setup):
     run_attach_license(api_setup)
 
 
-@allure.title("API 12 - Change Password")
+@api_setup_case
 def test_12_change_password(api_setup):
     run_change_password(api_setup)
 
 
-@allure.title("API 13 - Price Type UZB")
+@api_setup_case
 def test_13_price_type_uzb(api_setup):
     run_price_type_uzb(api_setup)
 
 
-@allure.title("API 14 - Price Type USA")
+@api_setup_case
 def test_14_price_type_usa(api_setup):
     run_price_type_usa(api_setup)
 
 
-@allure.title("API 15 - Currency")
+@api_setup_case
 def test_15_currency(api_setup):
     run_currency(api_setup)
 
 
-@allure.title("API 16 - Payment Type")
+@api_setup_case
 def test_16_payment_type(api_setup):
     run_payment_type(api_setup)
 
 
-@allure.title("API 17 - Sector")
+@api_setup_case
 def test_17_sector(api_setup):
     run_sector(api_setup)
 
 
-@allure.title("API 18 - Product UZS")
+@api_setup_case
 def test_18_product(api_setup):
     run_product(api_setup)
 
 
-@allure.title("API 19 - Product USD")
+@api_setup_case
 def test_19_product_usa(api_setup):
     run_product_usa(api_setup)
 
 
-@allure.title("API 20 - Natural Person For Client")
+@api_setup_case
 def test_20_natural_person_for_client_1(api_setup):
     run_natural_person_for_client_1(api_setup)
 
 
-@allure.title("API 21 - Room Attachment")
+@api_setup_case
 def test_21_room_attachment(api_setup):
     run_room_attachment(api_setup)
 
 
-@allure.title("API 22 - Warehouse")
+@api_setup_case
 def test_22_warehouse(api_setup):
     run_warehouse(api_setup)
 
 
-@allure.title("API 23 - Init Balance")
+@api_setup_case
 def test_23_init_balance(api_setup):
     run_init_balance(api_setup)
 
 
-@allure.title("API 24 - Balance")
+@api_setup_case
 def test_24_balance(api_setup):
     run_balance(api_setup)
 
 
-@allure.title("API 25 - Qabul qiluvchi filial va operator")
+@api_setup_case
 def test_25_interorg_receiver(api_setup):
     run_interorg_receiver(api_setup)

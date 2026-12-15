@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 from decimal import Decimal
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Balance")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_balance(api_setup):
@@ -25,6 +25,6 @@ def run_balance(api_setup):
                 raise APIError("Posted setup inventory does not contain 100 units of each product")
 
 
-@allure.title("API 24 - Balance")
+@api_setup_case
 def test_24_balance(api_setup):
     run_balance(api_setup)

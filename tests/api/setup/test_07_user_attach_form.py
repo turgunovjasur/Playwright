@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("User Attach Form")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_user_attach_form(api_setup):
@@ -29,6 +29,6 @@ def run_user_attach_form(api_setup):
                 raise APIError(f"Some {title} remain unattached")
 
 
-@allure.title("API 07 - User Attach Form")
+@api_setup_case
 def test_07_user_attach_form(api_setup):
     run_user_attach_form(api_setup)

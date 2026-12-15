@@ -4,10 +4,10 @@ import allure
 import pytest
 
 from tests.api.client import APIError, require_fields
+from tests.api.setup.reporting import api_setup_case
 
 
-pytestmark = [pytest.mark.api_setup, allure.epic("API"),
-              allure.feature("Setup"), allure.story("Init Balance")]
+pytestmark = pytest.mark.api_setup
 
 
 def run_init_balance(api_setup):
@@ -39,6 +39,6 @@ def run_init_balance(api_setup):
                     raise APIError("UZS inventory posting is missing 100 units / 500 000 UZS")
 
 
-@allure.title("API 23 - Init Balance")
+@api_setup_case
 def test_23_init_balance(api_setup):
     run_init_balance(api_setup)
