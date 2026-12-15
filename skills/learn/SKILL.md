@@ -45,6 +45,10 @@ vaqtinchalik session qiymatini yozma.
 7. **Outcome:** quyidagi qaror jadvaliga amal qil.
 8. **Validate:** har qanday yozuvdan keyin
    `./.venv/bin/python skills/scripts/validate_skills.py`ni ishlat.
+   Joriy manbaga `tests/conftest.py::code` kabi havola berilsa, validator
+   `tests/`, `scripts/`, `telegram_bot/` va `utils/`dagi Python faylida
+   ko‘rsatilgan nom borligini tekshiradi. Tarixiy yozuvlar bundan mustasno.
+   Funksiyaning vazifasi va argumentlarini koddan alohida tekshir.
 9. **Report:** owner fayl, evidence status, outcome va validator natijasini ayt.
 
 ## Qaror Jadvali
