@@ -62,20 +62,6 @@ vaqtinchalik session qiymatini yozma.
 `user-reported` faktni confirmed current truth sifatida ko'rsatma. U owner
 faylning `User-reported` bo'limida yoki aniq pending status bilan turadi.
 
-## Owner Misollari
-
-- Aniq forma UI/business/locator →
-  `smartup-guide/references/forms/<form-slug>.md`.
-- Contract → `contracts.md`; order → `orders.md`; settlement coverage →
-  `order-settlement-scenarios.md`.
-- Shared modal/grid/locator → `ui-patterns.md`; runtime/fixture/data-store →
-  `testing-debug.md`; setup/group topology → `smoke-runner.md`.
-- Test authoring/unit-test artifact → `write-test`; repeated choreography →
-  `new-flow`; execution → `run-smoke`; observed failure → `debug-test`;
-  infra → `maintain-test-infra`; static review → `review-test`.
-- Governance/precedence/branch/ruxsat/current project context → `project-guide`.
-- Superseded Smartup fact → `smartup-guide/references/history.md`.
-
 ## Entry Formati
 
 ```markdown

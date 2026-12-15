@@ -14,108 +14,43 @@
 
 Qidiruv so‘zlari: smoke, setup, runner, dependency, data-store, license, balance, tmc, room, user
 
-### 2026-07-20 Balance testlari setup papkasiga ko'chirildi
-Tags: smoke, setup, runner, balance, init-balance, structure
-Status: code-confirmed
-Verified: 2026-08-03
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/smoke/test_setup/test_24_balance.py`
-- `Init Balance` moduli joriy tartibda `tests/smoke/test_setup/test_23_init_balance.py`da.
-- `Balance` moduli joriy tartibda `tests/smoke/test_setup/test_24_balance.py`da.
-- `test_0_setup_runner.py` ikkala `run_*` funksiyani shu setup modullaridan import
-  qiladi; UZS va USD productlar alohida 18/19-qadam bo'lgani uchun runnerda
-  init balance `test_23_init_balance`, balance `test_24_balance` deb nomlangan.
-- Ikkala modulning Allure feature qiymati `Setup`; joriy case soni runnerdagi
-  `test_*` wrapperlar va collection guardlariga bog'liq. Eski 25/24 sonlarini
-  joriy coverage deb ishlatma.
-
 ### Runner Qoidasi
 Tags: smoke, setup, dependency, data-store
 Status: code-confirmed
-Verified: 2026-09-18
-Source: `tests/conftest.py::code`; `scripts/run_tests.py`; `tests/smoke/test_setup/test_0_setup_runner.py`;
-`tests/smoke/test_forms/test_0_forms_runner.py`;
-`tests/smoke/test_forms/test_04_finansy_forms.py`;
-`tests/smoke/test_forms/test_05_spravochniki_forms.py`; `tests/smoke/conftest.py`;
-`.github/workflows/daily-smoke.yml`; `.github/workflows/run-smartup-suite.yml`;
-`telegram_bot/telegram_ci_bot.py`
-- CI scheduling va dispatchning canonical owneri
-  [telegram-ci.md](../../maintain-test-infra/references/telegram-ci.md#current-architecture).
-  Workflowda cron yo'q; `suite=all` dispatchi `setup-smoke`, `group-report`
-  va Smoke tugagach `forms` targetlarini bajaradi.
-- `setup-forms` existing-company rejimida Setup case'lari va Forms runnerdagi
-  `Главное`, `Продажа`, `Склад`, `Финансы`, `Справочники` inventorylarining har
-  bir formasini alohida parametrized pytest item sifatida tanlaydi;
-  `test_00_company` skip emas, collectiondan deselect qilinadi.
-- CI ikkala serverda ham haqiqiy `COMPANY_CODE` va `DISABLE_LICENSE_POLICY=0`
-  existing-company rejimida ishlaydi; serverga mos company credentiallari
-  GitHub Secrets'dan olinadi.
-- GitHub Actions manual dispatch `suite=all|smoke|report|forms` inputi orqali
-  tanlangan targetni ishlatadi. Telegram bot menyusi Smoke va Forms bilan
-  cheklangan. Bot GitHub'dagi scheduled yoki manual active runni ko'rsa yangi
-  triggerni queue'ga qo'ymaydi va busy xabar bilan rad etadi.
-- Full run `scripts/run_tests.py` orqali `test_0_setup_runner.py`, keyin Group-0,
-  Visit, Report runnerlari va `test_forms/test_0_forms_runner.py`ni shu tartibda bitta
-  pytest sessiyasida collect qiladi.
-- `setup-forms` setupdan keyin Forms runnerni, `forms` esa setupni
-  ishlatmasdan faqat Forms runnerni collect qiladi. Forms runner Smartup navbar
-  tartibidagi beshta inventorydan har bir active forma va intentional skipni
-  alohida pytest/Allure item sifatida collect qiladi. Allure ierarxiyasi
-  `Forms — navbar → menu_column → forma`; item metadata'sida navbar, filial,
-  expected URL va shell ham ko'rsatiladi. Runnerga kirmaydigan,
-  alohida ishga tushiriladigan cross-navbar `A2Angular` esa
-  `navbar_tab → menu_column → menu_item` ichki Allure ierarxiyasidan
-  foydalanadi.
-- Har bir keyingi oddiy navbar o'z leaf inventari/`run_*` funksiyasini saqlaydi
-  va canonical runnerning `NAVBAR_SUITES` ro'yxatiga qo'shiladi; runner uning
-  formalarini markaziy inventorydan parametr qiladi.
-- `setup-group-0` target setup va Group-0 runnerni bitta pytest sessiyasida
-  yangi code bilan collect qiladi. `groups` target setupni ishlatmasdan faqat
-  Group-0, Visit va Report runner fayllarini collect qiladi; alohida
-  `group-0`, `group-visit` va `group-report` targetlari saqlanadi.
-- Setup tanlanmagan code-dependent item joriy server va kompaniyaga mos saqlangan baseline’ni talab qiladi. Yangi Group-0 baseline uchun `setup-group-0`da setup ham tanlanadi.
-- `group-report` code-independent: u `code` fixture yoki
-  `data_store.json.code`ni talab qilmaydi; yangi template va download nomlari
-  run-local UUID suffix bilan ajratiladi.
-- `COMPANY_CODE=1` bilan setup alohida pytest sessiyasida tugagach, group
-  runnerni existing rejimda davom ettirish uchun `.env`da
-  haqiqiy yaratilgan company kodi, uning `COMPANY_PASSWORD` qiymati,
-  `DISABLE_LICENSE_POLICY=0` va `NEW_CODE=0` beriladi. `COMPANY_CODE=0`
-  qo'llanmaydi; `NEW_CODE=0` esa `data_store.json.code`ni o'qiydi. Group yangi context ochib
-  `user-pw{code}@{saved_company_code}` bilan login qiladi.
-- `scripts/run_tests.py groups` wrapperi `COMPANY_CODE=1` group-only
-  kombinatsiyasini startupda ataylab bloklaydi; yuqoridagi existing
-  rejimi direct pytest/PyCharm va wrapperning ikkalasida ishlaydi.
-- Har bir setup va group case runner faylida alohida `test_*` pytest item; outer `test_all_runner.py` va `run_*_group_chain` ishlatilmaydi.
-- `tests/smoke/test_setup/test_0_setup_runner.py` ichidagi testlar bitta `session_page` bilan ketma-ket ishlaydi; UI state va login holati testlar orasida saqlanadi.
-- Lokal `.env` mavjud bo'lsa `COMPANY_URL`, mode va credentiallar uchun yagona
-  source shu fayl; `.env` yo'q muhitda tegishli CLI flaglar ishlaydi.
-- Existing rejim: haqiqiy `COMPANY_CODE` va `COMPANY_PASSWORD` majburiy,
-  `test_00_company` collectiondan deselect qilinadi.
-- `COMPANY_CODE=1`: `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD` majburiy,
-  `test_00_company` collectionda qoladi; company code test tomonidan
-  `autotest{code}` ko'rinishida yaratiladi.
-- `USER_PASSWORD` har ikki rejimda environmentdan olinadi va majburiy;
-  head/company admin paroli bilan aralashtirilmaydi.
-- `00 - Company` faqat `COMPANY_CODE=1` bo'lsa qo'shiladi. Mavjud companyda
-  item skip qilinmaydi, deselect qilinadi va Allure'da ko'rinmaydi.
+Verified: 2026-12-15
+Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/smoke/conftest.py`, `tests/smoke/test_forms/test_0_forms_runner.py`
 
-- Company testi run bo'lsa, `data_store.json`ga saqlangan `company_code`
-  `test_01_legal_person` va keyingi loginlarda ishlatiladi. Existing rejimida
-  haqiqiy `COMPANY_CODE=<company_code>` bevosita ishlatiladi; `0` yaroqsiz.
-- Company testidagi security sozlamalari va serverdagi license aktivatsiyasi uchun [Company dossier](forms/company.md)ga qarang.
-- `DISABLE_LICENSE_POLICY=1` faqat `COMPANY_CODE=1` bilan ishlaydi; boshqa
-  kombinatsiya startup configuration error. Yoqilsa yangi companyda policy off
-  qilinadi va `Buy License` / `Attach License` qadamlari o'tkazib yuboriladi.
-- `--company-code 1` full runnerda user loginida yaratilgan `company_code` suffix sifatida olinadi. Group-0 loginidan avval setup tegishli userni yaratishi kerak.
-- Har group runner module-scoped `group_session_page` bilan boshqa grouplardan alohida context/page oladi; user grouplari `group_user_page` orqali group boshida bir marta login qiladi.
-- Barcha fixturelar bitta session-scoped Sync Playwright browser runtimeidan
-  foydalanadi. `page` fresh context/page beradi, lekin ikkinchi
-  `sync_playwright()` runtime ochmaydi; aks holda Setup session browseri faol
-  turgan paytda keyingi standalone/A2 test fixture setupda yiqiladi.
-- `code` fixture yangi yoki saqlangan baseline’ni yakuniy collection va `NEW_CODE` bo‘yicha tanlaydi. Backup va muhit mosligi [Code Fixture](testing-debug.md#code-fixture)da.
-- `authorization`da `who` majburiy keyword-only parametr; har bir caller `who="admin"|"head"|"user"` rolini ochiq yozadi. Funksiya alohida code yaratmaydi yoki saqlangan code'ni o'qimaydi; user login uchun doim session `code` fixture qiymati `authorization(..., who="user", code=code)` orqali uzatiladi.
-- Alohida `test_01_authorization` yo'q. `test_01_legal_person` admin login qiladi
-  va `save_data("code", code)` orqali yangi code ni keyingi yakka/debug testlar uchun saqlaydi.
+Bu sahifa UI Smoke uchun. [API setup va regression](../../run-smoke/SKILL.md#api-setup-va-regression)
+alohida ishlaydi. Bot menyusi, jadval va GitHub dispatchlari
+[Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)da.
+
+| Lokal target | Tanlangan runnerlar |
+|---|---|
+| `all` | Bitta pytest sessiyasida Setup → Group-0 → Visit → Report → Forms |
+| `setup` | UI setup |
+| `setup-smoke` | Setup → Group-0 → Visit |
+| `groups` | Group-0 → Visit → Report |
+| `group-0`, `group-visit`, `group-report`, `forms` | Faqat tanlangan runner |
+| `setup-group-0`, `setup-visit`, `setup-report`, `setup-forms` | Setup va tanlangan runner |
+
+- Har setup wrapper alohida pytest va Allure natijasi beradi. Ichki `allure.step`lar shu natijaga kiradi.
+- `user_setup` qadamlari umumiy `session_page`da bajariladi. Oddiy xato keyingi
+  setup va unga bog‘liq guruhlarni to‘xtatadi. `SetupDependencyReadyError`
+  joriy qadamni yiqitadi, keyingi tayyorlovga ruxsat beradi.
+- Guruh xatosi boshqa guruhga tarqalmaydi. `independent=True` shu guruhning
+  qolgan testlarini davom ettiradi. `setup_independent=True` esa setup xatosidan
+  keyin ham guruhni boshlashga ruxsat beradi. Visit va Report birinchi belgidan,
+  [Forms](../../write-test/references/navbar-form-suite.md#forms-runner) ikkalasidan foydalanadi.
+- Har guruh alohida context oladi. [Login va fixturelar](testing-debug.md#admin-only-runnerda-ortiqcha-code-dependency)
+  hamda [saqlangan UI kodi](testing-debug.md#code-fixture)ni tekshiring.
+  `groups` va alohida guruhlar mavjud kompaniyani talab qiladi. `group-0` va
+  `group-visit` uchun mos setup ma’lumoti kerak. [Report](testing-debug.md#report-group)
+  va admin Forms uchun `code` shart emas.
+- [Kompaniya rejimi](testing-debug.md#company-mode-va-birinchi-authorization)
+  setupdagi birinchi qadam tanlanishini belgilaydi. Litsenziya siyosatini
+  faqat yangi kompaniyada `--disable-license-policy` orqali o‘chirish mumkin.
+  Bunda Buy License va Attach License qadamlari o‘tkazib yuboriladi.
+  [Company formasi](forms/company.md).
 
 ## Known Infrastructure Risks
 
@@ -140,21 +75,11 @@ Source: `telegram_bot/progress_details.py::_failed_entry_lines`; `scripts/analyz
 - Smoke xatosida Telegram bloki test nomi, bosqich, xato turi, sabab va vaqtni mavjud qiymatlardan yig‘adi. Forms uchun forma nomi, foydalanuvchi bosgan yo‘l va filial ham ko‘rsatiladi.
 - Playwright log tahlili ko‘rinmayotgan, o‘chirilgan, beqaror, click’i bloklangan, bir nechta moslik va topilmagan elementlarni farqlaydi. Masalan, `element is not visible` signali `hidden` bo‘ladi.
 
-### Allure'da setup bosqichlarini alohida test sifatida ko'rsatish
-Tags: smoke, setup, runner, allure, collection
-Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/conftest.py`; `tests/smoke/test_forms/test_0_forms_runner.py`; `scripts/run_tests.py`
-- Setup runnerdagi `test_00_company` dan `test_24_balance` gacha bo‘lgan wrapperlar alohida pytest item. Har biri session page bilan tegishli `run_*`ni chaqiradi. Ichki `allure.step` qadamlarini shu item ichida ko‘rish mumkin.
-- Mavjud kompaniyada `test_00_company` collectiondan chiqariladi. Oddiy setup xatosida qolgan setup va unga bog‘liq grouplar skip bo‘ladi. `SetupDependencyReadyError` o‘sha itemni failed qiladi, ammo keyingi setupni bloklamaydi.
-- Forms runner `setup_independent=True` bilan o‘z login va filial preconditionlarini bajaradi. `all` targeti runner fayllarini bitta pytest jarayoniga uzatadi. Bitta leafni tekshirish uchun uning node IDsi tanlanadi.
-- Smoke targetlari va credential parametrlarini `scripts/run_tests.py`dagi `TARGETS` va `parse_args` belgilaydi. Shell wrapperi `./run_tests.sh`.
-
 ### Visit group runner
 Tags: smoke, visit, mobile, runner, setup
 Status: code-confirmed
 Verified: 2026-08-28
-Source: `scripts/run_tests.py`; `tests/smoke/smoke_config.py`; `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`
+Source: `scripts/run_tests.py`, `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`
 - `setup-visit` yangi setup baseline va Visit runnerni bitta pytest sessiyasida
   bajaradi; `.env NEW_CODE=1` uchun canonical Visit verification targeti shu.
 - `group-visit` setupsiz faqat Visit runnerini tanlaydi. Group-only targetlar wrapper orqali mavjud company konfiguratsiyasi bilan ishga tushadi.

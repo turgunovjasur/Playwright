@@ -4,7 +4,7 @@
 
 - [Playwright runtime](#bitta-pytest-sessiyasida-yagona-sync-playwright-runtime)
 - [Code fixture](#code-fixture)
-- [Setup va group model](#setup-va-group-model)
+- [Setup va guruhlar](smoke-runner.md#runner-qoidasi)
 - [Company mode](#company-mode-va-birinchi-authorization)
 - [Report group](#report-group)
 - [Runner va debug helper qoidalari](#runner-va-debug-helper-qoidalari)
@@ -76,10 +76,6 @@ Verified: 2026-11-16
 Source: `tests/shared/authorization.py::authorization`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::group_user_page`
 - `authorization(page, who="user", code=code)` foydalanuvchi loginini session kodi va joriy company suffixidan yig‘adi. Create rejimida `current_company_code()` suffixni data store’dan o‘qiydi. `code`ni helperga runner fixture yoki standalone wrapper uzatadi. Argumentning defaulti `None`, shu sabab helper chaqirishdan oldin fixture qiymatini uzatish caller zimmasida.
 
-### Group-only baseline bilan login
-
-Group-only run uchun server va company tekshiruvlari [Code Fixture](#code-fixture) bo‘limida. Wrapper `COMPANY_CODE=1` bilan group-only targetni startupda to‘xtatadi. [Runner shartlari](smoke-runner.md#runner-qoidasi)
-
 ### Debug Iteratsiyada Precondition Qayta Yaratilmaydi
 
 Mavjud setup entity’ni qachon qayta ishlatish [debug-test](../../debug-test/SKILL.md)da belgilangan. Baseline qaysi server va kompaniyaga tegishli ekanini [Code Fixture](#code-fixture) orqali tekshir.
@@ -95,15 +91,6 @@ Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_c
 ### Masked Input Replace
 
 Maydonni tozalash, qayta yozish va `press_tab` parametri [Masked Date/Amount Inputs](ui-patterns.md#masked-dateamount-inputs) bo‘limida.
-
-### Setup Va Group Model
-Tags: setup, group, dependency
-Status: code-confirmed
-Verified: 2026-11-16
-Source: `scripts/run_tests.py::TARGETS`; `tests/smoke/conftest.py`; `tests/conftest.py::group_user_page`; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`; `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`
-- `all` targeti bitta pytest jarayoniga Setup → Group-0 → Visit → Report → Forms runnerlarini uzatadi. [Setup zanjiri va entity nomlari](smoke-runner.md#testlar-tartibi-va-vazifasi)
-- Oddiy `user_setup` xatosi keyingi setup itemlarni va setupga bog‘liq grouplarni skip qiladi. `SetupDependencyReadyError` bu cascade’ni boshlamaydi. `setup_independent=True` setup failure’dan keyin ham o‘z runneriga ruxsat beradi, `independent=True` esa shu group ichidagi failure cascade’ini o‘chiradi.
-- Group-0 bitta module-scoped `group_user_page` bilan ishlaydi. Visit va Report `independent=True`, Forms esa ikkala mustaqillik markeri bilan belgilangan. Group page context’i modul tugaganda yopiladi.
 
 ### Company Mode Va Birinchi Authorization
 Tags: setup, company, authorization, env, data-store, collection
@@ -129,8 +116,6 @@ Status: code-confirmed
 Verified: 2026-11-16
 Source: `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py`; `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py::generate_and_verify_download`; `scripts/run_tests.py::TARGETS`
 - Report testlar: `tests/smoke/test_groups/test_report_grup/` — CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two.
-- Alohida run: `python scripts/run_tests.py group-report --url ... --company-code ... --company-password ...`
-- Report testlar `independent=True` — biri yiqilsa qolganlari davom etadi.
 - Report testlar `code` fixture yoki `data_store.json.code`ga bog'liq emas;
   template va saqlanadigan download nomlari run-local UUID suffix oladi.
 - Integration Two testi admin loginidan keyin `Администрирование` filialini aniq tanlaydi.
@@ -230,14 +215,9 @@ Source: `tests/smoke/test_forms/monitoring/monitor.py`;
   tashlangan. Legacy leaf admin authorization, inventory va façade monitoringni
   `run_legal_person` kabi raqamlangan ochiq qadamlarda bajaradi; login xatosi
   oddiy pytest/Allure step xatosi bo'lib, maxsus monitor blockeri yaratilmaydi.
-- Navbar suite ownershipi faqat `navbar_tab`ga bog'liq; shu tab ichidagi legacy
-  va A2 formalar bitta testga kiradi. Case identitysi `shell + navbar_tab`;
-  `menu_column` pytest parametr emas, monitor ichidagi Allure guruhidir. Yangi forma
-  `inventory/<navbar>.py` moduliga bitta dict qo'shish bilan qo'shiladi;
-  leaf test o'z ro'yxatini `get_legacy_form_buckets(NAVBAR_TAB)` orqali oladi.
-  A2Angular navbar runnerga kirmaydigan standalone migratsiya aggregati bo'lib,
-  `navbar_tab + menu_column`ni ichki hisobot guruhida saqlaydi; A2 case'ning
-  navbar suite va A2Angular'da takrorlanishi intentional.
+- [Forms runner](../../write-test/references/navbar-form-suite.md#forms-runner)
+  har formani alohida pytest item qiladi. Yuqoridagi umumiy monitoring jarayoni
+  mustaqil navbar leaf’iga tegishli. [Navbar va A2 qamrovi](../../write-test/references/navbar-form-suite.md#coverage-chegaralari).
 - `label` optional va yo'q bo'lsa menu item/action/page-link/add-icon yo'lidan
   avtomatik quriladi. Bitta shell + navbar + menu column ichida filial + menu
   item + action + page-links + canonical path takrorlansa duplicate guard
@@ -308,15 +288,10 @@ Verified: 2026-11-16
 Source: `tests/conftest.py::code`; `utils/logger.py::write_failure_log`; `tests/shared/browser.py::browser_context`; `scripts/report_lifecycle.py`; `scripts/result_retention.py::prune_results`
 - UI baseline `test-results/data/data_store.json`da. Yangi setup eski baseline’ni saqlaydi, setupsiz consumer muhit mosligini tekshiradi.
 - `test-results/allure-results/` va `test-results/allure-report/` hisobot fayllari. Browser fixture trace ZIP’ni kontekst yopilayotganda yozadi. `test-results/logs/`da test logger fayllari bilan birga xatoning pytest bosqichi va longrepr yozilgan failure loglar ham bo‘ladi.
-- `prune_results` `runs/`dagi tegishli manifestli runlarni tozalaydi. Joriy runga qo‘shimcha ko‘pi bilan uchta eski run saqlanadi. Faol run, eng yangi eski run va retry/resume manbalari limitga sig‘masa funksiya o‘chirishdan oldin to‘xtaydi.
+- [Regression fayllarini saqlash va tozalash](../../maintain-test-infra/references/reporting.md#teardown-va-run-artefaktlari-boyicha-tasdiqlangan-kelishuv)
+  qoidalari UI setup ma’lumotlarini o‘chirmaydi.
 
 ## Loyiha Xususiyatlari
-
-### Codex Chrome MCP plagini
-- Smartup UI'ni foydalanuvchining mavjud Chrome sessiyasida tekshirish uchun Plugins Directory'dagi `Chrome` (`Control Chrome with...`) plagini o'rnatiladi; `Codex Browser Recorder` faqat flowlarni MP4 yozadi va MCP browser boshqaruvini bermaydi.
-
-### Diagnostika va kod o'zgartirish chegarasi
-- Foydalanuvchi test xatosining sababini so'rasa, avval faqat diagnostika beriladi; test yoki production kod faqat foydalanuvchi tuzatishni aniq so'ragandan keyin o'zgartiriladi.
 
 ### Xato Case Va Dublikat Kod
 Tags: review, duplicate, testcase
@@ -331,7 +306,3 @@ Source: user
   oddiy deklarativ test inventorysi dataclass, universal dispatcher yoki katta
   generic framework bilan yashirilmasin: testning biznes qadamlari o'qishda
   to'g'ridan-to'g'ri ko'rinib tursin.
-
-### Ish Yakuni Knowledge Capture
-
-Yangi dalilni saqlashga ruxsat va canonical owner tanlash uchun [project-guide](../../project-guide/SKILL.md#governance) va [learn](../../learn/SKILL.md)ga qarang. Write-back faqat foydalanuvchi tasdiqlagan scope’da bajariladi.
