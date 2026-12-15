@@ -6,7 +6,6 @@ import pytest
 
 from tests.regression.helpers.environment import environment_failure
 from tests.regression.groups import RUNNERS, VERIFICATION_RUNNERS
-from tests.regression.test_orders.helpers.reporting import SPECS
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -85,7 +84,7 @@ def validate_and_order(config, items, initial):
             )
         required = [earlier[name] for name in names]
         if group in RUNNERS:
-            spec = SPECS.get((group, item.name))
+            spec = getattr(item.obj, "order_case_spec", None)
             if not spec or spec[1] not in {"Tayyorlov", "Biznes testi"}:
                 raise pytest.UsageError(f"{item.nodeid}: tayyorlov yoki biznes turi belgilanmagan")
             if spec[1] == "Tayyorlov":

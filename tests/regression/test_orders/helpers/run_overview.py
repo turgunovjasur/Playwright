@@ -7,7 +7,6 @@ import json
 from uuid import NAMESPACE_URL, uuid5
 
 from scripts.allure_identity import previous_regression_full_name
-from tests.regression.groups import GROUP_EPICS
 
 
 def _read(path):
@@ -30,8 +29,8 @@ def _milliseconds(value):
 def reconcile_results(directory, run_directory):
     """Add final phase evidence and honest NOT_RUN/INTERRUPTED rows before enrichment."""
     from tests.regression.test_orders.helpers.reporting import (
-        GROUP_FEATURES, SPECS, _identity, _attempt_number, order_report_title,
-        order_report_section, DEPENDENCY_LABEL,
+        case_spec, _identity, _attempt_number, order_report_title,
+        order_hierarchy, DEPENDENCY_LABEL,
     )
     directory, run_directory = Path(directory), Path(run_directory)
     run = _read(run_directory / "run.json")
@@ -85,11 +84,12 @@ def reconcile_results(directory, run_directory):
         synthetic_ids = set()
         for attempt in sorted(missing_attempts):
             group, test = _identity(name)
-            spec = SPECS.get((group, test))
+            spec = case_spec(group, test)
             ledger = ledgers.get((name, attempt))
             state = ledger[0].get("status", "unknown") if ledger else "not_run"
             uid = str(uuid5(NAMESPACE_URL, f"{run['run_id']}:{node}:attempt-{attempt}"))
             identity = md5((previous_regression_full_name(name) or name).encode()).hexdigest()
+            hierarchy = order_hierarchy(group, spec[1] if spec else None)
             value = {
                 "uuid": uid, "historyId": template.get("historyId") or identity,
                 "testCaseId": template.get("testCaseId") or identity,
@@ -98,9 +98,7 @@ def reconcile_results(directory, run_directory):
                 "statusDetails": {"message": "Allure ijro yozuvi mavjud emas; yakuniy ledger asosida ko‘rsatilgan."},
                 "stage": "finished", "start": end, "stop": end,
                 "parameters": [{"name": "Urinish", "value": f"{attempt} — " + ("dastlabki" if attempt == 1 else "qayta urinish"), "excluded": True}],
-                "labels": [{"name": "epic", "value": GROUP_EPICS.get(group, "Regression")},
-                           {"name": "feature", "value": GROUP_FEATURES.get(group, "Order")},
-                           {"name": "story", "value": order_report_section(group, test) if spec else "Test"}],
+                "labels": [{"name": key, "value": label} for key, label in hierarchy.items()],
             }
             records.append((directory / f"{uid}-result.json", value))
             synthetic_ids.add(uid)
@@ -173,7 +171,7 @@ def reconcile_results(directory, run_directory):
                 attachments.append({"name": "trace-reference", "source": reference, "type": "application/json"})
             _write(path, value)
     counts = Counter(latest.values())
-    kinds = Counter(SPECS.get(_identity(_fullname(node)), (None, "Test"))[1] for node in latest)
+    kinds = Counter((case_spec(*_identity(_fullname(node))) or (None, "Test"))[1] for node in latest)
     start = _milliseconds(run.get("started_at_utc"))
     duration = max(0, end - start) / 1000
     stop = finish.get("stop_signal") or ("Normal yakun" if finish.get("exit_code") == 0 else f"Exit code: {finish.get('exit_code', 'noma’lum')}")
