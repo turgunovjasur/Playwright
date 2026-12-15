@@ -18,6 +18,19 @@ from tests.shared.authorization import dashboard, login
 
 @allure.step("QQS 12% bo‘lgan QA filialini admin sifatida ochish")
 def open_vat_branch(page, baseline, directory, *, exchange=False):
+    fixture = vat_fixture(baseline, directory, exchange=exchange)
+    branch = fixture["branch"]
+    login(page, email="admin@" + baseline["company_code"], profile="admin")
+    dashboard(page)
+    base = OrderPage(page)
+    if not page.get_by_role("button", name="SFA " + branch, exact=True).is_visible():
+        base.switch_filial(name=branch)
+    expect(page.get_by_role("button", name="SFA " + branch, exact=True)).to_be_visible()
+    return fixture
+
+
+def vat_fixture(baseline, directory, *, exchange=False):
+    """Read the isolated VAT branch data without changing the UI login."""
     branch = os.getenv("ORDER_VAT_BRANCH", "QA-Order-MIG-0412")
     prefix = os.getenv("ORDER_VAT_FIXTURE_CODE", "QAOM0412")
     state = SetupState(directory / "vat-branch.json", dict(baseline))
@@ -51,12 +64,6 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
                                               if int(item["warehouse_id"]) != ids["Склад"]), None)
     finally:
         state.close()
-    login(page, email="admin@" + baseline["company_code"], profile="admin")
-    dashboard(page)
-    base = OrderPage(page)
-    if not page.get_by_role("button", name="SFA " + branch, exact=True).is_visible():
-        base.switch_filial(name=branch)
-    expect(page.get_by_role("button", name="SFA " + branch, exact=True)).to_be_visible()
     return {"branch": branch, "ids": ids, **names}
 
 

@@ -1,4 +1,4 @@
-"""Guruhga tegishli xizmatlar va ularning 1 200 so‘mlik narxlari."""
+"""Guruhga tegishli xizmatlar va ularning tekshirilgan sotuv narxlari."""
 from decimal import Decimal
 
 import allure
@@ -9,14 +9,14 @@ from tests.regression.helpers.retry.state import RetryBlocked, stable_uuid
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
 
-def run_prepare_services(baseline, workflow, directory, *, count):
+def run_prepare_services(baseline, workflow, directory, *, count, unit_price=1200, as_admin=False):
     """1. Guruh xizmatlarini yaratish. 2. ID va kodni tekshirish. 3. Narxni qayta o‘qish."""
     state = RegressionSetupState(directory / "services-state.json", dict(baseline))
     table = "anor/mr/product/service_list:table"
     price_id = str(baseline["price_type_id_uzb"])
     services = []
     try:
-        api = state.user()
+        api = state.admin() if as_admin else state.user()
         measure = api.one("anor/mr/product/service+add:measures", ["measure_id", "short_name"],
                           filters=["short_name", "=", "шт"])
         for index in range(count):
@@ -44,10 +44,10 @@ def run_prepare_services(baseline, workflow, directory, *, count):
                 if current_price() is None:
                     api.call("anor/mr/product/product_set_price$save", {
                         "product_id": service_id,
-                        "prices": [{"price_type_id": price_id, "card_id": "-1", "price": "1200"}],
+                        "prices": [{"price_type_id": price_id, "card_id": "-1", "price": str(unit_price)}],
                     })
-                if current_price() != Decimal(1200):
-                    raise RetryBlocked("Xizmat narxi 1 200 so‘mga mos emas")
+                if current_price() != Decimal(unit_price):
+                    raise RetryBlocked(f"Xizmat narxi {unit_price} so‘mga mos emas")
             services.append({"id": service_id, "name": name, "code": code})
         workflow["services"] = services
     finally:
