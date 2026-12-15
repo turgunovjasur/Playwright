@@ -18,6 +18,7 @@ from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupSt
 
 
 CLIENT_TYPES = {
+    "short_advance": ("Ikki qarz uchun yetarli bo‘lmagan avans", {"primary"}),
     "payment": ("Payment klient", {"ordinary", "promoted", "auto-offset", "prepayment-first"}),
     "bonus-limit": ("Bonus limiti klienti", {"first", "second"}),
     "returns": ("Qaytarish klienti", {"promoted"}),

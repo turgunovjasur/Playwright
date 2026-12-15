@@ -59,9 +59,9 @@ Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Ijro raqami bo�
 <a id="keyingi"></a>
 ## 3. Keyingi oltita biznes holati
 
-**0/6 to‘liq avtomatlashtirilgan.** Hozirgi testlar qaysi qismini qoplashini har bandda ko‘rsatdik. Kirish yo‘li — «Продажа → Заказы», rol — «Админ». Ikki oynali sinovlar uchun bir hisobdan foydalaniladi. [Qo‘lda tekshirilgan holatlar](docs/Order-avtotest-katalogi.md#flows)
+**1/6 yangi ssenariy Smartup Online’da o‘tdi.** Kirish yo‘li — «Продажа → Заказы», rol — «Админ». Ikki oynali sinovlar uchun bir hisobdan foydalaniladi. [Qo‘lda tekshirilgan holatlar](docs/Order-avtotest-katalogi.md#flows)
 
-- [ ] **P0 · F05 — avans yetmaydi.** SCN-008 ortiqcha 5 000 so‘mni tekshiradi. Yangi variantda 7 000 va 14 000 so‘mlik ikki qarzga 20 500 so‘m ajratish. Buyurtmalarni qayta ochganda qarzlar 0 va 500, erkin avans 0 bo‘lsin.
+- [x] **P0 · F05 — avans yetmaydi.** [SCN-046 · S4-F6](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py) · `20261215T105525Z-cacaf618` · 4 tayyorlov va 5 biznes testi o‘tdi. 20 500 so‘mdan №314230459 uchun 7 000, №314230714 uchun 13 500 ajratildi. Kartalar va to‘lov tarixi qayta ochildi. Qarzlar 0 va 500, erkin va band avans 0, saldo −500 so‘m.
 - [ ] **P0 · B08 — xizmat ustamasi.** SCN-025 xizmat statuslarini, SCN-018 to‘lovdagi 4010 kreditini tekshiradi. Yangi QQSli xizmatga 1 000 so‘m ustidan 20% ustama qo‘shish. Arxivlangan buyurtma kartasi va aynan shu IDning 4010 debeti 1 200 so‘mdan bo‘lsin.
 - [ ] **P0 · F02 — oxirgi dona.** SCN-005 va SCN-010 dagi rezerv tekshiruvlaridan foydalanish. Bir partiyaning oxirgi donasini ikki oynadan turli mijozlar uchun saqlash. Faqat bitta rezerv qolishi va erkin qoldiq 0 bo‘lishini hisobotda tasdiqlash.
 - [ ] **P0 · F03 — qayta saqlash.** [SCN-015](tests/regression/test_orders/verification/test_recovery_runner.py) avtotest qayta urinayotganda dublikatni tekshiradi. UI uchun eskirgan ikkinchi oynani, ikki marta bosishni va saqlash javobi yo‘qolishini alohida sinash. Saqlangan yangi qiymat yo‘qolmasin, ro‘yxatda o‘sha ID bitta bo‘lsin.

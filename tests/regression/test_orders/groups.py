@@ -39,6 +39,7 @@ FLOW_CATALOG = {
     "order_date_import": ("S11-F1", "SCN-043 · Ikki yetkazish sanasi bilan buyurtmalar importi"),
     "partial_refusal": ("S9-F3", "SCN-044 · Yetkazishda qisman rad etish"),
     "exchange_warehouse": ("S8-F4", "SCN-045 · Tovar almashuvida qaytarim omborini qayta tanlash"),
+    "short_advance": ("S4-F6", "SCN-046 · Ikki qarz uchun yetarli bo‘lmagan avans"),
 }
 GROUP_FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 
@@ -50,7 +51,7 @@ CATEGORIES = {
     "promotions": ("Order + aksiya", ("promotions", "mandatory", "mixed_promotions", "excel_import_promotion", "bonus_recalculation")),
     "limits": ("Order + limit", ("bonus_limit", "product_limit")),
     "discounts": ("Order + chegirma", ("manual_discounts", "fractional_quantity", "discount_apply_all", "goods_service_discount")),
-    "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates")),
+    "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates", "short_advance")),
     "statuses": ("Order + statuslar", ("statuses", "archive_restore", "service_status")),
     "stock": ("Order + ombor va rezerv", ("stock", "two_warehouses", "stock_transfer", "stocktaking", "interorg_transfer")),
     "prices": ("Order + narx", ("catalog_price_history", "bulk_missing_price")),
