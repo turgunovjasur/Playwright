@@ -10,6 +10,7 @@ import pytest
 from playwright.sync_api import expect, sync_playwright
 
 from scripts.result_retention import prune_results
+from scripts.allure_run_metadata import record_phase
 from scripts.report_lifecycle import generate_report, generate_test_summary, show_trace
 from tests.shared import config as run_config, reporting
 from tests.shared.authorization import authorization
@@ -360,6 +361,11 @@ def pytest_runtest_logreport(report):
 @pytest.hookimpl(trylast=True)
 def pytest_sessionfinish(session, exitstatus):
     """Direct pytest summarysini yaratadi va so'ralgan trace/Allure reportni ochadi."""
+    config = session.config
+    if not config.option.collectonly and not hasattr(config, "workerinput") and not (
+        os.environ.get("REGRESSION_RUN_ID") or getattr(config, "_regression_run_dir", None)
+    ):
+        record_phase(config.option.allure_report_dir, "Pytest", int(exitstatus))
     if run_config.env_flag("SMARTUP_RUNNER"):
         return
 
@@ -373,7 +379,9 @@ def pytest_sessionfinish(session, exitstatus):
     if run_config.env_flag("SHOW_TRACE"):
         show_trace(ROOT_DIR, os.environ, background=True)
     if run_config.env_flag("OPEN_REPORT"):
-        generate_report(ROOT_DIR, os.environ, open_report=True, background=True)
+        report_exit = generate_report(ROOT_DIR, os.environ, open_report=True, background=True)
+        if report_exit and not session.exitstatus:
+            session.exitstatus = pytest.ExitCode.TESTS_FAILED
 
 
 @pytest.hookimpl(tryfirst=True)

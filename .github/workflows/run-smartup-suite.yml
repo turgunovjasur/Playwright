@@ -100,7 +100,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
           cache-dependency-path: package-lock.json
 
@@ -206,6 +206,7 @@ jobs:
         run: python -u telegram_bot/telegram_progress.py run --phase "Order + Purchase regression" -- python -u tests/regression/run.py
 
       - name: Run test suite
+        id: suite
         if: inputs.target != 'api-regression'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -223,27 +224,35 @@ jobs:
             -s 2>&1 | tee test-results/ci-test-output.log
 
       - name: Generate Allure report
-        if: ${{ always() && (inputs.target != 'api-regression' || steps.api.outcome == 'success' || steps.api.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.browser.outcome == 'failure' || steps.api.outcome == 'success' || steps.api.outcome == 'failure' || steps.suite.outcome == 'success' || steps.suite.outcome == 'failure') }}
         id: report
         env:
           ALLURE_SINGLE_FILE: "0"
+          BROWSER_STATUS: ${{ steps.browser.outcome }}
+          API_STATUS: ${{ steps.api.outcome }}
+          REGRESSION_STATUS: ${{ steps.regression.outcome }}
+          SUITE_STATUS: ${{ steps.suite.outcome }}
         run: |
           results=test-results/allure-results
           if [[ "$TEST_TARGET" == api-regression ]]; then
             results=test-results/api-regression-allure-results
             bash scripts/collect_ci_regression_results.sh
           fi
-          if [ ! -d "$results" ]; then
-            echo "Allure results not found; report generation skipped."
-            exit 0
-          fi
+          python scripts/allure_run_metadata.py "$results"
+          gate=0
           python scripts/allure_report_cli.py generate \
             "$results" \
             --output test-results/allure-report \
-            --config allurerc.mjs
+            --config allurerc.mjs || gate=$?
+          if [[ "$gate" != 0 && "$gate" != 4 ]]; then exit "$gate"; fi
+          echo "gate=$gate" >> "$GITHUB_OUTPUT"
           if [[ "$TEST_TARGET" == api-regression ]]; then
             python scripts/pack_allure_report.py test-results/allure-report "$RUNNER_TEMP/report.html"
           fi
+
+      - name: Check Allure run outcome
+        if: ${{ !cancelled() && steps.report.outputs.gate == '4' }}
+        run: exit 1
 
       - name: Publish Allure to Hetzner
         id: publish

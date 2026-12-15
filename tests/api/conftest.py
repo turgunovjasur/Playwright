@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from scripts.api_setup_bridge import _expected_steps, record_setup_success
+from scripts.allure_run_metadata import record_phase
 from scripts.report_lifecycle import generate_report
 from tests.api.state import SetupState
 from tests.shared import config as run_config
@@ -130,10 +131,14 @@ def pytest_sessionfinish(session, exitstatus):
     outcome = yield
     outcome.get_result()
     config = session.config
-    if config.option.collectonly or config._api_external_run or config._api_operation_run:
+    if config.option.collectonly:
         return
     if session.exitstatus == 0 and config._api_default_baseline:
         _record_completed_setup(session)
+    record_phase(config.option.allure_report_dir, "API", int(session.exitstatus),
+                 problem=getattr(config, "_api_baseline_error", None))
+    if config._api_external_run or config._api_operation_run:
+        return
 
     if run_config.env_flag("SMARTUP_RUNNER"):
         return
@@ -146,8 +151,10 @@ def pytest_sessionfinish(session, exitstatus):
         if results.is_relative_to(report_dir.resolve()):
             print("[ALLURE] Natijalar va HTML hisobot uchun alohida kataloglar kerak.")
         else:
-            generate_report(ROOT, env, results_dir=results, report_dir=report_dir,
-                            open_report=True, background=True)
+            report_exit = generate_report(ROOT, env, results_dir=results, report_dir=report_dir,
+                                          open_report=True, background=True)
+            if report_exit and not session.exitstatus:
+                session.exitstatus = pytest.ExitCode.TESTS_FAILED
     # PyCharm passes --no-summary, so pytest_terminal_summary is never called.
     if config._api_failure_summary:
         terminal = config.pluginmanager.getplugin("terminalreporter")
@@ -175,6 +182,7 @@ def _record_completed_setup(session):
         )
     except (OSError, ValueError, KeyError, TypeError) as error:
         session.exitstatus = pytest.ExitCode.TESTS_FAILED
+        config._api_baseline_error = "API setup tasdiq fayli yozilmadi"
         terminal = config.pluginmanager.getplugin("terminalreporter")
         if terminal:
             terminal.write_line(f"API setup tasdiq fayli yozilmadi: {error}", red=True)
