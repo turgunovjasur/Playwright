@@ -75,6 +75,14 @@ def pytest_configure(config):
     config._api_external_run = bool(selected_paths) and all(
         path == integration_root or integration_root in path.parents for path in selected_paths
     )
+    smartup = integration_root / "smartup"
+    config._smartup_run = config._api_external_run and all(
+        path == smartup or smartup in path.parents for path in selected_paths
+    )
+    if config._api_external_run and not config._smartup_run and any(
+        path in smartup.parents or path == smartup or smartup in path.parents for path in selected_paths
+    ):
+        raise pytest.UsageError("Smartup API va valyuta sinovlarini alohida tanlang")
     operations = ROOT / "tests/api/operations"
     config._api_operation_run = bool(selected_paths) and all(
         path == operations or operations in path.parents for path in selected_paths
@@ -98,6 +106,8 @@ def pytest_configure(config):
     )
     if config._api_external_run or config._api_operation_run:
         report_name = "license-operation" if config._api_operation_run else "external-currency"
+        if config._smartup_run:
+            report_name = "smartup-integration"
         # Integration runs must never clean setup results, overwrite its JUnit,
         # or invalidate the successful baseline used by regression.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
@@ -200,6 +210,10 @@ def pytest_collection_modifyitems(config, items):
     api_items = [item for item in items if item.get_closest_marker("api_setup") or item.get_closest_marker("api_external")]
     if len(api_items) != len(items):
         raise pytest.UsageError("Run tests/api separately from the UI suites")
+    if config._smartup_run:
+        if len(external_items) != len(items):
+            raise pytest.UsageError("Smartup API uchun api_external belgisi kerak")
+        return
     # A directory selection sees both reusable leaf wrappers and the runner.
     # Keep a single execution of each step; an explicit leaf path still works.
     runner_present = any(item.path.name in {"test_0_setup_runner.py", "test_0_currency_runner.py"} for item in items)

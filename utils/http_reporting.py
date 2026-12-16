@@ -3,10 +3,25 @@
 import base64
 import json
 import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
 from email.message import Message
 from urllib.parse import parse_qsl
 
 import allure
+
+
+_business_summary_only = ContextVar("business_summary_only", default=False)
+
+
+@contextmanager
+def business_summary_only():
+    """Integration checks report selected business fields, never Basic Auth or cookies."""
+    token = _business_summary_only.set(True)
+    try:
+        yield
+    finally:
+        _business_summary_only.reset(token)
 
 
 def _body(data, content_type, *, parse=True):
@@ -30,6 +45,8 @@ def _body(data, content_type, *, parse=True):
 
 
 def attach_exchange(method, endpoint, url, headers, options, *, response=None, error=None):
+    if _business_summary_only.get():
+        return
     try:
         prepared = response.request if response is not None else getattr(error, "request", None)
         if prepared is not None:
