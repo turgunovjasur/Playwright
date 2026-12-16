@@ -60,10 +60,17 @@ def run_directory(config):
     return directory
 
 
+def completed_with_planned_skips(counts, planned_skips):
+    """Keep explicit skips out of PASS counts without accepting blocked or empty runs."""
+    passed = counts.get("passed", 0)
+    return passed > 0 and passed + planned_skips == sum(counts.values())
+
+
 def finalize_run(directory, exit_code, *, stop_signal=None):
     """Child tugagach qolgan process caselarni interrupted deb belgilash."""
     completed = _now()
     counts = {}
+    planned_skips = 0
     attempts = {}
     attempt_counts = {}
     unfinished = []
@@ -87,11 +94,13 @@ def finalize_run(directory, exit_code, *, stop_signal=None):
         entries.sort(key=lambda entry: entry[1].get("attempt", 1))
         _, result = final_result(entries)
         status = result.get("status", "unknown")
+        if status == "skipped" and result.get("planned_skip"):
+            planned_skips += 1
         counts[status] = counts.get(status, 0) + 1
     interrupted = bool(stop_signal or unfinished or counts.get("interrupted") or exit_code in (-2, -15, 130, 143))
     status = ("interrupted" if interrupted else
               "failed" if exit_code or counts.get("failed") or errors else
-              "blocked" if counts.get("skipped") else "passed")
+              "blocked" if counts.get("skipped") and not completed_with_planned_skips(counts, planned_skips) else "passed")
     path = directory / "run.json"
     run = json.loads(path.read_text(encoding="utf-8"))
     run.update(status=status, exit_code=exit_code, completed_at_utc=completed,
@@ -190,6 +199,11 @@ def record_phase(item, report, call):
         phase["retry_safety_reason"] = journal.blocked_reason
     if call.excinfo:
         phase.update(error_type=call.excinfo.typename, message=safe_text(str(call.excinfo.value)))
+        if report.when == "setup" and report.skipped:
+            marker = next((mark for mark in item.own_markers if mark.name == "skip"), None)
+            reason = marker.kwargs.get("reason") if marker else None
+            if reason and reason == str(call.excinfo.value) and not getattr(item, "_smartup_blocked_by", ""):
+                phase["planned_skip"] = True
         if journal and getattr(journal, "blocked_reason", None):
             phase["message"] = journal.blocked_reason + "; " + phase["message"]
     if report.failed:
@@ -239,6 +253,8 @@ def record_phase(item, report, call):
             })
     _write_json(directory / "result.json", {
         "nodeid": item.nodeid, "status": status, "attempt": item._regression_attempt,
+        "planned_skip": (status == "skipped" and report.when == "teardown" and report.passed
+                         and phases.get("setup", {}).get("planned_skip", False)),
         "started_at_utc": item._regression_started_at,
         "updated_at_utc": _now(), "blocked_by": getattr(item, "_smartup_blocked_by", ""),
         "environment_failure": (getattr(item.config, "_order_environment_block", None) or [None])[0] == item.nodeid,

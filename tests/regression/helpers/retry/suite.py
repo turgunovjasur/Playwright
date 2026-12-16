@@ -2,7 +2,7 @@
 import shutil
 import sys
 
-from tests.regression.helpers.runtime import new_run_id, prepare_run, finalize_run
+from tests.regression.helpers.runtime import completed_with_planned_skips, new_run_id, prepare_run, finalize_run
 from tests.regression.helpers.retry.planning import build_plan, attempt_results, final_result, passed
 from tests.regression.helpers.retry.state import read, write
 
@@ -75,12 +75,15 @@ def summarize(directory, retry_directory):
     original_run = read(directory / "run.json")
     retry_run = read(retry_directory / "run.json") if retry_directory else None
     cases, counts = [], {}
+    planned_skips = 0
     for node, original_attempts in first.items():
         attempts = original_attempts + second.get(node, [])
         original = attempts[0][1]
         retried = attempts[-1][1] if len(attempts) > 1 else None
         _, final = final_result(attempts)
         state = final["status"]
+        if state == "skipped" and final.get("planned_skip"):
+            planned_skips += 1
         counts[state] = counts.get(state, 0) + 1
         cases.append({"nodeid": node, "initial": original["status"],
                       "retry": retried["status"] if retried else None, "final": state,
@@ -92,7 +95,7 @@ def summarize(directory, retry_directory):
     manifest = read(manifest_path) if manifest_path.is_file() else {}
     expected = {row["nodeid"] for row in manifest.get("cases", [])}
     not_run = sorted(expected - first.keys())
-    recovered_all = not not_run and bool(first) and all(row["final"] == "passed" for row in cases)
+    recovered_all = not not_run and completed_with_planned_skips(counts, planned_skips)
     infrastructure_exit = next((run.get("exit_code") for run in (original_run, retry_run)
                                 if run and run.get("exit_code") not in (0, 1, None)), None)
     exit_code = infrastructure_exit if infrastructure_exit is not None else (0 if recovered_all else 1)

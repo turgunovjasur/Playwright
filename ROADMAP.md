@@ -72,6 +72,8 @@ Smartup Online · autotest · eski «Продажа → Заказы» · «Ад
 
 ### SCN-047 ni qanday takrorlash mumkin?
 
+**16-dekabr 2026.** Ikkala xato dasturchiga yuborildi. T01 va T02 faol. Tuzatishdan so‘ng [T03 va T04 dagi `@pytest.mark.skip` belgilarini](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py#L44) olib tashlab, quyidagi 3-qadam bilan guruhni qayta tekshirish kerak.
+
 1. Smartup Online’da `autotest` kompaniyasining `QA-Order-MIG-0412` filialini tanlang. [№314234408 qoralamasi](https://smartup.online/a2/trade/tdeal/order/order_view?deal_id=314234408) → «Редактировать» → «Далее» → «Услуга». 1 000 so‘mlik bitta xizmatga 20% ustama qo‘shilgan. Qatorda 200 va 1 200, pastdagi jami satrida hamda «Завершение»da 20 va 1 020 ko‘rinadi. Ikkala joyda ham 200 va 1 200 chiqishi kerak. Saqlamay chiqing.
 2. [№314240258 arxiv kartasida](https://smartup.online/a2/trade/tdeal/order/order_view?deal_id=314240258) «Услуга»ni oching. Jami 1 200 so‘m. «Продажа → Архив заказов»da shu IDni topib, «Проводки»ni bosing. 4010 debeti bo‘yicha uch qator jami 1 221,43 so‘m. Kartaga mos kelishi uchun 1 200 bo‘lishi kerak.
 3. Avtotest yangi hujjat yaratadi. Faqat shu guruhni ikkala tekshiruv bilan bajarish uchun `./.venv/bin/python tests/regression/run.py --group SCN-047 --order-retries 0 --maxfail 0` ishlatiladi. Yangi QA hisob `user-pw4722940158@autotest` shu filialda saqlandi. Litsenziya qayta tekshirildi, asosiy `user-pw378418@autotest` profilida 1 ta, vaqtinchalik foydalanuvchida 0 ta. Mahalliy rasmlar `test-results/order-checks/20261215-SCN-047/` ichida.
