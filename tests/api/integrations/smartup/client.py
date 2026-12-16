@@ -1,6 +1,7 @@
 """Smartup public contracts. Keep the SFA project selected for this QA account."""
 import json
 import os
+import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
@@ -34,10 +35,10 @@ class ExternalAPI(BaseAPI):
         self.session.auth = (f"user-pw{state.code}@{state['company_code']}", os.environ["USER_PASSWORD"])
         self.set_default_headers(project_code="trade", filial_id=state["filial_id"])
 
-    def call(self, endpoint, payload):
+    def _exchange(self, endpoint, payload, *, expected_status=200):
         with allure.step(f"POST /b/{endpoint}"):
             response = self.post(f"b/{endpoint}", json=payload, allow_redirects=False)
-            if response.status_code != 200:
+            if response.status_code != expected_status:
                 raise APIError(f"{endpoint} HTTP {response.status_code} · {safe_text(response.text[:300])}")
             try:
                 result = response.json()
@@ -45,10 +46,38 @@ class ExternalAPI(BaseAPI):
                 raise APIError(f"{endpoint} · JSON javobi kelmadi") from None
             if not isinstance(result, dict):
                 raise APIError(f"{endpoint} · javob shakli noto‘g‘ri")
-            error = result.get("error") or result.get("errors")
-            if error:
-                raise APIError(f"{endpoint} · {safe_text(str(error)[:450])}")
+            if result.get("error"):
+                raise APIError(f"{endpoint} · {safe_text(str(result['error'])[:450])}")
             return result
+
+    def call(self, endpoint, payload):
+        result = self._exchange(endpoint, payload)
+        if result.get("errors"):
+            raise APIError(f"{endpoint} · {safe_text(str(result['errors'])[:450])}")
+        return result
+
+    def expect_rejection(self, endpoint, payload, *, reference, reason, accepted=0):
+        """Require one specific business rejection and account for every successful row."""
+        result = self._exchange(endpoint, payload)
+        errors, successes = result.get("errors"), result.get("successes")
+        if not isinstance(errors, list) or not isinstance(successes, list):
+            raise APIError(f"{endpoint} · successes va errors ro‘yxatlari kerak")
+        check("Muvaffaqiyatli qatorlar", len(successes), accepted)
+        check("Rad etilgan qatorlar", len(errors), 1)
+        error = errors[0]
+        message = error["message"]
+        evidence("Rad javobi", code=error["code"], reason=safe_text(message[:320]))
+        check("Rad qilingan hujjat", str(error["code"]), reference)
+        if not re.search(reason, message, re.IGNORECASE):
+            raise APIError(f"{endpoint} · kutilmagan rad sababi · {safe_text(message[:320])}")
+        return successes
+
+    def expect_bad_request(self, endpoint, payload, *, code):
+        result = self._exchange(endpoint, payload, expected_status=400)
+        check("HTTP 400 · rad sababi", result["error_code"], code)
+        if not result.get("message") or result.get("balance"):
+            raise APIError(f"{endpoint} · noto‘g‘ri sana uchun izohli rad javobi kutilgan")
+        evidence("Sana rad etildi", code=code, begin=payload["begin_date"], end=payload["end_date"])
 
     def rows(self, endpoint, key, payload):
         data = self.call(endpoint, payload)

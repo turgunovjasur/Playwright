@@ -1,4 +1,4 @@
-"""Two independent QA cases share a posted purchase and warehouse receipt checks."""
+"""Independent purchases with manual or automatic receipts in the QA warehouse."""
 from contextlib import contextmanager
 from decimal import Decimal
 from uuid import uuid4
@@ -33,18 +33,23 @@ def exported(api, path, key, reference):
     return matching[0]
 
 
-def prepare(smartup):
-    state, _, web = smartup
-    reference = "QA" + uuid4().hex[:12]
-    supplier = "S" + reference
-    product_code = "G" + reference
+def coded_warehouses(state, web):
     attached = web.table("anor/mrf/room_attachment:table_warehouse", ["warehouse_id"],
                          data={"room_id": state["room_id"], "attached": "Y"})
     ids = {str(r["warehouse_id"]) for r in attached}
     candidates = [w for w in warehouse_list(web) if w["code"] and str(w["warehouse_id"]) in ids]
+    return sorted(candidates, key=lambda w: int(w["warehouse_id"]))
+
+
+def prepare(smartup, *, warehouses=None):
+    state, _, web = smartup
+    reference = "QA" + uuid4().hex[:12]
+    supplier = "S" + reference
+    product_code = "G" + reference
+    candidates = coded_warehouses(state, web) if warehouses is None else warehouses
     if not candidates:
         raise APIError("Ish zonasida tashqi kodi bor QA ombori kerak")
-    warehouse = min(candidates, key=lambda w: int(w["warehouse_id"]))
+    warehouse = candidates[0]
     evidence("Tayyorlov", reference=reference, warehouse=warehouse["warehouse_id"], product=product_code)
     vendor = state.send(web, "legal_person", name=supplier, code=supplier, is_supplier="Y")
     supplier_id = positive_id(vendor["person_id"])
@@ -89,19 +94,28 @@ def purchase_status(web):
         evidence("Xarid statusi kodi tiklandi", status_id=row["status_id"])
 
 
-def purchase(smartup, reference, supplier, product):
-    _, external, web = smartup
+def purchase_data(reference, supplier, product, warehouse=None):
     data = {"external_id": reference, "purchase_number": reference, "invoice_number": reference,
             "purchase_time": now().strftime("%d.%m.%Y %H:%M:%S"), "currency_code": "860",
             "supplier_code": supplier, "posted": "Y",
             "purchase_items": [{"product_code": product["code"], "inventory_kind": "G",
                                 "on_balance": "Y", "quantity": "10", "price": "5000",
                                 "card_code": reference, "external_id": reference + "L"}]}
+    if warehouse is not None:
+        data.update(warehouse_code=warehouse["code"], input_date=data["purchase_time"])
+    return data
+
+
+def purchase(smartup, reference, supplier, product, *, warehouse=None):
+    _, external, web = smartup
+    data = purchase_data(reference, supplier, product, warehouse)
     with purchase_status(web) as code:
         import_one(external, WAREHOUSE + "purchase", "purchase", {**data, "status_code": code})
     saved = exported(external, WAREHOUSE + "purchase", "purchase", reference)
     require_fields(saved, supplier_code=supplier, purchase_number=reference, posted="Y", currency_code="860")
-    if saved.get("warehouse_code"):
+    if warehouse is not None:
+        require_fields(saved, warehouse_code=warehouse["code"])
+    elif saved.get("warehouse_code"):
         raise APIError("Alohida kirim uchun xaridga ombor biriktirilmasligi kerak")
     check("Xarid qatorlari", len(saved["purchase_items"]), 1)
     item = saved["purchase_items"][0]
@@ -117,15 +131,26 @@ def purchase(smartup, reference, supplier, product):
     return pid, line
 
 
-def receive(external, warehouse, product, source, number, units):
+def receipt_data(warehouse, source, number, units, *, status="C"):
     pid, line = source
     item = {"purchase_id": pid, "purchase_item_id": line, "quantity": str(units),
             "external_id": number + "L"}
     doc = {"external_id": number, "input_number": number, "warehouse_code": warehouse["code"],
-           "input_time": now().strftime("%d.%m.%Y %H:%M:%S"), "status": "C", "input_items": [item]}
+           "input_time": now().strftime("%d.%m.%Y %H:%M:%S"), "status": status, "input_items": [item]}
+    return doc
+
+
+def receive(external, warehouse, product, source, number, units):
+    doc = receipt_data(warehouse, source, number, units)
     import_one(external, WAREHOUSE + "input", "input", doc)
     saved = exported(external, WAREHOUSE + "input", "input", number)
-    require_fields(saved, input_number=number, warehouse_code=warehouse["code"], status="C")
+    require_fields(saved, input_number=number)
+    return verify_receipt(saved, warehouse, product, source, units)
+
+
+def verify_receipt(saved, warehouse, product, source, units):
+    pid, line = source
+    require_fields(saved, warehouse_code=warehouse["code"], status="C")
     check("Kirim qatorlari", len(saved["input_items"]), 1)
     row = saved["input_items"][0]
     require_fields(row, purchase_id=pid, purchase_item_id=line, product_code=product["code"])
@@ -154,7 +179,7 @@ def receive_purchase(smartup, prepared, parts):
     check("Jami kirim", total, 10)
 
 
-def read_documents(page, prepared, parts):
+def read_documents(page, prepared, parts, *, automatic_number=None):
     reference, supplier, _, warehouse = prepared
     base = OrderPage(page)
     with allure.step("Web · xarid summasi va statusi"):
@@ -166,7 +191,7 @@ def read_documents(page, prepared, parts):
         base.navigate_to(tab="Склад", name="Поступления ТМЦ на склад")
         base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
         for pos, units in enumerate(parts, 1):
-            number = f"{reference}R{pos}"
+            number = automatic_number or f"{reference}R{pos}"
             search_list_by_field(base, "input_list", "input_number", number, setting_label="Номер")
             base.grid(number, supplier, warehouse["name"], "Завершено", str(units * 5000))
 
@@ -187,4 +212,27 @@ def run_receipts(smartup, open_web):
     receive_purchase(smartup, prepared, (6, 4))
     page = open_web()
     read_documents(page, prepared, (6, 4))
+    confirm_stock(page, prepared, 10)
+
+
+def run_automatic_receipt(smartup, open_web):
+    _, external, _ = smartup
+    with allure.step("1 · Noyob tovarning qoldig‘i nol"):
+        prepared = prepare(smartup)
+        reference, supplier, product, warehouse = prepared
+        check("Dastlabki qoldiq", stock(external, warehouse, product), (0, 0))
+    with allure.step("2 · Ombor bilan bitta xarid yuborish"):
+        source = purchase(smartup, reference, supplier, product, warehouse=warehouse)
+    with allure.step("3 · Avtomatik kirim, uning xarid qatori va 50 000 so‘mni tekshirish"):
+        day = now().strftime("%d.%m.%Y")
+        rows = external.rows(WAREHOUSE + "input$export", "input", {
+            "begin_input_date": day, "end_input_date": day,
+        })
+        matches = [r for r in rows if any(str(i["purchase_id"]) == source[0] for i in r["input_items"])]
+        check("Xaridga bog‘langan kirimlar", len(matches), 1)
+        receipt = matches[0]
+        verify_receipt(receipt, warehouse, product, source, 10)
+        check("Avtomatik kirimdan so‘ng", stock(external, warehouse, product), (10, 10))
+    page = open_web()
+    read_documents(page, prepared, (10,), automatic_number=receipt["input_number"])
     confirm_stock(page, prepared, 10)
