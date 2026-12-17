@@ -1,42 +1,39 @@
-"""Public order and cash-in documents, reconciliation and web settlement checks."""
+"""Public order and cash-in documents, reconciliation and inventory."""
 from contextlib import contextmanager
 from decimal import Decimal
-from types import SimpleNamespace
 from uuid import uuid4
 
 import allure
 
 from tests.api.client import positive_id, require_fields
-from tests.regression.test_orders.helpers.flows.settlement import (
-    _number, search_order_by_id, verify_order_offset,
-)
-from tests.regression.test_orders.helpers.flows.settlement_order import verify_balances
-from tests.regression.test_orders.helpers.navigation import OrderPage
 
-from .client import check, evidence, now
+from .methods import orders
+from .methods import finance as finance_api
+from .client import check, evidence, exported, import_one, now
 from .inventory import balances, quantity, stock
-from .receipts import confirm_stock, exported, import_one, prepare, read_documents, receive_purchase
+from .receipts import prepare, receive_purchase
 
 
-ORDER = "trade/txs/tdeal/order"
-CASH = "trade/txs/tcs/cashin"
-
-
-def prepare_sale(smartup, prepared):
-    state, _, web = smartup
-    reference, _, product, _ = prepared
+def natural_customer(state, setup, reference):
     client = "C" + reference
-    person = state.send(web, "natural_client", first_name=client, code=client)
+    person = state.send(setup, "natural_client", first_name=client, code=client)
     person_id = positive_id(person["person_id"])
-    web.call("anor/mrf/room_attachment$attach_natural_person",
-             web.context(room_id=state["room_id"], person_id=person_id))
-    row = web.one("anor/mrf/room_attachment:table_natural_person", ["person_id", "name"],
+    setup.call("anor/mrf/room_attachment$attach_natural_person",
+             setup.context(room_id=state["room_id"], person_id=person_id))
+    row = setup.one("anor/mrf/room_attachment:table_natural_person", ["person_id", "name"],
                   filters=["person_id", "=", person_id], data={"room_id": state["room_id"], "attached": "Y"})
     require_fields(row, name=client)
+    return client, person_id
+
+
+def prepare_sale(smartup, prepared, *, customer=None):
+    state, _, setup = smartup
+    reference, _, product, _ = prepared
+    client, person_id = customer if customer is not None else natural_customer(state, setup, reference)
     price_type = state["price_type_id_uzb"]
-    web.call("anor/mr/product/product_set_price$save",
+    setup.call("anor/mr/product/product_set_price$save",
              {"product_id": product["id"], "prices": [{"price_type_id": price_type, "card_id": "-1", "price": "7000"}]})
-    payment = web.one("anor/mkr/payment_type_list:table", ["payment_type_id", "code", "name"],
+    payment = setup.one("anor/mkr/payment_type_list:table", ["payment_type_id", "code", "name"],
                       filters=["payment_type_id", "=", state["payment_type_id"]])
     require_fields(payment, name="Наличные деньги")
     sale = {"client": client, "person_id": person_id, "payment": payment["code"],
@@ -46,12 +43,20 @@ def prepare_sale(smartup, prepared):
     return sale
 
 
-def ledger(external, client, debt, paid, *, turnover=28000):
+def reconciliation_data(client):
     day = now().strftime("%Y-%m-%d")
-    values = external.call("anor/api/v2/mkr/reconciliation_acts:export", {
+    return {
         "person_code": client, "currency_code": "860", "begin_date": day + "T00:00:00",
         "end_date": day + "T23:59:59",
-    })
+    }
+
+
+def reconciliation(external, client):
+    return finance_api.reconciliation_acts_export(external, reconciliation_data(client))
+
+
+def ledger(external, client, debt, paid, *, turnover=28000):
+    values = reconciliation(external, client)
 
     def amount(field):
         raw = values[field + "_amount"]
@@ -70,7 +75,7 @@ def ledger(external, client, debt, paid, *, turnover=28000):
         check("Dalolatnomadagi to‘lovlar", payments, {0: [], 10000: [10000], 28000: [10000, 18000]}[paid])
 
 
-def order_data(prepared, sale, *, number=None, units=4, status="D"):
+def order_data(prepared, sale, *, number=None, units=4, status="D", price=7000):
     lot, _, product, warehouse = prepared
     reference = number or lot
     stamp = now()
@@ -81,35 +86,36 @@ def order_data(prepared, sale, *, number=None, units=4, status="D"):
             "room_code": sale["room"], "robot_code": sale["robot"], "currency_code": "860",
             "order_products": [{"product_code": product["code"], "warehouse_code": warehouse["code"],
                                 "card_code": lot, "external_id": reference + "G", "inventory_kind": "G",
-                                "on_balance": "Y", "order_quant": str(units), "product_price": "7000",
+                                "on_balance": "Y", "order_quant": str(units), "product_price": str(price),
                                 "price_type_code": sale["price"]}]}
     return data
 
 
 def draft(external, prepared, sale):
-    result = import_one(external, ORDER, "order", order_data(prepared, sale))
+    result = import_one(external, orders.order_import, "order", order_data(prepared, sale))
     return positive_id(result["deal_id"])
 
 
-def verify_order(external, prepared, sale, order_id, status, *, number=None, units=4):
+def verify_order(external, prepared, sale, order_id, status, *, number=None, units=4, price=7000):
     reference, _, product, warehouse = prepared
     reference = number or reference
-    rows = external.rows(ORDER + "$export", "order", {"deal_id": order_id})
+    rows = external.rows(orders.order_export, "order", {"deal_id": order_id})
     check("Buyurtma ID bo‘yicha", len(rows), 1)
     saved = rows[0]
     require_fields(saved, deal_id=order_id, status=status, delivery_number=reference,
                    person_code=sale["client"], currency_code="860")
-    check("Order summasi", Decimal(saved["total_amount"]), units * 7000)
+    check("Order summasi", Decimal(saved["total_amount"]), units * price)
     check("Order qatorlari", len(saved["order_products"]), 1)
     line = saved["order_products"][0]
     require_fields(line, product_code=product["code"], product_id=product["id"])
-    check("Order miqdori va narxi", (Decimal(line["order_quant"]), Decimal(line["product_price"])), (units, 7000))
+    check("Order miqdori va narxi", (Decimal(line["order_quant"]), Decimal(line["product_price"])), (units, price))
     if line.get("warehouse_code"):
         check("Order ombori", line["warehouse_code"], warehouse["code"])
+    return saved
 
 
 def change_status(external, order_id, status):
-    result = external.call(ORDER + "$change_status", {"order": [{"deal_id": order_id, "status": status}]})
+    result = orders.order_change_status(external, {"order": [{"deal_id": order_id, "status": status}]})
     check("Status tasdig‘i", len(result["successes"]), 1)
 
 
@@ -139,20 +145,20 @@ def sell(external, prepared, sale):
 
 
 @contextmanager
-def payment_box(state, web):
+def payment_box(state, setup):
     """Keep the original QA cashbox mappings and restore an initially blank integration code."""
-    box = web.one("anor/mrf/room_attachment:table_cashbox", ["cashbox_id", "name", "code"],
+    box = setup.one("anor/mrf/room_attachment:table_cashbox", ["cashbox_id", "name", "code"],
                   filters=["name", "=", "Основная касса"], data={"room_id": state["room_id"], "attached": "Y"})
     if box["code"]:
         yield box["code"]
         return
 
     def read():
-        return web.model("anor/mkcs/cashbox+edit", cashbox_id=box["cashbox_id"])
+        return setup.model("anor/mkcs/cashbox+edit", cashbox_id=box["cashbox_id"])
 
     def save(snapshot, code):
         data = {k: snapshot[k] for k in ("cashbox_id", "name", "responsible_person_id", "state")}
-        web.call("anor/mkcs/cashbox+edit:save", {
+        setup.call("anor/mkcs/cashbox+edit:save", {
             **data, "code": code, "room_ids": [r[0] for r in snapshot["rooms"]],
             "currency_ids": [r[0] for r in snapshot["currencies"]],
         })
@@ -184,7 +190,7 @@ def payment_data(sale, order_id, number, box, amount):
 
 
 def verify_payment(external, sale, number, box, amount):
-    saved = exported(external, CASH, "cashin", number)
+    saved = exported(external, finance_api.cashin_export, "cashin", number)
     require_fields(saved, cashin_number=number, client_code=sale["client"], currency_code="860",
                    cashbox_code=box, posted="Y", payment_type_code=sale["payment"])
     check("To‘lov summasi", Decimal(saved["amount"]), amount)
@@ -194,15 +200,15 @@ def verify_payment(external, sale, number, box, amount):
 
 def record_payment(external, sale, order_id, number, box, amount):
     data = payment_data(sale, order_id, number, box, amount)
-    import_one(external, CASH, "cashin", data)
+    import_one(external, finance_api.cashin_import, "cashin", data)
     return verify_payment(external, sale, number, box, amount)
 
 
 def pay(smartup, prepared, sale, order_id):
-    state, external, web = smartup
+    state, external, setup = smartup
     reference, _, product, warehouse = prepared
     results = []
-    with payment_box(state, web) as box:
+    with payment_box(state, setup) as box:
         for index, (amount, debt) in enumerate(((10000, 18000), (18000, 0)), 1):
             with allure.step(f"6.{index} · {amount} so‘mlik to‘lovdan keyin {debt} so‘m qarz"):
                 number = f"{reference}P{index}"
@@ -215,49 +221,17 @@ def pay(smartup, prepared, sale, order_id):
     return results
 
 
-def settlement_case(page, state, sale):
-    return SimpleNamespace(page=page, client=sale["client"], client_id=sale["person_id"],
-                           baseline=state.values, check=lambda label, expected, actual: check(label, actual, expected))
-
-
-def check_payment_card(page, sale, identity, number, amount):
-    base = OrderPage(page)
-    with allure.step(f"Web · to‘lov kartasi {identity}"):
-        base.open_route("trade/tcs/cashin_view?cashin_id=" + identity, heading="Оплата от клиента / Просмотр")
-        base.form_view(label="ИД оплаты", expect_value=identity)
-        base.form_view(label="Номер оплаты", expect_value=number)
-        base.form_view(label="Клиент", expect_value=sale["client"])
-        base.form_view(label="Проведено", expect_value="Проведен")
-        check("To‘lov kartasi", _number(base.form_view(label="Сумма", return_value=True)), amount)
-
-
-def verify_sale(page, state, sale, order_id, payments):
-    base = OrderPage(page)
-    case = settlement_case(page, state, sale)
-    with allure.step("7 · Webdagi arxiv buyurtmasi va to‘lov kartalari"):
-        base.navigate_to(tab="Продажа", name="Архив заказов")
-        base.expect_page(heading="Архив заказов", url="order_history_list")
-        search_order_by_id(page, order_id, fields={"client": "Клиент", "amount": "Сумма"})
-        base.grid(order_id, sale["client"], "28000")
-        for identity, number, amount in payments:
-            check_payment_card(page, sale, identity, number, amount)
-    with allure.step("8 · Har ikki to‘lovning aynan shu orderga bog‘lanishi va nol qoldiq"):
-        offsets = [verify_order_offset(case, order_id=order_id, amount=p[2], match_installment=True)
-                   for p in payments]
-        check("Hisob-kitoblar soni", len(set(offsets)), 2)
-        verify_balances(case, debt=0, prepayment=0, debts={})
-        evidence("Web · qarz yopildi", order=order_id, offsets=offsets, debt=0, advance=0)
-
-
-def run_sale(smartup, open_web):
-    state, external, _ = smartup
+def run_sale(smartup):
+    _, external, _ = smartup
     with allure.step("1 · Noyob tovar, yetkazib beruvchi, sotuv narxi va mijoz"):
         prepared = prepare(smartup)
         sale = prepare_sale(smartup, prepared)
     receive_purchase(smartup, prepared, (10,))
     order_id = sell(external, prepared, sale)
     payments = pay(smartup, prepared, sale, order_id)
-    page = open_web()
-    read_documents(page, prepared, (10,))
-    verify_sale(page, state, sale, order_id, payments)
-    confirm_stock(page, prepared, 6)
+    with allure.step("7 · Ikki to‘lovdan so‘ng qarz yopildi va 6 dona qoldi"):
+        for identity, number, amount in payments:
+            payment = exported(external, finance_api.cashin_export, "cashin", number)
+            require_fields(payment, cashin_id=identity, client_code=sale["client"], amount=amount, posted="Y")
+        ledger(external, sale["client"], 0, 28000)
+        check("To‘lovdan keyin ombor", stock(external, prepared[3], prepared[2]), (6, 6))

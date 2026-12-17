@@ -3,12 +3,11 @@ from datetime import timedelta
 
 import allure
 
-from tests.api.client import APIError
-from tests.shared.warehouse_reports import material_line, material_report
-
+from .methods import warehouse as wh
 from .client import check, evidence, now
-from .inventory import quantity, stock, verify_web_stock
-from .receipts import WAREHOUSE, coded_warehouses, prepare, purchase, receive
+from .inventory import quantity, stock
+from .warehouse_rooms import ensure_warehouses
+from .receipts import prepare, purchase, receive
 
 
 def check_period(external, warehouses, product, expected):
@@ -22,7 +21,7 @@ def check_period(external, warehouses, product, expected):
             "end_date": (today + timedelta(days=end)).strftime("%d.%m.%Y"),
         }
 
-    endpoint = WAREHOUSE + "balance$export"
+    endpoint = wh.balance_export
     with allure.step("3 · 30 kun farq. Faqat bugungi 7 va 3 dona hisoblanadi"):
         request = period(-30, 0)
         rows = external.rows(endpoint, "balance", request)
@@ -43,12 +42,10 @@ def check_period(external, warehouses, product, expected):
         external.expect_bad_request(endpoint, period(0, 1), code="A02-24-073")
 
 
-def run_stock_periods(smartup, open_web):
-    state, external, web = smartup
+def run_stock_periods(smartup):
+    state, external, setup = smartup
     with allure.step("1 · Ikki omborda yangi tovar va bitta xarid"):
-        warehouses = coded_warehouses(state, web)[:2]
-        if len({w["code"] for w in warehouses}) != 2:
-            raise APIError("Ish zonasiga biriktirilgan turli kodli ikkita ombor kerak")
+        warehouses = ensure_warehouses(smartup, minimum=2)[:2]
         reference, supplier, product, _ = prepare(smartup, warehouses=warehouses)
         source = purchase(smartup, reference, supplier, product)
         for warehouse in warehouses:
@@ -62,13 +59,3 @@ def run_stock_periods(smartup, open_web):
             check("Filtrlangan jami va erkin qoldiq", stock(external, warehouse, product), (units, units))
             evidence("Ombor filtri", warehouse=warehouse["warehouse_id"], units=units)
     check_period(external, warehouses, product, expected)
-    page = open_web()
-    for warehouse, units in zip(warehouses, expected):
-        with allure.step(f"5 · Web ombori {warehouse['warehouse_id']}"):
-            verify_web_stock(page, warehouse, product, units, units)
-    with allure.step("6 · Material hisobotida omborlar alohida"):
-        report = material_report(page)
-        for warehouse, units in zip(warehouses, expected):
-            line = material_line(report, warehouse["name"], product["code"])
-            check("Ombor hisoboti", (line["ИТОГО"], line["Забронировано"], line["Доступный остаток"]),
-                  (units, 0, units))

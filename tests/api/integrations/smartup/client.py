@@ -2,13 +2,18 @@
 import json
 import os
 import re
+from contextlib import closing, contextmanager
 from datetime import datetime
+from decimal import Decimal
+from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import allure
 
-from tests.api.client import APIError
-from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import BaseAPI
+from tests.api.client import APIError, BaseAPI, SmartupAPI, require_fields
+from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError
+from utils.api_evidence import record_check, redact
+from utils.http_reporting import public_method
 from utils.report_safety import safe_text
 
 
@@ -17,29 +22,106 @@ def now():
 
 
 def evidence(title, **fields):
-    text = json.dumps(fields, default=str, ensure_ascii=False)
+    text = json.dumps(redact(fields), default=str, ensure_ascii=False)
     print(f"{title} · {text}", flush=True)
     allure.attach(text, name=title, attachment_type=allure.attachment_type.JSON)
 
 
 def check(title, actual, expected):
+    record_check(title, actual, expected, actual == expected)
     if actual != expected:
         raise APIError(f"{title} · kutilgan {expected!r}, olindi {actual!r}")
 
 
+def records(reply, key, required=()):
+    rows = reply.get(key)
+    if not isinstance(rows, list):
+        raise APIError(f"{key} · ro‘yxat kutilgan")
+    fields = set(required)
+    for row in rows:
+        if not isinstance(row, dict) or not fields.issubset(row):
+            raise APIError(f"{key} · kutilgan maydonlar {required}")
+    return rows
+
+
+def one(reply, key, **expected):
+    """Match identifiers exactly and compare numeric expectations without rounding."""
+    rows = records(reply, key, expected)
+    check(f"{key} · yagona natija", len(rows), 1)
+    for field, value in expected.items():
+        if isinstance(value, (int, Decimal)):
+            check(field, Decimal(str(rows[0][field])), value)
+        else:
+            require_fields(rows[0], **{field: value})
+    return rows[0]
+
+
+def accepted(reply, *, code=None):
+    check("Rad etilganlar", records(reply, "errors"), [])
+    row = one(reply, "successes")
+    if code is not None:
+        require_fields(row, code=code)
+    return row
+
+
+def import_one(api, method, key, item):
+    """Submit one document exactly once and require a single acknowledgement."""
+    return accepted(method(api, {key: [item]}))
+
+
+def exported(api, method, key, reference):
+    rows = api.rows(method, key, {"external_id": reference})
+    matching = [r for r in rows if r.get("external_id") == reference]
+    check(f"{key} · {reference} saqlangan hujjatlar soni", len(matching), 1)
+    return matching[0]
+
+
 class ExternalAPI(BaseAPI):
+    # Company forms are checked before the user's action permissions.
+    _access_requirements = {
+        "trade/api/v3/tdeal/order$export": (
+            "Kompaniyaga «Заказы(v3)» formasini biriktirish, formalarni qayta generatsiya qilish "
+            "va roldagi «Экспорт» huquqini tekshiring"
+        ),
+        **dict.fromkeys(("anor/mxsx/mdeal/marking_code$export",
+                         "anor/mxsx/mkw/marking_disaggregation$disaggregate"),
+                        "Oddiy filialda mm moduli, Marking litsenziyasi va amal huquqini tekshiring"),
+    }
+
     def __init__(self, state):
         super().__init__(state["url"])
         if self.base_url != "https://smartup.online" or state["company_code"] != "autotest":
             raise APIError("Select the signed Smartup Online autotest environment")
+        self.user_id = str(state["user_id"])
         self.session.auth = (f"user-pw{state.code}@{state['company_code']}", os.environ["USER_PASSWORD"])
         self.set_default_headers(project_code="trade", filial_id=state["filial_id"])
 
-    def _exchange(self, endpoint, payload, *, expected_status=200):
-        with allure.step(f"POST /b/{endpoint}"):
-            response = self.post(f"b/{endpoint}", json=payload, allow_redirects=False)
+    @contextmanager
+    def export_session(self):
+        """Log in directly on the API host. Keep browser cookies and Basic auth out of the export."""
+        origin = urlsplit(self.base_url)
+        url = origin._replace(netloc="app-api." + origin.netloc).geturl()
+        with closing(SmartupAPI(url)) as session:
+            info = session.login(*self.session.auth)
+            check("Eksport foydalanuvchisi", session.user_id, self.user_id)
+            filial = str(self.default_headers["filial_id"])
+            filials = {str(f[0]) for p in info.get("projects", []) if p.get("code") == session.project_code
+                       for f in p.get("filials", [])}
+            check("Eksport filialiga kirish", filial in filials, True)
+            evidence("Sessiyali eksport", host=session.base_url, filial=filial, user_id=session.user_id)
+            yield session.use_filial(filial)
+
+    def _exchange(self, endpoint, payload, *, expected_status=200, headers=None):
+        with allure.step(f"POST /b/{endpoint}"), public_method(expected_status):
+            try:
+                response = self.post(f"b/{endpoint}", json=payload, headers=headers, allow_redirects=False)
+            except APIRateLimitError as exc:
+                evidence("HTTP 429", endpoint=endpoint, time=now().isoformat(), retry_after=exc.retry_after)
+                raise
             if response.status_code != expected_status:
-                raise APIError(f"{endpoint} HTTP {response.status_code} · {safe_text(response.text[:300])}")
+                hint = self._access_requirements.get(endpoint) if response.status_code == 403 else None
+                message = f"{endpoint} HTTP {response.status_code} · {safe_text(response.text[:300])}"
+                raise APIError(f"{message} · {hint}" if hint else message)
             try:
                 result = response.json()
             except ValueError:
@@ -48,39 +130,46 @@ class ExternalAPI(BaseAPI):
                 raise APIError(f"{endpoint} · javob shakli noto‘g‘ri")
             if result.get("error"):
                 raise APIError(f"{endpoint} · {safe_text(str(result['error'])[:450])}")
+            limits = result.get("limits")
+            if isinstance(limits, dict) and "has_limit" in limits:
+                fields = ("has_limit", "limit_quant", "request_quant", "left_limit_quant",
+                          "object_count", "day_range_limit")
+                evidence("API limiti", endpoint=endpoint, **{k: limits[k] for k in fields if k in limits})
             return result
 
-    def call(self, endpoint, payload):
-        result = self._exchange(endpoint, payload)
-        if result.get("errors"):
-            raise APIError(f"{endpoint} · {safe_text(str(result['errors'])[:450])}")
+    def call(self, endpoint, payload, *, headers=None, allow_errors=False, expected_status=200):
+        result = self._exchange(endpoint, payload, headers=headers, expected_status=expected_status)
+        if "errors" in result:
+            errors = records(result, "errors")
+            if errors and not allow_errors:
+                raise APIError(f"{endpoint} · {safe_text(str(errors)[:450])}")
         return result
 
-    def expect_rejection(self, endpoint, payload, *, reference, reason, accepted=0):
+    def expect_rejection(self, method, payload, *, reason, reference=None, accepted=0,
+                         allow_missing_reference=False):
         """Require one specific business rejection and account for every successful row."""
-        result = self._exchange(endpoint, payload)
-        errors, successes = result.get("errors"), result.get("successes")
-        if not isinstance(errors, list) or not isinstance(successes, list):
-            raise APIError(f"{endpoint} · successes va errors ro‘yxatlari kerak")
+        result = method(self, payload, allow_errors=True)
+        successes = records(result, "successes")
         check("Muvaffaqiyatli qatorlar", len(successes), accepted)
-        check("Rad etilgan qatorlar", len(errors), 1)
-        error = errors[0]
-        message = error["message"]
-        evidence("Rad javobi", code=error["code"], reason=safe_text(message[:320]))
-        check("Rad qilingan hujjat", str(error["code"]), reference)
-        if not re.search(reason, message, re.IGNORECASE):
-            raise APIError(f"{endpoint} · kutilmagan rad sababi · {safe_text(message[:320])}")
+        error = one(result, "errors")
+        message = error.get("message")
+        if not isinstance(message, str) or not message.strip():
+            raise APIError(f"{method.__name__} · rad etish sababi bo‘sh")
+        evidence("Rad javobi", code=error.get("code"), reason=safe_text(message[:320]))
+        if reference is not None and (not allow_missing_reference or "code" in error):
+            check("Rad qilingan hujjat", str(error.get("code")), str(reference))
+        matches = re.search(reason, message, re.IGNORECASE)
+        record_check("Rad etish sababi", message, reason, bool(matches))
+        if not matches:
+            raise APIError(f"{method.__name__} · kutilmagan rad sababi · {safe_text(message[:320])}")
         return successes
 
-    def expect_bad_request(self, endpoint, payload, *, code):
-        result = self._exchange(endpoint, payload, expected_status=400)
+    def expect_bad_request(self, method, payload, *, code):
+        result = method(self, payload, expected_status=400)
         check("HTTP 400 · rad sababi", result["error_code"], code)
         if not result.get("message") or result.get("balance"):
-            raise APIError(f"{endpoint} · noto‘g‘ri sana uchun izohli rad javobi kutilgan")
+            raise APIError(f"{method.__name__} · noto‘g‘ri sana uchun izohli rad javobi kutilgan")
         evidence("Sana rad etildi", code=code, begin=payload["begin_date"], end=payload["end_date"])
 
-    def rows(self, endpoint, key, payload):
-        data = self.call(endpoint, payload)
-        if not isinstance(data.get(key), list):
-            raise APIError(f"{endpoint} · {key} ro‘yxati yo‘q")
-        return data[key]
+    def rows(self, method, key, payload):
+        return records(method(self, payload), key)

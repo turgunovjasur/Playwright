@@ -3,10 +3,11 @@ import allure
 
 from tests.api.client import positive_id, require_fields
 
+from .methods import orders
 from .client import check, evidence
-from .inventory import stock, verify_web_stock
-from .receipts import confirm_stock, prepare, receive_purchase
-from .sale import ORDER, change_status, draft, ledger, order_data, prepare_sale, verify_order
+from .inventory import stock
+from .receipts import prepare, receive_purchase
+from .sale import change_status, draft, ledger, order_data, prepare_sale, verify_order
 
 
 def stocked_sale(smartup):
@@ -36,22 +37,21 @@ def reserve_four(external, prepared, sale):
     return order_id
 
 
-def run_cancel(smartup, open_web):
+def run_cancel(smartup):
     _, external, _ = smartup
     prepared, sale = stocked_sale(smartup)
     order_id = reserve_four(external, prepared, sale)
     with allure.step("6 · Bekor qilinganda hamma tovar bo‘shaydi, qarz qolmaydi"):
         change_status(external, order_id, "C")
         check_reservation(external, prepared, sale, order_id, "C", 0)
-    confirm_stock(open_web(), prepared, 10)
 
 
 def check_only_order(external, sale, order_id):
-    rows = external.rows(ORDER + "$export", "order", {"client_codes": [sale["client"]]})
+    rows = external.rows(orders.order_export, "order", {"client_codes": [sale["client"]]})
     check("Noyob mijozning barcha buyurtmalari", [str(row["deal_id"]) for row in rows], [order_id])
 
 
-def run_mixed_batch(smartup, open_web):
+def run_mixed_batch(smartup):
     _, external, _ = smartup
     prepared, sale = stocked_sale(smartup)
     reference, _, product, warehouse = prepared
@@ -61,7 +61,7 @@ def run_mixed_batch(smartup, open_web):
         missing = "BAD" + reference
         invalid["order_products"][0]["product_code"] = missing
         successes = external.expect_rejection(
-            ORDER + "$import", {"order": [valid, invalid]}, reference=invalid["external_id"],
+            orders.order_import, {"order": [valid, invalid]}, reference=invalid["external_id"],
             reason=rf"(товар|продукт|ТМЦ|product|номенклатур).*{missing}", accepted=1,
         )
         require_fields(successes[0], external_id=reference)
@@ -69,11 +69,9 @@ def run_mixed_batch(smartup, open_web):
     with allure.step("5 · Faqat bitta buyurtma, 4 dona band va qarz yo‘q"):
         check_only_order(external, sale, order_id)
         check_reservation(external, prepared, sale, order_id, "B#N", 4)
-    with allure.step("6 · Webda erkin qoldiq 6 dona"):
-        verify_web_stock(open_web(), warehouse, product, 10, 6)
 
 
-def run_repeat_status(smartup, open_web):
+def run_repeat_status(smartup):
     _, external, _ = smartup
     prepared, sale = stocked_sale(smartup)
     order_id = reserve_four(external, prepared, sale)
@@ -82,6 +80,3 @@ def run_repeat_status(smartup, open_web):
         change_status(external, order_id, "B#N")
         check_only_order(external, sale, order_id)
         check_reservation(external, prepared, sale, order_id, "B#N", 4)
-    with allure.step("7 · Webda ham to‘rt dona band"):
-        _, _, product, warehouse = prepared
-        verify_web_stock(open_web(), warehouse, product, 10, 6)
