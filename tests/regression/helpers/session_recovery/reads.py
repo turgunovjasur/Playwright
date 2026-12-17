@@ -9,6 +9,7 @@ from playwright.sync_api import expect
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.base_pages.angular_base_page import _lookup_query_finished
 from utils.base_pages.angular_page_errors import ERROR_ELEMENTS, check_observed_error, watch_errors
+from utils.base_pages.angular_requests import a2_request_paths
 
 
 class SessionRecoveryError(RuntimeError):
@@ -162,10 +163,11 @@ def pending_list_destination(page_url, responses):
         return page_url
     request = ReadRequest.from_response(responses[0])
     target = urlsplit(request.url)
-    api_root = prefix + '/b/'
+    api_root = next((root for root in a2_request_paths(prefix + marker)
+                     if target.path.startswith(root)), None)
     if ((current.scheme, current.netloc) != (target.scheme, target.netloc)
             or target.query or request.method != 'POST' or request.payload != '{}'
-            or not target.path.startswith(api_root) or not target.path.endswith('_list:model')):
+            or not api_root or not target.path.endswith('_list:model')):
         return page_url
     path = prefix + '/a2/' + target.path[len(api_root):].removesuffix(':model')
     if path == current.path:
@@ -270,10 +272,13 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
     cannot prevent the modal from being handled. No save/payment is replayed.
     """
     requests = {ReadRequest.from_response(response): response for response in responses}
+    route = unquote(urlsplit(page.url).path)
+    form_paths = a2_request_paths(route)
+    model_paths = a2_request_paths(unquote(urlsplit(expected_url).path)) if expected_url else form_paths
     reads = []
     for request, response in requests.items():
         path = unquote(request.path)
-        operation = path.rsplit(':', 1)[-1]
+        form, _, operation = path.rpartition(':')
         if request.method != 'POST' or '/b/' not in path or '$' in path:
             raise SessionRecoveryError('401 saqlash yoki noma’lum so‘rovga kelgan; amal qayta yuborilmaydi')
         if _layout_preference(request, page.url, settings):
@@ -288,9 +293,8 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
             # Do not replay it. Authentication, route/draft and the original
             # business assertions still have to succeed before the case passes.
             continue
-        route = unquote(urlsplit(page.url).path)
         if (route.endswith('_list') and '/a2/' in route
-                and path == route.replace('/a2/', '/b/', 1) + ':get_widget_data'
+                and form in form_paths and operation == 'get_widget_data'
                 and request.payload == '{}' and lookup is None and settings is None):
             reads.append(ResumeRead('list_reload', request))
             continue
@@ -310,22 +314,20 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
             # identical successful read without sending a survey request.
             reads.append(ResumeRead('form_read', request, started_at=response.request.timing['startTime']))
             continue
-        if (observed_form_read(path)
-                and route.replace('/a2/', '/b/', 1) == path.rsplit(':', 1)[0]):
+        if observed_form_read(path) and form in form_paths:
             reads.append(ResumeRead('form_read', request, started_at=response.request.timing['startTime']))
             continue
         if operation.startswith('table') and _table_query(request):
             reads.append(ResumeRead('table', request))
-        elif operation == 'model' and unquote(urlsplit(expected_url or page.url).path).replace('/a2/', '/b/', 1) == path.removesuffix(':model'):
+        elif operation == 'model' and form in model_paths:
             reads.append(ResumeRead('model', request))
         else:
             raise SessionRecoveryError(f'401 dan keyingi o‘qish hali qo‘llanmaydi: {operation}; avtomatik takrorlanmadi')
     if any(read.kind == 'list_reload' for read in reads):
         # List navigation can reject its widget, grid and model together.
         # A request from another form must not be satisfied by this reload.
-        list_path = unquote(urlsplit(page.url).path).replace('/a2/', '/b/', 1)
         if all(read.kind in {'list_reload', 'table', 'model'}
-               and unquote(read.request.path).rsplit(':', 1)[0] == list_path for read in reads):
+               and unquote(read.request.path).rsplit(':', 1)[0] in form_paths for read in reads):
             return ResumeRead('list_reload', list_requests=tuple(read.request for read in reads))
     if len(reads) > 1:
         raise SessionRecoveryError('Bir nechta o‘qish uzilgan; qaysi UI amalini davom ettirish noaniq')
