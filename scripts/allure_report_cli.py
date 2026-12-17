@@ -55,6 +55,7 @@ def build_generate_command(
     config_path: Path,
     *,
     project_root: Path = ROOT,
+    extra_results: Sequence[Path] = (),
 ) -> tuple[str, ...]:
     """Build an explicit Allure 3 report generation command."""
     project_root = project_root.resolve()
@@ -68,6 +69,7 @@ def build_generate_command(
         str(_absolute_path(results_dir, project_root)),
         str(_absolute_path(output_dir, project_root)),
         str(_absolute_path(config_path, project_root)),
+        *(str(_absolute_path(path, project_root)) for path in extra_results),
     )
 
 
@@ -80,6 +82,7 @@ def generate_report(
     env: Mapping[str, str] | None = None,
     clean_output: bool = True,
     dry_run: bool = False,
+    extra_results: Sequence[Path] = (),
 ) -> AllureCommandResult:
     """Generate an Allure 3 report and return both command and exit code."""
     project_root = project_root.resolve()
@@ -89,18 +92,24 @@ def generate_report(
         output_dir,
         config_path,
         project_root=project_root,
+        extra_results=extra_results,
     )
     if dry_run:
         return AllureCommandResult(command=command, returncode=0)
 
-    inputs = _absolute_path(results_dir, project_root)
-    if output_dir == project_root or output_dir in project_root.parents or (
-        inputs == output_dir or inputs in output_dir.parents or output_dir in inputs.parents
+    sources = list(dict.fromkeys(_absolute_path(p, project_root) for p in (results_dir, *extra_results)))
+    if output_dir == project_root or output_dir in project_root.parents or any(
+        p == output_dir or p in output_dir.parents or output_dir in p.parents for p in sources
     ):
         raise ValueError(f"Unsafe Allure output directory: {output_dir}")
-    changed, backup = prepare_report_results(inputs)
-    if changed:
-        print(f"[ALLURE] Results updated for display: {changed}; backup: {backup}")
+    for source in sources:
+        if not source.is_dir():
+            raise ValueError(f"Missing Allure results directory: {source}")
+    # A combined report reads independent run archives without rewriting their evidence.
+    if len(sources) == 1:
+        changed, backup = prepare_report_results(sources[0])
+        if changed:
+            print(f"[ALLURE] Results updated for display: {changed}; backup: {backup}")
 
     environment = {**(os.environ if env is None else env), "SMARTUP_ALLURE_VIEWS": "1", "ALLURE_NO_ANALYTICS": "true"}
     if not clean_output:
@@ -110,7 +119,8 @@ def generate_report(
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output_dir.parent, prefix=".allure-build-") as work:
         staging = Path(work) / "report"
-        stage_command = build_generate_command(inputs, staging, config_path, project_root=project_root)
+        stage_command = build_generate_command(sources[0], staging, config_path, project_root=project_root,
+                                               extra_results=sources[1:])
         completed = subprocess.run(stage_command, cwd=project_root, env=environment, check=False)
         if completed.returncode in (0, 4) and (staging / "index.html").is_file():
             previous = Path(work) / "previous"
@@ -132,6 +142,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     subparsers = parser.add_subparsers(dest="command", required=True)
     generate = subparsers.add_parser("generate", help="Allure 3 HTML report yaratish")
     generate.add_argument("results_dir", type=Path)
+    generate.add_argument("--also-results", type=Path, action="append", default=[],
+                          help="Shu sinovning boshqa Allure natijalarini qo‘shish. Bir necha marta berish mumkin.")
     generate.add_argument("--output", "-o", required=True, type=Path)
     generate.add_argument("--config", "-c", required=True, type=Path)
     return parser.parse_args(argv)
@@ -144,6 +156,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.results_dir,
             args.output,
             args.config,
+            extra_results=args.also_results,
         )
     except (AllureCliNotInstalled, OSError, ValueError) as error:
         print(f"[ALLURE] {error}", file=sys.stderr)

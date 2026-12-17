@@ -8,6 +8,7 @@ import re
 import time
 from pathlib import Path
 
+import allure
 import pytest
 
 from scripts.api_setup_bridge import _expected_steps, record_setup_success
@@ -15,6 +16,7 @@ from scripts.allure_run_metadata import record_phase
 from scripts.report_lifecycle import generate_report
 from tests.api.state import SetupState
 from tests.shared import config as run_config
+from utils.api_evidence import api_case, attach_json, current_case
 from utils.report_safety import safe_text
 
 
@@ -69,6 +71,7 @@ def pytest_configure(config):
         raise pytest.UsageError("API setup is sequential; run without pytest-xdist workers")
     config.addinivalue_line("markers", "api_setup: sequential HTTP setup chain")
     config.addinivalue_line("markers", "api_external: external-service API integration")
+    config.addinivalue_line("markers", "api_contract: independent Smartup method test")
     config.addinivalue_line("markers", "api_operation: standalone account operation")
     integration_root = (ROOT / "tests/api/integrations").resolve()
     selected_paths = [Path(str(arg).split("::", 1)[0]).resolve() for arg in config.args]
@@ -226,9 +229,39 @@ def pytest_collection_modifyitems(config, items):
 
 
 @pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item):
+    with api_case():
+        yield
+
+
+def _report_api_case(item, call, report):
+    case = current_case()
+    listener = item.config.pluginmanager.getplugin("allure_listener")
+    result = listener.allure_logger.get_test(None) if listener else None
+    if case is None or result is None:
+        return
+    if report.failed and not case.failure:
+        case.failure = _failure_summary(item, call, report).partition("Qadam: ")[-1].replace("\n", " · ")
+    if report.when == "setup":
+        if item.config._smartup_run:
+            from tests.api.integrations.smartup.reporting import describe_case
+            describe_case(item, result.name)
+        case.phase = "Sinov"
+    elif report.when == "call":
+        case.phase = "Yakunlash"
+    elif report.when == "teardown":
+        if case.requests:
+            attach_json("HTTP · URL, status va vaqt", case.requests)
+        if case.comparisons:
+            attach_json("Assertions · Kutilgan va haqiqiy", case.comparisons)
+        allure.dynamic.description(case.description(result.description))
+
+
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
+    _report_api_case(item, call, report)
     if report.failed and item.name not in item.config._api_failures:
         item.config._api_failures[item.name] = item.nodeid
         if (not item.config._api_failure_summary and not item.config._api_external_run
@@ -274,6 +307,10 @@ def _failed_prerequisite(step, failures):
 def pytest_runtest_setup(item):
     failures = item.config._api_failures
     if not failures:
+        return
+    # Smartup methods and business flows each start from a fresh signed setup
+    # context. Only an explicit pytest -x / --maxfail should stop other cases.
+    if item.config._smartup_run:
         return
     if item.get_closest_marker("api_setup"):
         blocker = _failed_prerequisite(item.name, failures)
