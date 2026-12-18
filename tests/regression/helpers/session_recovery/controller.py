@@ -9,7 +9,7 @@ from weakref import WeakKeyDictionary
 import allure
 from playwright.sync_api import expect
 
-from .reads import (LICENSE_DENIAL, ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
+from .reads import (ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
                     pending_list_destination, prepare_resume)
 from tests.regression.helpers.environment import RegressionEnvironmentError
 from utils.base_pages.angular_page_errors import MODEL_ALERT, check_observed_error, finish_model_recovery
@@ -17,6 +17,7 @@ from utils.base_pages.angular_page_errors import MODEL_ALERT, check_observed_err
 
 ACTIVE_SESSIONS = WeakKeyDictionary()
 AUTH_TIMEOUT = 30_000
+LICENSE_DENIAL = 'Нет лицензии для входа в систему!'
 
 
 def _draft_values(page, *, list_reload=False):
@@ -187,7 +188,8 @@ class SessionRecovery:
                 expect(grid.locator('.smt-grid-body[aria-busy="true"]')).to_have_count(0, timeout=AUTH_TIMEOUT)
                 check_observed_error(self.page)
             if plan.kind == 'model':
-                finish_model_recovery(self.page, plan.model_error, AUTH_TIMEOUT)
+                denied = next(r for r in batch if ReadRequest.from_response(r) == plan.request)
+                finish_model_recovery(self.page, denied.text().strip(), AUTH_TIMEOUT)
             if list_read or plan.kind == 'lookup':
                 _verify_draft(self.page, before_values, list_read=list_read)
         # A second denial during login/reload must not disappear in clear().

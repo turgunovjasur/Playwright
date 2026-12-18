@@ -1,7 +1,8 @@
 """Yangi 12% QQSli xizmat buyurtmasi va unga tegishli jurnal."""
 import json
-import os
 import re
+from contextlib import closing
+from copy import deepcopy
 from decimal import Decimal
 from urllib.parse import parse_qs, urlsplit
 
@@ -12,6 +13,7 @@ from tests.api.client import positive_id
 from tests.api.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
+from tests.regression.helpers.retry.state import stable_uuid
 from tests.regression.test_orders.helpers.discounts import parse_amount
 from tests.regression.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
 from tests.regression.test_orders.helpers.flows.order_services import add_order_services
@@ -20,32 +22,22 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_orders.setup_cases.margin import run_prepare_margin
 from tests.regression.test_orders.test_payments.setup_cases.markup_operator import prepare_operator, posting_session
 from tests.regression.test_orders.setup_cases.order_services import run_prepare_services
-from tests.regression.test_orders.setup_cases.vat_draft import prepare_vat_draft, vat_fixture
+from tests.regression.test_orders.setup_cases.vat_draft import prepare_vat_draft
+from tests.regression.test_orders.setup_cases.vat_setup import prepare_vat_branch
 
 
 def prepare_markup(page, baseline, data, directory):
-    """1. QQSli QA filialini tekshirish. 2. Ustamani biriktirish. 3. Xizmat narxi."""
-    branch = os.getenv("ORDER_VAT_BRANCH", "QA-Order-MIG-0412")
-    prefix = os.getenv("ORDER_VAT_FIXTURE_CODE", "QAOM0412")
-    state = SetupState(directory / "markup-branch.json", dict(baseline))
-    local = dict(baseline)
-    try:
-        with allure.step("1 - QQSli filial, narx turi, to‘plam va ish zonasini aniqlash"):
-            api = state.admin(head_filial=True)
-            branch_id = api.one("anor/mr/filial_list:table", ["filial_id"], filters=["name", "=", branch])["filial_id"]
-            if parse_amount(str(api.model("anor/mr/filial_view", filial_id=branch_id)["filial_vat_percent"])) != 12:
-                raise AssertionError("Maxsus filialda 12% QQS kutilgan")
-            local["filial_id"] = branch_id
-            api.use_filial(branch_id)
-            for route, column, suffix in (("anor/mrf/room_list", "room_id", "room"),
-                                          ("anor/mr/sector_list", "sector_id", "sector"),
-                                          ("anor/mkr/price_type_list", "price_type_id", "price")):
-                row = api.one(route + ":table", [column, "name"], filters=["code", "=", prefix + "-" + suffix])
-                local["price_type_id_uzb" if column == "price_type_id" else column] = positive_id(row[column])
-                if column == "room_id":
-                    room = row["name"]
-    finally:
-        state.close()
+    """1. QQSli QA filialini tayyorlash. 2. Ustamani biriktirish. 3. Xizmat narxi."""
+    with allure.step("1 - 12% QQSli filial, narx turi va ish zonasini tayyorlash"):
+        code = "v" + stable_uuid("markup_branch").hex[:11]
+        branch = "QA-VAT-" + code
+        values = dict(url=baseline["url"], company_code=baseline["company_code"], code=code, branch=branch)
+        with closing(SetupState(directory / "markup-branch.json", values)) as state:
+            fixture = prepare_vat_branch(state, baseline, exchange=False)
+            local = dict(baseline, filial_id=state["filial_id"], room_id=state["room_id"],
+                         sector_id=state["sector_id"], price_type_id_uzb=positive_id(fixture["ids"]["ИД типа цены"]))
+        room = fixture["room"]
+        data["markup_fixture"] = fixture
     with allure.step("QQSli filialda hujjat o‘tkaza oladigan yagona QA operatori"):
         data["markup_operator"] = prepare_operator(local, branch, room, directory)
     with allure.step("2 - Faqat QA filialida mavjud +20% ustamani tekshirish va biriktirish"):
@@ -87,7 +79,7 @@ def _journal(page, oid, client, directory):
 
 def run_service_markup(page, baseline, data, directory):
     """1. Qoralama. 2. Tovar o‘rniga xizmat va ustama. 3. Arxivdagi 4010 debeti."""
-    fixture = vat_fixture(baseline, directory)
+    fixture = deepcopy(data["markup_fixture"])
     with posting_session(page, baseline, data["markup_operator"], directory):
         expect(page.get_by_text(fixture["branch"], exact=True).filter(visible=True).first).to_be_visible()
         _save_markup_draft(page, data, directory, fixture)

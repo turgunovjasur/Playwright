@@ -9,10 +9,13 @@ import {
 import CsvPlugin from "@allurereport/plugin-csv";
 import MetricsPlugin from "@allurereport/plugin-metrics";
 import { BufferResultFile } from "@allurereport/reader-api";
-import { visibleTest } from "../allurerc.mjs";
+import { reportGroup, reportGroupLabel, visibleTest } from "../allurerc.mjs";
 
-const [resultsDir, output, configPath] = process.argv.slice(2);
-if (!(await stat(resultsDir)).isDirectory()) throw new Error("Allure results directory required");
+const [resultsDir, output, configPath, ...extraResults] = process.argv.slice(2);
+const sources = new Set([resultsDir, ...extraResults]);
+for (const source of sources) {
+  if (!(await stat(source)).isDirectory()) throw new Error("Allure results directory required");
+}
 const config = await readConfig(process.cwd(), configPath, { output });
 const report = new AllureReport(config);
 await report.start();
@@ -32,10 +35,15 @@ for (const point of await store.allHistoryDataPoints()) {
     delete point.testResults[key];
   }
 }
-await report.readDirectory(resultsDir);
+for (const source of sources) await report.readDirectory(source);
 const attempts = await store.allTestResults({ includeRetries: true, filter: visibleTest });
 const metrics = [];
 for (const test of attempts) {
+  const group = reportGroup(test);
+  if (group) {
+    test.labels = test.labels.filter(({ name }) => name !== reportGroupLabel);
+    test.labels.push({ name: reportGroupLabel, value: group });
+  }
   // Populate the native testing pyramid for older pytest results as well.
   const layer = { api: "integration", browser: "e2e" }[test.environment];
   if (layer && !test.labels.some((label) => label.name === "layer")) {
@@ -62,8 +70,22 @@ function attach(name, contents, type) {
   report.realtimeDispatcher.sendGlobalAttachment(file, name);
 }
 
+// The store already identifies retries, including earlier results from another directory.
+const groups = {};
+for (const test of tests) {
+  const name = reportGroup(test);
+  if (!name) continue;
+  const counts = groups[name] ??= {
+    total: 0, passed: 0, failed: 0, broken: 0, skipped: 0, unknown: 0, rateLimited: 0,
+  };
+  counts.total++;
+  counts[test.status ?? "unknown"]++;
+  if (["failed", "broken"].includes(test.status) &&
+      /\b(?:HTTP 429|429 rate limit)\b/i.test(test.error?.message ?? "")) counts.rateLimited++;
+}
 const summary = {
   results: stats,
+  groups,
   attempts: attempts.length,
   environments: Object.fromEntries(await Promise.all(
     (await store.allEnvironmentIdentities()).map(async ({ id, name }) =>
@@ -75,11 +97,24 @@ const summary = {
 };
 attach("run-summary.json", JSON.stringify(summary, null, 2), "application/json");
 // Whitelist the CSV columns so the run-level export contains no raw HTTP logs.
+// POS-01/NEG-01 are local to a method. Retain their full path outside the Allure tree.
+const label = (test, key) => test.labels.find(({ name }) => name === key)?.value ?? "";
+const apiFields = tests.some((test) => reportGroup(test) === "API Business") ? [
+  { header: "Epic", accessor: (test) => label(test, "epic") },
+  { header: "Feature", accessor: (test) => label(test, "feature") },
+  { header: "Story", accessor: (test) => label(test, "story") },
+  { header: "API type", accessor: (test) => test.labels.find(({ name, value }) =>
+    name === "tag" && ["Positive", "Negative", "Business flow"].includes(value))?.value ?? "" },
+  { header: "API docs", accessor: (test) => test.links?.find(({ url }) =>
+    url?.startsWith("https://api.greenwhite.uz/#/"))?.url ?? "" },
+] : [];
 const csv = new CsvPlugin({
   fields: [
+    { header: "Group", accessor: (test) => reportGroup(test) ?? "" },
     { header: "Test", accessor: "name" }, { header: "Status", accessor: "status" },
     { header: "Duration (ms)", accessor: (test) => String(test.duration ?? "") },
     { header: "Environment", accessor: "environment" }, { header: "Pytest", accessor: "fullName" },
+    ...apiFields,
   ],
   filter: visibleTest,
 });
@@ -100,6 +135,23 @@ for (const [name, selection] of [["testplan.json", tests], ["rerun-failed.json",
   if (selection.length) attach(name, JSON.stringify(createTestPlan(selection), null, 2), "application/json");
 }
 await report.done();
+if (Object.keys(groups).length) {
+  const rows = [
+    "# Smartup · Sinov natijalari", "",
+    "Har bir testning oxirgi natijasi bir marta hisoblandi. HTTP 429 xatolari alohida ko‘rsatilgan.", "",
+    "| Guruh | Jami | O‘tdi | HTTP 429 | Boshqa xato | O‘tkazib yuborildi | Noma’lum |",
+    "|---|---:|---:|---:|---:|---:|---:|",
+  ];
+  const totals = [0, 0, 0, 0, 0, 0];
+  for (const [group, c] of Object.entries(groups)) {
+    const values = [c.total, c.passed, c.rateLimited, c.failed + c.broken - c.rateLimited, c.skipped, c.unknown];
+    values.forEach((value, index) => { totals[index] += value; });
+    rows.push(`| ${group} | ${values.join(" | ")} |`);
+  }
+  rows.push(`| **Jami** | ${totals.join(" | ")} |`, "");
+  if (totals[0] !== tests.length) rows.push(`Boshqa to‘plamlardagi ${tests.length - totals[0]} ta test bu jadvalga kirmaydi.`, "");
+  await writeFile(join(output, "group-summary.md"), rows.join("\n"));
+}
 const pages = ["index.html"];
 const views = config.plugins.filter(({ id, enabled }) =>
   enabled && ["awesome", "classic", "dashboard", "allure2"].includes(id));

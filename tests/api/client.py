@@ -4,6 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIError, BaseAPI
+from utils.api_evidence import record_check
 from utils.report_safety import safe_text
 
 
@@ -148,12 +149,16 @@ def _http_error(response, endpoint):
 def require_fields(actual, **expected):
     """Check persisted business values, independent of a successful save response."""
     for key, value in expected.items():
-        if str(actual.get(key)) != str(value):
+        matches = str(actual.get(key)) == str(value)
+        record_check(key, actual.get(key), value, matches)
+        if not matches:
             raise APIError(f"Persisted field {key!r} does not match the expected setup value")
 
 
 def positive_id(value):
-    if not str(value).isdigit() or int(value) <= 0:
+    valid = str(value).isdigit() and int(value) > 0
+    record_check("ID", value, "Musbat ID", valid)
+    if not valid:
         raise APIError("Expected a positive entity ID from the server")
     return str(value)
 
