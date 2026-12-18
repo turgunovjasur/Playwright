@@ -44,18 +44,24 @@ tekshirilishi kerak bo'lgan test case sifatida berilgan.
 ## Yangi Order biznes oqimini suite’ga qo‘shish
 
 Status: code-confirmed
-Verified: 2026-12-12
+Verified: 2026-12-15
 Source: [Guruhlar](../../../tests/regression/test_orders/groups.py), [runner tartibi](../../../tests/regression/test_orders/helpers/ordering.py) va [SCN-041 deklaratsiyalari](../../../tests/regression/test_orders/test_stock/runners/test_interorg_transfer_runner.py).
 
-Har yangi biznes oqimi uchun alohida runner yarating. Guruhni `GROUP_FEATURES` oxiriga
-va tegishli `CATEGORIES` bo‘limiga qo‘shing. Allure uchun [nomlash va guruhlash qoidasiga](../../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari) amal qiling. Runner yo‘li guruh va bo‘lim nomidan olinadi.
+Yangi oqimni [Order registri](../../../tests/regression/test_orders/groups.py)dagi
+`FLOW_CATALOG` va tegishli `CATEGORIES` bo‘limiga kiriting. `GROUP_FEATURES`
+katalogdan hisoblanadi. `runner_path()` ko‘rsatgan joyga runner qo‘ying,
+`pytest.mark.order_group`da katalog kalitini ishlating.
+`VERIFICATION_RUNNERS`ga ajratilgan `recovery` (SCN-015) umumiy ijroga kirmaydi.
+[Allure nomlash qoidasi](../../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari)ga amal qiling.
 Har test yonida `@order_report_case(sarlavha, kind=..., purpose=..., expected=...)`
 orqali test turi, maqsadi va kutilgan natijani belgilang. `kind` uchun
 `Tayyorlov` yoki `Biznes testi` qiymatini ishlating. Standart katalog, narx va qoldiq
 tayyorloviga mos ravishda `@catalog_setup_case`, `@price_setup_case` va
 `@stock_setup_case` tayyor deklaratsiyalari bor. Umumiy API baseline’dan foydalaniladi.
 Oqim uchun kerakli klient, TMZ, narx va qoldiqni guruhning o‘z tayyorlovlari beradi.
-`order_requires` faqat shu guruhning avvalgi qadamlariga murojaat qiladi.
+Har qadamda bitta `@pytest.mark.order_requires(...)` bo‘lsin. Mustaqil qadamda
+argument bermang. Bog‘liq qadamga faqat shu runnerdagi oldingi test nomlarini
+yozing. Tayyorlovlar biznes tekshiruvlaridan oldin keladi.
 Settlement case’larining kodi va live ijro holatini [ssenariylar registrida](../../smartup-guide/references/order-settlement-scenarios.md) yuriting.
 
 ## Priority modeli
@@ -395,162 +401,37 @@ Bu tavsiya etilgan release-gate paket 34 ta case; unda asosiy P0'larga qo'shib
 bir nechta integratsion P1 case ham ataylab kiritilgan. To'liq katalog taqsimoti:
 P0 — 33 ta, P1 — 144 ta, P2 — 13 ta; jami **190 ta testcase**.
 
-## Mavjud automation va asosiy gaplar
+## Katalogdagi talabni mavjud test bilan solishtirish
 
-| Qism | Hozirgi repo coverage | Asosiy gap |
-|---|---|---|
-| Basic lifecycle | Add→view→edit→status va order ID column mavjud | Negative date/quantity, permissions, concurrent edit |
-| Contract | Limit ichida/tashqarida va contract payment type mavjud | Expired/inactive/cross-client contract |
-| Consignment | Create/edit, split rows va day limit mavjud | Aggregate negative boundaries va permission matrix |
-| Reports | Invoice reports/custom template mavjud | Bulk selection, file content va barcha template representative coverage |
-| Product selection | Inline goods selection mavjud | Barcha item kindlar va `product_list` uchun reusable flow/test yo'q |
-| Import | Alohida test topilmadi | File/mapping/parser/error-grid coverage to'liq yangi |
-| View settings | Order ID column qo'shish mavjud | Remove/reorder/default/search fields, widget va order settings |
+Status: code-confirmed
+Verified: 2026-12-15
+Source: [Order guruhlari](../../../tests/regression/test_orders/groups.py), [runnerlar](../../../tests/regression/test_orders/), [Smoke targetlari](../../../scripts/run_tests.py).
 
-## Kelajakda yangi testcase qo'shish modeli
+`ORD-*` biznes talabini, `SCN-*` esa ijro guruhini belgilaydi. Quyidagilar
+qidirishni boshlash uchun misollar. Har bir talabning kutilgan natijasini
+runner va u chaqiradigan biznes tekshiruvi bilan solishtiring.
 
-### Asosiy qaror
-
-Har bir group testcase mustaqil ishlaydi. Runnerdagi `A-01`, `A-02` tartibi
-faqat collection/report tartibi; data dependency emas.
-
-- Group testcase faqat tasdiqlangan `user_setup` baseline'ga suyanishi mumkin.
-- Bitta group testcase boshqa case yaratgan contract, project, action, order,
-  setting yoki `data_store` keyni o'qimaydi.
-- Feature-specific precondition shu testcase'ning Arrange qismida yaratiladi.
-- Bir xil entity kamida uchta mustaqil testcasega bir xil configurationda kerak
-  bo'lsa, uni shared setup baseline'ga qo'shish ko'rib chiqiladi.
-- Bitta case failed bo'lsa shu groupdagi qolgan caselar skip qilinmaydi.
-
-Migration vaqtida esa mavjud skip hook birdan olib tashlanmaydi. A/B/C caselari
-hozir sibling `data_store` keylariga bog'liq: avval har consumer self-contained
-qilinadi, so'ng fresh-page isolation tekshiriladi, faqat barcha dependencylar
-yo'qolgandan keyin `_FAILED_SMOKE_GROUPS` mexanizmi o'chiriladi.
-
-### `Проект`ni qo'shish namunasi
-
-Project bir nechta order case uchun shared baseline bo'lsa, setup
-`project-pw{code}`ni yaratadi. D-groupdagi har bir test shu setup qiymatini
-mustaqil ishlatadi va o'z orderini o'zi yaratadi:
-
-```text
-tests/smoke/test_groups/test_D_grup/
-├── test_order_uses_project.py
-├── test_order_requires_project.py
-├── test_edit_order_project.py
-└── test_d_group_runner.py
-```
-
-| Runner case | Mustaqil testcase |
+| Qism | Qayerdan izlash kerak |
 |---|---|
-| D-01 | Setup project bilan yangi order yaratadi va viewda tekshiradi |
-| D-02 | O'z yangi orderida required/blank project validatsiyasini tekshiradi |
-| D-03 | O'z orderini yaratib, shu testcase ichida edit/project round-trip qiladi |
+| Status, arxiv, bekor qilish | SCN-001, SCN-019 va [qarz bo‘yicha tekshiruvlar](../../smartup-guide/references/order-settlement-scenarios.md#order-yopish-va-settlement-ssenariylari) |
+| Chegirma, aksiya va bonus | SCN-009, SCN-012, SCN-022, SCN-028 |
+| Excel va import | [SCN-017](../../../tests/regression/test_orders/test_promotions/runners/test_excel_import_promotion_runner.py) savatga importdan keyin bonusni, [SCN-043](../../../tests/regression/test_orders/test_imports/runners/test_order_date_import_runner.py) ro‘yxatdan importda ikkita yetkazish sanasini tekshiradi. |
+| Qator tarixi, miqdor, QQS, almashuv | SCN-024, SCN-042, SCN-045 |
+| Ariza, qaytarish, qisman rad etish | SCN-037, SCN-007, SCN-038, SCN-044 |
+| Ombor, filiallararo ko‘chirish, to‘lov | SCN-005, SCN-041 va [hisob-kitoblar](../../smartup-guide/references/order-settlement-scenarios.md) |
 
-Project faqat bitta yoki ikkita casega kerak bo'lsa setup kengaytirilmaydi:
-har case o'z Arrange qismida unique project yaratadi. Project formasi
-choreography'si kamida uchta mustaqil leafda aynan takrorlangandagina reusable
-flow/helperga nomzod bo'ladi.
+### Yangi testdan oldin
 
-Order qadamlarini yashiradigan `flow_order_with_project` yoki ko'p optional
-parametrli `flow_order_main_page` kengaytmasi yaratilmaydi. Project selection va
-assertion leaf testda `BasePage.b_input(...)`/`form_view(...)` bilan ko'rinadi.
-
-### `Договор`ni qo'shish
-
-Mavjud A-groupda A-03/A-04/A-05 oldingi case datalarini o'qiydi; bu legacy
-dependency va refactor qilinadi.
-
-- Contract creationning o'zi tekshiriladigan case o'z contractini yaratadi.
-- Contract-limit order case o'ziga kerakli limit contractni Arrange'da yaratadi
-  yoki setupdagi aynan shu shared baseline'dan foydalanadi.
-- Payment-type order case boshqa A-case keyini emas, o'z preconditionini
-  yaratadi.
-- Edit case o'z orderini yaratib, shu testcase ichida edit/viewni tugatadi.
-
-`flow_order_prepare_with_contract` kabi butun scenarioni tayyorlaydigan flow
-ishlatilmaydi; contract selection, product, payment/status va expected total
-testcase ichida ochiq qoladi.
-
-### `Акция`ni qo'shish
-
-Mavjud C-02 C-01 yaratgan actionga bog'langan; refactordan keyin C-02 o'z action
-preconditionini o'zi yaratadi yoki setupdagi shared actionni ishlatadi. C-01
-failure C-02ni bloklamaydi.
-
-Bonus-product, amount-based va quantity-based actionlar alohida independent
-testcase bo'ladi. Faqat test data farq qilsa parametrik matrix ishlatiladi.
-Action yaratish UI choreography'si kamida uchta testcase'da aynan takrorlansa
-flowga ajratiladi; discount va final total assertionlari leaf testda qoladi.
-
-### Setupni qachon kengaytirish kerak?
-
-Setup faqat quyidagi uch shart birga bajarilganda kengaytiriladi:
-
-1. Entity kamida uchta mustaqil testcasega kerak.
-2. Barcha consumerlar bir xil configurationdan foydalanadi.
-3. Entity yaratishning o'zi consumer testning biznes maqsadi emas.
-
-Expired contract, max-limit contract yoki maxsus action kabi variantlar setupga
-kiritilmaydi; tegishli testcase Arrange qismida yaratiladi.
-
-### Duplicate testcase va duplicate kodni boshqarish
-
-Har yangi case uchun quyidagi gate ishlatiladi:
-
-1. **Coverage search:** katalogdagi `ORD-*` IDlar, `@allure.title`, test fayl
-   nomi va UI label bo'yicha `rg` bilan qidirish.
-2. **Business intent:** yangi case yangi biznes riskni tekshiradimi? Faqat data
-   varianti bo'lsa yangi copy-paste test emas, parametrik matrix ishlatiladi.
-3. **Independence:** boshqa case yaratgan data yoki `data_store` key
-   ishlatilmaydi.
-4. **Flow admission:** faqat umumiy gateway yoki kamida uch leafda aynan
-   takrorlangan choreography flowga chiqariladi.
-5. **BasePage-first:** mavjud input/grid/view/save/helper bo'lsa raw locator yoki
-   local wrapper yozilmaydi.
-6. **Assertion ownership:** scenario-specific expected result leaf testda
-   qoladi; flow biznes natijani yashirmaydi.
-7. **Catalog mapping:** automated bo'lganda katalog IDsi, runner case,
-   leaf path va status bitta inventory entryda belgilanadi.
-
-### Bizda qanday testlar borligini aniqlash
-
-Actual full-suite inventoryning source of truth'i — setup va group runnerlar.
-Collectionni testlarni ishlatmasdan ko'rish:
-
-```bash
-./.venv/bin/pytest --collect-only -q \
-  tests/smoke/test_setup/test_0_setup_runner.py \
-  tests/smoke/test_groups/test_a_grup/test_0_group_runner.py \
-  tests/smoke/test_groups/test_report_grup/test_0_group_runner.py
-```
-
-2026-07-31 current group inventory: Group-0 va Report; eski A/B/C testlari o'chirilgan.
-
-Order bo'yicha semantic qidiruv:
-
-```bash
-rg -n "order|contract|consignment|action|Проект|Договор|Акци" \
-  tests/smoke -g '*.py'
-```
-
-PR reviewda `pytest --collect-only` natijasi va ushbu katalogdagi automation
-mapping solishtiriladi. Shunda runnerga qo'shilmagan leaf test va bir maqsadni
-takrorlaydigan yangi testcase tez ko'rinadi.
-
-## Automation arxitekturasi tavsiyasi
-
-- Order listga kirish/create/view/edit/status uchun `flow_order_list` umumiy
-  gateway bo'lib qoladi.
-- Add/edit main, product va final qadamlar leaf testda BasePage bilan ochiq
-  yoziladi; `OrderWizard` scenario-orchestrator flow yaratilmaydi.
-- `product_list` va `order_import` uchun flow faqat kamida uch independent
-  testcase'da bir xil choreography real takrorlangandan keyin yaratiladi.
-- Table/widget setting testlari isolated user bilan ishlasin va teardown'da
-  defaultga qaytarsin.
-- Har save testida faqat heading emas, list row + order view + ID orqali
-  round-trip tekshirilsin.
-- Calculation testlari UI matnidan tashqari mustaqil Decimal formula bilan
-  expected qiymat hisoblasin.
-- Status, item kind, payment type va import identify mode parametrik test
-  bo'lsin; 190 caseni 190 ta copy-paste test funksiyasiga aylantirmang.
+1. `ORD-*`, UI yorlig‘i, biznes natijasi, `@order_report_case` va
+   `@allure.title` orqali `tests/regression/` hamda `tests/smoke/`dan qidiring.
+   Runnerga ulanganini ham tekshiring. Faqat qiymat farq qilsa parametrlarni ko‘rib chiqing.
+2. Yetishmagan shartni yozing. Masalan, `Проект` tanlangandan so‘ng tahrirda
+   saqlanishi, `Договор` boshqa mijozga tegishli bo‘lganda rad etilishi yoki
+   `Акция` chegarasida bonus va yakuniy summaning to‘g‘riligi alohida tekshiriladi.
+3. [Tayyorlov va flow chegaralari](project-rules.md#flow-admission-gate)ga amal qiling.
+   Umumiy ro‘yxatga kirish uchun `flow_order_list`ni tekshiring. Tanlov va biznes
+   natijasini testda ko‘rsating. Summani mustaqil `Decimal` hisobidan oling.
+4. Saqlangan buyurtmani ID bo‘yicha ro‘yxatdan topib qayta oching. Jadval yoki
+   vidjet sozlamasi o‘zgarsa, dastlabki qiymatni tiklang.
+5. Qamrovni qayd etishda katalog IDsi, guruh, test yo‘li, tekshirilgan shart va
+   ijro dalilini ajrating. [Ishga tushirish tartibi](../../run-smoke/SKILL.md)ga amal qiling.

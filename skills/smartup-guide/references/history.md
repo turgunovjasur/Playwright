@@ -6,8 +6,8 @@ fayldagi ma'lumotni current truth sifatida ishlatmasin.
 
 ## Mundarija
 
+- [Avtotest qo‘llanmalarining eski holati](#avtotest-qollanmalarining-eski-holati)
 - [Oldingi Git ish tartibi](#oldingi-git-ish-tartibi)
-
 - [Entry formati](#entry-formati)
 - [Order va contract testlarining eski qamrovi](#order-va-contract-testlarining-eski-qamrovi)
 - [Forms inventari va filial tanlashning eski natijalari](#forms-inventari-va-filial-tanlashning-eski-natijalari)
@@ -35,6 +35,24 @@ Source: <fayl, trace yoki live UI>
 Replaced by: <joriy reference heading yoki kod path>
 - Old behavior: <eski qoida>
 ```
+
+## Avtotest qo‘llanmalarining eski holati
+
+Status: superseded
+Superseded: 2026-12-15
+Source: Git `8d6c81c2` dagi `skills/` va [9-noyabr ijrolari](evidence/order-settlement-20261109.json)
+Superseded by [Hisob-kitoblar](order-settlement-scenarios.md#order-yopish-va-settlement-ssenariylari), [Order katalogi](../../write-test/references/order-test-coverage.md), [ijro tartibi](../../run-smoke/SKILL.md) va [Forms](../../write-test/references/navbar-form-suite.md#forms-runner).
+
+- Eski hisob-kitob jadvalidagi SCN-002 va SCN-005 9-noyabrda mos ravishda
+  6/6 va 7/7 o‘tgan. Ular avvalgi raqamlar bilan arxivlangan. Oqimni
+  `auto_offset` va `prepayment_first` kaliti bilan topish mumkin.
+- Iyuldagi Order katalogi importni ochiq degan, A/B/C guruhlarini ko‘chirish
+  va D guruhi yaratishni taklif qilgan. Bu reja joriy regression ro‘yxatini aks ettirmaydi.
+- Avvalgi yo‘riqnoma Forms uchun besh umumiy natija, `smoke_config` orqali
+  avtomatik runner tanlash va faqat Smoke/Forms bot menyusini tasvirlagan.
+  Eski Smoke login va konfiguratsiya modullari moslik uchun saqlangan.
+- Eski Allure qo‘llanmasi har qayta urinishga alohida ijro papkasini izlagan.
+  Avval `retry_mode`ni tekshiring.
 
 ## Oldingi Git ish tartibi
 

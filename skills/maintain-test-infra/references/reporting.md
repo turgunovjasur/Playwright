@@ -24,16 +24,23 @@ Source: user, [API setup nomlari](../../../tests/api/setup/reporting.py), [regre
 - API setup yo‘li `API → API · Setup → API · Muhitni tayyorlash`. Har bir natijada bittadan `epic`, `feature` va `story` bo‘ladi.
 - Qayta urinishlarda asl `fullName` va `historyId` saqlanadi. ↻ belgisi ikkinchi urinishda test tanasi bajarilganda ko‘rsatiladi.
 
-Jonli Allure ochilganda birinchi urinish katalogi faqat o‘sha urinishni ko‘rsatadi.
-Retry natijalari ham ko‘rinishi uchun watch manbalariga `retry-execution.json`dagi
-child running `allure-results` katalogini ham kiriting. Yakuniy hisobot ikkala urinishni birlashtiradi.
+### Qayta urinish natijasi
+
+Status: code-confirmed
+Verified: 2026-12-15
+Source: `tests/regression/run.py`, `tests/regression/helpers/retry/suite.py`, `tests/regression/helpers/retry/immediate.py`
+
+Joriy runner qayta urinishni shu ijro ichida bajaradi. `retry_mode=immediate`
+bo‘lsa urinishlar bitta run ichida saqlanadi. Faqat `retry_mode=suite` va
+`retry_run` mavjud bo‘lgan ijroda qo‘shimcha run katalogini ham tekshiring.
+Yakuniy taqdimot `allure-presentation-results`da, hisoblash tartibi
+[natijani tekshirish](../../run-smoke/SKILL.md#natijani-tekshirish) bo‘limida.
 
 ## Teardown va run artefaktlari bo‘yicha tasdiqlangan kelishuv
 
 Status: code-confirmed
 Verified: 2026-11-11
 Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/regression/helpers/runtime.py`, `tests/regression/test_orders/helpers/reporting.py`, `tests/regression/test_orders/helpers/run_overview.py`, `scripts/result_retention.py`
-Implementation: Order runtime va yakuniy Allure taqdimotiga qo‘llangan. Syntax, vaqtinchalik papkalarda retention va saqlangan run nusxasidan report generation tekshirilgan; yangi pytest/full suite ishga tushirilmagan. Jonli tezlashish hali o‘lchanmagan.
 
 - Trace ZIP sanitizatsiyasi — parol/tokenlarni maskalash va ZIP’ni qayta yozish — olib tashlangan. Boshqa log/metadata sanitizerlari qoladi. Saqlangan trace original Playwright ZIP; raw trace bo‘yicha foydalanuvchi qarori ushbu scope uchun amal qiladi.
 - Barcha testlar uchun status, vaqt, expected/actual hamda mavjud fixture/order/payment IDlari kabi ixcham natijalar saqlanadi.
@@ -41,14 +48,16 @@ Implementation: Order runtime va yakuniy Allure taqdimotiga qo‘llangan. Syntax
 - Zarur teardown qoladi: page/context/browser resurslari va handlerlarni yopish, checkpoint/jurnal va yakuniy natijani yozish.
 - Har Order runining natija, presentation, report va summary yo‘llari alohida. Full runner natijalarni global Allure store bilan aralashtirmaydi. Standalone Order yakunda aynan sessiya natijalarining alohida nusxasini oladi.
 - Retention: odatiy yangi run uchun joriy + eng yangi 3 eski run. Eskirgan tanilgan run papkalari JSON, trace, screenshot va Allure bilan to‘liq o‘chiriladi. Faol runlar va resume/retry uchun zarur manbalar shu 3 slot ichida himoyalanadi; zarur manbalar sig‘masa hech narsani o‘chirmasdan startup xato beradi. Bu holatda bog‘liq eski manba yangi mustaqil run o‘rnini egallashi mumkin. Symlink, noma’lum papka va legacy shared output ushbu run retention doirasiga kirmaydi.
-- API setup/baseline fayllari va serverdagi biznes yozuvlari Order run retention doirasidan tashqarida. O‘zgarish joriy etilganda haqiqiy eski runlar qo‘lda o‘chirilmagan; keyingi run startupida qoida ishlaydi.
-- Native Allure: `Regression → guruh → Setup / Biznes flow → test`. PASS qisqa natija va yig‘ilgan qadamlar bilan, FAILED xato qadami, expected/actual, screenshot/trace va texnik tafsilotlar bilan ko‘rinadi. Tekshirilmagan root cause yozilmaydi.
+- API setup fayllari va serverdagi biznes yozuvlari Order hisobotlarini tozalash doirasidan tashqarida.
+- [Allure nomlari va tuzilishi](#api-setup-va-regressiyada-test-nomlari)ga amal qiling.
+  PASS uchun qisqa natija va bajarilgan qadamlar, FAILED uchun xato qadami,
+  kutilgan va haqiqiy qiymatlar hamda mavjud skrinshot va trace saqlanadi.
+  Tasdiqlanmagan sababni yozmang.
 - Yakuniy faza ledger’i call-only PASS’dan ustun. INTERRUPTED va NOT_RUN Allure native `skipped` ko‘rinishida, aniq `Ijro holati`/tag bilan ajratiladi. Umumiy environment statistikasi ularni alohida sanaydi; sun’iy summary testi qo‘shilmaydi. NOT_RUN uchun bajarilgan qadamlar uydirilmaydi.
 - Codex IAB’da native Allure Description blob-iframe bo‘sh ko‘ringan; aniq renderer sababi tasdiqlanmagan. Standart Description saqlanadi, har testga to‘g‘ridan-to‘g‘ri ochiladigan `Qisqa QA natijasi` text/plain ilovasi ham qo‘shilgan. Ushbu matnning IAB’da ko‘rinishi amalda tekshirilgan.
 - Umumiy ko‘rsatkichlar: total/PASS/FAILED/INTERRUPTED/NOT_RUN/SKIP, Setup/Biznes sonlari, boshlanish, davomiylik va qayd etilgan stop sababi. `run-overview.json` hisobning machine-readable nusxasi.
-- O‘zgarishlarni implementatsiya qilish tasdiqlangan. Testlarni qayta ishga tushirish hali alohida foydalanuvchi ko‘rsatmasini kutadi.
 
-Ushbu bo‘lim Order scope uchun quyidagi eski jamlash/retention tavsiflaridan ustun. Smoke/Forms’ning alohida lifecycle qoidalari avtomatik o‘zgarmaydi.
+Bu bo‘lim regression ijrosiga tegishli. Quyida Smoke va Forms uchun alohida tartib berilgan.
 
 ## Current architecture
 

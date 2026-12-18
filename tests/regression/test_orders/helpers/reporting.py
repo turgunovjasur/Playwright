@@ -167,7 +167,10 @@ def _description(result, spec, case, phase, preparation, api_count):
                    "broken": "ERROR — test yakunlanmadi", "skipped": "BAJARILMADI"}.get(status, status)
     blocks = [f'<!-- {VERSION} -->', f"<h3>{_text(status_name)}</h3>",
               f"<p><b>Turi:</b> {_text(kind)}. <b>Maqsad:</b> {_text(purpose)}</p>"]
-    if status in {"failed", "broken", "skipped"}:
+    if status == "skipped" and phase.get("planned_skip"):
+        reason = phase["phases"]["setup"]["message"]
+        blocks.append(f"<p><b>Vaqtincha o‘tkazib yuborildi.</b> {_text(reason)}</p>")
+    elif status in {"failed", "broken", "skipped"}:
         failed = next((s for s in result.get("steps", []) if s.get("status") in {"failed", "broken"}), None)
         failed_phase = next(((name, data) for name, data in phase.get("phases", {}).items()
                              if data.get("outcome") in {"failed", "skipped"}), None)

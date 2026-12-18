@@ -16,15 +16,18 @@ ruxsati bermaydi. Real log, trace yoki failed run root cause'i kerak bo'lsa
 ## Review tekshiruv ro'yxati
 
 ### 1. Allure integratsiyasi
-- [ ] `pytestmark` bilan `epic`, `feature`, `story` belgilangan
-- [ ] Har bir test funksiyasida `@allure.title()` bor
+- [ ] Smoke leaf va wrapper uchun `pytestmark` hamda `@allure.title` tekshirildi.
+- [ ] API setup va regressionda [umumiy dekorator](../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari)
+  nom va tur beradi. Qo‘shimcha `@allure.title` talab qilinmaydi.
 - [ ] Muhim qadamlar `with allure.step()` bilan ajratilgan
 - [ ] Attach (screenshot, log) kerakli joylarda qo'shilgan
 
 ### 2. Artefakt turini aniqlash
 
-- Leaf test: testcase-specific `run_*` + standalone `test_*`.
-- Runner: leaf `run_*` funksiyalarini tartibli sibling pytest testlar sifatida chaqiradi.
+- Smoke leaf — `run_*` va mustaqil `test_*`. Setup va guruh wrapperlari tegishli leaf’ni chaqiradi.
+- [Forms](../write-test/references/navbar-form-suite.md#forms-runner) har forma uchun alohida parametr oladi.
+- [Regression](../write-test/SKILL.md#majburiy-invariantlar) uchun registr, tayyorlovlar,
+  biznes natijasi va shu guruh ichidagi `order_requires` bog‘liqliklarini solishtir.
 - Reusable flow/helper: bir nechta testda ishlatiladigan UI choreography.
 
 Bir turga tegishli qoidani boshqa turga xato sifatida qo'llama.

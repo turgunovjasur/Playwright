@@ -50,25 +50,11 @@ Smartup reference ownershipi:
 - setup/group topology — `smoke-runner.md`;
 - navbar Forms suite — `write-test/references/navbar-form-suite.md`.
 
-## Handofflar
-
-- `write-test` testcase behaviorini, `new-flow` takroriy choreography'ni egallaydi.
-- `run-smoke` execution va natija summarysini, `debug-test` failure sababini egallaydi.
-- Bitta failure — `debug-test`; subsystem/CI/runner muammosi —
-  `maintain-test-infra`.
-- Static diff/review — `review-test`; real failure artifacti — `debug-test`.
-- `smartup-guide` current truthni o'qitadi; yangi bilimni faqat `learn`
-  tartibi bilan yoz.
-
 ## Governance
 
 - Savol, taklif yoki `nima deysan?` yozish ruxsati emas. Read-only tahlildan
   so'ng o'zgartirishdan oldin tasdiq ol.
-- Foydalanuvchining loyiha haqida aytgan gapi o'z-o'zidan skill yoki
-  knowledge-base'ga write-back ruxsati emas. Agent uni durable bilim yoki qoida
-  sifatida saqlash kerak deb hisoblasa, avval nima va qaysi canonical ownerga
-  yozilishini aytib, foydalanuvchidan aniq tasdiq so'rasin. Faqat tasdiqdan
-  keyin `learn` orqali skill yoki reference faylini o'zgartirsin.
+- Bilim bazasiga yozishdan oldin [tasdiq va istisnolar](../learn/SKILL.md#write-back-tasdigi)ni tekshir.
 - `yoz`, `o'zgartir`, `tuzat`, `amalga oshir`, `qoidaga qo'sh` faqat aytilgan
   scope'ni implement qilishga ruxsat beradi; scope'ni kengaytirma.
 - Tahrirdan avval [Git ish tartibi](#git-ish-tartibi) bo‘yicha branch, ish papkasi va o‘zgarishlarni tekshir.
@@ -169,13 +155,3 @@ Source: user — legacy/A2 shartlarini markazlashtirish va SCN-029 da UIKit mayd
   probe/debug `/private/tmp` yoki SDD workspace'da yaratiladi va yakunda
   o'chiriladi.
 - Cache, snapshot, review diff va agent ledger final validatordan oldin tozalanadi.
-
-## Tasdiqli O'rganish
-
-Foydalanuvchi loyiha UI xatti-harakati, root cause, project pattern yoki oldingi
-yechimning noto'g'riligini aniq fakt sifatida bildirsa, agent uni canonical
-bilimga nomzod deb taklif qilishi mumkin, lekin avtomatik yozmaydi. Taklifda
-yoziladigan fakt va canonical owner ko'rsatiladi; foydalanuvchi aniq
-tasdiqlagandan keyingina `learn` ishlatiladi. Savol, gipoteza, rad etilgan
-variant, tasdiqlanmagan dizayn, secret yoki vaqtinchalik session qiymati
-tasdiq bo'lsa ham durable bilimga yozilmaydi.

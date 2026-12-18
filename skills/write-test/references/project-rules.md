@@ -16,16 +16,10 @@ Quyidagi qoidalarga qat'iy rioya qil:
 
 ## 1. Loyiha strukturasini tushun
 
-- Testlar: `tests/smoke/test_setup/`, `tests/smoke/test_life_cycle/`,
-  `tests/smoke/test_forms/` yoki mos `tests/smoke/test_groups/.../`
-- Flowlar: consumer domaini yonidagi `flow_<domain>/`; aniq xarita
-  [project-context.md](../../project-guide/references/project-context.md#flow-va-page-object-joylashuvi)da.
-- User setup runner: `tests/smoke/test_setup/test_0_setup_runner.py`
-- Group runnerlar: har bir group papkasida `test_0_group_runner.py`
-- Full/groups targetlari: `scripts/run_tests.py` ichidagi runner fayllari ro'yxati
-- Pytest hook va fixture'lar: `tests/smoke/conftest.py`
-- Run konfiguratsiyasi va runner collection: `tests/smoke/smoke_config.py`
-- Progress, failure artifact va Allure report: `tests/smoke/smoke_reporting.py`
+[Loyiha xaritasi](../../project-guide/references/project-context.md)dan oqimni tanla.
+Quyidagi leaf va setup wrapper shablonlari UI Smoke uchun. Order va Purchase
+regressionda [guruh va qadamlar](../SKILL.md#majburiy-invariantlar) qoidasini ishlat.
+Umumiy fixturelar `tests/conftest.py`da, Smoke hooklari `tests/smoke/conftest.py`da.
 
 ## 2. Test fayl shabloni (`run_` + `test_` ikki funksiya)
 
@@ -36,8 +30,8 @@ Har bir test fayl IKKI funksiyadan iborat (test_legal_person / test_filial / tes
 
 ```python
 import allure
-from playwright.sync_api import expect            # Python assert emas, faqat kerak bo'lsa import
-from tests.smoke.flows.flow_authorization import authorization
+from playwright.sync_api import expect            # faqat kerak bo‘lsa
+from tests.shared.authorization import authorization
 from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [allure.epic("Smoke"), allure.feature("<Feature>"), allure.story("<Story>")]
@@ -155,32 +149,11 @@ def test_XX_<nomi>(session_page: Page, code):
 ## 5. Loyiha Xususiyatlari
 
 ### Runner config va dinamik qiymatlar
-- Repo rootda `.env` mavjud bo'lsa direct `pytest`/PyCharm run konfiguratsiyasi undan olinadi; `.env` yo'q bo'lsa terminal/CI flaglari ishlaydi.
-- Lokal `.env` bo'lsa `COMPANY_URL` va company mode credentiallari o'sha yerdan
-  olinadi; `.env` yo'q muhitda mos `--url`, `--company-code/--company-password`
-  yoki `--company-code 1 --head-email/--head-password` CLI flaglari ishlaydi.
-- `.env`dagi `COMPANY_CODE=1` bo'lsa setup runnerdagi `test_00_company`
-  collectionda qoladi; aks holda `pytest_collection_modifyitems` uni deselect
-  qiladi. Runtime `pytest.skip(...)` ishlatilmaydi, shu sabab Company testi
-  Allure'da skipped test sifatida ko'rinmaydi.
-- `COMPANY_CODE=1` uchun `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD`
-  majburiy; `DISABLE_LICENSE_POLICY` ham faqat shu rejimda ishlaydi.
-- Setup authorization alohida test emas: `test_01_legal_person` boshida admin
-  login qilinadi. Create rejimida admin company kodi `test_00_company`
-  `data_store.json`ga saqlagan `company_code`dan, existing rejimida esa
-  `COMPANY_CODE`dan olinadi. `COMPANY_CODE=0` configuration error; mavjud
-  company kodi ochiq beriladi. Existing admin paroli `COMPANY_PASSWORD`;
-  create rejimida runtime yangi company parolini o'zi o'rnatadi.
-- `USER_PASSWORD` har ikki rejimda majburiy environment qiymati.
-- Dinamik email va shunga o'xshash qiymatlar test/flow ichida active company code bilan quriladi:
-  ```python
-  user_email = f"user-pw{code}@{active_company_code}"
-  ```
 
-### code fixture
-- Test `code`ni fixture parametridan oladi. `tests/conftest.py::code`
-  yakuniy tanlovda UI setup borligi va `NEW_CODE`ga qarab yangi baseline
-  yaratadi yoki mavjudining server/company qiymatlarini tekshiradi.
+[Login va kompaniya rejimi](../../smartup-guide/references/testing-debug.md#company-mode-va-birinchi-authorization)
+hamda [UI code fixture](../../smartup-guide/references/testing-debug.md#code-fixture)ga qarang.
+Test kodni fixture’dan oladi. Dinamik login kabi qiymatlarda joriy kompaniya
+kodidan foydalaning, masalan `f"user-pw{code}@{active_company_code}"`.
 
 ### Tanlov holatini tekshirish
 - Radio, checkbox yoki select option uchun faqat label/matn ko'rinishini emas, tanlangan holatini ham (`expect(...).to_be_checked()` yoki mos value assert) tekshir.
@@ -226,7 +199,6 @@ Source: user; `skills/write-test/SKILL.md:33`; `skills/write-test/references/pro
 - `who="user"` chaqiruvida fixture bergan `code`ni uzat. `tests/shared/authorization.py`
   shu qiymatdan login yasaydi. Oxirida `dashboard(page)` dashboard URLini tekshiradi.
 - Credentiallar tashqaridan uzatilmaydi; `authorization` ularni faqat `who` qiymatiga qarab o'zi tanlaydi.
-- Credentiallar `.env` dan olinadi (precedence: `.env` yutadi — `smoke_config.option_or_env`).
 
 ### Selenium migratsiya source fayli
 - Foydalanuvchi Selenium test kodini rootdagi `for_migratsiya.py` fayliga qo'yadi;
@@ -274,9 +246,9 @@ Status: user-reported
 Verified: pending
 Source: user; 2026-07-31 current group/flow code audit
 
-Bu bo'lim yangi yoziladigan va refactor qilinadigan group testlari uchun target
-architecture hisoblanadi. Eski A/B/C implementatsiyasi 2026-07-31 kuni
-o'chirilgan; ular qayta yozilganda quyidagi qoidalar joriy contract bo'ladi.
+Bu bo‘lim mustaqil Smoke testlariga tegishli. [Group-0](../../smartup-guide/references/order-settlement-scenarios.md#group-0-testlar-kesimidagi-coverage)
+bitta buyurtmadagi ketma-ket amallarni tekshiradi. Regression guruhlari uchun
+[bog‘liqlik deklaratsiyasi](order-test-coverage.md#yangi-order-biznes-oqimini-suitega-qoshish)ni ishlating.
 
 #### API va Web testcase chegarasi
 
@@ -318,19 +290,16 @@ Source: user; `tests/smoke/test_groups/test_visit_grup/flow_visit/base_api.py`;
 - Har bir group testcase `user_setup` muvaffaqiyatli tugagan fresh holatdan
   mustaqil ishlashi kerak.
 - Bitta group case boshqa case yaratgan order, contract, action, project,
-  setting yoki `data_store` keyni o'qimaydi. Runnerdagi `A-01`, `A-02` tartibi
-  report tartibi, dependency tartibi emas.
+  setting yoki `data_store` keyni o'qimaydi. Mustaqil testlar tartibi
+  hisobotda ko‘rsatish uchun ishlatiladi.
 - Testga feature-specific precondition kerak bo'lsa, u shu testcase'ning
   Arrange qismida idempotent yaratiladi/sozlanadi yoki tasdiqlangan shared setup
   baseline'dan olinadi.
 - Group case natijasi keyingi case uchun `save_data` qilinmaydi. `save_data`
   faqat tashqi report/debug artefakti uchun zarur bo'lsa case-prefiksli key
   bilan ishlatilishi mumkin; consumer dependency yaratmaydi.
-- Target: bitta case failed bo'lsa shu groupning boshqa caselari skip
-  qilinmasin. Joriy default bunga teskari — cascade skip ishlaydi; undan chiqish
-  faqat group runnerdagi `pytest.mark.smoke_group("X", independent=True)`
-  markeri bilan bo'ladi. Joriy runtime xatti-harakati uchun `run-smoke`
-  skillidagi `Test dependency modeli`ni o'qi.
+- Bir-biridan mustaqil Smoke testlari uchun `independent=True` belgilang.
+  [Setup va guruh xatosi ta’siri](../../smartup-guide/references/smoke-runner.md#runner-qoidasi)ni tekshiring.
 - Cleanup faqat testcase o'zi yaratgan yoki o'z unique `code`/case IDsi bilan
   aniq topgan dataga ishlaydi; boshqa testcase datasi cancel/edit qilinmaydi.
 
@@ -350,15 +319,15 @@ Source: user; `tests/smoke/test_groups/test_visit_grup/flow_visit/base_api.py`;
 #### Setup, group va Forms runner/leaf fayllarini tartib bilan nomlash
 
 Status: code-confirmed
-Verified: 2026-07-31
-Source: user; `tests/smoke/test_setup/test_0_setup_runner.py`; `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `tests/smoke/test_forms/test_0_forms_runner.py`
+Verified: 2026-12-15
+Source: `scripts/run_tests.py::TARGETS`, `tests/smoke/test_setup/test_0_setup_runner.py`, `tests/smoke/test_forms/test_0_forms_runner.py`
 
 - Setup runner doim `test_0_setup_runner.py` deb nomlanadi; setup leaf fayli wrapper raqamiga mos `test_00_<case>.py`, `test_01_<case>.py`, ... prefixini oladi.
 - Mustaqil setup biznes amallari alohida pytest wrapper va alohida leaf fayl oladi; masalan UZB price type `test_13_price_type_uzb.py`, USA price type `test_14_price_type_usa.py`, Currency esa `test_15_currency.py`.
-- Har bir group papkasidagi runner fayli doim `test_0_group_runner.py` deb nomlanadi.
+- Group-0 va Report uchun `test_0_group_runner.py`, Visit uchun `test_0_visit_runner.py` ishlatiladi.
 - Har bir group leaf test fayli runnerdagi o'rniga mos ikki xonali prefix bilan nomlanadi: `test_01_<case>.py`, `test_02_<case>.py`, ....
-- Forms runner `test_0_forms_runner.py`; Forms leaf modullari runner tartibiga mos `test_01_<case>.py`, `test_02_<case>.py`, ... deb nomlanadi.
-- Runner wrapper nomi va Allure title leaf fayl tartibini aynan takrorlaydi; yangi case orasiga qo'shilsa keyingi leaf fayllar ham runner tartibiga mos qayta raqamlanadi.
+- Setup va guruh wrapperlarini leaf tartibiga mos nomlang. Forms uchun
+  [navbar runner](navbar-form-suite.md#forms-runner) har formani alohida parametr qiladi.
 
 #### Unit test qo'shmaslik va run qilmaslik
 
@@ -415,72 +384,19 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 - Flow BasePage'ni almashtirmaydi; flow ichida ham mavjud BasePage primitive'lari
   ishlatiladi.
 
-#### `run_base_order` refactor mezoni
-
-`run_base_order` uslubi target yo'nalish sifatida olinadi: order listga o'tish
-uchun umumiy `flow_order_list`, qolgan qadamlar esa leaf testda BasePage bilan
-ko'rinadi. Final variantda u:
-
-- runner tartibiga mos ikki xonali raqamli leaf faylda turadi;
-- unique va maqsadga mos Allure title oladi;
-- docstring/allure step raqamlarini bir xil saqlaydi;
-- raw locator o'rniga `base.click(name="Сохранить", ...)`, kerak bo'lsa
-  `base.confirm_biruni(...)`, so'ng `base.expect_page(...)` ishlatadi;
-- list/viewda order ID va barcha asosiy qiymatlarni assert qiladi, `print`
-  bilan cheklanmaydi.
-
-#### Group-0 — setup baseline asosidagi base order
-
-Status: live-ui-confirmed
-Verified: 2026-07-31
-Source: user;
-`tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py`;
-`tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`; live UI
-
-- Mavjud `run_base_order` refactor qilinib, order grouplarining birinchi
-  mustaqil `Group-0` testcase'i sifatida olinadi.
-- Group-0 faqat muvaffaqiyatli `test_0_setup_runner.py` yaratgan baseline
-  entitylar va `code`ga tayanadi; boshqa group yaratgan contract, action, order
-  yoki `data_store` keyni o'qimaydi.
-- Group-0ning biznes maqsadi setupdagi room, robot, representative, client,
-  product, price, payment type va balance bilan oddiy orderning
-  add → list → view happy pathini tekshirishdir.
-- Group-0 boshqa grouplar uchun order yoki boshqa precondition yaratmaydi;
-  uning failure'i setup failure'i hisoblanmaydi va mustaqil keyingi group
-  caselarini bloklamaydi.
-- Leaf va Group-0 runner targetlari real UI'da alohida muvaffaqiyatli
-  tekshirilgan.
-
 ### Setup va Group test execution modeli
-- Group runner faylida har bir case alohida pytest test sifatida yig'iladi va `pytest.mark.smoke_group("A")` kabi decorator/marker bilan o'z groupiga biriktiriladi; group caselari full run ichida bitta chain-testga birlashtirilmaydi.
-- Runner wrapperda ko'rinadigan test nomining yagona source'i `@allure.title(...)`; wrapper faqat tegishli `run_*` funksiyani chaqiradi. Telegram progress eventlari `conftest.py` hooklaridan title/marker/path orqali avtomatik chiqadi, test body ichida `progress_step` yoki takroriy title yozilmaydi.
-- Group runnerdagi thin wrapper signature va uning `run_*` chaqiruvi argumentlari uzun bo'lsa ham bitta qatorda yoziladi; fixture/argumentlar alohida qatorlarga bo'linmaydi.
-- Yangi testlar har doim yangi server/baza holatida ham ishlashi kerak; lokal debugda oldingi rerunlardan data ko'paygan bo'lsa ham, testni mavjud dataga suyanib yozma.
-- Fresh bazada feature settinglar default o'chirilgan bo'lishi mumkin; testga kerak bo'lgan settingni mavjud holatga suyanmay, idempotent tarzda yoqib/sozlab keyin asosiy flowga o't.
-- User setup testlari bir-biriga bog'liq: oldingi setup test keyingi setup test uchun kerakli ma'lumot yoki entity yaratadi; setup ichida test yiqilsa keyingi setup test yura olmasligi mumkin.
-- User setup testlari muvaffaqiyatli o'tgandan keyin joriy runnerga ulangan group testlar boshlanadi.
-- Har bir group test faqat user setup baseline'ga bog'liq; boshqa group yoki shu
-  groupdagi boshqa testcase yaratgan data/state'ga suyanmaydi.
-- Cascade/skip runtime qoidasi bu yerda takrorlanmaydi; yagona manba —
-  `run-smoke` skillidagi `Test dependency modeli`. Qisqasi: group ichida test
-  yiqilsa default holda shu groupning qolgan caselari skip qilinadi, keyingi
-  grouplar esa run bo'lishda davom etadi.
-- Group/testcase artefakti saqlanishi shart bo'lsa o'z case/group prefiksidan
-  foydalanadi, lekin boshqa testcase bu keyni consumer dependency sifatida
-  o'qimaydi.
-- Group runnerlar `tests/smoke/test_groups/test_<X>_grup/test_0_group_runner.py` ko'rinishida bo'lsin; group ichidagi tartib wrapper test nomlari orqali `X-01`, `X-02` tarzida aniq berilsin.
-- Har yangi group runner qo'shilganda `scripts/run_tests.py` ichidagi `GROUP_RUNNER_PATHS` ro'yxatiga va `tests/smoke/smoke_config.py::full_runner_paths()` ro'yxatiga qo'shilsin.
-- Full run `test_0_setup_runner.py`, keyin joriy `GROUP_RUNNER_PATHS` group runner fayllarini bitta pytest sessiyasida collect qiladi; alohida `test_all_runner.py` outer-chain fayli ishlatilmaydi.
-- Mexanizm pytest hook/marker orqali bo'lsin: `pytest.mark.user_setup` setup chain uchun, `pytest.mark.smoke_group("A")` kabi markerlar group chain uchun ishlatiladi.
-- Bitta group failed bo'lsa BOSHQA groupning caselari skip qilinmaydi; shu group
-  ichidagi keyingi caselar esa `independent=True` bo'lmasa skip qilinadi.
-  `user_setup` failed bo'lsa setupga bog'liq group testlar skip qilinadi,
-  `setup_independent=True` olgan runner (masalan Forms) ishlashda davom etadi.
-- Grouplar bir-birining browser/page holatini meros qilib olmasin: har bir group runner modul-scoped `group_session_page` oladi; user grouplari `group_user_page` bilan bitta login/page'ni bo'lishadi.
-- `group_session_page` faqat browser context/page lifecycle uchun javobgar va `code`
-  fixture'ini qabul qilmaydi. `code` faqat test data yoki user login talab qiladigan
-  `group_user_page`/test wrapperda so'raladi; aks holda admin-only Forms runner
-  saqlangan `data_store.json` bo'lmasa fixture setupdayoq to'xtaydi.
+
+- Har bir Smoke case alohida pytest item bo‘lsin. Setup uchun `pytest.mark.user_setup`,
+  guruh uchun `pytest.mark.smoke_group` ishlatiladi. Yangi guruhni
+  `scripts/run_tests.py::GROUP_RUNNER_PATHS` va kerakli `TARGETS`ga kiriting.
+- Wrapper faqat tegishli `run_*`ni chaqiradi. `@allure.title` bilan nomlang.
+  Progress hooklari nom va markerni o‘qiydi. Test ichida `progress_step`ni takrorlamang.
+  Wrapper argumentlari bir qatorda yoziladi.
+- Yangi bazada kerakli sozlamani tekshiring va zarur bo‘lsa yoqing.
+  [Setup va guruh tartibi](../../smartup-guide/references/smoke-runner.md#runner-qoidasi)
+  va [fixture chegaralari](../../smartup-guide/references/testing-debug.md#admin-only-runnerda-ortiqcha-code-dependency)ga amal qiling.
+- [Group-0](../../smartup-guide/references/smoke-runner.md#group-0--base-order)
+  yaratgan buyurtmani boshqa guruhga tayyorlov sifatida uzatmang.
 - Fixture nomidan uning lifecycle scope'i, runnerda ulashilishi va login roli
   tushunarli bo'lsin; yangi noaniq `group`/`session` kombinatsiyalari qo'shilmasin.
 - Group ichidagi `run_*` funksiyalari `login` parametrini qabul qilmaydi. User grouplarida loginni `group_user_page` fixture bir marta bajaradi; fresh `page` ishlatadigan standalone pytest wrapper esa `run_*` dan oldin `authorization(...)` qiladi. Admin rolidan boshlanishi testning o'z preconditioni bo'lgan caselar `authorization(who="admin")` ni parametrsiz va ochiq bajaradi.
@@ -495,13 +411,6 @@ Source: user;
   baseline hisoblanadi. Yangi entity faqat kamida uchta mustaqil group
   testcasega bir xil ko'rinishda kerakligi tasdiqlansa setupga qo'shiladi;
   feature-specific variantlar testcase Arrange qismida yaratiladi.
-- **authorization har test boshida chaqirilmaydi**: setup chain admin logini
-  `test_01_legal_person` boshida, user group logini `group_user_page`da bir marta
-  bajariladi; keyingi `run_*` funksiyalar page holatini meros qiladi.
-- **Yangi test ma'lumotlari**: faqat setup baseline nom/kodlari
-  `load_data(...)` yoki `code` orqali olinadi; group testcase boshqa testcase
-  saqlagan keyni o'qimaydi va konkret session/company qiymati hardcode
-  qilinmaydi.
 - Test, funksiya va fayl nomi faqat testning o'zida bajariladigan biznes amalni
   ifodalaydi; boshqa testcase maqsadi nomga qo'shilmaydi. Group papka, marker
   va runner orqali ma'lum bo'lsa, `run_create_contract` va
@@ -560,14 +469,9 @@ Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test
   `monitoring/navigation.py` faqat navigatsiya primitive'larini,
   `monitoring/cases.py` case normalizatsiyasini, `monitoring/reporting.py`
   result/schema/reportni saqlaydi.
-- Umumiy runner `tests/smoke/test_forms/test_0_forms_runner.py` setup runner
-  formatidagi yupqa collector bo'ladi: leaf modullardan navbar suite
-  `run_*` funksiyalarini import qiladi. Joriy beshta non-parametrized sibling
-  pytest item — `Главное`, `Продажа`, `Склад`, `Финансы`, `Справочники`; standalone cross-navbar
-  `A2Angular` bu runnerga kiritilmaydi. Runner ichida `_run_menu_columns` yoki boshqa forms orchestration
-  helperi bo'lmaydi.
-  Fayl oddiy `runner.py` emas, `test_0_*_runner.py` patternida nomlanadi, chunki
-  smoke collector shu patterndagi runnerlarni avtomatik topadi.
+- [Asosiy Forms runner](navbar-form-suite.md#forms-runner) inventardan har forma
+  uchun alohida pytest item yaratadi. Quyidagi umumiy monitoring jarayoni
+  mustaqil ishga tushiriladigan navbar leaf’iga tegishli.
 - `run_legacy_form_monitoring(...)` har legacy leafga tegishli barcha formalar
   uchun bitta `FormMonitor` lifecycle'ini boshqaradi. Monitor `menu_column` bo'yicha
   hisobot guruhini, uning ichida `menu_item`/form natijalarini ko'rsatadi;
@@ -582,10 +486,6 @@ Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test
   `core.py` status, konfiguratsiya, snapshot evaluator va failure priorityni,
   `__init__.py` esa FormMonitor hamda boshqa consumerlar uchun public import
   yuzasini saqlaydi; rootda parallel `form_*_check.py` fayllari yaratilmaydi.
-- Oddiy forma-opening test chegarasi bitta `navbar_tab`: kelajakdagi `Склад`,
-  `Финансы` va boshqa tablar markaziy package'da o'z inventory moduliga,
-  alohida `run_*` leaf funksiyasi va runner wrapperiga ega bo'ladi.
-
 ### User-reported: form CRUD coverage smoke testlarda kengaytiriladi
 Status: user-reported
 Verified: 2026-09-28
@@ -626,52 +526,12 @@ Source: user
   tashqi jadvalga yozishdan oldin joriy path/status qayta o'qilib, boshqalarning
   o'zgarishi bilan konflikt bo'lsa o'sha katak yozilmaydi.
 
-### Forms leaf raqami Smartup navbar tartibiga mos
-Status: code-confirmed
-Verified: 2026-08-11
-Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`;
-`tests/smoke/test_forms/test_01_glavnoe_forms.py`;
-`tests/smoke/test_forms/test_04_finansy_forms.py`;
-`tests/smoke/test_forms/test_05_spravochniki_forms.py`
+### Navbar tartibi va qamrovi
 
-- Raqam test yaratilgan vaqtni emas, Smartup navbaridagi ko'rinish tartibini
-  bildiradi. Joriy tartib: `01 Главное`, `02 Продажа`, `03 Склад`,
-  `04 Финансы`, `05 Справочники`.
-- Leaf fayli, runner wrapperi, `suite_name` va `progress_test_id` bir xil
-  raqamdan foydalanadi.
-- Keyingi navbar suite UI tartibining o'rtasiga tushsa, undan keyingi navbar
-  leaflari ham tartibni saqlash uchun qayta raqamlanadi.
-- Cross-navbar `A2Angular` raqamsiz va Forms runnerdan tashqarida qoladi.
-
-### User-reported: navbar suite shell-independent ownership
-Status: user-reported
-Verified: pending
-Source: user
-
-- Qoida: forma qaysi shell (`legacy` yoki A2 Angular)da ochilishidan qat'i
-  nazar, UI'da qaysi `navbar_tab` ichida ko'rinsa o'sha navbar testiga kiradi.
-  Masalan, `Склад` ichidagi legacy va A2 formalar barchasi `Склад` leaf
-  testida tekshiriladi; shell turi suite ownership chegarasi emas.
-  Navbar runner faqat shu navbar-scoped leaf testlarni jamlaydi.
-- `A2Angular` alohida, runnerga kirmaydigan aggregate test: u
-  `navbar_tab`dan qat'i nazar barcha A2 Angular formalarni bitta cross-navbar
-  inventarda saqlaydi. Navbar testida allaqachon tekshirilgan A2 forma
-  `A2Angular`da ham qoladi; bu xato duplicate emas, ikki mustaqil coverage
-  o'qining ataylab kesishmasidir.
-
-### User-reported: navbar suite filial precedence
-Status: user-reported
-Verified: pending
-Source: user
-
-- Qoida: navbar inventory avval operatsion filialdagi formalarni qamraydi.
-  `Администрирование` filialidan faqat operatsion filialda topilmagan formalar
-  qo'shiladi. Bir forma ikkala filialda ham bo'lsa, navbar suite uni faqat
-  operatsion filialda tekshiradi; admin/filial kesishmasi ikki marta case
-  qilinmaydi.
-- Yangi runner default/full smoke tarkibiga kirishi uchun
-  `tests/smoke/smoke_config.py::full_runner_paths()` va kerak bo'lsa
-  `scripts/run_tests.py` target/path mappinglari ham yangilanadi.
+- Yangi leaf raqami Smartup menyusidagi tartib bilan mos bo‘lsin.
+  `NAVBAR_SUITES`dagi raqam va nom bilan solishtiring.
+- [Navbar, filial va A2 qamrovi](navbar-form-suite.md#coverage-chegaralari)
+  hamda [runnerga ulash](navbar-form-suite.md#forms-runner) uchun bitta qo‘llanma bor.
 - Markaziy package'dagi har legacy tab inventari oddiy `list` + `dict/tuple`
   bilan deklarativ yoziladi; dataclass, classifier yoki katta universal
   framework qurilmaydi.

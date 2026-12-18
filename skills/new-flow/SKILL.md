@@ -9,7 +9,7 @@ Argument: `$ARGUMENTS` (flow nomi va qisqacha tavsif)
 
 ## Skill Chegarasi
 
-Bu skill ikki yoki undan ko'p testda takrorlanadigan UI choreography/helperni
+Bu skill [flow ajratish mezonlariga](../write-test/references/project-rules.md#flow-admission-gate) mos takroriy UI amallarini
 egallaydi. Bitta testcase'ning biznes qadamlari va expected resulti `write-test`
 ownerligida qoladi. Testni ishga tushirish `run-smoke` authoritysiga bog'liq.
 
@@ -23,7 +23,6 @@ Masalan: `authorization`, `navigate_to_menu`, `open_modal` va hokazo.
 Flowni consumer domaini yonidagi mavjud `flow_<domain>/` papkasida saqla.
 Setup, Order, Visit va Report uchun joriy yo'llar
 [project-context.md](../project-guide/references/project-context.md#flow-va-page-object-joylashuvi)da.
-Domainlararo umumiy authorization `tests/smoke/flows/flow_authorization.py`da qoladi.
 
 ## Shablon
 

@@ -1,9 +1,9 @@
 ---
 name: write-test
-description: Use when yangi Smartup Playwright/pytest smoke, setup, group, Forms leaf yoki runner wrapper testi yozish, mavjud testni moslash yoxud Selenium/codegen testini migratsiya qilish so'ralsa.
+description: Use when Smartup Playwright yoki pytest uchun API setup, Order va Purchase regression, Smoke, Forms testlarini yozish, moslash yoki Selenium testini migratsiya qilish so‘ralsa.
 ---
 
-# Yangi Smoke Test Yozish
+# Smartup testini yozish
 
 ## Skill Chegarasi
 
@@ -51,13 +51,14 @@ Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidas
 
 ## Majburiy invariantlar
 
-- Leaf test odatda reusable `run_<name>(page, code, ...)` va standalone
-  `test_<name>(page, code, ...)` funksiyalaridan iborat.
-- Testcase-specific biznes qadamlar `run_*` ichida qoladi; bir nechta testda
-  takrorlanadigan UI choreography `new-flow`dagi domain papkasiga ajratiladi.
-- Yangi yoki refactor qilingan har bir group testcase boshqa group testcase
-  yaratgan data/state'ga bog'lanmaydi; uning yagona umumiy dependency'si
-  tasdiqlangan `user_setup` baseline bo'lishi mumkin.
+- Smoke leaf uchun `run_<name>` va mustaqil `test_<name>` shablonini ishlat.
+  [Mustaqil Smoke testlari](references/project-rules.md#group-testcase-mustaqilligi)
+  boshqa test yaratgan holatga suyanmaydi.
+- Regressionda [Order](../../tests/regression/test_orders/groups.py) yoki
+  [Purchase](../../tests/regression/test_purchases/groups.py) registrini tanla.
+  Guruhlar bir-biridan mustaqil. Bitta guruh ichidagi qadamlar
+  [aniq e’lon qilingan bog‘liqliklar](references/order-test-coverage.md#yangi-order-biznes-oqimini-suitega-qoshish)
+  orqali ishlaydi. [Runner va biznes funksiyalari](../../tests/regression/README.md)ni ajrat.
 - Flow testcase'ni yashirmaydi: faqat ko'p test uchun majburiy yoki aynan bir
   xil takrorlanadigan UI choreography flowga chiqariladi. Scenario tayyorlash,
   biznes validation va expected resultlar `run_*` ichida qoladi.
@@ -80,15 +81,13 @@ Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidas
   consumer uchun data saqlamaydi.
 - URL/credential hardcode qilma. Lokal `.env` mavjud bo'lsa u yutadi; aks
   holda runner/pytest CLI va shell env ishlaydi.
-- Global `regression`/`scope` mode yo'q; coverage farqini alohida testcase yoki
-  target bilan ifodala.
 - User unit testni aynan so'ramasa yangi unit test qo'shma va mavjud unit test
   fixture/expectationlarini o'zgartirma; implementatsiya buyrug'i bunga ruxsat emas.
 - `time.sleep`, hardcoded timeout va UI holati uchun Python `assert` ishlatma.
 
 ## Ish tartibi
 
-1. Test turini aniqlash: setup, group, Forms suite, life-cycle yoki standalone.
+1. API setup, regression, UI Smoke, Forms yoki mustaqil test turini aniqlash.
 2. Test data, shared setup baseline va testcase ichidagi preconditionlarni
    belgilash; sibling testcase dependency yaratmaslik.
 3. Mos dossier va mavjud koddan navigation, locator va page-objectni tanlash.

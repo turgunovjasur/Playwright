@@ -120,7 +120,7 @@ class RegressionSetupState(SetupState):
 def order_session_recovery(page, baseline, directory, *, on_authenticated=None):
     """Bind the reusable controller to the setup user and Order evidence sink."""
     return recover_session(
-        page, server=baseline["url"], user_id=baseline["user_id"],
+        page, server=baseline["url"], user_id=baseline["user_id"], filial_id=baseline["filial_id"],
         display_name=f"natural_person-pw{baseline['code']}",
         password=lambda: os.environ["USER_PASSWORD"],
         verify_license=lambda: verify_license(baseline, directory),
