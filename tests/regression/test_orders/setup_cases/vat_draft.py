@@ -8,8 +8,8 @@ from playwright.sync_api import expect
 from tests.api.client import positive_id
 from tests.api.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value
-from tests.regression.test_orders.helpers.discounts import parse_amount
 from tests.regression.test_orders.helpers.navigation import OrderPage
+from tests.regression.test_orders.setup_cases.vat_setup import BRANCH, CASH, PREFIX, WAREHOUSE, prepare_vat_branch
 from tests.regression.test_orders.test_imports.business_cases.order_date_import import (
     DATE, FIELDS, QUANTITY, order_import_workbook, submit_order_import,
 )
@@ -18,15 +18,11 @@ from tests.shared.authorization import dashboard, login
 
 @allure.step("QQS 12% bo‘lgan QA filialini admin sifatida ochish")
 def open_vat_branch(page, baseline, directory, *, exchange=False):
-    branch = os.getenv("ORDER_VAT_BRANCH", "QA-Order-MIG-0412")
-    prefix = os.getenv("ORDER_VAT_FIXTURE_CODE", "QAOM0412")
+    branch = os.getenv("ORDER_VAT_BRANCH", BRANCH)
+    prefix = os.getenv("ORDER_VAT_FIXTURE_CODE", PREFIX)
     state = SetupState(directory / "vat-branch.json", dict(baseline))
     try:
-        head = state.admin(head_filial=True)
-        branch_id = head.one("anor/mr/filial_list:table", ["filial_id"], filters=["name", "=", branch])["filial_id"]
-        view = head.model("anor/mr/filial_view", filial_id=branch_id)
-        assert parse_amount(str(view["filial_vat_percent"])) == 12, f"{branch}: QQS 12% bo‘lishi kerak"
-        api = head.use_filial(branch_id)
+        api = prepare_vat_branch(state, branch, prefix)
         ids, names = {}, {}
         for key, label, route, column, suffix in (
             ("room", "Рабочая зона", "anor/mrf/room_list", "room_id", "room"),
@@ -38,8 +34,8 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
             item = api.one(route + ":table", [column, "name"], filters=["code", "=", prefix + "-" + suffix])
             ids[label], names[key] = int(item[column]), item["name"]
         for label, route, column, name in (
-            ("Тип оплаты", "anor/mkr/payment_type_list", "payment_type_id", "Наличные деньги"),
-            ("Склад", "anor/mkw/warehouse_list", "warehouse_id", "Основной склад"),
+            ("Тип оплаты", "anor/mkr/payment_type_list", "payment_type_id", CASH),
+            ("Склад", "anor/mkw/warehouse_list", "warehouse_id", WAREHOUSE),
         ):
             ids[label] = int(api.one(route + ":table", [column], filters=["name", "=", name])[column])
         if exchange:
