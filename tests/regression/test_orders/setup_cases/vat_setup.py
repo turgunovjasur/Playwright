@@ -96,6 +96,16 @@ def _exchange_price(api, room):
     _attach(api, room, "price_type", "price_type_id", positive_id(price["price_type_id"]))
 
 
+@allure.step("Almashuv tovari uchun asosiy omborda 2 dona erkin qoldiqni tekshirish")
+def _exchange_stock(api, product):
+    """The admin can inspect stock but cannot post inventory transactions."""
+    rows = api.table("anor/mr/product/inventory_view:balances", ["warehouse_name", "quant_free"],
+                     filters=["warehouse_name", "=", WAREHOUSE], data={"product_id": product})
+    available = sum(parse_amount(str(row["quant_free"] or 0)) for row in rows)
+    if available < 2:
+        raise APIError(f"{BRANCH}, {WAREHOUSE}: {PREFIX}-Swap uchun 2 dona kerak, erkin qoldiq {available}")
+
+
 def _price(api, product, price_type):
     route = "anor/mr/product/product_set_price"
 
@@ -142,14 +152,14 @@ def prepare_vat_branch(state, branch, prefix, *, exchange=False):
     if managed and view.get("legal_person_code") == PREFIX + "-org":
         require_fields(view, name=branch, state="A", base_currency_name="Узбекский сум")
         state.values["filial_id"] = branch_id
-        _prepare_data(api, state)
+        _prepare_data(api, state, exchange=exchange)
         if exchange:
             _exchange_price(api, state["room_id"])
     return api
 
 
 @allure.step("QQS filiali uchun ish zonasi, shtat, mijoz, ombor va narxlarni tekshirish")
-def _prepare_data(api, state):
+def _prepare_data(api, state, *, exchange):
     room = _entity(api, state, "room", "anor/mrf/room_list:table", "room_id", "room",
                    name=PREFIX + "-room")
     state.values["room_id"] = room
@@ -165,6 +175,8 @@ def _prepare_data(api, state):
         product = _entity(api, state, "product", "anor/mr/product/inventory_list:table", "product_id",
                           suffix, name=PREFIX + "-" + suffix)
         _price(api, product, price)
+        if exchange and suffix == "Swap":
+            _exchange_stock(api, product)
 
     payment = "anor/mkr/payment_type_list"
     cash = ["name", "=", CASH]
