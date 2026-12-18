@@ -21,12 +21,14 @@ from utils.base_pages import UI_TIMEOUT_MS
 def _return_warehouse(base, fixture):
     if fixture["return_warehouse"]:
         return fixture["return_warehouse"]
-    name = "QA-MIG-Exchange-Return"
+    name = fixture["return_name"]
+    if is_retry():
+        allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
     base.navigate_to(tab="Склад", name="Склады")
     base.expect_page(heading="Склады", url="warehouse_list")
     open_form_from_list(base.page, heading="Склад (создание)", url="warehouse")
     base.input(label="Название", value=name)
-    base.input(label="Код", value="QA-MIG-SW-RET")
+    base.input(label="Код", value=name)
     base.b_input(label="Тип склада", value="Minor")
     base.multiselect(label="Рабочие зоны", value=fixture["room"])
     base.click(name="Сохранить", exact=True)

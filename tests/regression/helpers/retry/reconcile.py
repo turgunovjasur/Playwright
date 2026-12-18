@@ -41,6 +41,7 @@ READ_ACTIONS.update({"items", "rooms", "inventory_products", "payment_type", "pe
                      "announcements", "notifications", "plugin_session", "extensions", "ui_pages",
                      "load_grid_data", "load_user_large_setting", "save_user_large_setting", "gen_delivery_date"})
 READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/service+add:measures",
+                "anor/mrf/robot+add:roles", "biruni/md/user_form_list:form_table",
                 "anor/mr/person/legal_person+edit:name_is_valid",
                 "anor/mdeal/order/order+add$get_last_purchase_prices",
                 "anor/mdeal/order/order+edit$get_last_purchase_prices", "biruni/m$telegram_channel_info",
