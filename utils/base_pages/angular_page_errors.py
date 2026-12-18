@@ -17,9 +17,9 @@ ERROR_MARKER = "html:is([data-smartup-test-page-error], [data-smartup-test-model
 
 def watch_errors(page):
     # A transient error may have disappeared by the next Playwright call.
-    page.evaluate("""selector => {
+    # A full navigation can commit the URL before the new html element exists.
+    page.locator("html").evaluate("""(root, selector) => {
         if (window.__smartupTestErrorObserver) return;
-        const root = document.documentElement;
         const capture = () => {
             for (const node of document.querySelectorAll(selector)) {
                 const rect = node.getBoundingClientRect();
@@ -44,11 +44,13 @@ def watch_errors(page):
 
 def stop_watching(page):
     if getattr(page, "_smartup_watching_page_errors", False):
+        # During navigation the old document and its markers may already be gone.
         page.evaluate("""() => {
             window.__smartupTestErrorObserver?.disconnect();
             delete window.__smartupTestErrorObserver;
-            document.documentElement.removeAttribute('data-smartup-test-page-error');
-            document.documentElement.removeAttribute('data-smartup-test-model-error');
+            const root = document.documentElement;
+            root?.removeAttribute('data-smartup-test-page-error');
+            root?.removeAttribute('data-smartup-test-model-error');
         }""")
         page._smartup_watching_page_errors = False
 
@@ -58,8 +60,7 @@ def finish_model_recovery(page, reason, timeout):
     if not reason:
         return
     expect(page.locator(MODEL_ALERT)).to_be_hidden(timeout=timeout)
-    page.evaluate(r"""reason => {
-        const root = document.documentElement;
+    page.locator("html").evaluate(r"""(root, reason) => {
         const message = root.getAttribute('data-smartup-test-model-error');
         if (message?.split('\n').some(line => line.trim() === reason))
             root.removeAttribute('data-smartup-test-model-error');
@@ -73,8 +74,8 @@ def check_observed_error(page):
             # Give an observed 401 its normal unlock path before reporting an
             # application error. Keep any error already seen by the observer.
             handle_lock()
-        message = page.evaluate("""() => document.documentElement.getAttribute('data-smartup-test-page-error')
-            ?? document.documentElement.getAttribute('data-smartup-test-model-error')""")
+        message = page.locator("html").evaluate("""root => root.getAttribute('data-smartup-test-page-error')
+            ?? root.getAttribute('data-smartup-test-model-error')""")
         if message is not None:
             expectation_gate(page, "application_error")
             raise AssertionError(f"Smartup application error: {message}, url={page.url}")

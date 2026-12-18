@@ -19,6 +19,7 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import search_list_by_field
 from tests.smoke.test_life_cycle.flow_order.flow_order_list import ORDER_VIEW_BUTTON_NAME
 from utils.base_pages import UI_TIMEOUT_MS
+from utils.report_safety import safe_text
 
 ROUTE = "trade/tdeal/order/import_many"
 DATE = "Дата доставки"
@@ -135,6 +136,13 @@ def submit_order_import(base, button, action):
     if not response.ok:
         raise AssertionError(f"{button}: HTTP {response.status}")
     response.finished()
+    if action == "import_file":
+        # A rejected workbook still returns HTTP 200 with no preview rows.
+        preview = response.json()
+        if isinstance(preview, dict) and preview.get("errors"):
+            error = preview["errors"][0]
+            details = safe_text(error.get("items", []))[:500]
+            raise AssertionError(f"Excel importi, {error.get('row_id', '?')}-qator: {details}")
 
 
 def _preview(case):

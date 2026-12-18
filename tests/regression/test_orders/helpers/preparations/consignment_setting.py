@@ -79,6 +79,14 @@ def _change(page, model, url, headers, enabled):
         # The model also contains read-only option lists, e.g. available roles.
         # Check every preference the form is about to write.
         saved_fields.update(data)
+        # A2 sends the original delivery number only on Save. Keep it in the
+        # request, but check the persisted delivery_number before and after.
+        original = "old_delivery_number"
+        if original in data and original not in model and original not in current:
+            saved_fields.remove(original)
+            saved_fields.add("delivery_number")
+            if data[original] != model.get("delivery_number") or data.get("delivery_number") != data[original]:
+                conflicts.append(original)
         conflicts.extend(sorted(key for key in saved_fields
                                 if key not in model or key not in current or current[key] != model[key]))
         if conflicts:

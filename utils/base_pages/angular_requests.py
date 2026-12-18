@@ -14,6 +14,18 @@ from utils.base_pages.angular_page_errors import check_observed_error
 _GRID_OBSERVER = Path(__file__).with_name("angular_grid_render.js").read_text(encoding="utf-8")
 
 
+def a2_request_paths(page_path: str) -> tuple[str, ...]:
+    """Keep the deployment prefix and form intact for both A2 request routes."""
+    prefix, marker, form = page_path.partition("/a2/")
+    if not marker:
+        return (page_path,)
+    return (f"{prefix}/b/{form}", f"{prefix}/ka/b/{form}")
+
+
+def _page_routes(url):
+    return tuple((url.netloc, path) for path in a2_request_paths(unquote(url.path)))
+
+
 class AngularPageRequests:
     def __init__(self, page):
         self.page = page
@@ -22,7 +34,7 @@ class AngularPageRequests:
         self.pending = set()
         self.grid_preferences = {}
         self.finished = None
-        self.confirmation_route = None
+        self.confirmation_routes = ()
         self.confirmed_requests = set()
         page.add_init_script(script=_GRID_OBSERVER)
         page.evaluate(_GRID_OBSERVER)
@@ -40,10 +52,9 @@ class AngularPageRequests:
             code = data.get("setting_code") if isinstance(data, dict) else None
             if isinstance(code, str):
                 self.grid_preferences[request] = (url.netloc, code.partition(":")[0])
-        if self.confirmation_route is not None:
-            host, form = self.confirmation_route
-            if url.netloc == host and path.startswith((form + "$", form + ":")):
-                self.confirmed_requests.add(request)
+        if any(url.netloc == host and path.startswith((form + "$", form + ":"))
+               for host, form in self.confirmation_routes):
+            self.confirmed_requests.add(request)
         path, _, action = path.rpartition(":")
         route = (url.netloc, path)
         if action == "model":
@@ -76,8 +87,7 @@ class AngularPageRequests:
     def grid_result_rendered(self, grid):
         request = self.latest_table
         url = urlsplit(self.page.url)
-        route = (url.netloc, unquote(url.path).replace("/a2/", "/b/", 1))
-        if request is None or self.route != route:
+        if request is None or self.route not in _page_routes(url):
             return False
         if request in self.pending and grid.evaluate(
             "grid => grid.closest('main')?.querySelectorAll('smt-data-table, smt-table:not(smt-data-table smt-table)').length === 1"
@@ -103,8 +113,7 @@ class AngularPageRequests:
 
     def wait_for_initial_table(self, timeout):
         url = urlsplit(self.page.url)
-        path = unquote(url.path).replace("/a2/", "/b/", 1)
-        if not path.endswith("_list") or self.route != (url.netloc, path):
+        if not unquote(url.path).endswith("_list") or self.route not in _page_routes(url):
             return
         if self.finished is not None and not self.pending:
             return
@@ -126,7 +135,10 @@ class AngularPageRequests:
     def wait_for_grid_settings(self, timeout):
         # Late hydration can replace columns just selected in the settings dialog.
         url = urlsplit(self.page.url)
-        route = (url.netloc, unquote(url.path).removeprefix("/a2"))
+        # Preferences use the form alone, without the deployment or A2 prefix.
+        path = unquote(url.path)
+        _, marker, form = path.partition("/a2/")
+        route = (url.netloc, "/" + form if marker else path)
         self.wait_for_initial_table(timeout)
         self._wait_while(lambda: route in self.grid_preferences.values(), timeout, "A2 jadval sozlamalari")
 
@@ -138,11 +150,11 @@ class AngularPageRequests:
     @contextmanager
     def confirming(self):
         url = urlsplit(self.page.url)
-        self.confirmation_route = (url.netloc, unquote(url.path).replace("/a2/", "/b/", 1))
+        self.confirmation_routes = _page_routes(url)
         try:
             yield
         finally:
-            self.confirmation_route = None
+            self.confirmation_routes = ()
 
     def wait_for_confirmation(self, timeout):
         # The dialog can disappear while its POST is still processing on the
