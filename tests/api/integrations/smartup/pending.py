@@ -1,4 +1,4 @@
-"""Temporary Smartup Online skips. Set SMARTUP_RETEST_BLOCKED=1 for a targeted retest."""
+"""Temporary Smartup API skips. Set SMARTUP_RETEST_BLOCKED=1 for a targeted retest."""
 import os
 
 import pytest

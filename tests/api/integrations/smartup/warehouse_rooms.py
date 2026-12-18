@@ -4,6 +4,7 @@ from uuid import uuid4
 import allure
 
 from tests.api.client import APIError, positive_id, require_fields
+from tests.api.qa_environment import require_qa_environment
 
 from .methods import warehouse as wh
 from .client import check, evidence
@@ -89,7 +90,7 @@ def ensure_warehouses(smartup, minimum=1, *, active=None):
     found = coded_warehouses(state, setup, minimum=0, active=active)
     if len(found) >= minimum:
         return found
-    check("QA kompaniyasi", state["company_code"], "autotest")
+    require_qa_environment(state)
     created = set()
     for index in range(len(found), minimum):
         code = f"9{index + 1:02}{positive_id(state['filial_id'])}"

@@ -4,6 +4,7 @@ from decimal import Decimal
 import allure
 
 from tests.api.client import APIError, positive_id, require_fields
+from tests.api.qa_environment import require_qa_environment
 
 from .methods import warehouse as wh
 from .client import check, evidence, now
@@ -55,7 +56,7 @@ def stock(external, warehouse, product, *, currency_filial=None):
 
 def seed_control(state, setup, warehouse):
     """Give a fresh QA branch one control lot, independently of other test runs."""
-    check("QA kompaniyasi", state["company_code"], "autotest")
+    require_qa_environment(state)
     number = "QA01" + positive_id(warehouse["warehouse_id"])
     path = "anor/mkw/init_balance/init_inventory_balance_list"
     columns = ["balance_id", "posted", "warehouse_name"]

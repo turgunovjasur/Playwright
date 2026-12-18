@@ -21,16 +21,21 @@ def client_data(code, rooms):
             "rooms": [{"room_code": room} for room in rooms]}
 
 
-def check_client(api, data, coordinates, room_ids):
+def read_client(api, data):
     code = data["code"]
     reply = read_after_import(
         lambda: partners.legal_person_export(api, {"code": code}),
         lambda r: any(row.get("address") == data["address"] for row in r["legal_person"]),
     )
     row = one(reply, "legal_person", code=code, address=data["address"], is_client="Y", state="A")
-    identity = positive_id(row["person_id"])
     check("Filial eksportidagi zonalar", sorted(r["room_code"] for r in row["rooms"]),
           sorted(r["room_code"] for r in data["rooms"]))
+    return row
+
+
+def check_client(api, data, coordinates, room_ids):
+    row = read_client(api, data)
+    identity = positive_id(row["person_id"])
     v2 = selected_row(api, lists.legal_person_list, "person_id", identity)
     require_fields(v2, address=data["address"], is_client="Y", name=data["name"])
     check("V2 zonalari", sorted(map(str, v2["room_ids"])), sorted(map(str, room_ids)))

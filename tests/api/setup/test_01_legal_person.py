@@ -5,6 +5,7 @@ import pytest
 from faker import Faker
 
 from tests.api.client import APIError, require_fields
+from tests.api.qa_environment import qa_environment
 from tests.api.setup.bank_account import new_qa_account, read_qa_account
 from tests.api.setup.reporting import api_setup_case
 
@@ -30,7 +31,7 @@ def run_legal_person(api_setup, *, include_bank=True):
                 "Yakka yaratish qadamini yangi kod bilan bajarish uchun .env da NEW_CODE=1 qo‘ying."
             )
         account = None
-        if include_bank and s["url"].rstrip("/") == "https://smartup.online" and s["company_code"] == "autotest":
+        if include_bank and qa_environment(s) is not None:
             account = new_qa_account(api, s.code)
         result = s.send(api, "legal_person", name=legal_name,
                         person_types=[{"person_group_id": row[0]} for row in model.get("person_groups", [])],

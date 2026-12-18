@@ -3,7 +3,8 @@ from contextlib import contextmanager
 
 from tests.api.client import positive_id, require_fields
 from ..client import accepted, check, now, one
-from ..methods import equipment
+from ..customer_rooms import client_data, read_client
+from ..methods import equipment, partners
 from ..warehouse_rooms import ensure_warehouses
 
 
@@ -28,7 +29,13 @@ def equipment_enabled(setup):
         require_fields(setup.model(route), ik_equipment_enabled=original)
 
 
-def equipment_client(state, setup, code):
+def equipment_client(smartup, code, *, legal):
+    state, api, setup = smartup
+    if legal:
+        # Xtrade checks both movement parties and the request owner against mr_legal_persons.
+        data = client_data(code, [state.payload("room")["code"]])
+        accepted(partners.legal_person_import(api, {"legal_person": [data]}), code=code)
+        return positive_id(read_client(api, data)["person_id"])
     saved = state.send(setup, "natural_client", first_name=code, code=code)
     pid = positive_id(saved["person_id"])
     setup.call("anor/mrf/room_attachment$attach_natural_person", setup.context(room_id=state["room_id"], person_id=pid))
@@ -51,19 +58,20 @@ def seed_serial(state, setup, ref, warehouse, owner, product):
     require_fields(setup.one(table, ["balance_id", "posted"], filters=filters), posted="Y")
 
 
-def prepare_equipment(smartup, ref):
+def prepare_equipment(smartup, ref, *, legal=False):
     state, _, setup = smartup
     source = ensure_warehouses(smartup)[0]
     code = "EQ" + ref
     created = state.send(setup, "product", name=code, code=code, inventory_kinds=["E"])
     product = positive_id(created["product_id"])
-    owner = equipment_client(state, setup, "A" + ref)
+    owner = equipment_client(smartup, "A" + ref, legal=legal)
     return source, code, product, owner
 
 
 def equipment_document(smartup, ref, kind):
-    state, _, setup = smartup
-    source, code, product, owner = prepare_equipment(smartup, ref)
+    state, api, setup = smartup
+    legal = api.environment.equipment_requires_legal_person
+    source, code, product, owner = prepare_equipment(smartup, ref, legal=legal)
     room = state.payload("room")["code"]
     stamp = now().strftime("%d.%m.%Y %H:%M:%S")
     doc = {"external_id": ref, "status": "N", "warehouse_code": source["code"],
@@ -71,7 +79,7 @@ def equipment_document(smartup, ref, kind):
     if kind == "request":
         doc.update(request_time=stamp, request_kind="I", person_code="A" + ref, room_code=room)
     else:
-        equipment_client(state, setup, "B" + ref)
+        equipment_client(smartup, "B" + ref, legal=legal)
         seed_serial(state, setup, ref, source, owner, product)
         doc["items"][0]["serial_number"] = ref
         doc.update(movement_time=stamp, from_room_code=room, to_room_code=room,

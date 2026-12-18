@@ -1,4 +1,4 @@
-"""Only the explicitly selected Smartup Online integration scenarios."""
+"""Only the explicitly selected Smartup integration scenarios."""
 import allure
 import pytest
 

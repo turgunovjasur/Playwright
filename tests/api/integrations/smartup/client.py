@@ -5,12 +5,12 @@ import re
 from contextlib import closing, contextmanager
 from datetime import datetime
 from decimal import Decimal
-from urllib.parse import urlsplit
 from zoneinfo import ZoneInfo
 
 import allure
 
 from tests.api.client import APIError, BaseAPI, SmartupAPI, require_fields
+from tests.api.qa_environment import require_qa_environment
 from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError
 from utils.api_evidence import record_check, redact
 from utils.http_reporting import public_method
@@ -90,8 +90,7 @@ class ExternalAPI(BaseAPI):
 
     def __init__(self, state):
         super().__init__(state["url"])
-        if self.base_url != "https://smartup.online" or state["company_code"] != "autotest":
-            raise APIError("Select the signed Smartup Online autotest environment")
+        self.environment = require_qa_environment(state)
         self.user_id = str(state["user_id"])
         self.session.auth = (f"user-pw{state.code}@{state['company_code']}", os.environ["USER_PASSWORD"])
         self.set_default_headers(project_code="trade", filial_id=state["filial_id"])
@@ -99,9 +98,7 @@ class ExternalAPI(BaseAPI):
     @contextmanager
     def export_session(self):
         """Log in directly on the API host. Keep browser cookies and Basic auth out of the export."""
-        origin = urlsplit(self.base_url)
-        url = origin._replace(netloc="app-api." + origin.netloc).geturl()
-        with closing(SmartupAPI(url)) as session:
+        with closing(SmartupAPI(self.environment.export_url)) as session:
             info = session.login(*self.session.auth)
             check("Eksport foydalanuvchisi", session.user_id, self.user_id)
             filial = str(self.default_headers["filial_id"])
