@@ -6,7 +6,7 @@ import allure
 from tests.api.client import APIError, positive_id, require_fields
 from tests.regression.helpers.retry.reconcile import is_retry
 from tests.regression.test_orders.helpers.discounts import parse_amount
-from tests.regression.test_orders.setup_cases.vat_stock import prepare_stock
+from tests.regression.test_orders.setup_cases.vat_stock import check_stock_role, prepare_stock
 
 
 CASH = "Наличные деньги"
@@ -32,13 +32,18 @@ def _entity(api, state, contract, route, key, suffix, **fields):
     return positive_id(row[key])
 
 
-def _staff(api, state, *, warehouse=False):
+def _staff(api, state, *, stock_role_id=None):
     """Use separate positions for the sales reference and warehouse postings."""
-    title = "Заведующий складом" if warehouse else "Торговый представитель"
+    # Use the same branch-scoped operator role as API setup 23/25.
+    warehouse = stock_role_id is not None
+    title = "Админ" if warehouse else "Торговый представитель"
     position = "stock" if warehouse else "staff"
     suffix = "keeper" if warehouse else "operator"
     role = api.one("anor/mrf/robot+add:roles", ["role_id", "name"], filters=["name", "=", title])
     state.values["role_id"] = positive_id(role["role_id"])
+    if warehouse:
+        require_fields(role, role_id=stock_role_id)
+        check_stock_role(api, stock_role_id)
     robot_name = f"{state.code}-{position}"
     robot = _entity(api, state, "robot", "anor/mrf/robot_list:table", "robot_id", position, name=robot_name)
     current = api.model("anor/mrf/robot+edit", robot_id=robot)
@@ -64,6 +69,7 @@ def _staff(api, state, *, warehouse=False):
     require_fields(user, login=login, state="A", person_name=name,
                    robot_names=robot_name, filial_names=state["branch"])
     if warehouse:
+        require_fields(user, role_names=title, is_log_in_allowed="Y")
         state.values["user_id"] = person
     return robot
 
@@ -208,6 +214,6 @@ def _prepare_data(api, state, baseline, *, exchange):
             raise APIError(f"{name}: bir nechta qaytarim ombori topildi")
         fixture.update(swap=prefix + "-Swap", return_name=name, return_warehouse=name if attached else None)
     state.values.update(warehouse_id=warehouse_id, product_id=products["Base"])
-    _staff(api, state, warehouse=True)
+    _staff(api, state, stock_role_id=positive_id(baseline.get("role_id")))
     prepare_stock(api, state, baseline, products, WAREHOUSE)
     return fixture

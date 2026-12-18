@@ -15,19 +15,15 @@ BALANCES = "anor/mkw/init_balance/init_inventory_balance_list"
 QUANTITY = 10
 
 
-def _give_stock_form(admin, user_id):
-    """Grant only the opening balance form to this fixture's operator, never to the shared role."""
-    route = "biruni/md/user_form_list"
-    form = "/" + BALANCES
-
-    def forms(attached):
-        rows = admin.table(route + ":form_table", ["form"], data={"user_id": user_id, "attached": attached})
-        return {row["form"] for row in rows}
-
-    if form in forms("N"):
-        admin.call(route + "$attach", {"user_id": user_id, "form": [form]})
-    if form not in forms("Y"):
-        raise APIError("Test ombor operatoriga boshlang‘ich qoldiq formasi biriktirilmadi")
+@allure.step("API setup operatori rolida boshlang‘ich qoldiq yaratish huquqini tekshirish")
+def check_stock_role(api, role_id):
+    """Check role access before creating the operator or moving a license."""
+    rows = api.table("biruni/md/role_form_list:form_table", ["form"],
+                     data={"role_id": role_id, "attached": "Y"})
+    required = {"/" + BALANCES, "/" + CONTRACTS["init_balance_uzb"]["endpoint"].split("$")[0]}
+    missing = required.difference(row["form"] for row in rows)
+    if missing:
+        raise APIError("QA operatori rolida kirim uchun formalar yetishmaydi: " + ", ".join(sorted(missing)))
 
 
 def _document(api, number, warehouse):
@@ -76,7 +72,6 @@ def prepare_stock(admin, state, baseline, products, warehouse):
     if expected_id and (not previous or positive_id(previous["balance_id"]) != expected_id):
         raise APIError(f"{number}: oldingi kirim IDsi mos kelmadi. Yangi kirim yuborilmadi")
     if previous is None or previous["posted"] != "Y":
-        _give_stock_form(admin, state["user_id"])
         # The built-in admin may save a draft but cannot post stock. Use the
         # same temporary QA license handoff as the inter-branch setup.
         seat = nullcontext()
@@ -88,6 +83,11 @@ def prepare_stock(admin, state, baseline, products, warehouse):
             if info["user"]["password_change_required"] == "Y":
                 run_change_password(state)
                 operator = state.user()
+                info = operator.call("biruni/m:session")
+            filials = {str(f[0]) for project in info.get("projects", []) if project.get("code") == operator.project_code
+                       for f in project.get("filials", []) if f}
+            if state["filial_id"] not in filials:
+                raise APIError(f"{state['branch']}: ombor operatorining SFA sessiyasida test filiali yo‘q")
             _post_stock(operator, state, products, warehouse, number, previous)
     with allure.step("Asosiy ombordagi erkin qoldiqni har bir tovar uchun qayta o‘qish"):
         for suffix, product in products.items():
