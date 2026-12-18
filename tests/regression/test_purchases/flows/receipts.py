@@ -75,7 +75,8 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
                             button="Создать закуп")
         base.b_input(label="Валюта", expect_value="Узбекский сум")
         if order:
-            base.b_input(label="Заказ на закупку", search_text=order, exact=False, stop_after_select=True)
+            order_label = re.compile(r"^\s*(?:Основание\s*·\s*)?Заказ на закупку\s*\*?\s*$", re.IGNORECASE)
+            base.b_input(label=order_label, search_text=order, exact=False, stop_after_select=True)
         else:
             base.b_input(label="Поставщик", value=supplier)
         if payment_type:
