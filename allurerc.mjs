@@ -6,7 +6,19 @@ const historyPath =
   process.env.ALLURE_HISTORY_PATH?.trim() ||
   "./test-results/allure-history/history.jsonl";
 
-const groupBy = ["epic", "feature", "story"];
+export const reportGroupLabel = "smartupGroup";
+const groupBy = [reportGroupLabel, "epic", "feature", "story"];
+// Setup and regression both have "test_01_*" cases. Use the module, not
+// the display title, to preserve the same grouping across languages and retries.
+export function reportGroup(test) {
+  const moduleName = test.labels.find(({ name }) => name === "package")?.value
+    || test.fullName?.split("#")[0] || "";
+  if (/^(?:tests\.api\.)?setup\./.test(moduleName)) return "API setup";
+  if (/^tests\.(?:smoke\.test_setup|regression\.legacy\.setup)\./.test(moduleName)) return "UI setup";
+  if (/^tests\.regression\./.test(moduleName)) return "Regression";
+  if (/^(?:tests\.api\.)?integrations\./.test(moduleName)) return "API Business";
+  return undefined; // Other smoke suites retain their existing hierarchy.
+}
 export const visibleTest = (test) =>
   !["system.test.summary", "ai.test.summary"].includes(test.fullName);
 const chartTitles = { currentStatus: "Joriy holat", statusDynamics: "Natijalar dinamikasi" };
@@ -15,7 +27,7 @@ const charts = defaultChartsConfig.map((chart) => ({
   title: chartTitles[chart.type] ?? chart.title,
 }));
 const hasPackage = (labels, pattern) =>
-  labels.some(({ name, value }) => name === "package" && pattern.test(value));
+  labels.some(({ name, value }) => (name === "package" || name === "testClass") && pattern.test(value));
 
 export default defineConfig({
   name: "Smartup test hisoboti",

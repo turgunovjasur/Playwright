@@ -1,5 +1,6 @@
 """Prepare the receiving branch for SCN-041 in the API setup data store."""
 from contextlib import closing
+from functools import partial
 
 import allure
 import pytest
@@ -48,7 +49,8 @@ def run_interorg_receiver(api_setup):
 def prepare_receiver(sender, state):
     """1. Prepare a distinct branch and account. 2. Verify receiver login, warehouse and cash."""
     with allure.step("1 - Qabul qiluvchi filial va unga bog‘langan operatorni tayyorlash"):
-        for key, prepare in (("legal_person_id", run_legal_person), ("filial_id", run_filial),
+        for key, prepare in (("legal_person_id", partial(run_legal_person, include_bank=False)),
+                             ("filial_id", run_filial),
                              ("room_id", run_room), ("robot_id", run_robot),
                              ("user_person_id", run_natural_person), ("user_id", run_user)):
             if not state.values.get(key):

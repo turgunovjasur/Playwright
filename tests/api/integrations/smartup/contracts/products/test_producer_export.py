@@ -1,0 +1,20 @@
+"""Ishlab chiqaruvchilar / Eksport · https://api.greenwhite.uz/#/references/producers-export"""
+import allure
+
+from ...client import accepted, one
+from ...methods import products
+from ...methods.products import producer_export
+from ..catalog import producer_data
+from ..checks import marks
+
+
+pytestmark = marks("Ishlab chiqaruvchilar / Eksport")
+
+
+@allure.title("Ishlab chiqaruvchilar / Eksport · Ishlab chiqaruvchi aynan kontragent kodi bilan topiladi")
+def test_producer_export(api, qa_producer):
+    """1. Ishlab chiqaruvchi aynan kontragent kodi bilan topiladi."""
+    with allure.step("1 · Ishlab chiqaruvchi aynan kontragent kodi bilan topiladi"):
+        item = producer_data(qa_producer)
+        accepted(products.producer_import(api, {"producer": [item]}), code=qa_producer)
+        one(producer_export(api, {"person_code": qa_producer}), "producer", **item)

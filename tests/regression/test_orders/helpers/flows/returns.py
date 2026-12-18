@@ -157,7 +157,7 @@ def find_return(page, *, reference, source_id):
         return row
 
 
-def open_return_view(page, *, reference, source_id, client, status, net_amount, return_id=None):
+def open_return_view(page, *, reference, source_id, client, status, net_amount, return_id=None, warehouse="Основной склад"):
     base = OrderPage(page)
     row = find_return(page, reference=reference, source_id=source_id)
     with allure.step("Qaytarish ro'yxatidagi net summa va saqlangan IDni tekshirish"):
@@ -168,7 +168,7 @@ def open_return_view(page, *, reference, source_id, client, status, net_amount, 
         base.click(name="Просмотреть", exact=True)
         base.expect_page(heading="Возврат (просмотр)", url="return_view")
         found_id = base.form_view(label="ИД возврата", expect_value=return_id or re.compile(r"^\d+$"), return_value=True).strip()
-        for label, value in (("ИД заказа", source_id), ("Клиент", client), ("Статус", status), ("Валюта", "Узбекский сум"), ("Склад", "Основной склад")):
+        for label, value in (("ИД заказа", source_id), ("Клиент", client), ("Статус", status), ("Валюта", "Узбекский сум"), ("Склад", warehouse)):
             base.form_view(label=label, expect_value=value)
         return found_id
 
