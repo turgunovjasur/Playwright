@@ -86,7 +86,7 @@ def check_movement_totals(case, expected):
     case.check("Общий отчет по складам · omborlar bo‘yicha jami", expected, values)
 
 
-def check_writeoff_report(case):
+def check_writeoff_report(case, *, quantity=2, identity=None):
     with allure.step("Hisobdan chiqarish hujjatining mahsuloti va miqdori"):
         base = AutoBasePage(case.page)
         base.navigate_to(tab="Склад", name="Конструктор отчетов по списанию")
@@ -95,12 +95,14 @@ def check_writeoff_report(case):
             dimension(base, field)
         rows = records(export_rows(case.page, "EXCEL"), ("ИД списания", "ИД ТМЦ", "Кол-во"))
         own = [r for r in rows if str(r["ИД ТМЦ"]) == str(case.baseline["product_id"])]
-        case.check("Guruh mahsuloti bo‘yicha hisobdan chiqarish", [2], [r["Кол-во"] for r in own])
+        case.check("Guruh mahsuloti bo‘yicha hisobdan chiqarish", [quantity], [r["Кол-во"] for r in own])
+        if identity is not None:
+            case.check("Hisobotdagi chiqim ID", identity, str(own[0]["ИД списания"]))
         case.check("Ombor hisobdan chiqarish hujjati IDsi", True, str(own[0]["ИД списания"]).isdigit())
         allure.attach(str(own[0]["ИД списания"]), "Ombordagi hisobdan chiqarish IDsi")
 
 
-def check_internal_transfer_report(case, source, destination, movement_id):
+def check_internal_transfer_report(case, source, destination, movement_id, *, quantity=3):
     with allure.step(f"Ichki ko‘chirish hisoboti · {movement_id}"):
         base = AutoBasePage(case.page)
         base.navigate_to(tab="Склад", name="Конструктор отчетов по внутр. перемещениям")
@@ -113,4 +115,4 @@ def check_internal_transfer_report(case, source, destination, movement_id):
         start = rows.index(header)
         actual = [r for r in rows[start + 1:] if str(r[0]) == movement_id]
         case.check("Ko‘chirish IDsi, ikkala ombor, mahsulot, status va miqdor",
-                   [(movement_id, source, destination, str(case.baseline["product_id"]), "Завершено", 3)], actual)
+                   [(movement_id, source, destination, str(case.baseline["product_id"]), "Завершено", quantity)], actual)
