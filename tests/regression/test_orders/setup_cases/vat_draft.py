@@ -22,7 +22,7 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
     prefix = os.getenv("ORDER_VAT_FIXTURE_CODE", PREFIX)
     state = SetupState(directory / "vat-branch.json", dict(baseline))
     try:
-        api = prepare_vat_branch(state, branch, prefix)
+        api = prepare_vat_branch(state, branch, prefix, exchange=exchange)
         ids, names = {}, {}
         for key, label, route, column, suffix in (
             ("room", "Рабочая зона", "anor/mrf/room_list", "room_id", "room"),

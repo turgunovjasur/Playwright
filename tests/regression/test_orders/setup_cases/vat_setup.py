@@ -68,9 +68,32 @@ def _attach(api, room, kind, key, identity):
     data = {"room_id": room, "attached": "Y"}
     if not api.table(endpoint, [key], data=data, **where):
         api.one(endpoint, [key], data={**data, "attached": "N"}, **where)
-        value = identity if kind == "natural_person" else [identity]
+        value = identity if kind in ("natural_person", "price_type") else [identity]
         api.call(ROOM + "$attach_" + kind, api.context(room_id=room, **{key: value}))
     api.one(endpoint, [key], data=data, **where)
+
+
+@allure.step("«Обмен» narx turini QQS filiali va ish zonasiga biriktirish")
+def _exchange_price(api, room):
+    """The order editor shows the exchange tab only for an attached system price."""
+    route = "anor/mkr/price_type_list"
+    columns = ["price_type_id", "name", "code"]
+    code = "PRCT:5"
+    where = ["code", "=", code]
+    matches = api.table(route + ":table", columns, filters=where)
+    if not matches:
+        catalog = api.one(route + "+attach:table", columns, filters=where)
+        require_fields(catalog, name="Обмен", code=code)
+        price_id = positive_id(catalog["price_type_id"])
+        api.call(route + "+attach$attach", api.context(room_id=room, price_type_id=price_id))
+        price = api.one(route + ":table", columns, filters=where)
+        require_fields(price, price_type_id=price_id)
+    elif len(matches) == 1:
+        price = matches[0]
+    else:
+        raise APIError("QQS filialida «Обмен» narx turi takrorlangan")
+    require_fields(price, name="Обмен", code=code)
+    _attach(api, room, "price_type", "price_type_id", positive_id(price["price_type_id"]))
 
 
 def _price(api, product, price_type):
@@ -91,7 +114,7 @@ def _price(api, product, price_type):
 
 
 @allure.step("API orqali 12% QQSli filialni yaratish yoki mavjud filialni tekshirish")
-def prepare_vat_branch(state, branch, prefix):
+def prepare_vat_branch(state, branch, prefix, *, exchange=False):
     head = state.admin(head_filial=True)
     table = "anor/mr/filial_list:table"
     query = ["name", "=", branch]
@@ -120,6 +143,8 @@ def prepare_vat_branch(state, branch, prefix):
         require_fields(view, name=branch, state="A", base_currency_name="Узбекский сум")
         state.values["filial_id"] = branch_id
         _prepare_data(api, state)
+        if exchange:
+            _exchange_price(api, state["room_id"])
     return api
 
 
