@@ -317,7 +317,24 @@ Har bir qatordagi havola test fayliga olib boradi. Oxirgi ustunda shu test oxirg
 
 ### Alohida ishga tushirish
 
-Loyiha ildizida kerakli bitta buyruqni tanlang. [API setup](../tests/api/setup/test_0_setup_runner.py) tayyorlagan va tasdiqlangan QA ma’lumotlari kerak. Test foydalanuvchisida faol ERP litsenziyasi bo‘lishi kerak. Quyidagi buyruqlar litsenziyani avtomatik ko‘chirmaydi, setup yoki UI testlarini boshlamaydi. Bu tekshiruvda [litsenziya yordamchisi](../tests/api/license.py) alohida ishlatildi.
+Lokal `.env` faylida tanlangan server va QA kompaniyasi [ruxsat etilgan juftlikka](../tests/api/qa_environment.py) mos kelishi kerak.
+
+| Muhit | COMPANY_URL | COMPANY_CODE |
+|---|---|---|
+| Xtrade | `https://app3.greenwhite.uz/xtrade` | `red_test` |
+| Smartup Online | `https://smartup.online` | `autotest` |
+
+Serverni almashtirganda loyiha ildizida avval [API setup](../tests/api/setup/test_0_setup_runner.py)ni bajaring. U yangi QA filiali, foydalanuvchi va bank hisobini tayyorlaydi. Shu muhit uchun muvaffaqiyatli setup saqlangan bo‘lsa, keyingi ishga tushirishda ikkinchi buyruq yetarli. Filial kodi va foydalanuvchi ID si setup natijasidan olinadi. API-25 litsenziyani vaqtincha B filialidagi foydalanuvchiga o‘tkazib, oxirida A ga qaytaradi.
+
+```bash
+./run_tests.sh api-setup
+
+# 18.12.2026 dagi 150 ta faol test. UI regressiyasi ishga tushmaydi.
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/smartup \
+  -m 'not skipif' -k 'not cash_register_qa_van and not marking_disaggregation_new_lot and not order_attach_marking_codes_attach'
+```
+
+Joriy tanlovda vaqtincha to‘xtatilgan testlar, maxsus fiskal kassa va bir martalik markirovka kodlari talab qilinadigan holatlar chiqarib tashlangan. Muayyan metod yoki ssenariy uchun quyidagilardan birini tanlang.
 
 ```bash
 # Faqat buyurtma importi
