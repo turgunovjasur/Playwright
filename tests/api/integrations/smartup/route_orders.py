@@ -27,16 +27,29 @@ def route_members(row):
 def save_route(api, doc, ids):
     data = dict(doc, deals=[{"deal_id": int(i)} for i in ids])
     accepted(logistics.logistics_import(api, {"logistics": [data]}), code=doc["external_id"])
-    reply = read_after_import(
-        lambda: logistics.logistics_export(api, {"external_id": doc["external_id"]}),
-        lambda r: len(r["logistics"]) == 1 and route_members(r["logistics"][0]) == sorted(ids),
-    )
-    row = one(reply, "logistics", external_id=doc["external_id"],
-              expeditor_code=doc["expeditor_code"], van_code=doc["van_code"])
+    row = read_route(api, data)
     route = positive_id(row["logistics_id"])
     evidence("Marshrut", route=route, orders=route_members(row))
     check("Buyurtmalar takrorlanmagan va tarkibi mos", route_members(row), sorted(ids))
     return route
+
+
+def read_route(api, doc):
+    expected = route_members(doc)
+    reply = read_after_import(
+        lambda: logistics.logistics_export(api, {"external_id": doc["external_id"]}),
+        lambda r: len(r["logistics"]) == 1 and route_members(r["logistics"][0]) == expected,
+    )
+    return one(reply, "logistics", external_id=doc["external_id"],
+               expeditor_code=doc["expeditor_code"], van_code=doc["van_code"])
+
+
+def verify_assignment(api, prepared, sale, order, doc, **expected):
+    def assigned(row):
+        return row.get("van_code") == doc["van_code"] and row.get("expeditor_code") == doc["expeditor_code"]
+
+    row = verify_order(api, prepared, sale, order, "B#N", ready=assigned, **expected)
+    require_fields(row, van_code=doc["van_code"], expeditor_code=doc["expeditor_code"])
 
 
 def run_route_orders(smartup):
@@ -53,12 +66,8 @@ def run_route_orders(smartup):
                "expeditor_code": sale["manager"]}
         route = save_route(api, doc, [first, second])
 
-        def assigned(row):
-            return row.get("van_code") == vehicle and row.get("expeditor_code") == sale["manager"]
-
         for order, number, units in ((first, ref + "A", 1), (second, ref + "B", 2)):
-            row = verify_order(api, prepared, sale, order, "B#N", number=number, units=units, ready=assigned)
-            require_fields(row, van_code=vehicle, expeditor_code=sale["manager"])
+            verify_assignment(api, prepared, sale, order, doc, number=number, units=units)
     with allure.step("6 · O‘sha marshrutda faqat ikkinchi buyurtmani qoldirish"):
         doc["logistics_id"] = int(route)
         check("Marshrut ID saqlandi", save_route(api, doc, [second]), route)

@@ -1,13 +1,12 @@
 """Logistika / Import · https://api.greenwhite.uz/#/documents-logistics/logistics-import"""
 import allure
 
-from tests.api.client import require_fields
 from ...client import accepted, one
 from ...delivery import delivery_vehicle
-from ...methods import logistics
 from ...methods.logistics import logistics_import
 from ...reservations import stocked_sale
-from ...sale import change_status, draft, verify_order
+from ...route_orders import read_route, verify_assignment
+from ...sale import change_status, draft
 from ..checks import marks, today
 
 
@@ -36,8 +35,6 @@ def test_logistics_import_new_order(api, smartup, qa_code):
         doc = {"external_id": qa_code, "delivery_date": today(), "expeditor_code": sale["manager"],
                "van_code": vehicle, "deals": [{"deal_id": identity}]}
         accepted(logistics_import(api, {"logistics": [doc]}), code=qa_code)
-        saved = one(logistics.logistics_export(api, {"external_id": qa_code}), "logistics",
-                    external_id=qa_code, expeditor_code=sale["manager"], van_code=vehicle)
+        saved = read_route(api, doc)
         one(saved, "deals", deal_id=identity)
-        row = verify_order(api, prepared, sale, identity, "B#N")
-        require_fields(row, van_code=vehicle, expeditor_code=sale["manager"])
+        verify_assignment(api, prepared, sale, identity, doc)
