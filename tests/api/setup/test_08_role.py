@@ -4,7 +4,7 @@ import allure
 import pytest
 
 from utils.base_pages import ROLE_PERMISSIONS_SAVE_TIMEOUT_SECONDS
-from tests.api.client import APIError
+from tests.api.core.client import APIError
 from tests.api.setup.reporting import api_setup_case
 from tests.smoke.test_setup.test_08_role import ROLE_PERMISSIONS
 

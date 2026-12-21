@@ -10,7 +10,7 @@ from pathlib import Path
 import allure
 import pytest
 
-from tests.api.client import APIError, positive_id, require_fields
+from tests.api.core.client import APIError, positive_id, require_fields
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
 pytestmark = [pytest.mark.regression, pytest.mark.order_positive,

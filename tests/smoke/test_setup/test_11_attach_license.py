@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 
 import allure
 
-from tests.api.client import SmartupAPI, positive_id, require_fields
+from tests.api.core.client import SmartupAPI, positive_id, require_fields
 from tests.smoke.flows.flow_authorization import authorization, current_company_code
 from tests.smoke.test_setup.flow_setup.flow_license import (
     license_purchase_server_unsupported,

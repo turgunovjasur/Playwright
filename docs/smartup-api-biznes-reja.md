@@ -15,11 +15,11 @@
 
 ### Qo‘shilgan 5 ta testning natijasi
 
-- [x] [02 · Mavjud mijoz guruhini yangilash](../tests/api/integrations/smartup/contracts/partners/test_person_group_import.py) — nomi va ichki turi o‘zgaradi, guruh ID si saqlanadi.
-- [x] [03 · Shtatni o‘zgartirilgan sana bo‘yicha topish](../tests/api/integrations/smartup/contracts/partners/test_robot_export.py) — yangi shtat bugungi ro‘yxatda bor, kechagi ro‘yxatda yo‘q.
-- [x] [04 · Mavjud buyurtmaning noto‘g‘ri qatoriga kod yuborish](../tests/api/integrations/smartup/contracts/orders/test_order_attach_marking_codes.py) — server rad javobida buyurtma ID sini qaytaradi. Buyurtma holati, summasi va qatori saqlanadi.
-- [ ] [06 · Mavjud bo‘lmagan buyurtma kodlarini so‘rash](../tests/api/integrations/smartup/contracts/orders/test_marking_code_export.py) — ikki urinishda ham HTTP 403. `use_marking=N`. Ruxsat ochilgach `count=0` va `data=[]` kelishini tekshirish kerak.
-- [x] [10 · Mavjud furgonga noma’lum Arca kassasini ulash](../tests/api/integrations/smartup/contracts/logistics/test_logistics_attach_cash_register.py) — server sababini qaytaradi, furgon kassasiz qoladi.
+- [x] [02 · Mavjud mijoz guruhini yangilash](../tests/api/contracts/partners/test_person_group_import.py) — nomi va ichki turi o‘zgaradi, guruh ID si saqlanadi.
+- [x] [03 · Shtatni o‘zgartirilgan sana bo‘yicha topish](../tests/api/contracts/partners/test_robot_export.py) — yangi shtat bugungi ro‘yxatda bor, kechagi ro‘yxatda yo‘q.
+- [x] [04 · Mavjud buyurtmaning noto‘g‘ri qatoriga kod yuborish](../tests/api/contracts/orders/test_order_attach_marking_codes.py) — server rad javobida buyurtma ID sini qaytaradi. Buyurtma holati, summasi va qatori saqlanadi.
+- [ ] [06 · Mavjud bo‘lmagan buyurtma kodlarini so‘rash](../tests/api/contracts/orders/test_marking_code_export.py) — ikki urinishda ham HTTP 403. `use_marking=N`. Ruxsat ochilgach `count=0` va `data=[]` kelishini tekshirish kerak.
+- [x] [10 · Mavjud furgonga noma’lum Arca kassasini ulash](../tests/api/contracts/logistics/test_logistics_attach_cash_register.py) — server sababini qaytaradi, furgon kassasiz qoladi.
 
 ### Qayta tekshiriladigan holatlar
 
@@ -35,7 +35,7 @@
 | 09 | QA qutisi bir marta ajratiladi. Boshqa hujjat raqami bilan takrorlansa server rad etadi. | Ichki kodli quti kerak. Ichki kodlarning `Usable` holati va qoldiq o‘zgarishi bevosita tekshirilmaydi. |
 | 10–11 | QA furgoniga Arca kassasini ulash va ajratishdan so‘ng bog‘lanish qayta o‘qiladi. | `uz` moduli va sinxronlangan Arca sinov kassasi kerak. |
 
-- [x] 97 ta metodda HTTP 200 bilan kelgan `errors` tekshirilishini koddan ko‘rib chiqish. [96 ta metod](../tests/api/integrations/smartup/client.py) va [sessiya ishlatadigan bitta metod](../tests/api/client.py) xatoli javobni ijobiy natija deb qabul qilmaydi. Rad javobini kutadigan testlar uning sababini tekshiradi.
+- [x] 97 ta metodda HTTP 200 bilan kelgan `errors` tekshirilishini koddan ko‘rib chiqish. [96 ta metod](../tests/api/core/public_client.py) va [sessiya ishlatadigan bitta metod](../tests/api/core/client.py) xatoli javobni ijobiy natija deb qabul qilmaydi. Rad javobini kutadigan testlar uning sababini tekshiradi.
 - [x] Yangi 5 ta testni alohida va boshqa tartibda birga bajarib, natijalarni yozish.
 - [ ] Avvaldan mavjud, keyin o‘zgargan testlarni tegishli tuzatish va ruxsatlar berilgach alohida tekshirish.
 
@@ -76,7 +76,7 @@ Faqat bitta test tayyor bo‘lsa, ikkinchi bo‘limni olib tashlash mumkin.
 
 ### 97 ta tashqi API metodi bo‘yicha natija
 
-**126 ta testdan 114 tasi o‘tdi, 8 tasi o‘tmadi, 4 tasi uchun sinov sharoiti yetishmadi.** Har bir testning oxirgi natijasi bir marta sanaldi. Faqat HTTP orqali [metod testlari](../tests/api/integrations/smartup/contracts) bajarildi. UI regressiyasi va 25 ta alohida biznes ssenariysi ishga tushirilmadi.
+**126 ta testdan 114 tasi o‘tdi, 8 tasi o‘tmadi, 4 tasi uchun sinov sharoiti yetishmadi.** Har bir testning oxirgi natijasi bir marta sanaldi. Faqat HTTP orqali [metod testlari](../tests/api/contracts) bajarildi. UI regressiyasi va 25 ta alohida biznes ssenariysi ishga tushirilmadi.
 
 | Testlar | Jami | O‘tdi | O‘tmadi | Sharoit yo‘q |
 |---|---:|---:|---:|---:|
@@ -104,23 +104,23 @@ Dastlab to‘rtta testda kirish rad etilgan edi. Qayta tekshirilganda uchta form
 
 ### Yangi 17 ta ijobiy holat
 
-- [ ] [Aynan shu buyurtma qatoriga bitta QA kodi yoziladi](../tests/api/integrations/smartup/contracts/orders/test_order_attach_marking_codes.py) · Markirovka yoqilgan filial kerak.
-- [ ] [Faqat yangi kirimdagi bir martalik QA kodini ajratish](../tests/api/integrations/smartup/contracts/warehouse/test_marking_disaggregation.py) · Markirovka yoqilgan filial kerak.
-- [x] [Uskuna ko‘chirish hujjati yangi holatda saqlanadi](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_import.py).
-- [x] [Uskuna ko‘chirish hujjati bekor qilinadi](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_change_status.py).
-- [x] [O‘rnatish arizasi yangi holatda saqlanadi](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_import.py).
-- [x] [O‘rnatish arizasi bekor qilinadi](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_change_status.py).
-- [x] [Yangi buyurtmani shu filialdagi ekspeditor marshrutiga bog‘lash](../tests/api/integrations/smartup/contracts/logistics/test_logistics_import.py).
-- [ ] [Alohida QA furgoniga kassani ulash](../tests/api/integrations/smartup/contracts/logistics/test_logistics_attach_cash_register.py) · Arca kuryer ID si kerak.
-- [ ] [Alohida QA furgoniga kassani ulab ajratish](../tests/api/integrations/smartup/contracts/logistics/test_logistics_detach_cash_register.py) · Arca kuryer ID si kerak.
-- [x] [Ishlab chiqarish qoralamasi o‘sha ID bilan yangilanadi](../tests/api/integrations/smartup/contracts/accounting/test_init_manufacture_balance_import.py).
-- [x] [Alohida QA xodimiga bitta ish haqi hujjati yoziladi](../tests/api/integrations/smartup/contracts/accounting/test_payroll_book_import.py).
-- [x] [Tovar o‘z o‘lchov birligida saqlanadi](../tests/api/integrations/smartup/contracts/products/test_inventory_import.py).
-- [x] [Xizmat o‘z o‘lchov birligida saqlanadi](../tests/api/integrations/smartup/contracts/products/test_service_import.py).
-- [x] [Yuklangan rasm faqat yangi QA mahsulotiga birikadi](../tests/api/integrations/smartup/contracts/products/test_product_photo_import.py).
-- [x] [Yangi shtat faqat berilgan QA zonasiga birikadi](../tests/api/integrations/smartup/contracts/partners/test_robot_import.py).
-- [x] [ID bo‘yicha aynan tayyorlangan shtat qaytadi](../tests/api/integrations/smartup/contracts/partners/test_robot_export.py).
-- [x] [Yangi mijozga shartnoma yoziladi va kod bilan topiladi](../tests/api/integrations/smartup/contracts/partners/test_contract_import.py).
+- [ ] [Aynan shu buyurtma qatoriga bitta QA kodi yoziladi](../tests/api/contracts/orders/test_order_attach_marking_codes.py) · Markirovka yoqilgan filial kerak.
+- [ ] [Faqat yangi kirimdagi bir martalik QA kodini ajratish](../tests/api/contracts/warehouse/test_marking_disaggregation.py) · Markirovka yoqilgan filial kerak.
+- [x] [Uskuna ko‘chirish hujjati yangi holatda saqlanadi](../tests/api/contracts/equipment/test_equipment_movement_import.py).
+- [x] [Uskuna ko‘chirish hujjati bekor qilinadi](../tests/api/contracts/equipment/test_equipment_movement_change_status.py).
+- [x] [O‘rnatish arizasi yangi holatda saqlanadi](../tests/api/contracts/equipment/test_equipment_request_import.py).
+- [x] [O‘rnatish arizasi bekor qilinadi](../tests/api/contracts/equipment/test_equipment_request_change_status.py).
+- [x] [Yangi buyurtmani shu filialdagi ekspeditor marshrutiga bog‘lash](../tests/api/contracts/logistics/test_logistics_import.py).
+- [ ] [Alohida QA furgoniga kassani ulash](../tests/api/contracts/logistics/test_logistics_attach_cash_register.py) · Arca kuryer ID si kerak.
+- [ ] [Alohida QA furgoniga kassani ulab ajratish](../tests/api/contracts/logistics/test_logistics_detach_cash_register.py) · Arca kuryer ID si kerak.
+- [x] [Ishlab chiqarish qoralamasi o‘sha ID bilan yangilanadi](../tests/api/contracts/accounting/test_init_manufacture_balance_import.py).
+- [x] [Alohida QA xodimiga bitta ish haqi hujjati yoziladi](../tests/api/contracts/accounting/test_payroll_book_import.py).
+- [x] [Tovar o‘z o‘lchov birligida saqlanadi](../tests/api/contracts/products/test_inventory_import.py).
+- [x] [Xizmat o‘z o‘lchov birligida saqlanadi](../tests/api/contracts/products/test_service_import.py).
+- [x] [Yuklangan rasm faqat yangi QA mahsulotiga birikadi](../tests/api/contracts/products/test_product_photo_import.py).
+- [x] [Yangi shtat faqat berilgan QA zonasiga birikadi](../tests/api/contracts/partners/test_robot_import.py).
+- [x] [ID bo‘yicha aynan tayyorlangan shtat qaytadi](../tests/api/contracts/partners/test_robot_export.py).
+- [x] [Yangi mijozga shartnoma yoziladi va kod bilan topiladi](../tests/api/contracts/partners/test_contract_import.py).
 
 **4 ta sinovning shartlari**
 
@@ -140,17 +140,17 @@ Markirovka bo‘yicha ikki sinov `use_marking=N` sababli to‘xtadi. Arca kassas
 
 | Metod testlari | Funksiyalar | Metod va fayl soni | Testlar | O‘tdi | O‘tmadi | Sharoit yo‘q |
 |---|---|---:|---:|---:|---:|---:|
-| [Buyurtma va qaytarim](../tests/api/integrations/smartup/contracts/orders) | [orders.py](../tests/api/integrations/smartup/methods/orders.py) | 9 | 13 | 9 | 3 | 1 |
-| [Tashrif](../tests/api/integrations/smartup/contracts/visits) | [visits.py](../tests/api/integrations/smartup/methods/visits.py) | 7 | 7 | 6 | 1 | 0 |
-| [Ombor va xarid](../tests/api/integrations/smartup/contracts/warehouse) | [warehouse.py](../tests/api/integrations/smartup/methods/warehouse.py) | 23 | 30 | 28 | 1 | 1 |
-| [To‘lov, kassa va bank](../tests/api/integrations/smartup/contracts/finance) | [finance.py](../tests/api/integrations/smartup/methods/finance.py) | 8 | 10 | 10 | 0 | 0 |
-| [Uskuna](../tests/api/integrations/smartup/contracts/equipment) | [equipment.py](../tests/api/integrations/smartup/methods/equipment.py) | 7 | 11 | 11 | 0 | 0 |
-| [Logistika](../tests/api/integrations/smartup/contracts/logistics) | [logistics.py](../tests/api/integrations/smartup/methods/logistics.py) | 4 | 7 | 5 | 0 | 2 |
-| [Boshlang‘ich qoldiq va ish haqi](../tests/api/integrations/smartup/contracts/accounting) | [accounting.py](../tests/api/integrations/smartup/methods/accounting.py) | 2 | 4 | 4 | 0 | 0 |
-| [Tovar va narx](../tests/api/integrations/smartup/contracts/products) | [products.py](../tests/api/integrations/smartup/methods/products.py) | 13 | 17 | 17 | 0 | 0 |
-| [Kontragent, zona va shtat](../tests/api/integrations/smartup/contracts/partners) | [partners.py](../tests/api/integrations/smartup/methods/partners.py) | 14 | 17 | 14 | 3 | 0 |
-| [V2 ro‘yxatlari](../tests/api/integrations/smartup/contracts/lists) | [lists.py](../tests/api/integrations/smartup/methods/lists.py) | 9 | 9 | 9 | 0 | 0 |
-| [Aksiya](../tests/api/integrations/smartup/contracts/campaigns) | [campaigns.py](../tests/api/integrations/smartup/methods/campaigns.py) | 1 | 1 | 1 | 0 | 0 |
+| [Buyurtma va qaytarim](../tests/api/contracts/orders) | [orders.py](../tests/api/methods/orders.py) | 9 | 13 | 9 | 3 | 1 |
+| [Tashrif](../tests/api/contracts/visits) | [visits.py](../tests/api/methods/visits.py) | 7 | 7 | 6 | 1 | 0 |
+| [Ombor va xarid](../tests/api/contracts/warehouse) | [warehouse.py](../tests/api/methods/warehouse.py) | 23 | 30 | 28 | 1 | 1 |
+| [To‘lov, kassa va bank](../tests/api/contracts/finance) | [finance.py](../tests/api/methods/finance.py) | 8 | 10 | 10 | 0 | 0 |
+| [Uskuna](../tests/api/contracts/equipment) | [equipment.py](../tests/api/methods/equipment.py) | 7 | 11 | 11 | 0 | 0 |
+| [Logistika](../tests/api/contracts/logistics) | [logistics.py](../tests/api/methods/logistics.py) | 4 | 7 | 5 | 0 | 2 |
+| [Boshlang‘ich qoldiq va ish haqi](../tests/api/contracts/accounting) | [accounting.py](../tests/api/methods/accounting.py) | 2 | 4 | 4 | 0 | 0 |
+| [Tovar va narx](../tests/api/contracts/products) | [products.py](../tests/api/methods/products.py) | 13 | 17 | 17 | 0 | 0 |
+| [Kontragent, zona va shtat](../tests/api/contracts/partners) | [partners.py](../tests/api/methods/partners.py) | 14 | 17 | 14 | 3 | 0 |
+| [V2 ro‘yxatlari](../tests/api/contracts/lists) | [lists.py](../tests/api/methods/lists.py) | 9 | 9 | 9 | 0 | 0 |
+| [Aksiya](../tests/api/contracts/campaigns) | [campaigns.py](../tests/api/methods/campaigns.py) | 1 | 1 | 1 | 0 | 0 |
 | **Jami** | **11 modul** | **97** | **126** | 114 | 8 | 4 |
 
 ### Ishga tushirish tarixi
@@ -174,140 +174,140 @@ Har bir qatordagi havola test fayliga olib boradi. Oxirgi ustunda shu test oxirg
 
 | Test | Tekshiruv | Birinchi 109 | Oxirgi natija | Bosqich |
 |---|---|---|---|---|
-| [order_import_draft](../tests/api/integrations/smartup/contracts/orders/test_order_import.py) | Qoralama importi bitta ID qaytaradi | O‘tdi | O‘tdi | methods |
-| [order_import_unknown_product](../tests/api/integrations/smartup/contracts/orders/test_order_import.py) | Noma’lum mahsulot bilan buyurtma saqlanmaydi | O‘tdi | O‘tdi | methods |
-| [order_export_by_id](../tests/api/integrations/smartup/contracts/orders/test_order_export.py) | ID filtri aynan bitta sotuvni qaytaradi | O‘tdi | O‘tdi | methods |
-| [order_export_unknown_id](../tests/api/integrations/smartup/contracts/orders/test_order_export.py) | Noma’lum tashqi ID bo‘yicha bo‘sh ro‘yxat | O‘tdi | O‘tdi | methods |
-| [order_change_status](../tests/api/integrations/smartup/contracts/orders/test_order_change_status.py) | Qoralamadan yangi holatga o‘tish | O‘tdi | O‘tdi | methods |
-| [order_attach_data_unknown_vehicle](../tests/api/integrations/smartup/contracts/orders/test_order_attach_data.py) | Noma’lum transportni biriktirish rad etiladi | O‘tdi | O‘tdi | methods |
-| [order_attach_data_note](../tests/api/integrations/smartup/contracts/orders/test_order_attach_data.py) | Izoh saqlanganda buyurtma summasi va statusi saqlanadi | O‘tdi | O‘tdi | methods |
-| [order_attach_marking_codes](../tests/api/integrations/smartup/contracts/orders/test_order_attach_marking_codes.py) | Mavjud bo‘lmagan buyurtmaga markirovka biriktirilmaydi | O‘tmadi | O‘tmadi | retry5 |
-| [order_attach_marking_codes_attach](../tests/api/integrations/smartup/contracts/orders/test_order_attach_marking_codes.py) | Aynan shu buyurtma qatoriga bitta QA kodi yoziladi | Yangi | Sharoit yo‘q | retry1 |
-| [marking_code_export](../tests/api/integrations/smartup/contracts/orders/test_marking_code_export.py) | Markirovkasiz tovar kodlar ro‘yxatini bo‘sh qaytaradi | O‘tmadi | O‘tmadi | retry1 |
-| [return_import](../tests/api/integrations/smartup/contracts/orders/test_return_import.py) | Bitta qaytarim qoralamasini yozish | O‘tdi | O‘tdi | methods |
-| [return_export](../tests/api/integrations/smartup/contracts/orders/test_return_export.py) | Qaytarim asl sotuvga bog‘liq | O‘tdi | O‘tdi | methods |
-| [visit_export](../tests/api/integrations/smartup/contracts/visits/test_visit_export.py) | Tashriflar bugungi sanaga tegishli | O‘tdi | O‘tdi | methods |
-| [visit_aggregated_export](../tests/api/integrations/smartup/contracts/visits/test_visit_aggregated_export.py) | Filialdagi tashriflarning umumiy va yangi soni | O‘tmadi | O‘tmadi | retry1 |
-| [branch_movement_import](../tests/api/integrations/smartup/contracts/warehouse/test_branch_movement_import.py) | Qoralamani boshqa filialga yaratish | O‘tdi | O‘tdi | methods |
-| [branch_movement_export](../tests/api/integrations/smartup/contracts/warehouse/test_branch_movement_export.py) | Ikki filial va hujjat ID si mos | O‘tdi | O‘tdi | methods |
-| [branch_movement_change_status](../tests/api/integrations/smartup/contracts/warehouse/test_branch_movement_change_status.py) | Qoralama bekor qilinadi | O‘tdi | O‘tdi | methods |
-| [movement_import_zero_quantity](../tests/api/integrations/smartup/contracts/warehouse/test_movement_import.py) | Nol miqdorli ichki ko‘chirish rad etiladi | O‘tdi | O‘tdi | methods |
-| [movement_import_complete](../tests/api/integrations/smartup/contracts/warehouse/test_movement_import.py) | Yakunlangan ko‘chirish 10 donani 6 va 4 ga ajratadi | O‘tdi | O‘tdi | methods |
-| [movement_export](../tests/api/integrations/smartup/contracts/warehouse/test_movement_export.py) | Ichki ko‘chirishning qatorlari va omborlari mos | O‘tdi | O‘tdi | methods |
-| [stocktaking_import_ambiguous_quantity](../tests/api/integrations/smartup/contracts/warehouse/test_stocktaking_import.py) | Sanoqda ikkita miqdor birga yuborilmaydi | O‘tdi | O‘tdi | methods |
-| [stocktaking_import_shortage](../tests/api/integrations/smartup/contracts/warehouse/test_stocktaking_import.py) | Sanoq hujjati ombor qoldig‘ini 10 dan 9 ga tushiradi | O‘tdi | O‘tdi | methods |
-| [stocktaking_export](../tests/api/integrations/smartup/contracts/warehouse/test_stocktaking_export.py) | Sanoq qoldiqdan bir dona farqni ko‘rsatadi | O‘tdi | O‘tdi | methods |
-| [writeoff_import](../tests/api/integrations/smartup/contracts/warehouse/test_writeoff_import.py) | Chiqim 2 donaga kamaytiradi | O‘tdi | O‘tdi | methods |
-| [writeoff_export](../tests/api/integrations/smartup/contracts/warehouse/test_writeoff_export.py) | Eksportdagi chiqim raqami va qatori | O‘tdi | O‘tdi | methods |
-| [supplier_return_import](../tests/api/integrations/smartup/contracts/warehouse/test_supplier_return_import.py) | Yetkazib beruvchiga qaytarish qoralamasi | O‘tdi | O‘tdi | methods |
-| [supplier_return_export](../tests/api/integrations/smartup/contracts/warehouse/test_supplier_return_export.py) | Yetkazib beruvchi va xaridga bog‘langan qaytarim | O‘tdi | O‘tdi | methods |
-| [input_import_partial](../tests/api/integrations/smartup/contracts/warehouse/test_input_import.py) | Xaridning 6 donasini kirim qilish | O‘tdi | O‘tdi | methods |
-| [input_import_invalid_status](../tests/api/integrations/smartup/contracts/warehouse/test_input_import.py) | X statusi omborni o‘zgartirmaydi | O‘tdi | O‘tdi | methods |
-| [input_export](../tests/api/integrations/smartup/contracts/warehouse/test_input_export.py) | Kirim bilan xarid qatorini bog‘lash | O‘tdi | O‘tdi | methods |
-| [purchase_import_no_input](../tests/api/integrations/smartup/contracts/warehouse/test_purchase_import.py) | Xarid omborsiz yuborilganda kirim bo‘lmaydi | O‘tdi | O‘tdi | methods |
-| [purchase_import_bad_status](../tests/api/integrations/smartup/contracts/warehouse/test_purchase_import.py) | Noma’lum xarid statusi rad etiladi | O‘tdi | O‘tdi | methods |
-| [purchase_export](../tests/api/integrations/smartup/contracts/warehouse/test_purchase_export.py) | Xarid ID si va narxni qayta o‘qish | O‘tdi | O‘tdi | methods |
-| [extra_cost_import](../tests/api/integrations/smartup/contracts/warehouse/test_extra_cost_import.py) | Xarajatga bir marta ruxsat beriladi | O‘tdi | O‘tdi | methods |
-| [extra_cost_export](../tests/api/integrations/smartup/contracts/warehouse/test_extra_cost_export.py) | Xarajatning summasi va tovar qatori | O‘tdi | O‘tdi | methods |
-| [warehouse_import](../tests/api/integrations/smartup/contracts/warehouse/test_warehouse_import.py) | Alohida QA omborini bir zonaga bog‘lash | O‘tdi | O‘tdi | methods |
-| [warehouse_export](../tests/api/integrations/smartup/contracts/warehouse/test_warehouse_export.py) | Asosiy omborni ID orqali topish | O‘tdi | O‘tdi | methods |
-| [marking_disaggregation](../tests/api/integrations/smartup/contracts/warehouse/test_marking_disaggregation.py) | Noma’lum markirovkani ajratish rad etiladi | O‘tmadi | O‘tmadi | retry1 |
-| [marking_disaggregation_new_lot](../tests/api/integrations/smartup/contracts/warehouse/test_marking_disaggregation.py) | Faqat yangi kirimdagi bir martalik QA kodini ajratish | Yangi | Sharoit yo‘q | retry1 |
-| [cashin_import](../tests/api/integrations/smartup/contracts/finance/test_cashin_import.py) | To‘lov summasi mijoz qarzini kamaytiradi | O‘tdi | O‘tdi | methods |
-| [cashin_export](../tests/api/integrations/smartup/contracts/finance/test_cashin_export.py) | To‘lov kodi bo‘yicha mijoz va summa | O‘tdi | O‘tdi | methods |
-| [cashin_offsetting_cancel](../tests/api/integrations/smartup/contracts/finance/test_cashin_offsetting_cancel.py) | To‘lov bog‘lanishini ikkinchi marta bekor qilib bo‘lmaydi | O‘tdi | O‘tdi | methods |
-| [cash_operation_import_invalid_amount](../tests/api/integrations/smartup/contracts/finance/test_cash_operation_import.py) | Yaroqsiz summa jurnalni o‘zgartirmaydi | O‘tdi | O‘tdi | methods |
-| [cash_operation_import_income](../tests/api/integrations/smartup/contracts/finance/test_cash_operation_import.py) | Kassa jurnalida kirim bir marta ko‘rinadi | O‘tdi | O‘tdi | methods |
-| [cash_operation_export](../tests/api/integrations/smartup/contracts/finance/test_cash_operation_export.py) | Operatsiyaning ID si va summasi mos | O‘tdi | O‘tdi | methods |
-| [bank_operation_import_invalid_amount](../tests/api/integrations/smartup/contracts/finance/test_bank_operation_import.py) | Yaroqsiz summa jurnalni o‘zgartirmaydi | O‘tdi | O‘tdi | methods |
-| [bank_operation_import_income](../tests/api/integrations/smartup/contracts/finance/test_bank_operation_import.py) | Bank jurnalida kirim bir marta ko‘rinadi | O‘tdi | O‘tdi | methods |
-| [bank_operation_export](../tests/api/integrations/smartup/contracts/finance/test_bank_operation_export.py) | Operatsiyaning ID si va summasi mos | O‘tdi | O‘tdi | methods |
-| [equipment_movement_import](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_import.py) | Noma’lum uskuna hujjati rad etiladi | O‘tmadi | O‘tdi | retry1 |
-| [equipment_movement_import_create](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_import.py) | Uskuna ko‘chirish hujjati yangi holatda saqlanadi | Yangi | O‘tdi | retry6 |
-| [equipment_movement_export](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_export.py) | Sana oralig‘i va takrorlanmagan ID lar | O‘tdi | O‘tdi | methods |
-| [equipment_movement_change_status](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_change_status.py) | Noma’lum ID statusni o‘zgartirmaydi | O‘tdi | O‘tdi | retry1 |
-| [equipment_movement_change_status_cancel](../tests/api/integrations/smartup/contracts/equipment/test_equipment_movement_change_status.py) | Uskuna ko‘chirish hujjati bekor qilinadi | Yangi | O‘tdi | retry6 |
-| [equipment_request_import](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_import.py) | Noma’lum uskuna hujjati rad etiladi | O‘tmadi | O‘tdi | retry1 |
-| [equipment_request_import_create](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_import.py) | O‘rnatish arizasi yangi holatda saqlanadi | Yangi | O‘tdi | retry6 |
-| [equipment_request_export](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_export.py) | Sana oralig‘i va takrorlanmagan ID lar | O‘tdi | O‘tdi | methods |
-| [equipment_balance_export](../tests/api/integrations/smartup/contracts/equipment/test_equipment_balance_export.py) | Uskuna qoldig‘i bitta seriya va egasi bilan qaytadi | O‘tdi | O‘tdi | retry6 |
-| [equipment_request_change_status](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_change_status.py) | Noma’lum ID statusni o‘zgartirmaydi | O‘tmadi | O‘tdi | retry1 |
-| [equipment_request_change_status_cancel](../tests/api/integrations/smartup/contracts/equipment/test_equipment_request_change_status.py) | O‘rnatish arizasi bekor qilinadi | Yangi | O‘tdi | retry6 |
-| [logistics_import](../tests/api/integrations/smartup/contracts/logistics/test_logistics_import.py) | Noma’lum transportga buyurtma biriktirilmaydi | O‘tdi | O‘tdi | methods |
-| [logistics_import_new_order](../tests/api/integrations/smartup/contracts/logistics/test_logistics_import.py) | Yangi buyurtmani shu filialdagi ekspeditor marshrutiga bog‘lash | Yangi | O‘tdi | retry1 |
-| [logistics_export](../tests/api/integrations/smartup/contracts/logistics/test_logistics_export.py) | Yetkazish sanasi bo‘yicha logistika hujjatlari | O‘tdi | O‘tdi | methods |
-| [logistics_attach_cash_register](../tests/api/integrations/smartup/contracts/logistics/test_logistics_attach_cash_register.py) | Mavjud bo‘lmagan transport ID si rad etiladi | O‘tdi | O‘tdi | methods |
-| [logistics_attach_cash_register_qa_van](../tests/api/integrations/smartup/contracts/logistics/test_logistics_attach_cash_register.py) | Alohida QA furgoniga kassani ulash | Yangi | Sharoit yo‘q | retry6 |
-| [logistics_detach_cash_register](../tests/api/integrations/smartup/contracts/logistics/test_logistics_detach_cash_register.py) | Mavjud bo‘lmagan transport ID si rad etiladi | O‘tdi | O‘tdi | methods |
-| [logistics_detach_cash_register_qa_van](../tests/api/integrations/smartup/contracts/logistics/test_logistics_detach_cash_register.py) | Alohida QA furgoniga kassani ulab ajratish | Yangi | Sharoit yo‘q | retry6 |
-| [init_manufacture_balance_import](../tests/api/integrations/smartup/contracts/accounting/test_init_manufacture_balance_import.py) | Mavjud bo‘lmagan omborga boshlang‘ich qoldiq yozilmaydi | O‘tdi | O‘tdi | methods |
-| [init_manufacture_balance_import_draft](../tests/api/integrations/smartup/contracts/accounting/test_init_manufacture_balance_import.py) | Ishlab chiqarish qoralamasi o‘sha ID bilan yangilanadi | Yangi | O‘tdi | retry1 |
-| [payroll_book_import](../tests/api/integrations/smartup/contracts/accounting/test_payroll_book_import.py) | Noma’lum xodim hisobiga ish haqi yozilmaydi | O‘tmadi | O‘tdi | retry3 |
-| [payroll_book_import_save](../tests/api/integrations/smartup/contracts/accounting/test_payroll_book_import.py) | Alohida QA xodimiga bitta ish haqi hujjati yoziladi | Yangi | O‘tdi | retry3 |
-| [inventory_import](../tests/api/integrations/smartup/contracts/products/test_inventory_import.py) | Noma’lum o‘lchov birligi rad etiladi | O‘tmadi | O‘tdi | retry1 |
-| [inventory_import_save](../tests/api/integrations/smartup/contracts/products/test_inventory_import.py) | Tovar o‘z o‘lchov birligida saqlanadi | Yangi | O‘tdi | retry1 |
-| [inventory_export](../tests/api/integrations/smartup/contracts/products/test_inventory_export.py) | Kod bo‘yicha aynan tayyorlangan mahsulot topiladi | O‘tdi | O‘tdi | methods |
-| [product_price_import_unknown_item](../tests/api/integrations/smartup/contracts/products/test_product_price_import.py) | Mavjud bo‘lmagan mahsulotga narx yozilmaydi | O‘tmadi | O‘tdi | retry5 |
-| [product_price_import_save](../tests/api/integrations/smartup/contracts/products/test_product_price_import.py) | Yangi mahsulot narxi eksportda mos keladi | O‘tmadi | O‘tdi | retry5 |
-| [product_price_export](../tests/api/integrations/smartup/contracts/products/test_product_price_export.py) | So‘mdagi narx turi va 7 000 so‘mlik katalog narxi | O‘tdi | O‘tdi | methods |
-| [price_type_import](../tests/api/integrations/smartup/contracts/products/test_price_type_import.py) | Yangi sotuv narxi turi so‘mda saqlanadi | O‘tdi | O‘tdi | methods |
-| [price_type_export](../tests/api/integrations/smartup/contracts/products/test_price_type_export.py) | Narx turlari sahifasida tanlangan ustunlar qaytadi | O‘tdi | O‘tdi | methods |
-| [service_import](../tests/api/integrations/smartup/contracts/products/test_service_import.py) | Noma’lum o‘lchov birligi rad etiladi | O‘tmadi | O‘tdi | retry1 |
-| [service_import_save](../tests/api/integrations/smartup/contracts/products/test_service_import.py) | Xizmat o‘z o‘lchov birligida saqlanadi | Yangi | O‘tdi | retry4 |
-| [service_export](../tests/api/integrations/smartup/contracts/products/test_service_export.py) | Begona xizmat kodi bilan barcha xizmatlar qaytib ketmaydi | O‘tdi | O‘tdi | methods |
-| [product_group_import](../tests/api/integrations/smartup/contracts/products/test_product_group_import.py) | Mahsulot guruhi ichki turi bilan saqlanadi | O‘tdi | O‘tdi | methods |
-| [product_group_export](../tests/api/integrations/smartup/contracts/products/test_product_group_export.py) | Mahsulot guruhi kod bilan topiladi | O‘tdi | O‘tdi | methods |
-| [producer_import](../tests/api/integrations/smartup/contracts/products/test_producer_import.py) | Alohida yuridik shaxs ishlab chiqaruvchi sifatida saqlanadi | O‘tdi | O‘tdi | methods |
-| [producer_export](../tests/api/integrations/smartup/contracts/products/test_producer_export.py) | Ishlab chiqaruvchi aynan kontragent kodi bilan topiladi | O‘tdi | O‘tdi | methods |
-| [product_photo_import](../tests/api/integrations/smartup/contracts/products/test_product_photo_import.py) | Mavjud bo‘lmagan mahsulotga surat biriktirilmaydi | O‘tdi | O‘tdi | methods |
-| [product_photo_import_save](../tests/api/integrations/smartup/contracts/products/test_product_photo_import.py) | Yuklangan rasm faqat yangi QA mahsulotiga birikadi | Yangi | O‘tdi | retry4 |
-| [legal_person_import](../tests/api/integrations/smartup/contracts/partners/test_legal_person_import.py) | Yuridik shaxs yangi kod bilan saqlanadi | O‘tdi | O‘tdi | methods |
-| [legal_person_export](../tests/api/integrations/smartup/contracts/partners/test_legal_person_export.py) | Yuridik shaxs kodi bo‘yicha yagona ID topiladi | O‘tdi | O‘tdi | methods |
-| [natural_person_import](../tests/api/integrations/smartup/contracts/partners/test_natural_person_import.py) | Jismoniy shaxs yangi kod bilan saqlanadi | O‘tdi | O‘tdi | methods |
-| [natural_person_export](../tests/api/integrations/smartup/contracts/partners/test_natural_person_export.py) | Jismoniy shaxs kodi bo‘yicha yagona ID topiladi | O‘tdi | O‘tdi | methods |
-| [person_group_import](../tests/api/integrations/smartup/contracts/partners/test_person_group_import.py) | Mijoz guruhi ichki turi bilan saqlanadi | O‘tmadi | O‘tmadi | retry1 |
-| [person_group_export](../tests/api/integrations/smartup/contracts/partners/test_person_group_export.py) | Mijoz guruhi kod bilan topiladi | O‘tmadi | O‘tdi | retry2 |
-| [room_import](../tests/api/integrations/smartup/contracts/partners/test_room_import.py) | Yangi savdo zonasi saqlanadi | O‘tdi | O‘tdi | methods |
-| [room_export](../tests/api/integrations/smartup/contracts/partners/test_room_export.py) | Zona uchun kod va ID mos | O‘tdi | O‘tdi | methods |
-| [robot_import](../tests/api/integrations/smartup/contracts/partners/test_robot_import.py) | Noma’lum zona bilan shtat ochilmaydi | O‘tdi | O‘tdi | methods |
-| [robot_import_with_room](../tests/api/integrations/smartup/contracts/partners/test_robot_import.py) | Yangi shtat faqat berilgan QA zonasiga birikadi | Yangi | O‘tdi | retry1 |
-| [robot_export](../tests/api/integrations/smartup/contracts/partners/test_robot_export.py) | Shtat uchun kod va ID mos | O‘tmadi | O‘tmadi | retry1 |
-| [robot_export_by_id](../tests/api/integrations/smartup/contracts/partners/test_robot_export.py) | ID bo‘yicha aynan tayyorlangan shtat qaytadi | Yangi | O‘tdi | retry1 |
-| [contract_import](../tests/api/integrations/smartup/contracts/partners/test_contract_import.py) | Noma’lum kontragentga shartnoma ochilmaydi | O‘tmadi | O‘tdi | retry1 |
-| [contract_import_save](../tests/api/integrations/smartup/contracts/partners/test_contract_import.py) | Yangi mijozga shartnoma yoziladi va kod bilan topiladi | Yangi | O‘tdi | retry1 |
-| [contract_export](../tests/api/integrations/smartup/contracts/partners/test_contract_export.py) | Shartnomalar berilgan sanadan tashqariga chiqmaydi | O‘tdi | O‘tdi | methods |
-| [return_reason_import](../tests/api/integrations/smartup/contracts/partners/test_return_reason_import.py) | Yangi qaytarish sababi qabul qilinadi | O‘tdi | O‘tdi | methods |
-| [return_reason_export](../tests/api/integrations/smartup/contracts/partners/test_return_reason_export.py) | Qaytarish sababi kodi va nomi mos | O‘tmadi | O‘tmadi | retry1 |
-| [displays_export](../tests/api/integrations/smartup/contracts/visits/test_displays_export.py) | Vitrinalar tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
-| [planned_visits_export](../tests/api/integrations/smartup/contracts/visits/test_planned_visits_export.py) | Rejali tashriflar tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
-| [planograms_export](../tests/api/integrations/smartup/contracts/visits/test_planograms_export.py) | Planogrammalar tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
-| [price_tags_export](../tests/api/integrations/smartup/contracts/visits/test_price_tags_export.py) | Narx yorliqlari tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
-| [shelf_shares_export](../tests/api/integrations/smartup/contracts/visits/test_shelf_shares_export.py) | Tokcha ulushlari tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
-| [balance_export_stock](../tests/api/integrations/smartup/contracts/warehouse/test_balance_export.py) | O‘nta mahsulotdan to‘rttasi sotilgach oltita qoladi | O‘tdi | O‘tdi | methods |
-| [balance_export_date_limit](../tests/api/integrations/smartup/contracts/warehouse/test_balance_export.py) | 31 kundan uzun oraliq rad etiladi | O‘tdi | O‘tdi | methods |
-| [balance_export_two_stock](../tests/api/integrations/smartup/contracts/warehouse/test_balance_export_two.py) | O‘nta mahsulotdan to‘rttasi sotilgach oltita qoladi | O‘tdi | O‘tdi | methods |
-| [balance_export_two_date_limit](../tests/api/integrations/smartup/contracts/warehouse/test_balance_export_two.py) | 31 kundan uzun oraliq rad etiladi | O‘tdi | O‘tdi | methods |
-| [order_list](../tests/api/integrations/smartup/contracts/lists/test_order_list.py) | ID bo‘yicha buyurtmaning egasi va holati mos | O‘tdi | O‘tdi | methods |
-| [order_products_list](../tests/api/integrations/smartup/contracts/lists/test_order_products_list.py) | Buyurtma ID bo‘yicha faqat o‘z mahsuloti chiqadi | O‘tdi | O‘tdi | methods |
-| [inventory_list](../tests/api/integrations/smartup/contracts/lists/test_inventory_list.py) | Mahsulot ID bo‘yicha yagona faol qator qaytadi | O‘tdi | O‘tdi | methods |
-| [legal_person_list](../tests/api/integrations/smartup/contracts/lists/test_legal_person_list.py) | Yuridik shaxs ID bo‘yicha yagona faol qator qaytadi | O‘tdi | O‘tdi | methods |
-| [natural_person_list](../tests/api/integrations/smartup/contracts/lists/test_natural_person_list.py) | Jismoniy shaxs ID bo‘yicha yagona faol qator qaytadi | O‘tdi | O‘tdi | methods |
-| [person_group_list](../tests/api/integrations/smartup/contracts/lists/test_person_group_list.py) | Mijoz guruhi ID bo‘yicha topiladi | Tayyorlovda xato | O‘tdi | retry2 |
-| [person_type_list](../tests/api/integrations/smartup/contracts/lists/test_person_type_list.py) | Mijoz turi o‘z guruhiga bog‘langan | Tayyorlovda xato | O‘tdi | retry3 |
-| [product_group_list](../tests/api/integrations/smartup/contracts/lists/test_product_group_list.py) | Mahsulot guruhi ID bo‘yicha topiladi | O‘tdi | O‘tdi | methods |
-| [product_type_list](../tests/api/integrations/smartup/contracts/lists/test_product_type_list.py) | Mahsulot turi o‘z guruhiga bog‘langan | O‘tdi | O‘tdi | methods |
-| [action_export](../tests/api/integrations/smartup/contracts/campaigns/test_action_export.py) | Aksiyalar soni va birinchi sahifa mos | O‘tmadi | O‘tdi | retry1 |
-| [reconciliation_acts_export](../tests/api/integrations/smartup/contracts/finance/test_reconciliation_acts_export.py) | To‘lovsiz sotuvdan so‘ng yakuniy qarz 28 000 so‘m | O‘tdi | O‘tdi | methods |
-| [inventory_balance_export](../tests/api/integrations/smartup/contracts/warehouse/test_inventory_balance_export.py) | Sotuvdan keyin ombordagi erkin qoldiq oltita | O‘tdi | O‘tdi | methods |
-| [order_v3_export_by_id](../tests/api/integrations/smartup/contracts/orders/test_order_v3_export.py) | ID filtri aynan bitta sotuvni qaytaradi | O‘tmadi | O‘tmadi | retry1 |
+| [order_import_draft](../tests/api/contracts/orders/test_order_import.py) | Qoralama importi bitta ID qaytaradi | O‘tdi | O‘tdi | methods |
+| [order_import_unknown_product](../tests/api/contracts/orders/test_order_import.py) | Noma’lum mahsulot bilan buyurtma saqlanmaydi | O‘tdi | O‘tdi | methods |
+| [order_export_by_id](../tests/api/contracts/orders/test_order_export.py) | ID filtri aynan bitta sotuvni qaytaradi | O‘tdi | O‘tdi | methods |
+| [order_export_unknown_id](../tests/api/contracts/orders/test_order_export.py) | Noma’lum tashqi ID bo‘yicha bo‘sh ro‘yxat | O‘tdi | O‘tdi | methods |
+| [order_change_status](../tests/api/contracts/orders/test_order_change_status.py) | Qoralamadan yangi holatga o‘tish | O‘tdi | O‘tdi | methods |
+| [order_attach_data_unknown_vehicle](../tests/api/contracts/orders/test_order_attach_data.py) | Noma’lum transportni biriktirish rad etiladi | O‘tdi | O‘tdi | methods |
+| [order_attach_data_note](../tests/api/contracts/orders/test_order_attach_data.py) | Izoh saqlanganda buyurtma summasi va statusi saqlanadi | O‘tdi | O‘tdi | methods |
+| [order_attach_marking_codes](../tests/api/contracts/orders/test_order_attach_marking_codes.py) | Mavjud bo‘lmagan buyurtmaga markirovka biriktirilmaydi | O‘tmadi | O‘tmadi | retry5 |
+| [order_attach_marking_codes_attach](../tests/api/contracts/orders/test_order_attach_marking_codes.py) | Aynan shu buyurtma qatoriga bitta QA kodi yoziladi | Yangi | Sharoit yo‘q | retry1 |
+| [marking_code_export](../tests/api/contracts/orders/test_marking_code_export.py) | Markirovkasiz tovar kodlar ro‘yxatini bo‘sh qaytaradi | O‘tmadi | O‘tmadi | retry1 |
+| [return_import](../tests/api/contracts/orders/test_return_import.py) | Bitta qaytarim qoralamasini yozish | O‘tdi | O‘tdi | methods |
+| [return_export](../tests/api/contracts/orders/test_return_export.py) | Qaytarim asl sotuvga bog‘liq | O‘tdi | O‘tdi | methods |
+| [visit_export](../tests/api/contracts/visits/test_visit_export.py) | Tashriflar bugungi sanaga tegishli | O‘tdi | O‘tdi | methods |
+| [visit_aggregated_export](../tests/api/contracts/visits/test_visit_aggregated_export.py) | Filialdagi tashriflarning umumiy va yangi soni | O‘tmadi | O‘tmadi | retry1 |
+| [branch_movement_import](../tests/api/contracts/warehouse/test_branch_movement_import.py) | Qoralamani boshqa filialga yaratish | O‘tdi | O‘tdi | methods |
+| [branch_movement_export](../tests/api/contracts/warehouse/test_branch_movement_export.py) | Ikki filial va hujjat ID si mos | O‘tdi | O‘tdi | methods |
+| [branch_movement_change_status](../tests/api/contracts/warehouse/test_branch_movement_change_status.py) | Qoralama bekor qilinadi | O‘tdi | O‘tdi | methods |
+| [movement_import_zero_quantity](../tests/api/contracts/warehouse/test_movement_import.py) | Nol miqdorli ichki ko‘chirish rad etiladi | O‘tdi | O‘tdi | methods |
+| [movement_import_complete](../tests/api/contracts/warehouse/test_movement_import.py) | Yakunlangan ko‘chirish 10 donani 6 va 4 ga ajratadi | O‘tdi | O‘tdi | methods |
+| [movement_export](../tests/api/contracts/warehouse/test_movement_export.py) | Ichki ko‘chirishning qatorlari va omborlari mos | O‘tdi | O‘tdi | methods |
+| [stocktaking_import_ambiguous_quantity](../tests/api/contracts/warehouse/test_stocktaking_import.py) | Sanoqda ikkita miqdor birga yuborilmaydi | O‘tdi | O‘tdi | methods |
+| [stocktaking_import_shortage](../tests/api/contracts/warehouse/test_stocktaking_import.py) | Sanoq hujjati ombor qoldig‘ini 10 dan 9 ga tushiradi | O‘tdi | O‘tdi | methods |
+| [stocktaking_export](../tests/api/contracts/warehouse/test_stocktaking_export.py) | Sanoq qoldiqdan bir dona farqni ko‘rsatadi | O‘tdi | O‘tdi | methods |
+| [writeoff_import](../tests/api/contracts/warehouse/test_writeoff_import.py) | Chiqim 2 donaga kamaytiradi | O‘tdi | O‘tdi | methods |
+| [writeoff_export](../tests/api/contracts/warehouse/test_writeoff_export.py) | Eksportdagi chiqim raqami va qatori | O‘tdi | O‘tdi | methods |
+| [supplier_return_import](../tests/api/contracts/warehouse/test_supplier_return_import.py) | Yetkazib beruvchiga qaytarish qoralamasi | O‘tdi | O‘tdi | methods |
+| [supplier_return_export](../tests/api/contracts/warehouse/test_supplier_return_export.py) | Yetkazib beruvchi va xaridga bog‘langan qaytarim | O‘tdi | O‘tdi | methods |
+| [input_import_partial](../tests/api/contracts/warehouse/test_input_import.py) | Xaridning 6 donasini kirim qilish | O‘tdi | O‘tdi | methods |
+| [input_import_invalid_status](../tests/api/contracts/warehouse/test_input_import.py) | X statusi omborni o‘zgartirmaydi | O‘tdi | O‘tdi | methods |
+| [input_export](../tests/api/contracts/warehouse/test_input_export.py) | Kirim bilan xarid qatorini bog‘lash | O‘tdi | O‘tdi | methods |
+| [purchase_import_no_input](../tests/api/contracts/warehouse/test_purchase_import.py) | Xarid omborsiz yuborilganda kirim bo‘lmaydi | O‘tdi | O‘tdi | methods |
+| [purchase_import_bad_status](../tests/api/contracts/warehouse/test_purchase_import.py) | Noma’lum xarid statusi rad etiladi | O‘tdi | O‘tdi | methods |
+| [purchase_export](../tests/api/contracts/warehouse/test_purchase_export.py) | Xarid ID si va narxni qayta o‘qish | O‘tdi | O‘tdi | methods |
+| [extra_cost_import](../tests/api/contracts/warehouse/test_extra_cost_import.py) | Xarajatga bir marta ruxsat beriladi | O‘tdi | O‘tdi | methods |
+| [extra_cost_export](../tests/api/contracts/warehouse/test_extra_cost_export.py) | Xarajatning summasi va tovar qatori | O‘tdi | O‘tdi | methods |
+| [warehouse_import](../tests/api/contracts/warehouse/test_warehouse_import.py) | Alohida QA omborini bir zonaga bog‘lash | O‘tdi | O‘tdi | methods |
+| [warehouse_export](../tests/api/contracts/warehouse/test_warehouse_export.py) | Asosiy omborni ID orqali topish | O‘tdi | O‘tdi | methods |
+| [marking_disaggregation](../tests/api/contracts/warehouse/test_marking_disaggregation.py) | Noma’lum markirovkani ajratish rad etiladi | O‘tmadi | O‘tmadi | retry1 |
+| [marking_disaggregation_new_lot](../tests/api/contracts/warehouse/test_marking_disaggregation.py) | Faqat yangi kirimdagi bir martalik QA kodini ajratish | Yangi | Sharoit yo‘q | retry1 |
+| [cashin_import](../tests/api/contracts/finance/test_cashin_import.py) | To‘lov summasi mijoz qarzini kamaytiradi | O‘tdi | O‘tdi | methods |
+| [cashin_export](../tests/api/contracts/finance/test_cashin_export.py) | To‘lov kodi bo‘yicha mijoz va summa | O‘tdi | O‘tdi | methods |
+| [cashin_offsetting_cancel](../tests/api/contracts/finance/test_cashin_offsetting_cancel.py) | To‘lov bog‘lanishini ikkinchi marta bekor qilib bo‘lmaydi | O‘tdi | O‘tdi | methods |
+| [cash_operation_import_invalid_amount](../tests/api/contracts/finance/test_cash_operation_import.py) | Yaroqsiz summa jurnalni o‘zgartirmaydi | O‘tdi | O‘tdi | methods |
+| [cash_operation_import_income](../tests/api/contracts/finance/test_cash_operation_import.py) | Kassa jurnalida kirim bir marta ko‘rinadi | O‘tdi | O‘tdi | methods |
+| [cash_operation_export](../tests/api/contracts/finance/test_cash_operation_export.py) | Operatsiyaning ID si va summasi mos | O‘tdi | O‘tdi | methods |
+| [bank_operation_import_invalid_amount](../tests/api/contracts/finance/test_bank_operation_import.py) | Yaroqsiz summa jurnalni o‘zgartirmaydi | O‘tdi | O‘tdi | methods |
+| [bank_operation_import_income](../tests/api/contracts/finance/test_bank_operation_import.py) | Bank jurnalida kirim bir marta ko‘rinadi | O‘tdi | O‘tdi | methods |
+| [bank_operation_export](../tests/api/contracts/finance/test_bank_operation_export.py) | Operatsiyaning ID si va summasi mos | O‘tdi | O‘tdi | methods |
+| [equipment_movement_import](../tests/api/contracts/equipment/test_equipment_movement_import.py) | Noma’lum uskuna hujjati rad etiladi | O‘tmadi | O‘tdi | retry1 |
+| [equipment_movement_import_create](../tests/api/contracts/equipment/test_equipment_movement_import.py) | Uskuna ko‘chirish hujjati yangi holatda saqlanadi | Yangi | O‘tdi | retry6 |
+| [equipment_movement_export](../tests/api/contracts/equipment/test_equipment_movement_export.py) | Sana oralig‘i va takrorlanmagan ID lar | O‘tdi | O‘tdi | methods |
+| [equipment_movement_change_status](../tests/api/contracts/equipment/test_equipment_movement_change_status.py) | Noma’lum ID statusni o‘zgartirmaydi | O‘tdi | O‘tdi | retry1 |
+| [equipment_movement_change_status_cancel](../tests/api/contracts/equipment/test_equipment_movement_change_status.py) | Uskuna ko‘chirish hujjati bekor qilinadi | Yangi | O‘tdi | retry6 |
+| [equipment_request_import](../tests/api/contracts/equipment/test_equipment_request_import.py) | Noma’lum uskuna hujjati rad etiladi | O‘tmadi | O‘tdi | retry1 |
+| [equipment_request_import_create](../tests/api/contracts/equipment/test_equipment_request_import.py) | O‘rnatish arizasi yangi holatda saqlanadi | Yangi | O‘tdi | retry6 |
+| [equipment_request_export](../tests/api/contracts/equipment/test_equipment_request_export.py) | Sana oralig‘i va takrorlanmagan ID lar | O‘tdi | O‘tdi | methods |
+| [equipment_balance_export](../tests/api/contracts/equipment/test_equipment_balance_export.py) | Uskuna qoldig‘i bitta seriya va egasi bilan qaytadi | O‘tdi | O‘tdi | retry6 |
+| [equipment_request_change_status](../tests/api/contracts/equipment/test_equipment_request_change_status.py) | Noma’lum ID statusni o‘zgartirmaydi | O‘tmadi | O‘tdi | retry1 |
+| [equipment_request_change_status_cancel](../tests/api/contracts/equipment/test_equipment_request_change_status.py) | O‘rnatish arizasi bekor qilinadi | Yangi | O‘tdi | retry6 |
+| [logistics_import](../tests/api/contracts/logistics/test_logistics_import.py) | Noma’lum transportga buyurtma biriktirilmaydi | O‘tdi | O‘tdi | methods |
+| [logistics_import_new_order](../tests/api/contracts/logistics/test_logistics_import.py) | Yangi buyurtmani shu filialdagi ekspeditor marshrutiga bog‘lash | Yangi | O‘tdi | retry1 |
+| [logistics_export](../tests/api/contracts/logistics/test_logistics_export.py) | Yetkazish sanasi bo‘yicha logistika hujjatlari | O‘tdi | O‘tdi | methods |
+| [logistics_attach_cash_register](../tests/api/contracts/logistics/test_logistics_attach_cash_register.py) | Mavjud bo‘lmagan transport ID si rad etiladi | O‘tdi | O‘tdi | methods |
+| [logistics_attach_cash_register_qa_van](../tests/api/contracts/logistics/test_logistics_attach_cash_register.py) | Alohida QA furgoniga kassani ulash | Yangi | Sharoit yo‘q | retry6 |
+| [logistics_detach_cash_register](../tests/api/contracts/logistics/test_logistics_detach_cash_register.py) | Mavjud bo‘lmagan transport ID si rad etiladi | O‘tdi | O‘tdi | methods |
+| [logistics_detach_cash_register_qa_van](../tests/api/contracts/logistics/test_logistics_detach_cash_register.py) | Alohida QA furgoniga kassani ulab ajratish | Yangi | Sharoit yo‘q | retry6 |
+| [init_manufacture_balance_import](../tests/api/contracts/accounting/test_init_manufacture_balance_import.py) | Mavjud bo‘lmagan omborga boshlang‘ich qoldiq yozilmaydi | O‘tdi | O‘tdi | methods |
+| [init_manufacture_balance_import_draft](../tests/api/contracts/accounting/test_init_manufacture_balance_import.py) | Ishlab chiqarish qoralamasi o‘sha ID bilan yangilanadi | Yangi | O‘tdi | retry1 |
+| [payroll_book_import](../tests/api/contracts/accounting/test_payroll_book_import.py) | Noma’lum xodim hisobiga ish haqi yozilmaydi | O‘tmadi | O‘tdi | retry3 |
+| [payroll_book_import_save](../tests/api/contracts/accounting/test_payroll_book_import.py) | Alohida QA xodimiga bitta ish haqi hujjati yoziladi | Yangi | O‘tdi | retry3 |
+| [inventory_import](../tests/api/contracts/products/test_inventory_import.py) | Noma’lum o‘lchov birligi rad etiladi | O‘tmadi | O‘tdi | retry1 |
+| [inventory_import_save](../tests/api/contracts/products/test_inventory_import.py) | Tovar o‘z o‘lchov birligida saqlanadi | Yangi | O‘tdi | retry1 |
+| [inventory_export](../tests/api/contracts/products/test_inventory_export.py) | Kod bo‘yicha aynan tayyorlangan mahsulot topiladi | O‘tdi | O‘tdi | methods |
+| [product_price_import_unknown_item](../tests/api/contracts/products/test_product_price_import.py) | Mavjud bo‘lmagan mahsulotga narx yozilmaydi | O‘tmadi | O‘tdi | retry5 |
+| [product_price_import_save](../tests/api/contracts/products/test_product_price_import.py) | Yangi mahsulot narxi eksportda mos keladi | O‘tmadi | O‘tdi | retry5 |
+| [product_price_export](../tests/api/contracts/products/test_product_price_export.py) | So‘mdagi narx turi va 7 000 so‘mlik katalog narxi | O‘tdi | O‘tdi | methods |
+| [price_type_import](../tests/api/contracts/products/test_price_type_import.py) | Yangi sotuv narxi turi so‘mda saqlanadi | O‘tdi | O‘tdi | methods |
+| [price_type_export](../tests/api/contracts/products/test_price_type_export.py) | Narx turlari sahifasida tanlangan ustunlar qaytadi | O‘tdi | O‘tdi | methods |
+| [service_import](../tests/api/contracts/products/test_service_import.py) | Noma’lum o‘lchov birligi rad etiladi | O‘tmadi | O‘tdi | retry1 |
+| [service_import_save](../tests/api/contracts/products/test_service_import.py) | Xizmat o‘z o‘lchov birligida saqlanadi | Yangi | O‘tdi | retry4 |
+| [service_export](../tests/api/contracts/products/test_service_export.py) | Begona xizmat kodi bilan barcha xizmatlar qaytib ketmaydi | O‘tdi | O‘tdi | methods |
+| [product_group_import](../tests/api/contracts/products/test_product_group_import.py) | Mahsulot guruhi ichki turi bilan saqlanadi | O‘tdi | O‘tdi | methods |
+| [product_group_export](../tests/api/contracts/products/test_product_group_export.py) | Mahsulot guruhi kod bilan topiladi | O‘tdi | O‘tdi | methods |
+| [producer_import](../tests/api/contracts/products/test_producer_import.py) | Alohida yuridik shaxs ishlab chiqaruvchi sifatida saqlanadi | O‘tdi | O‘tdi | methods |
+| [producer_export](../tests/api/contracts/products/test_producer_export.py) | Ishlab chiqaruvchi aynan kontragent kodi bilan topiladi | O‘tdi | O‘tdi | methods |
+| [product_photo_import](../tests/api/contracts/products/test_product_photo_import.py) | Mavjud bo‘lmagan mahsulotga surat biriktirilmaydi | O‘tdi | O‘tdi | methods |
+| [product_photo_import_save](../tests/api/contracts/products/test_product_photo_import.py) | Yuklangan rasm faqat yangi QA mahsulotiga birikadi | Yangi | O‘tdi | retry4 |
+| [legal_person_import](../tests/api/contracts/partners/test_legal_person_import.py) | Yuridik shaxs yangi kod bilan saqlanadi | O‘tdi | O‘tdi | methods |
+| [legal_person_export](../tests/api/contracts/partners/test_legal_person_export.py) | Yuridik shaxs kodi bo‘yicha yagona ID topiladi | O‘tdi | O‘tdi | methods |
+| [natural_person_import](../tests/api/contracts/partners/test_natural_person_import.py) | Jismoniy shaxs yangi kod bilan saqlanadi | O‘tdi | O‘tdi | methods |
+| [natural_person_export](../tests/api/contracts/partners/test_natural_person_export.py) | Jismoniy shaxs kodi bo‘yicha yagona ID topiladi | O‘tdi | O‘tdi | methods |
+| [person_group_import](../tests/api/contracts/partners/test_person_group_import.py) | Mijoz guruhi ichki turi bilan saqlanadi | O‘tmadi | O‘tmadi | retry1 |
+| [person_group_export](../tests/api/contracts/partners/test_person_group_export.py) | Mijoz guruhi kod bilan topiladi | O‘tmadi | O‘tdi | retry2 |
+| [room_import](../tests/api/contracts/partners/test_room_import.py) | Yangi savdo zonasi saqlanadi | O‘tdi | O‘tdi | methods |
+| [room_export](../tests/api/contracts/partners/test_room_export.py) | Zona uchun kod va ID mos | O‘tdi | O‘tdi | methods |
+| [robot_import](../tests/api/contracts/partners/test_robot_import.py) | Noma’lum zona bilan shtat ochilmaydi | O‘tdi | O‘tdi | methods |
+| [robot_import_with_room](../tests/api/contracts/partners/test_robot_import.py) | Yangi shtat faqat berilgan QA zonasiga birikadi | Yangi | O‘tdi | retry1 |
+| [robot_export](../tests/api/contracts/partners/test_robot_export.py) | Shtat uchun kod va ID mos | O‘tmadi | O‘tmadi | retry1 |
+| [robot_export_by_id](../tests/api/contracts/partners/test_robot_export.py) | ID bo‘yicha aynan tayyorlangan shtat qaytadi | Yangi | O‘tdi | retry1 |
+| [contract_import](../tests/api/contracts/partners/test_contract_import.py) | Noma’lum kontragentga shartnoma ochilmaydi | O‘tmadi | O‘tdi | retry1 |
+| [contract_import_save](../tests/api/contracts/partners/test_contract_import.py) | Yangi mijozga shartnoma yoziladi va kod bilan topiladi | Yangi | O‘tdi | retry1 |
+| [contract_export](../tests/api/contracts/partners/test_contract_export.py) | Shartnomalar berilgan sanadan tashqariga chiqmaydi | O‘tdi | O‘tdi | methods |
+| [return_reason_import](../tests/api/contracts/partners/test_return_reason_import.py) | Yangi qaytarish sababi qabul qilinadi | O‘tdi | O‘tdi | methods |
+| [return_reason_export](../tests/api/contracts/partners/test_return_reason_export.py) | Qaytarish sababi kodi va nomi mos | O‘tmadi | O‘tmadi | retry1 |
+| [displays_export](../tests/api/contracts/visits/test_displays_export.py) | Vitrinalar tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
+| [planned_visits_export](../tests/api/contracts/visits/test_planned_visits_export.py) | Rejali tashriflar tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
+| [planograms_export](../tests/api/contracts/visits/test_planograms_export.py) | Planogrammalar tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
+| [price_tags_export](../tests/api/contracts/visits/test_price_tags_export.py) | Narx yorliqlari tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
+| [shelf_shares_export](../tests/api/contracts/visits/test_shelf_shares_export.py) | Tokcha ulushlari tanlangan kun bilan cheklanadi | O‘tdi | O‘tdi | methods |
+| [balance_export_stock](../tests/api/contracts/warehouse/test_balance_export.py) | O‘nta mahsulotdan to‘rttasi sotilgach oltita qoladi | O‘tdi | O‘tdi | methods |
+| [balance_export_date_limit](../tests/api/contracts/warehouse/test_balance_export.py) | 31 kundan uzun oraliq rad etiladi | O‘tdi | O‘tdi | methods |
+| [balance_export_two_stock](../tests/api/contracts/warehouse/test_balance_export_two.py) | O‘nta mahsulotdan to‘rttasi sotilgach oltita qoladi | O‘tdi | O‘tdi | methods |
+| [balance_export_two_date_limit](../tests/api/contracts/warehouse/test_balance_export_two.py) | 31 kundan uzun oraliq rad etiladi | O‘tdi | O‘tdi | methods |
+| [order_list](../tests/api/contracts/lists/test_order_list.py) | ID bo‘yicha buyurtmaning egasi va holati mos | O‘tdi | O‘tdi | methods |
+| [order_products_list](../tests/api/contracts/lists/test_order_products_list.py) | Buyurtma ID bo‘yicha faqat o‘z mahsuloti chiqadi | O‘tdi | O‘tdi | methods |
+| [inventory_list](../tests/api/contracts/lists/test_inventory_list.py) | Mahsulot ID bo‘yicha yagona faol qator qaytadi | O‘tdi | O‘tdi | methods |
+| [legal_person_list](../tests/api/contracts/lists/test_legal_person_list.py) | Yuridik shaxs ID bo‘yicha yagona faol qator qaytadi | O‘tdi | O‘tdi | methods |
+| [natural_person_list](../tests/api/contracts/lists/test_natural_person_list.py) | Jismoniy shaxs ID bo‘yicha yagona faol qator qaytadi | O‘tdi | O‘tdi | methods |
+| [person_group_list](../tests/api/contracts/lists/test_person_group_list.py) | Mijoz guruhi ID bo‘yicha topiladi | Tayyorlovda xato | O‘tdi | retry2 |
+| [person_type_list](../tests/api/contracts/lists/test_person_type_list.py) | Mijoz turi o‘z guruhiga bog‘langan | Tayyorlovda xato | O‘tdi | retry3 |
+| [product_group_list](../tests/api/contracts/lists/test_product_group_list.py) | Mahsulot guruhi ID bo‘yicha topiladi | O‘tdi | O‘tdi | methods |
+| [product_type_list](../tests/api/contracts/lists/test_product_type_list.py) | Mahsulot turi o‘z guruhiga bog‘langan | O‘tdi | O‘tdi | methods |
+| [action_export](../tests/api/contracts/campaigns/test_action_export.py) | Aksiyalar soni va birinchi sahifa mos | O‘tmadi | O‘tdi | retry1 |
+| [reconciliation_acts_export](../tests/api/contracts/finance/test_reconciliation_acts_export.py) | To‘lovsiz sotuvdan so‘ng yakuniy qarz 28 000 so‘m | O‘tdi | O‘tdi | methods |
+| [inventory_balance_export](../tests/api/contracts/warehouse/test_inventory_balance_export.py) | Sotuvdan keyin ombordagi erkin qoldiq oltita | O‘tdi | O‘tdi | methods |
+| [order_v3_export_by_id](../tests/api/contracts/orders/test_order_v3_export.py) | ID filtri aynan bitta sotuvni qaytaradi | O‘tmadi | O‘tmadi | retry1 |
 
 </details>
 
 ### Loyiha bo‘yicha reja
 
-- [x] [Umumiy API klienti](../tests/api/integrations/smartup/client.py) mavjud `BaseAPI` orqali avtorizatsiya, HTTP, JSON, biznes xatosi va javobdagi qatorlarni tekshiradi.
-- [x] [11 ta modul](../tests/api/integrations/smartup/methods) ichida har bir manzilga nomlangan funksiya yozildi. Metod testi ham, biznes ssenariysi ham shu funksiyaga murojaat qiladi.
-- [x] [Metod testlari](../tests/api/integrations/smartup/contracts) va [tayyorlov funksiyalari](../tests/api/integrations/smartup/contracts/conftest.py) ajratildi. Test o‘ziga kerakli hujjatni tayyorlaydi. Masalan, eksport testi avval import testini ishga tushirishni talab qilmaydi.
+- [x] [Umumiy API klienti](../tests/api/core/public_client.py) mavjud `BaseAPI` orqali avtorizatsiya, HTTP, JSON, biznes xatosi va javobdagi qatorlarni tekshiradi.
+- [x] [11 ta modul](../tests/api/methods) ichida har bir manzilga nomlangan funksiya yozildi. Metod testi ham, biznes ssenariysi ham shu funksiyaga murojaat qiladi.
+- [x] [Metod testlari](../tests/api/contracts) va [tayyorlov funksiyalari](../tests/api/contracts/conftest.py) ajratildi. Test o‘ziga kerakli hujjatni tayyorlaydi. Masalan, eksport testi avval import testini ishga tushirishni talab qilmaydi.
 - [x] [Katalog](https://api.greenwhite.uz/#/) bilan 97 ta manzil, funksiya va test fayli solishtirildi. Sintaksis, importlar, funksiya argumentlari va takroriy manzillar statik tekshirildi.
 - [x] Smartup Online’da dastlabki 109 ta test bajarildi. O‘tmagan 21 tasi qayta tekshirildi. Yangi 17 ta holat ham ishga tushirildi.
 - [ ] Yuqoridagi 8 ta muvaffaqiyatsiz testni javoblar va ruxsatlar aniqlashtirilgach qayta tekshirish.
@@ -317,7 +317,7 @@ Har bir qatordagi havola test fayliga olib boradi. Oxirgi ustunda shu test oxirg
 
 ### Alohida ishga tushirish
 
-Lokal `.env` faylida tanlangan server va QA kompaniyasi [ruxsat etilgan juftlikka](../tests/api/qa_environment.py) mos kelishi kerak.
+Lokal `.env` faylida tanlangan server va QA kompaniyasi [ruxsat etilgan juftlikka](../tests/api/core/qa_environment.py) mos kelishi kerak.
 
 | Muhit | COMPANY_URL | COMPANY_CODE |
 |---|---|---|
@@ -330,7 +330,7 @@ Serverni almashtirganda loyiha ildizida avval [API setup](../tests/api/setup/tes
 ./run_tests.sh api-setup
 
 # 18.12.2026 dagi 150 ta faol test. UI regressiyasi ishga tushmaydi.
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/smartup \
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/contracts tests/api/business \
   -m 'not skipif' -k 'not cash_register_qa_van and not marking_disaggregation_new_lot and not order_attach_marking_codes_attach'
 ```
 
@@ -338,19 +338,19 @@ Joriy tanlovda vaqtincha to‘xtatilgan testlar, maxsus fiskal kassa va bir mart
 
 ```bash
 # Faqat buyurtma importi
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/smartup/contracts/orders/test_order_import.py -x
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/contracts/orders/test_order_import.py -x
 
 # Faqat 97 ta metodga yozilgan testlar
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/smartup/contracts
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/contracts
 
 # Faqat API-03
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/smartup/test_smartup_runner.py::test_api_03 -x
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_smartup_runner.py::test_api_03 -x
 
 # Faqat 32 ta biznes ssenariysi
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/smartup/test_smartup_runner.py
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_smartup_runner.py
 ```
 
-Bitta test bir nechta HTTP so‘rovi yuborishi mumkin. [Buyurtma importi](../tests/api/integrations/smartup/contracts/orders/test_order_import.py) yangi mahsulot va mijoz tayyorlaydi, qoralama yuboradi va o‘sha ID bo‘yicha summani tekshiradi. Ikkinchi holatda noma’lum mahsulot rad etilishi va qoldiq band bo‘lmasligi kerak. Yozuvchi testlar QA bazasida hujjat qoldiradi. Umumiy sozlamalar sababli sinovlarni ketma-ket bajaring.
+Bitta test bir nechta HTTP so‘rovi yuborishi mumkin. [Buyurtma importi](../tests/api/contracts/orders/test_order_import.py) yangi mahsulot va mijoz tayyorlaydi, qoralama yuboradi va o‘sha ID bo‘yicha summani tekshiradi. Ikkinchi holatda noma’lum mahsulot rad etilishi va qoldiq band bo‘lmasligi kerak. Yozuvchi testlar QA bazasida hujjat qoldiradi. Umumiy sozlamalar sababli sinovlarni ketma-ket bajaring.
 
 ### Qamrov chegaralari
 
@@ -380,7 +380,7 @@ API-14 da ikkala buyurtma va uchala tovar qatori tasdiqlandi. 8-qadamda «Зак
 
 ## Ish jurnali
 
-- [x] Avvalgi API-04–12 va 83 amal rejasi `a01a8233` commitida saqlandi. API-13–18 bittadan yozilib, [runner](../tests/api/integrations/smartup/test_smartup_runner.py) orqali Smartup Online’da alohida ishga tushirildi. API-01–12 va to‘liq regression bu safar ishga tushirilmadi.
+- [x] Avvalgi API-04–12 va 83 amal rejasi `a01a8233` commitida saqlandi. API-13–18 bittadan yozilib, [runner](../tests/api/business/test_smartup_runner.py) orqali Smartup Online’da alohida ishga tushirildi. API-01–12 va to‘liq regression bu safar ishga tushirilmadi.
 - [x] JUnit va Allure bo‘yicha 6 ta yakuniy natija mos. Oxirgi urinishlarning jami 15 daqiqa 44,52 soniya. Oldingi urinishlar tegishli katalogda `attempt-*.xml` sifatida saqlandi.
 - [x] Asosiy kassa 102904, ombor 140988 va xarid statusi 11095 boshlang‘ich holatida. Ishlatilmagan QA5710378418 turi nofaol qilindi. ERP 162430 avvalgi egasiga qaytdi. Sinov oldidan 23024892, sinovda 23020157, yakunda faqat 23024892.
 - [x] Alohida QA transporti 171560, kassa 102940, bank hisobi 425684 va 6820 uchun QA operatsiya turi kelgusi ishga tushirishlarga qoldi. QA hujjatlari saqlandi. Oxirgi tekshiruvda QA kassa jurnalida 4 ta yozuv va 24 000 so‘m, bank jurnalida 2 ta yozuv va 80 000 so‘m bor. Balans har bir hisobning so‘mdagi o‘tkazilgan kirimlari va chiqimlaridan hisoblandi.
@@ -499,7 +499,7 @@ Bu bosqichda to‘lov deganda mijozdan kelgan pul olinadi. Yetkazib beruvchiga t
 
 ### B. Avvalgi API va web tekshiruvi
 
-- [x] [Alohida API testlari](../tests/api/integrations/smartup/test_smartup_runner.py) mavjud `BaseAPI` asosida [Basic Auth](https://api.greenwhite.uz/#/guide/authorization) va HTTPS bilan ishga tushadi. Aynan shu QA foydalanuvchisida `project_code=trade` ishladi. Yangi integratsiyada so‘rov va javobning to‘liq matni Allure’ga biriktirilmaydi.
+- [x] [Alohida API testlari](../tests/api/business/test_smartup_runner.py) mavjud `BaseAPI` asosida [Basic Auth](https://api.greenwhite.uz/#/guide/authorization) va HTTPS bilan ishga tushadi. Aynan shu QA foydalanuvchisida `project_code=trade` ishladi. Yangi integratsiyada so‘rov va javobning to‘liq matni Allure’ga biriktirilmaydi.
 - [x] Har yozuvga noyob tashqi ID beriladi. Xarid eksportidan `purchase_id` va `purchase_item_id` olinadi. Kirim shu qatorga bog‘lanadi. To‘lovga haqiqiy `deal_id` beriladi. To‘lov eksportidan `cashin_id` olinadi. Noma’lum buyurtma ID si yuborilganda pul boshqa qarzga ketishi mumkin, shuning uchun bog‘lanish alohida tekshiriladi.
 - [x] [Qisman saqlash](https://api.greenwhite.uz/#/guide/partial-success-and-commit-semantics) API-06 da tekshirildi. Ikki buyurtma uchun bitta tasdiq va bitta rad javobi keldi. Eksportda yangi mijozga tegishli bitta buyurtma bor.
 - [x] Qoldiq sana, ombor va mahsulot bo‘yicha jamlanadi. Ombordagi jami miqdor uchun klassik eksportda `F` va `B` tanlanadi, yo‘ldagi miqdor `T` bilan alohida o‘qiladi. V2 orqali sotish mumkin bo‘lgan miqdor tekshiriladi. 314306964 buyurtmada jo‘natilgach filtrsiz 10, erkin 6, band 0 va yo‘lda 4 dona chiqdi. Hisoblash xatosi birinchi test variantida bo‘lgan.
@@ -524,7 +524,7 @@ Loyiha ildizida bitta ssenariyning ikki xonali raqamini tanlang. Quyidagi misol 
 ```bash
 N=14
 caffeinate -i ./.venv/bin/python -m pytest -c tests/api/pytest.ini \
-  "tests/api/integrations/smartup/test_smartup_runner.py::test_api_${N}" -s -x \
+  "tests/api/business/test_smartup_runner.py::test_api_${N}" -s -x \
   --alluredir="test-results/api/smartup-${N}/allure-results" \
   --junitxml="test-results/api/smartup-${N}/result.xml"
 ```
@@ -551,7 +551,7 @@ caffeinate -i ./.venv/bin/python -m pytest -c tests/api/pytest.ini \
 ### 8.1. Qamrov qanday hisoblandi?
 
 - [x] [Smartup API katalogi](https://api.greenwhite.uz/#/) va uning [o‘zbekcha ma’lumotlari](https://api.greenwhite.uz/data/uz.js) bo‘yicha 97 ta alohida manzil aniqlandi.
-- [x] [API-01–12 testlari](../tests/api/integrations/smartup/test_smartup_runner.py) uchun saqlangan Allure natijalaridan 14 ta turli tashqi amal ajratildi. Ichki setup, web va boshqa loyihalardagi so‘rovlar bu songa kirmaydi.
+- [x] [API-01–12 testlari](../tests/api/business/test_smartup_runner.py) uchun saqlangan Allure natijalaridan 14 ta turli tashqi amal ajratildi. Ichki setup, web va boshqa loyihalardagi so‘rovlar bu songa kirmaydi.
 - [x] Qolgan 83 amalning har biri bitta asosiy ssenariyga biriktirildi. Masalan, mijoz qaytarimi va yetkazib beruvchiga qaytarishning manzillari boshqa-boshqa. Kassa eksporti avval tekshirilgani uchun API-17 da faqat import yangi amal hisoblanadi.
 
 **Yetkazib beruvchiga to‘lov.** Katalogda buning uchun alohida import manzili ko‘rsatilmagan. API-16 yetkazib beruvchiga tovar qaytarishni, API-17 va API-18 pul harakatini tekshiradi. Yetkazib beruvchi qarzining aynan qaysi xaridga yopilganini SCN-032 web sinovi tekshiradi. Uni bu 83 amalga qo‘shmadik.
@@ -584,11 +584,11 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
 
 | Qaysi sinovlar uchun | Mavjud tayanch | Yangi tekshiruv |
 |---|---|---|
-| API-13–18 | [Buyurtma va qaytarim](../tests/regression/test_orders/business_cases/purchase_to_return.py), [to‘lovlar](../tests/api/integrations/smartup/payments.py), SCN-029, 031, 038 | Hamkor yuborgan qaytarim, bank va kassa yozuvlari bilan webdagi mijoz hisobini solishtirish |
-| API-19–25 | [Kirim](../tests/api/integrations/smartup/receipts.py), [ombor qoldig‘i](../tests/api/integrations/smartup/inventory.py), [xarid guruhlari](../tests/regression/test_purchases/groups.py), SCN-034, 039–041 | Tashqi hujjatning ikkala omborga, tannarxga va qabul qiluvchi filialga ta’siri |
-| API-26–41 | [Sotuv tayyorlovi](../tests/api/integrations/smartup/sale.py), [savdo guruhlari](../tests/regression/test_orders/groups.py), SCN-012, 016, 020, 023 | Importdan keyingi karta, narx tarixi, shartnoma va tanlovlar. Webda bajarilgan bir xil sotuvni boshidan takrorlash shart emas |
+| API-13–18 | [Buyurtma va qaytarim](../tests/regression/test_orders/business_cases/purchase_to_return.py), [to‘lovlar](../tests/api/business/payments.py), SCN-029, 031, 038 | Hamkor yuborgan qaytarim, bank va kassa yozuvlari bilan webdagi mijoz hisobini solishtirish |
+| API-19–25 | [Kirim](../tests/api/business/receipts.py), [ombor qoldig‘i](../tests/api/business/inventory.py), [xarid guruhlari](../tests/regression/test_purchases/groups.py), SCN-034, 039–041 | Tashqi hujjatning ikkala omborga, tannarxga va qabul qiluvchi filialga ta’siri |
+| API-26–41 | [Sotuv tayyorlovi](../tests/api/business/sale.py), [savdo guruhlari](../tests/regression/test_orders/groups.py), SCN-012, 016, 020, 023 | Importdan keyingi karta, narx tarixi, shartnoma va tanlovlar. Webda bajarilgan bir xil sotuvni boshidan takrorlash shart emas |
 | API-42–47 | [Tashrif tayyorlovi](../tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py) | Tashrif ma’lumotlarining eksportlarda to‘liqligi va seriyali uskuna tarixi |
-| API-48–52 | [Tashqi API ulanishi](../tests/api/integrations/smartup/client.py) va tegishli sinov moduli | Provayderga ulanish, qaytarib bo‘lmaydigan amal yoki dublikat xavfi bo‘yicha alohida nazorat |
+| API-48–52 | [Tashqi API ulanishi](../tests/api/core/public_client.py) va tegishli sinov moduli | Provayderga ulanish, qaytarib bo‘lmaydigan amal yoki dublikat xavfi bo‘yicha alohida nazorat |
 
 ### 8.4. Bosqichlar va tekshirish qadamlari
 
@@ -742,7 +742,7 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
   - [ ] [Ishlab chiqaruvchilar · Eksport](https://api.greenwhite.uz/#/references/producers-export) · `/b/anor/mxsx/mr/producer$export`
 
 - [x] **API-28 · Tovar, qadoq va shtrix-kodlarni yangilash**
-  - **17.12.2026** · [O‘tdi](../tests/api/integrations/smartup/packaging.py). 7811657 tovarida qadoq 8 → 12. Bitta 2905781006044 kodi qoldi. Boshqa tovar kartasi o‘zgarmadi. V2 miqdori 12, 314588459 buyurtmada 84 000 so‘m, qoldiq 0. Birinchi urinishda guruh filtri 13 qator qaytardi. Qayta o‘qishda yagona guruh talab qilinadi.
+  - **17.12.2026** · [O‘tdi](../tests/api/business/packaging.py). 7811657 tovarida qadoq 8 → 12. Bitta 2905781006044 kodi qoldi. Boshqa tovar kartasi o‘zgarmadi. V2 miqdori 12, 314588459 buyurtmada 84 000 so‘m, qoldiq 0. Birinchi urinishda guruh filtri 13 qator qaytardi. Qayta o‘qishda yagona guruh talab qilinadi.
   - **Qadamlar.** Ikkita shtrix-kod, guruh va 8 donalik qadoq bilan tovar yarating. Barcha maydonlarni qayta yuborib, qadoqni 12 ga o‘zgartiring. Keyin faqat bitta shtrix-kod qoldiring.
   - **Kutilgan natija.** Bir xil mahsulot ID si saqlanadi. Eksportda bitta shtrix-kod, V2 da qadoq 12 va kerakli tur. V2 dagi bitta qadoq miqdori buyurtmada 12 dona bo‘ladi. UI bu sinovga kirmaydi.
   - **Qo‘shimcha tekshiruv.** Faqat shu sinov tovarida ro‘yxat to‘liq almashtirilishini tekshiring. Yana bir tovarning kartasi va kodlari o‘zgarmasin.
@@ -758,7 +758,7 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
   - [ ] [Narx turi · Eksport](https://api.greenwhite.uz/#/references/price-type-export) · `/b/anor/api/v2/mkr/price_type$export`
 
 - [x] **API-30 · Yangi narx kelganda eski buyurtma summasini saqlash**
-  - **17.12.2026** · [O‘tdi](../tests/api/integrations/smartup/price_history.py). 314584684 arxivda 14 000, 314584701 da 15 000 so‘m. Tavsiya narxi 8 000. Ikkinchi narx o‘chirildi. Karta kodisiz narx A02-24-188 bilan rad etildi. Birinchi urinishda 7811641 tovar eksportida eski narx chiqdi, alohida o‘qishda 7 500 tasdiqlandi. Endi faqat eksport uch martagacha o‘qiladi.
+  - **17.12.2026** · [O‘tdi](../tests/api/business/price_history.py). 314584684 arxivda 14 000, 314584701 da 15 000 so‘m. Tavsiya narxi 8 000. Ikkinchi narx o‘chirildi. Karta kodisiz narx A02-24-188 bilan rad etildi. Birinchi urinishda 7811641 tovar eksportida eski narx chiqdi, alohida o‘qishda 7 500 tasdiqlandi. Endi faqat eksport uch martagacha o‘qiladi.
   - **Qadamlar.** Narxni 7 000, tavsiya narxini 8 000 qiling. Ikki donalik sotuvni arxivlang. Narxni 7 500 ga yangilang, tavsiya narxini yubormang. Yangi buyurtmada ikki dona tanlang.
   - **Kutilgan natija.** Eksportda narx 7 500, tavsiya narxi 8 000. Yangi buyurtmada 15 000, oldingi arxivda 14 000 so‘m.
   - **Qo‘shimcha tekshiruv.** Alohida QA narxida `price=null` bilan o‘chirishni tekshiring. Boshqa narx turi saqlansin. Kartali narxda karta kodi bo‘lmasa, rad sababini tekshiring.
@@ -766,7 +766,7 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
   - [x] [TMQ narxi · Eksport](https://api.greenwhite.uz/#/references/inventory-price-export) · `/b/anor/api/v2/mkf/product_price$export`
 
 - [x] **API-31 · Xizmatni buyurtmaga qo‘shish**
-  - **17.12.2026** · [O‘tdi](../tests/api/integrations/smartup/service_sale.py). Xizmat 7811659 yangi nom bilan faol qoldi. №314589125 buyurtmada 7 000 so‘mlik tovar va 3 000 so‘mlik xizmat. Jami 10 000 so‘m. Tovar qoldig‘i 10 → 9 dona.
+  - **17.12.2026** · [O‘tdi](../tests/api/business/service_sale.py). Xizmat 7811659 yangi nom bilan faol qoldi. №314589125 buyurtmada 7 000 so‘mlik tovar va 3 000 so‘mlik xizmat. Jami 10 000 so‘m. Tovar qoldig‘i 10 → 9 dona.
   - **Qadamlar.** Xizmat yarating, nomini o‘sha kod bilan yangilang. Eksportdan uni toping. Bir dona 7 000 so‘mlik tovar va 3 000 so‘mlik xizmatni bitta sotuvga kiriting.
   - **Kutilgan natija.** Jami 10 000 so‘m. Ombordan faqat bir dona tovar chiqadi. Xizmat bitta va yangi nomda.
   - **Qo‘shimcha tekshiruv.** Noma’lum xizmat kodi bilan eksport bo‘sh qaytsin. Importdagi `state` maydoni holatni o‘zgartirmasligi hujjatda ko‘rsatilgan.
@@ -805,7 +805,7 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
   - [ ] [Shaxs turi · Ro’yxat](https://api.greenwhite.uz/#/api-v2-list/person-type-list) · `/b/anor/api/v2/mr/person_type$list`
 
 - [x] **API-35 · Yuridik mijozning manzili va savdo zonasi**
-  - **17.12.2026** · [O‘tdi](../tests/api/integrations/smartup/customer_rooms.py). 23043112 da manzil QA 1 → QA 2, zona 254265 olib tashlandi, 254263 qoldi. Koordinata 41.31,69.28 va nazorat mijozi 23043113 o‘zgarmadi. №314590728 egasi mos. Noma’lum zona rad etildi.
+  - **17.12.2026** · [O‘tdi](../tests/api/business/customer_rooms.py). 23043112 da manzil QA 1 → QA 2, zona 254265 olib tashlandi, 254263 qoldi. Koordinata 41.31,69.28 va nazorat mijozi 23043113 o‘zgarmadi. №314590728 egasi mos. Noma’lum zona rad etildi.
   - **Qadamlar.** Sinov korxonasini A va B zonalariga ulang. To‘liq yozuvni yangi manzil bilan, faqat B zonasi va oldingi koordinatani yubormagan holda yangilang.
   - **Kutilgan natija.** Bitta mijoz ID si, yangilangan manzil, saqlangan koordinata. A bog‘lanishi olib tashlangan. Filial eksporti, V2 va buyurtma kartasidagi mijoz mos.
   - **Qo‘shimcha tekshiruv.** Noma’lum ish zonasi bilan filtrni filial sessiyasida sinang. Rad javobini tekshiring. Boshqa mijoz bog‘lanishlari o‘zgarmasin.
@@ -822,7 +822,7 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
   - [ ] [Jismoniy shaxs · Ro’yxat](https://api.greenwhite.uz/#/api-v2-list/natural-person-list) · `/b/anor/api/v2/mr/natural_person$list`
 
 - [ ] **API-37 · Buyurtmani kerakli shartnomaga biriktirish**
-  - **17.12.2026** · [HTTP 500](../tests/api/integrations/smartup/order_contracts.py). 314585582 buyurtmasida ikkinchi shartnoma 10304301, muddati 17.03.2027. 7-qadamda birinchi shartnomaning sonli contract_id=10304299 va ikkinchisining external_id=EQA015876ec7f1fB qiymatlari birga yuborildi. Smartup tushunarli rad javobi o‘rniga PL/SQL son formatiga o‘tkazish xatosini ikki urinishda ham qaytardi. Har ikki shartnoma saqlanib qoldi.
+  - **17.12.2026** · [HTTP 500](../tests/api/business/order_contracts.py). 314585582 buyurtmasida ikkinchi shartnoma 10304301, muddati 17.03.2027. 7-qadamda birinchi shartnomaning sonli contract_id=10304299 va ikkinchisining external_id=EQA015876ec7f1fB qiymatlari birga yuborildi. Smartup tushunarli rad javobi o‘rniga PL/SQL son formatiga o‘tkazish xatosini ikki urinishda ham qaytardi. Har ikki shartnoma saqlanib qoldi.
   - **Qadamlar.** Bir mijozga turli tashqi ID bilan ikki shartnoma yarating. Ikkinchisining muddatini yangilang va shu shartnoma bilan buyurtma yarating.
   - **Kutilgan natija.** Har ikkala shartnoma o‘z ID sini saqlaydi. Eksport va buyurtmada ikkinchi shartnoma kodi, mijoz, muddat va valyuta tegishli maydonlarda mos.
   - **Qo‘shimcha tekshiruv.** Birinchisining ichki ID si va ikkinchisining tashqi ID sini bir so‘rovda yuboring. Rad etilsin, ikkala yozuv o‘zgarmasin.
@@ -853,7 +853,7 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
   - [x] Noma’lum kod bilan ID berilganda bitta sabab topildi. ID berilmaganda 154 ta ID filtrsiz ro‘yxatga mos keldi.
 
 - [x] **API-41 · Marshrutdagi buyurtmalar tarkibini almashtirish**
-  - **17.12.2026** · [O‘tdi](../tests/api/integrations/smartup/route_orders.py). 288599 marshrutidan №314591353 chiqarildi, №314591389 bir marta qoldi. Summalar 7 000 va 14 000 so‘m. Birinchi buyurtma kartasida QA576249 furgoni saqlanib qoldi. Alohida talab tasdiqlanmagani uchun bu kuzatuv xato sifatida sanalmadi.
+  - **17.12.2026** · [O‘tdi](../tests/api/business/route_orders.py). 288599 marshrutidan №314591353 chiqarildi, №314591389 bir marta qoldi. Summalar 7 000 va 14 000 so‘m. Birinchi buyurtma kartasida QA576249 furgoni saqlanib qoldi. Alohida talab tasdiqlanmagani uchun bu kuzatuv xato sifatida sanalmadi.
   - **Qadamlar.** Bir sanaga A va B buyurtmalarni bitta furgon hamda ekspeditorga biriktiring. O‘sha logistika ID si bilan faqat B ni qayta yuboring.
   - **Kutilgan natija.** Avval ikkala ID, keyin faqat B marshrutda qoladi. A buyurtma kartasi saqlanadi va marshrutdan ajraladi. Ikkala summa ham avvalgidek.
   - **Qo‘shimcha tekshiruv.** Qatorlarni `deal_id` orqali ajrating. Ichki `deals[].external_id` logistika hujjatiga tegishli. Bir buyurtma ikkinchi marta qo‘shilmasin.
@@ -973,12 +973,12 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
 
 | Test va kodi | Oxirgi urinish | Holat | Hujjat ID si | Natija | JUnit |
 |---|---|---|---|---|---|
-| [API-13](../tests/api/integrations/smartup/customer_returns.py) | 435,71 s | O‘tdi | 314331644, 314333459 | Har bir qaytarimdan keyin 7 dona va 7 000 so‘m avans. | [XML](../test-results/api/smartup-13/result.xml) |
-| [API-14](../tests/api/integrations/smartup/order_lists.py) | 123,18 s | Ochiq | 314335578, 314335580 | V2, klassik eksport va kartalar mos. V3 da HTTP 403. | [XML](../test-results/api/smartup-14/result.xml) |
-| [API-15](../tests/api/integrations/smartup/delivery.py) | 90,48 s | O‘tdi | 314337346 | TTN saqlandi, o‘zi olib ketishda transport tozalandi. | [XML](../test-results/api/smartup-15/result.xml) |
-| [API-16](../tests/api/integrations/smartup/supplier_returns.py) | 144,92 s | O‘tdi | 417085, 417087 | Ikkala sinovda 8 dona qoldi. QQSli qaytarimda 1 200 so‘m QQS. | [XML](../test-results/api/smartup-16/result.xml) |
-| [API-17](../tests/api/integrations/smartup/finance.py) | 67,85 s | O‘tdi | 109975519, 109975521 | Kassada +14 000 → +12 000 so‘m. Nol summa rad etildi. | [XML](../test-results/api/smartup-17/result.xml) |
-| [API-18](../tests/api/integrations/smartup/bank.py) | 82,37 s | O‘tdi | 23748195, 23748198 | Bankda +70 000 → +80 000 so‘m. Manfiy summa rad etildi. | [XML](../test-results/api/smartup-18/result.xml) |
+| [API-13](../tests/api/business/customer_returns.py) | 435,71 s | O‘tdi | 314331644, 314333459 | Har bir qaytarimdan keyin 7 dona va 7 000 so‘m avans. | [XML](../test-results/api/smartup-13/result.xml) |
+| [API-14](../tests/api/business/order_lists.py) | 123,18 s | Ochiq | 314335578, 314335580 | V2, klassik eksport va kartalar mos. V3 da HTTP 403. | [XML](../test-results/api/smartup-14/result.xml) |
+| [API-15](../tests/api/business/delivery.py) | 90,48 s | O‘tdi | 314337346 | TTN saqlandi, o‘zi olib ketishda transport tozalandi. | [XML](../test-results/api/smartup-15/result.xml) |
+| [API-16](../tests/api/business/supplier_returns.py) | 144,92 s | O‘tdi | 417085, 417087 | Ikkala sinovda 8 dona qoldi. QQSli qaytarimda 1 200 so‘m QQS. | [XML](../test-results/api/smartup-16/result.xml) |
+| [API-17](../tests/api/business/finance.py) | 67,85 s | O‘tdi | 109975519, 109975521 | Kassada +14 000 → +12 000 so‘m. Nol summa rad etildi. | [XML](../test-results/api/smartup-17/result.xml) |
+| [API-18](../tests/api/business/bank.py) | 82,37 s | O‘tdi | 23748195, 23748198 | Bankda +70 000 → +80 000 so‘m. Manfiy summa rad etildi. | [XML](../test-results/api/smartup-18/result.xml) |
 
 <a id="api-step-2-results"></a>
 
@@ -986,15 +986,15 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
 
 | Test va kodi | Oxirgi urinish | Holat | Hujjat yoki ombor ID si | Natija | JUnit |
 |---|---|---|---|---|---|
-| [API-19](../tests/api/integrations/smartup/warehouse_rooms.py) | 43,17 s | O‘tdi | 141055 | Ombor ikki zonadan faqat 254211 da qoldi. | [XML](../test-results/api/smartup-19/result.xml) |
-| [API-20](../tests/api/integrations/smartup/warehouse_operations.py) | 242,01 s | O‘tdi | 4276753 | 10/0 → 6/4. Nol miqdor rad etildi. | [XML](../test-results/api/smartup-20/result.xml) |
-| [API-21](../tests/api/integrations/smartup/warehouse_operations.py) | 135,18 s | O‘tdi | 622593 | Chiqim 2 dan 3 ga o‘zgardi. Qoldiq 7 dona. | [XML](../test-results/api/smartup-21/result.xml) |
-| [API-22](../tests/api/integrations/smartup/stocktaking.py) | 88,11 s | O‘tdi | 454224 | Sanashdan keyin 9, 11 va 10 dona. Ikkala xato so‘rov ham rad etildi. | [XML](../test-results/api/smartup-22/result.xml) |
-| [API-23](../tests/api/integrations/smartup/extra_cost.py) | 109,21 s | O‘tdi | 257858 | Tannarx 5 000 dan 6 000 so‘mga oshdi. Takroriy xarajat o‘tmadi. | [XML](../test-results/api/smartup-23/result.xml) |
-| [API-24](../tests/api/integrations/smartup/currency_stock.py) | 98,55 s | O‘tdi | 2749615, 2749618 | 7 dona UZS, 3 dona USD. 2 USD uchun 20 000 so‘m. Jami 10 dona. | [XML](../test-results/api/smartup-24/result.xml) |
-| [API-25](../tests/api/integrations/smartup/branch_transfer.py) | 331,56 s | O‘tdi | 820994, 820995 | Bekor qilish qoldiqni o‘zgartirmadi. A da 6, B da 4, yo‘lda 0 dona. | [XML](../test-results/api/smartup-25/result.xml) |
+| [API-19](../tests/api/business/warehouse_rooms.py) | 43,17 s | O‘tdi | 141055 | Ombor ikki zonadan faqat 254211 da qoldi. | [XML](../test-results/api/smartup-19/result.xml) |
+| [API-20](../tests/api/business/warehouse_operations.py) | 242,01 s | O‘tdi | 4276753 | 10/0 → 6/4. Nol miqdor rad etildi. | [XML](../test-results/api/smartup-20/result.xml) |
+| [API-21](../tests/api/business/warehouse_operations.py) | 135,18 s | O‘tdi | 622593 | Chiqim 2 dan 3 ga o‘zgardi. Qoldiq 7 dona. | [XML](../test-results/api/smartup-21/result.xml) |
+| [API-22](../tests/api/business/stocktaking.py) | 88,11 s | O‘tdi | 454224 | Sanashdan keyin 9, 11 va 10 dona. Ikkala xato so‘rov ham rad etildi. | [XML](../test-results/api/smartup-22/result.xml) |
+| [API-23](../tests/api/business/extra_cost.py) | 109,21 s | O‘tdi | 257858 | Tannarx 5 000 dan 6 000 so‘mga oshdi. Takroriy xarajat o‘tmadi. | [XML](../test-results/api/smartup-23/result.xml) |
+| [API-24](../tests/api/business/currency_stock.py) | 98,55 s | O‘tdi | 2749615, 2749618 | 7 dona UZS, 3 dona USD. 2 USD uchun 20 000 so‘m. Jami 10 dona. | [XML](../test-results/api/smartup-24/result.xml) |
+| [API-25](../tests/api/business/branch_transfer.py) | 331,56 s | O‘tdi | 820994, 820995 | Bekor qilish qoldiqni o‘zgartirmadi. A da 6, B da 4, yo‘lda 0 dona. | [XML](../test-results/api/smartup-25/result.xml) |
 
-- [x] [Runner](../tests/api/integrations/smartup/test_smartup_runner.py) orqali API-19–25 bittadan bajarildi. Yakuniy 7 ta JUnit va Allure natijasi mos. 7 ta o‘tdi, 0 ta yiqildi, 0 ta tashlab ketildi. Oxirgi urinishlar jami 17 daqiqa 27,79 soniya. Bu vaqtga oldingi urinishlar kirmaydi.
+- [x] [Runner](../tests/api/business/test_smartup_runner.py) orqali API-19–25 bittadan bajarildi. Yakuniy 7 ta JUnit va Allure natijasi mos. 7 ta o‘tdi, 0 ta yiqildi, 0 ta tashlab ketildi. Oxirgi urinishlar jami 17 daqiqa 27,79 soniya. Bu vaqtga oldingi urinishlar kirmaydi.
 - [x] 2-bosqichdagi 14 ta amal va API-27 dagi 1 ta ishlab chiqaruvchi importi tasdiqlandi. API-27 ning qolgan qadamlarini 3-bosqichda tekshiramiz.
 - [x] A (23020156) va B (23019887) filiallarida Admin roli ishlatildi. ERP 162430 dastlab 23024892 da edi. Sinovda A (23020157) → B (23019889) → A o‘tishlari B ning boshlang‘ich qoldig‘i va qabuli uchun bajarildi. Yakunda litsenziya qayta o‘qildi. U faqat 23024892 ga biriktirilgan.
 - [x] Ombor 140988, xarid statusi 11095, kassa 102904 kodi, kassa zonasi va valyutalari avvalgi holatda. Yaratilgan QA tovarlari, ombor va sinov hujjatlari saqlandi. API-25 da Excel kutubxonasi standart uslub haqida ogohlantirdi. Hisobot qiymatlari o‘qildi va tekshirildi.

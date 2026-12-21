@@ -2,8 +2,8 @@
 from copy import deepcopy
 from decimal import Decimal
 import allure
-from tests.api.client import require_fields
-from tests.api.promotion import verify_promotion
+from tests.api.core.client import require_fields
+from tests.api.helpers.promotion import verify_promotion
 from tests.regression.helpers.preparation.catalog_price_history import (
     PRICE_CHANGE_GROUPS, retry_price_contract,
 )

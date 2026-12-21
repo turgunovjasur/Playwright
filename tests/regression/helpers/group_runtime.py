@@ -263,7 +263,7 @@ def regression_retry_capture(monkeypatch, request):
     if request.node.get_closest_marker("order_positive") is None:
         yield
         return
-    from tests.api.client import SmartupAPI
+    from tests.api.core.client import SmartupAPI
     from tests.regression.helpers.retry.reconcile import api_send
     from tests.regression.helpers.retry.hooks import attach_attempt
     original = SmartupAPI._send

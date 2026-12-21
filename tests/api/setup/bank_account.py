@@ -1,6 +1,6 @@
 """Dedicated UZS account for Smartup QA bank statements, separate from customer accounts."""
 
-from tests.api.client import APIError, positive_id, require_fields
+from tests.api.core.client import APIError, positive_id, require_fields
 
 
 BANK_CODE = "00001"

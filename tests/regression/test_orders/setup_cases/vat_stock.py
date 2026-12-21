@@ -3,10 +3,10 @@ from contextlib import nullcontext
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.license import receiver_license
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.license import receiver_license
 from tests.api.setup.test_12_change_password import run_change_password
-from tests.api.state import CONTRACTS
+from tests.api.core.state import CONTRACTS
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.test_orders.helpers.discounts import parse_amount
 

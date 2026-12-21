@@ -6,9 +6,9 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id, require_fields
-from tests.api.license import receiver_license
-from tests.api.state import SetupState
+from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.license import receiver_license
+from tests.api.core.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value, verified, reuse
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.authorization import authorization

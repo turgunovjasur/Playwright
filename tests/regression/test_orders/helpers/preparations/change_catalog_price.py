@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import allure
 
-from tests.api.client import require_fields
+from tests.api.core.client import require_fields
 from tests.regression.helpers.preparation.catalog_price_history import (
     PRICE_SAVE, price_change_attempted, price_payload,
 )

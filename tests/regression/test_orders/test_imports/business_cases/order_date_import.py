@@ -8,7 +8,7 @@ from openpyxl import Workbook
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
+from tests.api.core.client import positive_id
 from tests.regression.helpers.preparation.stock_guard import require_available
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.helpers.retry.state import RetryBlocked

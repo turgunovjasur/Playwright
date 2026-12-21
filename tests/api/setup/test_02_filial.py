@@ -3,7 +3,7 @@
 import allure
 import pytest
 
-from tests.api.client import require_fields
+from tests.api.core.client import require_fields
 from tests.api.setup.bank_account import currency_id
 from tests.api.setup.reporting import api_setup_case
 

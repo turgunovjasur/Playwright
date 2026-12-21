@@ -15,7 +15,7 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
+from tests.api.core.client import APIError, positive_id, require_fields
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client

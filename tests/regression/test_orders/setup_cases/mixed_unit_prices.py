@@ -2,8 +2,8 @@
 from copy import deepcopy
 from decimal import Decimal
 
-from tests.api.client import positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import positive_id, require_fields
+from tests.api.core.state import CONTRACTS
 from tests.regression.helpers.preparation.ensure import ensure_preparation
 from tests.regression.helpers.preparation.models import PreparationResult, PreparationSpec
 from tests.regression.helpers.preparation.registry import Registry

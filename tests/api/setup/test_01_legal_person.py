@@ -4,8 +4,8 @@ import allure
 import pytest
 from faker import Faker
 
-from tests.api.client import APIError, require_fields
-from tests.api.qa_environment import qa_environment
+from tests.api.core.client import APIError, require_fields
+from tests.api.core.qa_environment import qa_environment
 from tests.api.setup.bank_account import new_qa_account, read_qa_account
 from tests.api.setup.reporting import api_setup_case
 

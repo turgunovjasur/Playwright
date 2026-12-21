@@ -3,7 +3,7 @@
 import allure
 import pytest
 
-from tests.api.client import APIError
+from tests.api.core.client import APIError
 from tests.api.setup.reporting import api_setup_case
 
 

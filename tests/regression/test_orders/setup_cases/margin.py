@@ -17,7 +17,7 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
 
-from tests.api.client import APIError, positive_id, require_fields
+from tests.api.core.client import APIError, positive_id, require_fields
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.helpers.environment import authorization
 from tests.shared.list_search import find_list_record

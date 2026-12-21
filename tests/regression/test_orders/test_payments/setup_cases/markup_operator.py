@@ -3,11 +3,11 @@ from contextlib import closing, contextmanager
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.license import receiver_license
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.license import receiver_license
 from tests.api.setup.test_05_natural_person import run_natural_person
 from tests.api.setup.test_12_change_password import run_change_password
-from tests.api.state import SetupState
+from tests.api.core.state import SetupState
 from tests.regression.helpers.retry.reconcile import exact_row
 from tests.shared.authorization import authorization
 from tests.shared.nps_survey import handle_nps_survey

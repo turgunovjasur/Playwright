@@ -1,0 +1,19 @@
+"""Yuridik shaxs / Ro'yxat · https://api.greenwhite.uz/#/api-v2-list/legal-person-list"""
+import allure
+
+from tests.api.core.client import require_fields
+from tests.api.core.public_client import check
+from tests.api.methods.lists import legal_person_list
+from ..checks import marks, selected_row
+
+
+pytestmark = marks("Yuridik shaxs / Ro'yxat")
+
+
+@allure.title("Yuridik shaxs / Ro'yxat · Yuridik shaxs ID bo‘yicha yagona faol qator qaytadi")
+def test_legal_person_list(api, api_state):
+    """1. Yuridik shaxs ID bo‘yicha yagona faol qator qaytadi."""
+    with allure.step("1 · Yuridik shaxs ID bo‘yicha yagona faol qator qaytadi"):
+        row = selected_row(api, legal_person_list, "person_id", api_state["legal_person_id"])
+        require_fields(row, state="A")
+        check("Nomi mavjud", bool(row["name"]), True)

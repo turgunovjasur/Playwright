@@ -6,7 +6,7 @@ import allure
 import pytest
 
 from scripts.api_setup_bridge import validate_api_baseline
-from tests.api.license import license_admin, run_change_license
+from tests.api.helpers.license import license_admin, run_change_license
 
 pytestmark = [pytest.mark.api_operation, allure.epic("API"), allure.feature("ERP litsenziyasi")]
 

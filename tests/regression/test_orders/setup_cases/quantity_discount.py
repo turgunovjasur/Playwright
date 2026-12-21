@@ -6,9 +6,9 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
 
-from tests.api.client import positive_id, require_fields
-from tests.api.promotion import verify_promotion
-from tests.api.state import CONTRACTS
+from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.promotion import verify_promotion
+from tests.api.core.state import CONTRACTS
 from tests.regression.test_orders.helpers.preparations.resources import resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 

@@ -4,9 +4,9 @@ from copy import deepcopy
 
 import allure
 
-from tests.api.client import positive_id, require_fields
-from tests.api.promotion import verify_promotion
-from tests.api.state import CONTRACTS
+from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.promotion import verify_promotion
+from tests.api.core.state import CONTRACTS
 from tests.regression.helpers.retry.reconcile import exact_row
 from tests.regression.helpers.retry.state import stable_uuid
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState

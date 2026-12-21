@@ -5,8 +5,8 @@ from functools import partial
 import allure
 import pytest
 
-from tests.api.client import require_fields
-from tests.api.license import receiver_license
+from tests.api.core.client import require_fields
+from tests.api.helpers.license import receiver_license
 from tests.api.setup.reporting import api_setup_case
 from tests.api.setup.test_01_legal_person import run_legal_person
 from tests.api.setup.test_02_filial import run_filial
@@ -17,7 +17,7 @@ from tests.api.setup.test_06_user import run_user
 from tests.api.setup.test_12_change_password import run_change_password
 from tests.api.setup.test_17_sector import run_sector
 from tests.api.setup.test_22_warehouse import run_warehouse
-from tests.api.state import SetupState
+from tests.api.core.state import SetupState
 
 pytestmark = pytest.mark.api_setup
 

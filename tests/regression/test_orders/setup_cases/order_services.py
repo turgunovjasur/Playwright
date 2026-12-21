@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import allure
 
-from tests.api.client import positive_id, require_fields
+from tests.api.core.client import positive_id, require_fields
 from tests.regression.helpers.retry.reconcile import exact_row
 from tests.regression.helpers.retry.state import RetryBlocked, stable_uuid
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState

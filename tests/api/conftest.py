@@ -6,17 +6,21 @@ import os
 import random
 import re
 import time
+from contextlib import closing
 from pathlib import Path
 
 import allure
 import pytest
 
-from scripts.api_setup_bridge import _expected_steps, record_setup_success
+from scripts.api_setup_bridge import _expected_steps, record_setup_success, validate_api_baseline
 from scripts.allure_run_metadata import record_phase
 from scripts.report_lifecycle import generate_report
-from tests.api.state import SetupState
+from tests.api.core.public_client import ExternalAPI, IntegrationState, evidence
+from tests.api.core.qa_environment import require_qa_environment
+from tests.api.core.state import SetupState
 from tests.shared import config as run_config
 from utils.api_evidence import api_case, attach_json, current_case
+from utils.http_reporting import business_summary_only
 from utils.report_safety import safe_text
 
 
@@ -64,6 +68,18 @@ def pytest_addoption(parser):
     options.addoption("--api-data-file", default=str(ROOT / "test-results/api/data_store.json"))
 
 
+def _api_suite(arg):
+    """Reject ambiguous targets before setup can overwrite the regression baseline."""
+    path = Path(str(arg).split("::", 1)[0]).resolve()
+    root = ROOT / "tests/api"
+    if path.is_relative_to(root / "business") or path.is_relative_to(root / "contracts"):
+        return "smartup"
+    for suite in ("setup", "external", "operations"):
+        if path.is_relative_to(root / suite):
+            return suite
+    raise pytest.UsageError("API uchun setup, business, contracts, external yoki operations papkasini tanlang")
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
     run_config.configure_environment(config)
@@ -73,39 +89,19 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "api_external: external-service API integration")
     config.addinivalue_line("markers", "api_contract: independent Smartup method test")
     config.addinivalue_line("markers", "api_operation: standalone account operation")
-    integration_root = (ROOT / "tests/api/integrations").resolve()
-    selected_paths = [Path(str(arg).split("::", 1)[0]).resolve() for arg in config.args]
-    config._api_external_run = bool(selected_paths) and all(
-        path == integration_root or integration_root in path.parents for path in selected_paths
-    )
-    smartup = integration_root / "smartup"
-    config._smartup_run = config._api_external_run and all(
-        path == smartup or smartup in path.parents for path in selected_paths
-    )
-    if config._api_external_run and not config._smartup_run and any(
-        path in smartup.parents or path == smartup or smartup in path.parents for path in selected_paths
-    ):
-        raise pytest.UsageError("Smartup API va valyuta sinovlarini alohida tanlang")
-    operations = ROOT / "tests/api/operations"
-    config._api_operation_run = bool(selected_paths) and all(
-        path == operations or operations in path.parents for path in selected_paths
-    )
-    if any(path == operations or operations in path.parents for path in selected_paths) and not config._api_operation_run:
-        raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
-    includes_integration = any(
-        path == integration_root or integration_root in path.parents
-        or path in integration_root.parents for path in selected_paths
-    )
-    if includes_integration and not config._api_external_run:
-        # Reject before sessionstart invalidates the baseline or Allure cleans
-        # setup results. A broad tests/api selection is deliberately ambiguous.
-        raise pytest.UsageError("Setup va tashqi kurs integratsiyasini alohida runnerlarda Run qiling")
+    suites = {_api_suite(arg) for arg in config.args}
+    if len(suites) != 1:
+        raise pytest.UsageError("Faqat business va contracts birga ishlaydi. Setup, kurs va litsenziya alohida tanlanadi.")
+    suite = suites.pop()
+    config._smartup_run = suite == "smartup"
+    config._api_external_run = suite in {"smartup", "external"}
+    config._api_operation_run = suite == "operations"
     config._api_failures = {}
     config._api_failure_summary = ""
     config._api_default_baseline = (
         Path(config.getoption("--api-data-file")).resolve()
         == (ROOT / "test-results/api/data_store.json").resolve()
-        and not config._api_external_run and not config._api_operation_run
+        and suite == "setup"
     )
     if config._api_external_run or config._api_operation_run:
         report_name = "license-operation" if config._api_operation_run else "external-currency"
@@ -244,7 +240,7 @@ def _report_api_case(item, call, report):
         case.failure = _failure_summary(item, call, report).partition("Qadam: ")[-1].replace("\n", " · ")
     if report.when == "setup":
         if item.config._smartup_run:
-            from tests.api.integrations.smartup.reporting import describe_case
+            from tests.api.core.reporting import describe_case
             describe_case(item, result.name)
         case.phase = "Sinov"
     elif report.when == "call":
@@ -368,3 +364,28 @@ def api_setup(pytestconfig, request):
         yield state
     finally:
         state.close()
+
+
+# Business and contract tests reuse the same verified setup for each case.
+@pytest.fixture
+def api_state(tmp_path):
+    baseline = validate_api_baseline(ROOT, os.environ)
+    environment = require_qa_environment(baseline)
+    with business_summary_only(), closing(IntegrationState(tmp_path / "context.json", baseline)) as state:
+        report = current_case()
+        if report is not None:
+            report.environment = f'**{environment.name}** · {state["company_code"]} · {state["filial_name"]}'
+        evidence("QA", filial=state["filial_name"], user_id=state["user_id"])
+        yield state
+
+
+@pytest.fixture
+def api(api_state):
+    client = ExternalAPI(api_state)
+    with closing(client.session):
+        yield client
+
+
+@pytest.fixture
+def smartup(api_state, api):
+    return api_state, api, api_state.user()

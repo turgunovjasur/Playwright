@@ -4,8 +4,8 @@ from copy import deepcopy
 from decimal import Decimal
 import allure
 
-from tests.api.client import positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import positive_id, require_fields
+from tests.api.core.state import CONTRACTS
 from tests.regression.helpers.preparation.models import PreparationSpec, PreparationResult
 from tests.regression.helpers.preparation.registry import Registry
 from tests.regression.helpers.preparation.ensure import ensure_preparation

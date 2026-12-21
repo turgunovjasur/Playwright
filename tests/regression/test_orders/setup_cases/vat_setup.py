@@ -3,7 +3,7 @@ from secrets import token_hex
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
+from tests.api.core.client import APIError, positive_id, require_fields
 from tests.regression.helpers.retry.reconcile import is_retry
 from tests.regression.test_orders.helpers.discounts import parse_amount
 from tests.regression.test_orders.setup_cases.vat_stock import check_stock_role, prepare_stock

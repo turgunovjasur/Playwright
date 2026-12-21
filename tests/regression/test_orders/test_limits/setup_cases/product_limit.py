@@ -14,8 +14,8 @@ from playwright.sync_api import expect
 from tests.shared.list_search import find_list_record
 from tests.regression.test_orders.helpers.navigation import OrderPage
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.core.state import CONTRACTS
 from tests.regression.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client

@@ -1,4 +1,46 @@
-# Smartup API setup
+# Smartup API testlari
+
+Mavjud QA kompaniyasida to‘liq ro‘yxat 190 ta testdan iborat.
+
+| Papka | Vazifa | Testlar |
+|---|---|---:|
+| [setup](setup/test_0_setup_runner.py) | Filial, foydalanuvchi, mahsulot va boshlang‘ich qoldiqni tayyorlaydi | 25 |
+| [business](business/test_smartup_runner.py) | Xarid, sotuv, to‘lov va boshqa biznes jarayonlarini tekshiradi | 32 |
+| [contracts](contracts/) | Har bir API metodining javobini alohida tekshiradi | 132 |
+| [external](external/test_0_currency_runner.py) | Markaziy bankdan valyuta kursini yangilashni tekshiradi | 1 |
+
+[operations](operations/test_change_license.py) litsenziyani foydalanuvchiga biriktirish yoki undan olish
+uchun alohida tanlanadi. Bu amal 190 ta testga kirmaydi.
+
+- [methods](methods/) ichida Smartup API so‘rovlarini yuboradigan funksiyalar bor.
+  Masalan, [buyurtma eksportini](methods/orders.py) [alohida metod testi](contracts/orders/test_order_export.py)
+  ham, [sotuv ssenariysi](business/sale.py) ham chaqiradi.
+- [core](core/) ichida ichki va tashqi API klientlari, sessiyalar, muhit tekshiruvi va hisobot kodi bor.
+  [core/contracts.json](core/contracts.json) setup so‘rovlari uchun shablonlarni saqlaydi.
+- [helpers](helpers/) litsenziya va aksiya bilan ishlash uchun umumiy funksiyalarni saqlaydi.
+  Regression ham shu funksiyalardan foydalanadi.
+
+## Testlarni tanlash
+
+Repo ildizidan avval setupni bajaring. Tanlangan server va kompaniya uchun muvaffaqiyatli
+setup saqlangan bo‘lsa, undan foydalanish mumkin. Biznes va metod testlari birga yoki
+alohida tanlanadi. Kursni yangilash alohida bajariladi.
+
+```bash
+# 25 ta tayyorlov qadami
+./run_tests.sh api-setup
+
+# 32 ta biznes ssenariysi va 132 ta metod testi
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business tests/api/contracts
+
+# 1 ta tashqi xizmat testi
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/external/test_0_currency_runner.py
+```
+
+Allure’da setup alohida ko‘rinadi. Qolgan 165 ta test avvalgidek `API Business`
+guruhiga kiradi. Regression uchun ishlatiladigan setup natijalari alohida saqlanadi.
+
+## API setup
 
 Bazaviy test muhitini HTTP orqali tayyorlaydigan alohida suite. Testlar browser,
 `page` fixture yoki UI loginni ishlatmaydi. Login cookie sessiyasi ham HTTP orqali
@@ -68,7 +110,7 @@ Smoke/UI runner ham 00–24 bazaviy qadamlardan iborat. UI’dagi 25–29 aksiya
 | 28 — summa shartli bonus | Hozir consumer biznes testi yo‘q. Kelajakdagi summa shartli bonus flowiga tegishli; avtomatik yaratilmaydi |
 | 29 — siklli bonus | Eski ID ishlatilmagan. `bonus_limit` runnerining `test_03_prepare_action` testi o‘z limitli aksiyasini yaratadi; limitsiz siklli bonus alohida kelajak qamrovi |
 
-Beshta HTTP payload shabloni `contracts.json`da saqlanadi; shablon mavjudligi
+Beshta HTTP payload shabloni `core/contracts.json`da saqlanadi; shablon mavjudligi
 uni setupda bajarish degani emas. Baseline uchun `action_*` IDlari majburiy emas.
 Eski muvaffaqiyatli setup tasdig‘i aynan eski beshta qo‘shimcha qadam bilan
 mos kelsa, baseline/JUnit hashlari o‘zgarmagan holda qabul qilinadi. Natija
@@ -147,7 +189,7 @@ requestlari hali capture qilinmagan: bu rejim aniq xato bilan to'xtaydi.
 
 ## Requestlar manbasi
 
-`contracts.json` — browser networkdan olingan save payloadlari. Entity IDlari,
+`core/contracts.json` — browser networkdan olingan save payloadlari. Entity IDlari,
 code, sanalar va user paroli runtime qiymatlari bilan almashtiriladi. UI-only
 region katalogi bo'shatilgan; legal-person guruhlari esa joriy form modelidan
 olinadi. Companyga tegishli currency, role va measure IDlari query orqali topiladi.
@@ -157,8 +199,8 @@ Dastlabki manba:
 ichidagi `trace.network`; `source_request_index` nolga asoslangan snapshot indeksi.
 Bu trace runtime dependency emas. Testlar arxivga murojaat qilmaydi.
 
-`client.py` umumiy `BaseAPI` transportini qayta ishlatadi va Biruni model/table
-formatlarini ochadi. `state.py` faqat API baseline va sessiyalarini boshqaradi.
+`core/client.py` umumiy `BaseAPI` transportini qayta ishlatadi va Biruni model/table
+formatlarini ochadi. `core/state.py` faqat API baseline va sessiyalarini boshqaradi.
 Biznes qadamlari raqamlangan leaf fayllardagi `run_*` funksiyalarida; runner
 faqat ularni ketma-ket chaqiradi.
 
@@ -199,7 +241,7 @@ qayta o‘qib tekshiradi. Tashqi xizmatdan kurs olish uning dependency’si emas
 Server HTTP 500 xatosi yashirilmaydi: alohida integratsiya testi FAIL beradi.
 
 ```sh
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/test_0_currency_runner.py
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/external/test_0_currency_runner.py
 ```
 
 Bu runner muvaffaqiyatli API baseline’dagi user/valyutani ishlatadi, yangi user
