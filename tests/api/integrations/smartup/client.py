@@ -104,9 +104,16 @@ def read_after_import(read, ready, *, pending=None):
 
 
 def one_after_import(api, method, key, filters, **expected):
-    """Wait for a non-empty filtered export, then enforce the original single-row contract."""
-    reply = read_after_import(lambda: method(api, filters), lambda response: bool(records(response, key)))
-    return one(reply, key, **expected)
+    """A missing ID may return an unrelated document until the import becomes visible."""
+    identifier = "external_id" if "external_id" in filters else "person_code"
+    value = filters[identifier]
+
+    def visible(response):
+        return any(row.get(identifier) == value for row in records(response, key))
+
+    reply = read_after_import(lambda: method(api, filters), visible)
+    # Keep the entire response. Extra rows must still fail the single-row assertion.
+    return one(reply, key, **{**expected, identifier: value})
 
 
 def exported(api, method, key, reference, *, ready=None):

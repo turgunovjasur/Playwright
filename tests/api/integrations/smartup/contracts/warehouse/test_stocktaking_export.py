@@ -19,6 +19,8 @@ def test_stocktaking_export(api, smartup):
     with allure.step("1 · Sanoq qoldiqdan bir dona farqni ko‘rsatadi"):
         data, product, _ = stocktaking_case(smartup)
         import_one(api, warehouse.stocktaking_import, "stocktaking", data)
-        row = one_after_import(api, stocktaking_export, "stocktaking", {"external_id": data["external_id"]}, status="P")
+        row = one_after_import(api, stocktaking_export, "stocktaking", {"external_id": data["external_id"]},
+                               stocktaking_number=data["stocktaking_number"], warehouse_code=data["warehouse_code"],
+                               status="P")
         item = one(row, "stocktaking_items", product_code=product["code"])
         check("Sanoq farqi", Decimal(item["quantity"]), -1)
