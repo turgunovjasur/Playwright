@@ -5,9 +5,8 @@ Mavjud QA kompaniyasida to‘liq ro‘yxat 190 ta testdan iborat.
 | Papka | Vazifa | Testlar |
 |---|---|---:|
 | [setup](setup/test_0_setup_runner.py) | Filial, foydalanuvchi, mahsulot va boshlang‘ich qoldiqni tayyorlaydi | 25 |
-| [business/test_00_runner.py](business/test_00_runner.py) | Xarid, sotuv, to‘lov va boshqa biznes jarayonlarini tekshiradi | 32 |
+| [business/test_00_runner.py](business/test_00_runner.py) | Xarid, sotuv, to‘lov, USD kursini yangilash va boshqa biznes jarayonlarini tekshiradi | 33 |
 | [methods/test_00_runner.py](methods/test_00_runner.py) | 97 ta API metodini 132 ta holatda tekshiradi | 132 |
-| [external](external/test_0_currency_runner.py) | Markaziy bankdan valyuta kursini yangilashni tekshiradi | 1 |
 
 [operations](operations/test_change_license.py) litsenziyani foydalanuvchiga biriktirish yoki undan olish
 uchun alohida tanlanadi. Bu amal 190 ta testga kirmaydi.
@@ -32,20 +31,20 @@ va alohida fayldagi bir xil test bir marta bajariladi.
 
 Repo ildizidan avval setupni bajaring. Tanlangan server va kompaniya uchun muvaffaqiyatli
 setup saqlangan bo‘lsa, undan foydalanish mumkin. Biznes va metod testlari birga yoki
-alohida tanlanadi. Kursni yangilash alohida bajariladi.
+alohida tanlanadi. [USD kursi testi](business/test_53_currency_refresh.py) biznes runnerida oxirgi bo‘lib bajariladi.
 
 ```bash
 # 25 ta tayyorlov qadami
 ./run_tests.sh api-setup
 
-# Faqat 32 ta biznes ssenariysi
+# Faqat 33 ta biznes ssenariysi
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py
 
 # Faqat 132 ta metod testi
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/methods/test_00_runner.py
 
-# 1 ta tashqi xizmat testi
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/external/test_0_currency_runner.py
+# Faqat API-53 · Markaziy bankdan USD kursini yangilash va avvalgi holatni tiklash
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_53_currency_refresh.py
 ```
 
 Biznes va metodlarni bitta hisobotga yig‘ish uchun ikkala runner yo‘lini bitta
@@ -253,23 +252,24 @@ keyin saqlangan. Run tafsilotlari:
 `outputs/setup-api-groups-20261019-1210/verification.md`.
 
 
-## Markaziy bank kursi setupdan ajratilgan — 05.11.2026
+## USD kursi
 
-Setup 15 test uchun belgilangan kursni qo‘lda saqlaydi va bugungi qiymatni
-qayta o‘qib tekshiradi. Tashqi xizmatdan kurs olish uning dependency’si emas.
-Server HTTP 500 xatosi yashirilmaydi: alohida integratsiya testi FAIL beradi.
+[Setup 15](setup/test_15_currency.py) bugungi USD kursini 10 000 so‘m qilib saqlaydi
+va qayta o‘qiydi. [API-24](business/test_24_currency_lots.py) xarid narxlarini
+tekshirish uchun amaldagi kursni o‘qiydi.
 
-```sh
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/external/test_0_currency_runner.py
-```
+[API-53](business/test_53_currency_refresh.py) shu filialning kurslari va o‘zgarishlar
+tarixini o‘qiydi. Smartup orqali Markaziy bankdan USD kursini yangilaydi. Bank
+qaytargan sana bugundan oldin ham bo‘lishi mumkin. Test kursni mustaqil manba bilan
+solishtirmaydi.
 
-Bu runner muvaffaqiyatli API baseline’dagi user/valyutani ishlatadi, yangi user
-yaratmaydi va `NEW_CODE`ga qaramaydi. Setup manifesti, JUnit va Allure natijalarini
-almashtirmaydi. Natijalari `test-results/api/external-currency-results`, JUnit
-esa `test-results/api/external-currency.xml`da. Setup bilan birga collect qilish
-taqiqlangan. Kurs yangilash shu baseline valyutasining server kursiga ta’sir qiladi;
-deterministik regression bilan parallel run qilmang.
+Test xato bilan tugasa ham avvalgi holatni tiklashga urinadi. Yangi sanaga test
+qo‘shgan kurs o‘chiriladi. Avvaldan bor sanaga yozilgan kursning eski qiymati
+qaytariladi. Yakunda barcha sanalar va qiymatlar qayta tekshiriladi. O‘zgarishni
+test foydalanuvchisiga bog‘lab bo‘lmasa, test yozuvlarga tegmay xato beradi.
+Tiklash muvaffaqiyatli o‘tsa ham yangilashdagi xato hisobotda qoladi.
 
-Tashqi testning oracle chegarasi: HTTP 200 va qayta o‘qilgan musbat kurs tekshiriladi.
-U mustaqil Markaziy bank manbasi bilan taqqoslamaydi; eski musbat kursning aynan
-Markaziy bankdan yangilanganini isbotlaydi deb talqin qilinmasin.
+Bir kompyuterda bir xil filialdan foydalanayotgan asosiy regression va API-53
+bir vaqtda kurs bilan ishlamaydi. Boshqa kompyuterlarda shu filialni parallel
+ishlatmang. Filialda kurslar tarixini o‘qish, yangilash, tahrirlash va o‘chirish
+huquqlari kerak.

@@ -2,7 +2,7 @@
 
 **17.12.2026 · [Smartup Online sinovlari va ochiq natijalar](smartup-api-bosqichlar.md)**
 
-3-bosqichda 34 ta tekshiruvdan 33 tasi o‘tdi. API-14 da V3 huquqi yopiq. 4-bosqichda 7 ta yangi biznes ssenariysi yozildi. API-28, 30, 31, 35, [40](smartup-api-bosqichlar.md#qa-api40-marking) va 41 o‘tdi. API-37 ochiq. Sonli tashqi ID larni solishtirish testi qo‘shilgach, kodda 32 ta biznes ssenariysi va 97 ta metodga 132 ta test bor. [Avvalgi 28 ta tekshiruv](smartup-api-bosqichlar.md#qa-retest) alohida hisoblandi.
+3-bosqichda 34 ta tekshiruvdan 33 tasi o‘tdi. API-14 da V3 huquqi yopiq. 4-bosqichda 7 ta yangi biznes ssenariysi yozildi. API-28, 30, 31, 35, [40](smartup-api-bosqichlar.md#qa-api40-marking) va 41 o‘tdi. API-37 ochiq. [USD kursi testi](../tests/api/business/test_53_currency_refresh.py) bilan birga 33 ta biznes ssenariysi va 97 ta metodga 132 ta test bor. [Avvalgi 28 ta tekshiruv](smartup-api-bosqichlar.md#qa-retest) alohida hisoblandi.
 
 **1-bosqich**
 5 ta yangi testdan 4 tasi o‘tdi. Markirovka eksportiga kirish yopiq. Har bir test alohida va beshtasi birga tekshirildi.
@@ -331,7 +331,7 @@ Serverni almashtirganda loyiha ildizida avval [API setup](../tests/api/setup/tes
 
 # 18.12.2026 dagi 150 ta faol test. UI regressiyasi ishga tushmaydi.
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/methods/test_00_runner.py tests/api/business/test_00_runner.py \
-  -m 'not skipif' -k 'not cash_register_qa_van and not marking_disaggregation_new_lot and not order_attach_marking_codes_attach'
+  -m 'not skipif' -k 'not cash_register_qa_van and not marking_disaggregation_new_lot and not order_attach_marking_codes_attach and not currency_refresh'
 ```
 
 Joriy tanlovda vaqtincha to‘xtatilgan testlar, maxsus fiskal kassa va bir martalik markirovka kodlari talab qilinadigan holatlar chiqarib tashlangan. Muayyan metod yoki ssenariy uchun quyidagilardan birini tanlang.
@@ -346,7 +346,7 @@ Joriy tanlovda vaqtincha to‘xtatilgan testlar, maxsus fiskal kassa va bir mart
 # Faqat API-03
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py::test_03_sale_with_two_payments -x
 
-# Faqat 32 ta biznes ssenariysi
+# Faqat 33 ta biznes ssenariysi
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py
 ```
 

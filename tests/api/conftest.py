@@ -74,10 +74,10 @@ def _api_suite(arg):
     root = ROOT / "tests/api"
     if path.is_relative_to(root / "business") or path.is_relative_to(root / "methods"):
         return "smartup"
-    for suite in ("setup", "external", "operations"):
+    for suite in ("setup", "operations"):
         if path.is_relative_to(root / suite):
             return suite
-    raise pytest.UsageError("API uchun setup, business, methods, external yoki operations papkasini tanlang")
+    raise pytest.UsageError("API uchun setup, business, methods yoki operations papkasini tanlang")
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -91,10 +91,9 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "api_operation: standalone account operation")
     suites = {_api_suite(arg) for arg in config.args}
     if len(suites) != 1:
-        raise pytest.UsageError("Faqat business va methods birga ishlaydi. Setup, kurs va litsenziya alohida tanlanadi.")
+        raise pytest.UsageError("Faqat business va methods birga ishlaydi. Setup va litsenziya alohida tanlanadi.")
     suite = suites.pop()
     config._smartup_run = suite == "smartup"
-    config._api_external_run = suite in {"smartup", "external"}
     config._api_operation_run = suite == "operations"
     config._api_failures = {}
     config._api_failure_summary = ""
@@ -107,10 +106,8 @@ def pytest_configure(config):
     setup_results = ROOT / "test-results/api/allure-results"
     if not config.option.allure_report_dir:
         config.option.allure_report_dir = str(setup_results)
-    if config._api_external_run or config._api_operation_run:
-        report_name = "license-operation" if config._api_operation_run else "external-currency"
-        if config._smartup_run:
-            report_name = "smartup-integration"
+    if config._smartup_run or config._api_operation_run:
+        report_name = "license-operation" if config._api_operation_run else "smartup-integration"
         # Integration runs must never clean setup results, overwrite its JUnit,
         # or invalidate the successful baseline used by regression.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
@@ -150,7 +147,7 @@ def pytest_sessionfinish(session, exitstatus):
         _record_completed_setup(session)
     record_phase(config.option.allure_report_dir, "API", int(session.exitstatus),
                  problem=getattr(config, "_api_baseline_error", None))
-    if config._api_external_run or config._api_operation_run:
+    if config._smartup_run or config._api_operation_run:
         return
 
     if run_config.env_flag("SMARTUP_RUNNER"):
@@ -227,22 +224,18 @@ def pytest_collection_modifyitems(config, items):
         if not config._api_operation_run or len(operation_items) != len(items):
             raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
         return
-    external_items = [item for item in items if item.get_closest_marker("api_external")]
-    if external_items and (len(external_items) != len(items) or not config._api_external_run):
-        raise pytest.UsageError("Tashqi kurs integratsiyasini o‘z runnerida setupdan alohida Run qiling")
-    api_items = [item for item in items if item.get_closest_marker("api_setup") or item.get_closest_marker("api_external")]
-    if len(api_items) != len(items):
-        raise pytest.UsageError("Run tests/api separately from the UI suites")
     if config._smartup_run:
-        if len(external_items) != len(items):
+        if any(not item.get_closest_marker("api_external") for item in items):
             raise pytest.UsageError("Smartup API uchun api_external belgisi kerak")
         _select_smartup_cases(config, items)
         return
+    if any(not item.get_closest_marker("api_setup") for item in items):
+        raise pytest.UsageError("Run API setup separately from other suites")
     # A directory selection sees both reusable leaf wrappers and the runner.
     # Keep a single execution of each step; an explicit leaf path still works.
-    runner_present = any(item.path.name in {"test_0_setup_runner.py", "test_0_currency_runner.py"} for item in items)
+    runner_present = any(item.path.name == "test_0_setup_runner.py" for item in items)
     deselected = [item for item in items if
-                  (runner_present and item.path.name not in {"test_0_setup_runner.py", "test_0_currency_runner.py"}) or
+                  (runner_present and item.path.name != "test_0_setup_runner.py") or
                   (os.environ["COMPANY_CODE"] != "1" and item.name == "test_00_company")]
     items[:] = [item for item in items if item not in deselected]
     if deselected:
@@ -282,7 +275,7 @@ def pytest_runtest_makereport(item, call):
     _report_api_case(item, call, report)
     if report.failed and item.name not in item.config._api_failures:
         item.config._api_failures[item.name] = item.nodeid
-        if (not item.config._api_failure_summary and not item.config._api_external_run
+        if (not item.config._api_failure_summary and not item.config._smartup_run
                 and not run_config.env_flag("SMARTUP_RUNNER")):
             item.config._api_failure_summary = _failure_summary(item, call, report)
 

@@ -91,7 +91,7 @@ Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotes
 ### 2026-yil IV chorak – 2027-yil mart
 
 - [x] **Dekabr · Web.** Bitta mahsulotning xaridi, kirimi, sotuvi, to‘lovi va qaytarilishini ombor hamda mijoz hisobida solishtirish — SCN-029.
-- [ ] **Dekabr–yanvar · API.** [Tayyorlov](tests/api/setup/test_0_setup_runner.py) va [valyuta kursi sinovi](tests/api/external/test_0_currency_runner.py) mavjud. Hujjatlangan amallar, jumladan jihozlar bo‘yicha har bir operatsiya uchun test, saqlangan qiymatni webda tekshirish va reliz oldi ijrosini qayd etish. To‘liq ro‘yxat bilan solishtirilgach qamrovni hisoblash.
+- [ ] **Dekabr–yanvar · API.** [Tayyorlov](tests/api/setup/test_0_setup_runner.py) va [valyuta kursi sinovi](tests/api/business/test_53_currency_refresh.py) mavjud. Hujjatlangan amallar, jumladan jihozlar bo‘yicha har bir operatsiya uchun test, saqlangan qiymatni webda tekshirish va reliz oldi ijrosini qayd etish. To‘liq ro‘yxat bilan solishtirilgach qamrovni hisoblash.
 - [ ] **Sinov muhitiga bog‘liq.** Onlayn kassa va markirovka uchun muhit tayyor bo‘lgach, hujjat va qabul tasdig‘ini solishtirish.
 - [ ] **Har sprint · mijoz xatolari.** Takrorlash qadami aniq murojaatni Jira → test → reliz natijasi tartibida bog‘lash. Masalan, [DEV-11027](https://smartupx.atlassian.net/browse/DEV-11027) → SCN-036. Yanvarda kerakli huquq va ma’lumotlarni tayyorlash, martgacha 2025–2026-yil murojaatlarini ko‘rib chiqish.
 - [ ] **I chorak · agent.** [Mobil API tashriflari](tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py) mavjud. Haqiqiy telefonda buyurtmali va buyurtmasiz tashrifni tekshirish. Oflayn buyurtma ilova qayta ochilganda saqlansin, aloqa qaytganda webda bir marta paydo bo‘lsin.

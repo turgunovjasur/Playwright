@@ -47,7 +47,7 @@
 | Biznes ssenariylari | 32 | 2 | 0 | 30 |
 | **Smartup API** | **164** | **10** | **4** | **150** |
 
-Valyuta kursi uchun alohida `EXT-01` ham Allure’dagi API Business guruhiga kiradi. U bilan guruhda 165 ta test bor. API setup, UI setup va Regression o‘zgarmadi.
+O‘sha sinovda valyuta kursi alohida `EXT-01` edi. Hozir [API-53](../tests/api/business/test_53_currency_refresh.py) biznes runneriga kiradi. Allure’dagi API Business guruhida 33 ta biznes va 132 ta metod testi bor.
 
 - [x] [Vaqtinchalik skip sabablari](../tests/api/core/pending.py) har bir belgilangan testda ko‘rinadi. Avval o‘tgan testlarga belgi qo‘yilmadi. API-40 faol.
 - [ ] **5 ta server tuzatishi.** [Tashriflar #7184](https://github.com/greenwhite/smartup5x_trade/pull/7184), [yangi mijoz guruhi #12410](https://github.com/greenwhite/smartup5x_anor/pull/12410), [shtat kodi #12411](https://github.com/greenwhite/smartup5x_anor/pull/12411), [yo‘q buyurtmaga markirovka #12412](https://github.com/greenwhite/smartup5x_anor/pull/12412) va [API-37 #12413](https://github.com/greenwhite/smartup5x_anor/pull/12413) bo‘yicha tuzatishlar QA serveriga chiqqach tegishli testni qayta tekshirish.

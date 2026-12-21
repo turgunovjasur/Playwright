@@ -1,5 +1,4 @@
 """API-24 · Bir tovarning so‘mdagi 7 va dollardagi 3 donasini ajratish"""
-from datetime import datetime
 from decimal import Decimal
 from uuid import uuid4
 
@@ -10,6 +9,7 @@ from tests.api.core.client import positive_id, require_fields
 from tests.api.core.endpoints import products, warehouse as wh
 from tests.api.core.public_client import check, evidence, exported, now
 from tests.api.core.reporting import business_case
+from tests.api.helpers.currency import currency_rates
 from tests.api.helpers.currency_stock import producer_people
 from tests.api.helpers.inventory import stock
 from tests.api.helpers.receipts import create_goods
@@ -65,10 +65,9 @@ def run_currency_lots(smartup):
     with allure.step("3 · Kirimlar va xariddagi bazaviy narx bilan har bir partiyani tekshirish"):
         day = now().strftime("%d.%m.%Y")
         receipts = external.rows(wh.input_export, "input", {"begin_input_date": day, "end_input_date": day})
-        rates = setup.table("anor/mk/currency_view:currency_rates", ["rate_date", "rate"],
-                          data={"currency_id": state["currency_id"]})
-        usd_rate = max((datetime.strptime(r["rate_date"], "%d.%m.%Y").date(), Decimal(r["rate"]))
-                       for r in rates if datetime.strptime(r["rate_date"], "%d.%m.%Y").date() <= now().date())[1]
+        rates = currency_rates(setup, state["currency_id"])
+        today = now().date()
+        usd_rate = rates[max(date for date in rates if date <= today)]
         check("USD kursi musbat", usd_rate > 0, True)
         expected = []
         for lot, purchase_id, currency, units, price in [(uzs, first_id, "860", 7, 5000), (usd, second_id, "840", 3, 2)]:

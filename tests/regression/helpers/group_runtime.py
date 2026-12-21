@@ -10,6 +10,7 @@ import allure
 import pytest
 
 from scripts.api_setup_bridge import select_api_baseline, validate_api_baseline
+from tests.api.helpers.currency import currency_lock
 from tests.regression.helpers.environment import RegressionEnvironmentError
 from tests.regression.test_orders.helpers.reporting import GROUP_FEATURES, order_report_title
 from tests.regression.test_orders.helpers.models import OrderContext, _json_value
@@ -68,7 +69,8 @@ def api_business_baseline():
             data = read(manifest)
             data["baseline_signature"] = signature
             write(manifest, data)
-    return baseline
+    with currency_lock(baseline):
+        yield baseline
 
 
 @pytest.fixture(scope="module")

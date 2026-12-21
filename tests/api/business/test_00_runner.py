@@ -33,6 +33,7 @@ from . import test_35_change_customer_room as change_customer_room
 from . import test_37_order_contract as order_contract
 from . import test_40_update_return_reason as update_return_reason
 from . import test_41_remove_order_from_route as remove_order_from_route
+from . import test_53_currency_refresh as currency_refresh
 
 
 pytestmark = pytest.mark.api_external
@@ -196,3 +197,8 @@ def test_40_update_return_reason(smartup):
 @remove_order_from_route.case
 def test_41_remove_order_from_route(smartup):
     remove_order_from_route.run_route_orders(smartup)
+
+
+@currency_refresh.case
+def test_53_currency_refresh(api_state):
+    currency_refresh.run_currency_refresh(api_state)
