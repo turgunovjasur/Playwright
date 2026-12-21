@@ -8,7 +8,7 @@ import allure
 from tests.api.client import APIError, positive_id, require_fields
 
 from .methods import warehouse as wh
-from .client import check, evidence, exported, import_one, now
+from .client import IntegrationSession, check, evidence, exported, import_one, now
 from .inventory import stock
 from .warehouse_rooms import ensure_warehouses
 
@@ -54,7 +54,20 @@ def purchase_status(setup):
 
     def save(snapshot, code):
         fields = {k: snapshot[k] for k in ("status_id", "name", "state", "order_no", "color")}
-        setup.call(route + "+edit:save", {**fields, "code": code})
+        endpoint = route + "+edit:save"
+        try:
+            setup.call(endpoint, {**fields, "code": code})
+        except APIError as error:
+            if not isinstance(setup, IntegrationSession):
+                raise
+            setup.recover_license(endpoint, error)
+            # This is only the temporary status code. Never repeat the purchase import.
+            current = read()
+            require_fields(current, **fields, pcode=snapshot["pcode"])
+            if current["code"] == code:
+                return
+            require_fields(current, code=snapshot["code"])
+            setup.call(endpoint, {**fields, "code": code})
 
     original = read()
     require_fields(original, pcode="ANOR:5", code="", state="A")

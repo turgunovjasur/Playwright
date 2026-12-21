@@ -125,7 +125,7 @@ def exported_order(api, method, order_id, status):
 
 
 class IntegrationState(SetupState):
-    """Only Smartup integration users opt in to recovery of interrupted reads."""
+    """Only Smartup integration users opt in to license session recovery."""
 
     def _new_user_client(self):
         return IntegrationSession(self)
@@ -144,23 +144,27 @@ class IntegrationSession(SmartupAPI):
             # Allow only Biruni table reads and models. Never replay a business write,
             # login, public import or payment, even if it returns the same denial.
             operation = endpoint.partition(":")[2]
-            if (self.reauthenticated or "$" in endpoint
-                    or not (operation in {"table", "model"} or operation.startswith("table_"))
-                    or str(error) != f"POST {endpoint}: HTTP 401 — Нет лицензии для входа в систему!"):
+            if "$" in endpoint or not (operation in {"table", "model"} or operation.startswith("table_")):
                 raise
-            with allure.step(f"HTTP 401 · ERP litsenziyasini tekshirish va qayta o‘qish · {endpoint}"):
-                user = str(self.state["user_id"])
-                filial = str(self.state["filial_id"])
-                if self.user_id != user or self.filial_id != filial:
-                    raise APIError("Sessiya QA foydalanuvchisi yoki filialiga mos emas") from error
-                with license_admin(self.state.values) as (admin, license_id):
-                    if user not in members(admin, license_id):
-                        raise APIError("Faol ERP litsenziyasi QA foydalanuvchisiga biriktirilmagan") from error
-                    self.reauthenticated = True
-                    # Reuse cookies and require the original authenticated user and branch.
-                    if self.state.user(fresh=True) is not self or self.filial_id != filial:
-                        raise APIError("Qayta kirishda sessiya yoki filial o‘zgardi") from error
-                    return super().call(endpoint, payload, timeout=timeout)
+            self.recover_license(endpoint, error)
+            return super().call(endpoint, payload, timeout=timeout)
+
+    def recover_license(self, endpoint, error):
+        """Refresh the same QA session once. The caller must reconcile any write."""
+        if (self.reauthenticated
+                or str(error) != f"POST {endpoint}: HTTP 401 — Нет лицензии для входа в систему!"):
+            raise error
+        with allure.step(f"HTTP 401 · ERP litsenziyasini va sessiyani tekshirish · {endpoint}"):
+            user = str(self.state["user_id"])
+            filial = str(self.state["filial_id"])
+            if self.user_id != user or self.filial_id != filial:
+                raise APIError("Sessiya QA foydalanuvchisi yoki filialiga mos emas") from error
+            with license_admin(self.state.values) as (admin, license_id):
+                if user not in members(admin, license_id):
+                    raise APIError("Faol ERP litsenziyasi QA foydalanuvchisiga biriktirilmagan") from error
+                self.reauthenticated = True
+                if self.state.user(fresh=True) is not self or self.filial_id != filial:
+                    raise APIError("Qayta kirishda sessiya yoki filial o‘zgardi") from error
 
 
 class ExternalAPI(BaseAPI):

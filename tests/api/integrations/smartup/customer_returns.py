@@ -40,7 +40,8 @@ def return_data(prepared, sale, order, reason, number):
 
 
 def check_document(external, data):
-    row = exported(external, orders.return_export, "return", data["external_id"])
+    row = exported(external, orders.return_export, "return", data["external_id"],
+                   ready=lambda doc: doc["status"] == data["status"])
     for field in ("order_deal_id", "status", "delivery_number", "return_reason_code", "person_code", "currency_code"):
         check(field, str(row[field]), data[field])
     # The export reports a credit against the sale.
