@@ -93,9 +93,8 @@ def receiver_stock(target, api, dest, goods, *, created=False, received=False):
         try:
             return stock(api, dest, goods)
         except PublicHTTPError as error:
-            if (refreshed or error.status != 401
-                    or error.endpoint not in {"anor/mxsx/mkw/balance$export", "anor/api/v2/mkw/inventory_balance:export"}
-                    or str(error) != f"{error.endpoint} HTTP 401 · Нет лицензии для входа в систему!"):
+            if (refreshed or not error.license_denied
+                    or error.endpoint not in {"anor/mxsx/mkw/balance$export", "anor/api/v2/mkw/inventory_balance:export"}):
                 raise
             with allure.step("B · HTTP 401 dan so‘ng sessiyani tekshirish va qoldiqni qayta o‘qish"):
                 refreshed = True

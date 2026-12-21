@@ -141,9 +141,18 @@ class SmartupAPI(BaseAPI):
         self.session.close()
 
 
+class LicenseSessionDenied(APIError):
+    """Smartup explicitly denied access to the current licensed session."""
+
+
+def license_session_denied(response):
+    return response.status_code == 401 and response.text.strip() == "Нет лицензии для входа в систему!"
+
+
 def _http_error(response, endpoint):
     reason = safe_text(response.text)
-    return APIError(f"{response.request.method} {endpoint}: HTTP {response.status_code}" + (f" — {reason}" if reason else ""))
+    error = LicenseSessionDenied if license_session_denied(response) else APIError
+    return error(f"{response.request.method} {endpoint}: HTTP {response.status_code}" + (f" — {reason}" if reason else ""))
 
 
 def require_fields(actual, **expected):

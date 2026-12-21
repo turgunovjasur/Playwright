@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
+from tests.api.client import APIError, LicenseSessionDenied, positive_id, require_fields
 
 from .methods import warehouse as wh
 from .client import IntegrationSession, check, evidence, exported, import_one, now
@@ -57,7 +57,7 @@ def purchase_status(setup):
         endpoint = route + "+edit:save"
         try:
             setup.call(endpoint, {**fields, "code": code})
-        except APIError as error:
+        except LicenseSessionDenied as error:
             if not isinstance(setup, IntegrationSession):
                 raise
             setup.recover_license(endpoint, error)

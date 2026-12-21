@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import allure
 
-from tests.api.client import APIError, BaseAPI, SmartupAPI, require_fields
+from tests.api.client import APIError, BaseAPI, LicenseSessionDenied, SmartupAPI, license_session_denied, require_fields
 from tests.api.license import license_admin, members
 from tests.api.qa_environment import require_qa_environment
 from tests.api.state import CONTRACTS, SetupState
@@ -149,7 +149,7 @@ class IntegrationState(SetupState):
         supplier = dict(name=code, code=code, is_supplier="Y", **fields)
         try:
             return self.send(setup, "legal_person", **supplier)
-        except APIError as error:
+        except LicenseSessionDenied as error:
             setup.recover_license(CONTRACTS["legal_person"]["endpoint"], error)
 
         table = "anor/mr/person/legal_person_list:table"
@@ -181,7 +181,7 @@ class IntegrationSession(SmartupAPI):
     def call(self, endpoint, payload=None, *, timeout=None):
         try:
             return super().call(endpoint, payload, timeout=timeout)
-        except APIError as error:
+        except LicenseSessionDenied as error:
             # Allow only Biruni table reads and models. Never replay a business write,
             # login, public import or payment, even if it returns the same denial.
             operation = endpoint.partition(":")[2]
@@ -192,9 +192,8 @@ class IntegrationSession(SmartupAPI):
 
     def recover_license(self, endpoint, error):
         """Refresh the same QA session once. The caller must reconcile any write."""
-        if (self.reauthenticated
-                or str(error) != f"POST {endpoint}: HTTP 401 — Нет лицензии для входа в систему!"):
-            raise error
+        if self.reauthenticated:
+            raise APIError(f"{endpoint} · Sessiya tiklangach ERP litsenziyasi yana rad etildi") from error
         with allure.step(f"HTTP 401 · ERP litsenziyasini va sessiyani tekshirish · {endpoint}"):
             user = str(self.state["user_id"])
             filial = str(self.state["filial_id"])
@@ -215,6 +214,7 @@ class PublicHTTPError(APIError):
         super().__init__(message)
         self.endpoint = endpoint
         self.status = response.status_code
+        self.license_denied = license_session_denied(response)
         try:
             body = response.json()
         except ValueError:
