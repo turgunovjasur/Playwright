@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from tests.api.client import APIError, positive_id, require_fields
-from ..client import check, one, records
+from ..client import check, one, read_after_import, records
 from ..methods import orders
 from ..warehouse_rooms import coded_warehouses
 
@@ -47,7 +47,10 @@ def claim_code(state, serial):
 
 
 def order_markings(api, identity):
-    reply = orders.order_export(api, {"deal_id": identity, "include_markings": "Y"})
+    reply = read_after_import(
+        lambda: orders.order_export(api, {"deal_id": identity, "include_markings": "Y"}),
+        lambda result: bool(result["order"]),
+    )
     card = one(reply, "order", deal_id=identity)
     product = one(card, "order_products")
     check("Buyurtmada bitta dona", Decimal(str(product["order_quant"])), 1)

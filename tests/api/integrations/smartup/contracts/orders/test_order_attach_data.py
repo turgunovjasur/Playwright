@@ -32,7 +32,7 @@ def test_order_attach_data_note(api, smartup, qa_code):
         change_status(api, identity, "B#N")
         item = {"deal_id": identity, "note": qa_code}
         accepted(order_attach_data(api, {"order": [item]}), code=identity)
-        row = verify_order(api, prepared, sale, identity, "B#N")
+        row = verify_order(api, prepared, sale, identity, "B#N", ready=lambda doc: doc["note"] == qa_code)
         require_fields(row, note=qa_code)
         change_status(api, identity, "C")
         check_reservation(api, prepared, sale, identity, "C", 0)
