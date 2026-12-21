@@ -2,7 +2,7 @@
 from tests.api.client import positive_id, require_fields
 
 from ..client import accepted, one
-from ..methods import partners
+from ..methods import partners, products
 from .checks import read_after_import
 
 
@@ -79,6 +79,21 @@ def product_data(code, measure):
 def inventory_data(state, code, measure):
     return dict(product_data(code, measure), inventory_kinds=[{"inventory_kind": "G"}],
                 sector_codes=[{"sector_code": state.payload("sector")["code"]}])
+
+
+def imported_inventory(api, code, *, ready=None, **expected):
+    """Only poll an acknowledged inventory import, with a code-only export filter."""
+    def visible(reply):
+        rows = reply["inventory"]
+        if len(rows) != 1 or rows[0]["code"] != code:
+            return bool(rows)
+        return ready is None or ready(rows[0])
+
+    reply = read_after_import(
+        lambda: products.inventory_export(api, {"code": code}), visible,
+        pending=("anor/mxsx/mr/inventory$export", 400, "A02-24-122"),
+    )
+    return one(reply, "inventory", code=code, **expected)
 
 
 def seed_empty_person_group(api, setup, code):

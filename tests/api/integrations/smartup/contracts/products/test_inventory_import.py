@@ -2,10 +2,9 @@
 import allure
 
 from tests.api.client import positive_id
-from ...client import accepted, one
-from ...methods import products
+from ...client import accepted
 from ...methods.products import inventory_import
-from ..catalog import inventory_data, qa_measure
+from ..catalog import imported_inventory, inventory_data, qa_measure
 from ..checks import marks
 
 
@@ -29,6 +28,5 @@ def test_inventory_import_save(api, smartup, qa_code):
         measure = qa_measure(state, setup, "I")
         item = inventory_data(state, qa_code, measure)
         accepted(inventory_import(api, {"inventory": [item]}), code=qa_code)
-        reply = products.inventory_export(api, {"code": qa_code})
-        saved = one(reply, "inventory", code=qa_code, name=qa_code, measure_code=measure, state="A")
+        saved = imported_inventory(api, qa_code, name=qa_code, measure_code=measure, state="A")
         positive_id(saved["product_id"])

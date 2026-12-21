@@ -7,8 +7,8 @@ import allure
 from tests.api.client import positive_id, require_fields
 
 from .client import accepted, check, evidence, one
-from .contracts.catalog import inventory_data, qa_measure, read_group, save_group
-from .contracts.checks import read_after_import, selected_row
+from .contracts.catalog import imported_inventory, inventory_data, qa_measure, read_group, save_group
+from .contracts.checks import selected_row
 from .inventory import stock
 from .methods import lists, products
 from .payments import archived_order
@@ -41,9 +41,10 @@ def inventory_card(api, code):
 def save_pack(api, item, goods, group, units, codes):
     data = dict(item, box_quant=units, barcodes="|".join(codes))
     accepted(products.inventory_import(api, {"inventory": [data]}), code=goods["code"])
-    row = read_after_import(
-        lambda: inventory_card(api, goods["code"]),
-        lambda r: str(r.get("box_quant")) == str(units) and sorted((r.get("barcodes") or "").split("|")) == sorted(codes),
+    row = imported_inventory(
+        api, goods["code"],
+        ready=lambda r: str(r.get("box_quant")) == str(units)
+        and sorted((r.get("barcodes") or "").split("|")) == sorted(codes),
     )
     require_fields(row, product_id=goods["id"], box_type_code=data["box_type_code"], state="A")
     check("Qadoq miqdori", Decimal(str(row["box_quant"])), units)
