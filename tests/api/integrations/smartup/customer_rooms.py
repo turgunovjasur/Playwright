@@ -6,8 +6,8 @@ import allure
 
 from tests.api.client import positive_id, require_fields
 
-from .client import accepted, check, evidence, one
-from .contracts.checks import read_after_import, selected_row
+from .client import accepted, check, evidence, one, read_after_import
+from .contracts.checks import selected_row
 from .methods import lists, partners
 from .payments import archived_order
 from .receipts import prepare, receive_purchase
@@ -23,13 +23,21 @@ def client_data(code, rooms):
 
 def read_client(api, data):
     code = data["code"]
+    rooms = sorted(r["room_code"] for r in data["rooms"])
+
+    def ready(reply):
+        rows = reply["legal_person"]
+        if len(rows) != 1 or rows[0]["code"] != code:
+            return bool(rows)
+        return (rows[0]["address"] == data["address"]
+                and sorted(r["room_code"] for r in rows[0]["rooms"]) == rooms)
+
     reply = read_after_import(
-        lambda: partners.legal_person_export(api, {"code": code}),
-        lambda r: any(row.get("address") == data["address"] for row in r["legal_person"]),
+        lambda: partners.legal_person_export(api, {"code": code}), ready,
+        pending=("anor/mxsx/mr/legal_person$export", 400, "A02-24-005"),
     )
     row = one(reply, "legal_person", code=code, address=data["address"], is_client="Y", state="A")
-    check("Filial eksportidagi zonalar", sorted(r["room_code"] for r in row["rooms"]),
-          sorted(r["room_code"] for r in data["rooms"]))
+    check("Filial eksportidagi zonalar", sorted(r["room_code"] for r in row["rooms"]), rooms)
     return row
 
 

@@ -52,8 +52,12 @@ def run_route_orders(smartup):
         doc = {"external_id": ref, "delivery_date": today(), "van_code": vehicle,
                "expeditor_code": sale["manager"]}
         route = save_route(api, doc, [first, second])
+
+        def assigned(row):
+            return row.get("van_code") == vehicle and row.get("expeditor_code") == sale["manager"]
+
         for order, number, units in ((first, ref + "A", 1), (second, ref + "B", 2)):
-            row = verify_order(api, prepared, sale, order, "B#N", number=number, units=units)
+            row = verify_order(api, prepared, sale, order, "B#N", number=number, units=units, ready=assigned)
             require_fields(row, van_code=vehicle, expeditor_code=sale["manager"])
     with allure.step("6 · O‘sha marshrutda faqat ikkinchi buyurtmani qoldirish"):
         doc["logistics_id"] = int(route)

@@ -73,8 +73,8 @@ def import_one(api, method, key, item):
     return accepted(method(api, {key: [item]}))
 
 
-def read_after_import(read, ready):
-    """Poll only the export. Leave transport errors and final checks to the caller."""
+def read_after_import(read, ready, *, pending=None):
+    """Poll only the export. Opt in to one exact (endpoint, status, error code)."""
     started = monotonic()
     deadline = started + DEFAULT_API_TIMEOUT[0]
     pause = Event()
@@ -86,11 +86,19 @@ def read_after_import(read, ready):
                 break
             pause.wait(delay)
         with allure.step(f"Eksportda yozuvni tekshirish · {attempt}/{len(delays)}"):
-            result = read()
+            try:
+                result = read()
+            except PublicHTTPError as error:
+                if (error.endpoint, error.status, error.code) != pending:
+                    raise
+                result = error
+                continue
             if ready(result):
                 if attempt > 1:
                     evidence("Eksport yangilandi", attempts=attempt, seconds=round(monotonic() - started, 2))
                 return result
+    if isinstance(result, PublicHTTPError):
+        raise result
     # Keep the last response so the scenario reports its specific expected/actual values.
     return result
 

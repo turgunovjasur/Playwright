@@ -9,7 +9,7 @@ from tests.api.license import license_admin, members, receiver_license
 from tests.api.state import SetupState
 
 from .methods import warehouse as wh
-from .client import ExternalAPI, PublicHTTPError, check, evidence, exported, import_one, now, read_after_import
+from .client import ExternalAPI, check, evidence, exported, import_one, now, read_after_import
 from .inventory import balances, quantity, stock
 from .reservations import stocked_sale
 from .warehouse_rooms import ensure_warehouses, warehouse_list
@@ -87,18 +87,10 @@ def initial_stock(api, dest, goods, *, created):
     if not created:
         return stock(api, dest, goods)
 
-    def read():
-        try:
-            return stock(api, dest, goods)
-        except PublicHTTPError as exc:
-            if (exc.endpoint, exc.status, exc.code) != ("anor/mxsx/mkw/balance$export", 400, "A02-24-012"):
-                raise
-            return exc
-
-    result = read_after_import(read, lambda value: not isinstance(value, PublicHTTPError))
-    if isinstance(result, PublicHTTPError):
-        raise result
-    return result
+    return read_after_import(
+        lambda: stock(api, dest, goods), lambda result: result is not None,
+        pending=("anor/mxsx/mkw/balance$export", 400, "A02-24-012"),
+    )
 
 
 def prepare_destination(state, goods):
