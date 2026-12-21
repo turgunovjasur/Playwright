@@ -1,7 +1,7 @@
 """Hisobdan chiqarish / Eksport · https://api.greenwhite.uz/#/documents-warehouse/write-off-export"""
 import allure
 
-from ...client import import_one, one
+from ...client import import_one, one, one_after_import
 from ...methods import warehouse
 from ...methods.warehouse import writeoff_export
 from ...warehouse_operations import writeoff_case
@@ -17,6 +17,6 @@ def test_writeoff_export(api, smartup):
     with allure.step("1 · Eksportdagi chiqim raqami va qatori"):
         data, goods, source = writeoff_case(smartup)
         import_one(api, warehouse.writeoff_import, "writeoff", data)
-        row = one(writeoff_export(api, {"external_id": data["external_id"]}), "writeoff",
-                  writeoff_number=data["writeoff_number"], status="P", warehouse_code=source["code"])
+        row = one_after_import(api, writeoff_export, "writeoff", {"external_id": data["external_id"]},
+                               writeoff_number=data["writeoff_number"], status="P", warehouse_code=source["code"])
         one(row, "writeoff_items", product_code=goods["code"], quantity=2)

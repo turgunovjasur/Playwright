@@ -6,7 +6,7 @@ import allure
 from tests.api.client import positive_id, require_fields
 
 from .methods import warehouse as wh
-from .client import check, evidence, exported, import_one, now
+from .client import check, evidence, exported, import_one, now, one_after_import
 from .receipts import prepare, purchase
 
 
@@ -24,10 +24,8 @@ def transport_article(state, setup):
 
 
 def read_cost(external, data):
-    rows = external.rows(wh.extra_cost_export, "extra_cost",
-                         {"filial_code": data["filial_code"], "external_id": data["external_id"]})
-    check("Bitta xarajat", len(rows), 1)
-    saved = rows[0]
+    saved = one_after_import(external, wh.extra_cost_export, "extra_cost",
+                             {"filial_code": data["filial_code"], "external_id": data["external_id"]})
     for key in ("external_id", "article_code", "corr_template_id", "posted", "currency_code",
                 "distribution_method", "affects_the_price", "invoice_number"):
         check(key, str(saved[key]), data[key])

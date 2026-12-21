@@ -103,6 +103,12 @@ def read_after_import(read, ready, *, pending=None):
     return result
 
 
+def one_after_import(api, method, key, filters, **expected):
+    """Wait for a non-empty filtered export, then enforce the original single-row contract."""
+    reply = read_after_import(lambda: method(api, filters), lambda response: bool(records(response, key)))
+    return one(reply, key, **expected)
+
+
 def exported(api, method, key, reference, *, ready=None):
     def read():
         rows = api.rows(method, key, {"external_id": reference})

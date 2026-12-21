@@ -1,7 +1,7 @@
 """Ishlab chiqaruvchilar / Eksport · https://api.greenwhite.uz/#/references/producers-export"""
 import allure
 
-from ...client import accepted, one
+from ...client import accepted, one_after_import
 from ...methods import products
 from ...methods.products import producer_export
 from ..catalog import producer_data
@@ -17,4 +17,4 @@ def test_producer_export(api, qa_producer):
     with allure.step("1 · Ishlab chiqaruvchi aynan kontragent kodi bilan topiladi"):
         item = producer_data(qa_producer)
         accepted(products.producer_import(api, {"producer": [item]}), code=qa_producer)
-        one(producer_export(api, {"person_code": qa_producer}), "producer", **item)
+        one_after_import(api, producer_export, "producer", {"person_code": qa_producer}, **item)
