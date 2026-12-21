@@ -11,6 +11,8 @@ import allure
 import pytest
 
 from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.branches import attach_branch_price_type
+from tests.api.helpers.rooms import attach_to_room, room_rows
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
 pytestmark = [pytest.mark.regression, pytest.mark.order_positive,
@@ -38,9 +40,8 @@ def run_prepare_return_price(baseline, data, directory):
         "retention": "existing_system_price_and_attachments_retained",
     }
     data["return_price"] = metadata
-    room_route = "anor/mrf/room_attachment"
     columns = ["price_type_id", "name"]
-    room_data = {"room_id": metadata["room_id"], "attached": "Y"}
+    room_id = metadata["room_id"]
 
     def persist(stage):
         metadata["stage"] = stage
@@ -54,9 +55,9 @@ def run_prepare_return_price(baseline, data, directory):
         api = state.user()
         with allure.step("1 - Filial va xonaning mavjud narx IDlarini saqlash"):
             filial_rows = api.table("anor/mkr/price_type_list:table", columns)
-            room_rows = api.table(room_route + ":table_price_type", columns, data=room_data)
+            room_before_rows = room_rows(api, room_id, "price_type")
             filial_before = {positive_id(row["price_type_id"]) for row in filial_rows}
-            room_before = {positive_id(row["price_type_id"]) for row in room_rows}
+            room_before = {positive_id(row["price_type_id"]) for row in room_before_rows}
             metadata["filial_price_ids_before"] = sorted(filial_before)
             metadata["room_price_ids_before"] = sorted(room_before)
             persist("membership_snapshot")
@@ -73,8 +74,7 @@ def run_prepare_return_price(baseline, data, directory):
             metadata["id"] = positive_id(selected["price_type_id"])
             persist("identified")
             if metadata["id"] not in filial_before:
-                api.call("anor/mkr/price_type_list+attach$attach",
-                         api.context(room_id=metadata["room_id"], price_type_id=metadata["id"]))
+                attach_branch_price_type(api, room_id, metadata["id"])
                 metadata["filial_attachment_added"] = True
                 persist("filial_attached")
             filial_after_rows = api.table("anor/mkr/price_type_list:table", columns)
@@ -87,21 +87,19 @@ def run_prepare_return_price(baseline, data, directory):
             persist("filial_verified")
         with allure.step("3 - Aynan shu Возврат narxini xonaga zarur bo'lsa biriktirish"):
             if metadata["id"] not in room_before:
-                available = api.table(room_route + ":table_price_type", columns,
-                                      data={**room_data, "attached": "N"})
+                available = room_rows(api, room_id, "price_type", attached=False)
                 matches = [row for row in available if str(row["price_type_id"]) == metadata["id"]]
                 if len(matches) != 1:
                     raise APIError("Filialdagi Возврат IDsi xonaning Доступные narxlari ichida topilmadi")
                 require_fields(matches[0], price_type_id=metadata["id"], name=metadata["name"])
                 persist("room_available")
-                api.call(room_route + "$attach_price_type",
-                         api.context(room_id=metadata["room_id"], price_type_id=metadata["id"]))
+                attach_to_room(api, room_id, "price_type", [metadata["id"]])
                 metadata["room_attachment_added"] = True
                 persist("room_attached")
         with allure.step("4 - Narx nomi, xona membershipi va barcha oldingi narx bog'lanishlarini tekshirish"):
             saved = api.model("anor/mkr/price_type_view", price_type_id=metadata["id"])
             require_fields(saved, name=metadata["name"])
-            room_after_rows = api.table(room_route + ":table_price_type", columns, data=room_data)
+            room_after_rows = room_rows(api, room_id, "price_type")
             room_after = {positive_id(row["price_type_id"]) for row in room_after_rows}
             metadata["room_price_ids_after"] = sorted(room_after)
             if room_after != room_before | {metadata["id"]}:

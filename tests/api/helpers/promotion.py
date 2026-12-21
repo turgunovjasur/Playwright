@@ -1,6 +1,22 @@
-"""Validate promotion rules against the server's persisted edit model."""
+"""Create and verify promotions shared by regression scenarios."""
 
-from tests.api.core.client import APIError, require_fields
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.core.state import CONTRACTS
+
+
+PROMOTION_TABLE = "anor/mcg/action_list:table"
+
+
+def save_promotion(api, contract, payload):
+    api.call(CONTRACTS[contract]["endpoint"], payload)
+
+
+def promotion_by_name(api, name, *extra_columns):
+    return api.one(PROMOTION_TABLE, ["action_id", "name", *extra_columns], filters=["name", "=", name])
+
+
+def promotion_id(api, name):
+    return positive_id(promotion_by_name(api, name)["action_id"])
 
 
 def verify_promotion(api, action_id, payload):
@@ -24,3 +40,13 @@ def verify_promotion(api, action_id, payload):
         raise APIError("Promotion did not persist its setup bonus product")
     require_fields(bonus["products"][0], **{key: expected_bonus["products"][0][key]
                                          for key in ("product_id", "inventory_kind", "value")})
+    return model
+
+
+def verify_promotion_scope(model, payload, *, label, include_payments=True, error=APIError):
+    links = {"price_types": "price_type_id", "rooms": "room_ids"}
+    if include_payments:
+        links["payment_types"] = "payment_type_id"
+    for field, key in links.items():
+        if {str(row[0]) for row in model[field]} != {str(value) for value in payload[key]}:
+            raise error(f"{label}: {field} bog‘lanishi mos emas")

@@ -16,6 +16,9 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 import allure
 
 from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.branches import warehouse_by_name
+from tests.api.helpers.rooms import room_rows
+from tests.api.helpers.stock import balance_by_number, opening_balance, post_and_verify, save_balance
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client
@@ -51,10 +54,11 @@ def run_prepare_two_warehouses(case, directory):
     state = RegressionSetupState(directory / "warehouse-state.json", deepcopy(baseline))
     try:
         api = state.user()
-        route = "anor/mrf/room_attachment:table_warehouse"
+
         def attached():
-            return {str(r["warehouse_id"]) for r in api.table(route, ["warehouse_id"],
-                    data={"room_id": baseline["room_id"], "attached": "Y"})}
+            rows = room_rows(api, baseline["room_id"], "warehouse", with_names=False)
+            return {str(row["warehouse_id"]) for row in rows}
+
         before = attached()
         metadata["room_warehouses_before"] = sorted(before)
         with allure.step("1 - Omborlar ro‘yxatini ochish"):
@@ -76,8 +80,7 @@ def run_prepare_two_warehouses(case, directory):
                 base.click(name="Сохранить", exact=True)
                 base.expect_page(heading="Склады", url="warehouse_list")
         with allure.step("4 - Saved ombor IDsi, faol holati va xonadagi membershipni tekshirish"):
-            saved = api.one("anor/mkw/warehouse_list:table", ["warehouse_id", "name", "state"],
-                            filters=["name", "=", name])
+            saved = warehouse_by_name(api, name)
             identity = positive_id(saved["warehouse_id"])
             metadata["warehouses"].append({"id": identity, "name": name, "code": code, "created_in_run": existing is None})
             _persist(directory, metadata)
@@ -131,10 +134,8 @@ def run_prepare_two_warehouse_stock(case, directory, *, minimums=(5, 5)):
                 persist()
             if quantity:
                 api = state.user()
-                payload = state.payload("init_balance_uzb")
                 number = "TW" + uuid4(f"stock:{warehouse['id']}").hex[:8]
-                payload.update(balance_number=number, warehouse_id=warehouse["id"])
-                payload["items"][0].update(quantity=str(quantity), card_code=number)
+                payload = opening_balance(state, number, quantity, warehouse_id=warehouse["id"])
                 if str(payload["items"][0]["product_id"]) != str(case.baseline["product_id"]):
                     raise APIError("Ikki ombor kirim kontraktida mahsulot IDsi mos emas")
                 document = {"number": number, "warehouse_id": warehouse["id"],
@@ -142,20 +143,16 @@ def run_prepare_two_warehouse_stock(case, directory, *, minimums=(5, 5)):
                             "quantity": str(quantity), "card_code": number, "state": "pending"}
                 metadata["documents"].append(document)
                 persist()
-                route = "anor/mkw/init_balance/init_inventory_balance_list"
-                columns = ["balance_id", "balance_number", "warehouse_name", "currency_name", "posted"]
                 with allure.step(f'2 - {warehouse["name"]} uchun {quantity} donali own kirim'):
-                    state.send(api, "init_balance_uzb", **payload)
-                    saved = api.one(route + ":table", columns, filters=["balance_number", "=", number])
+                    save_balance(api, payload)
+                    saved = balance_by_number(api, number)
                     document.update(id=positive_id(saved["balance_id"]), state="draft")
                     persist()
                     require_fields(saved, balance_number=number, posted=draft_or_reused_posted(saved),
                                    warehouse_name=warehouse["name"], currency_name="Узбекский сум")
                 with allure.step("3 - Aynan own kirimni o'tkazish va saved posted holatini tekshirish"):
-                    api.call(route + ":post", {"balance_id": document["id"]})
-                    saved = api.one(route + ":table", columns, filters=["balance_id", "=", document["id"]])
-                    require_fields(saved, balance_number=number, posted="Y",
-                                   warehouse_name=warehouse["name"], currency_name="Узбекский сум")
+                    post_and_verify(api, document["id"], number=number, warehouse=warehouse["name"],
+                                    currency="Узбекский сум")
                     document["state"] = "posted"
                     persist()
             with allure.step(f'4 - {warehouse["name"]}: UI orqali real qoldiqni tasdiqlash'):

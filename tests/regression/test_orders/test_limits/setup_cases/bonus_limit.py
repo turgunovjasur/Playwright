@@ -8,9 +8,9 @@ import json
 from tests.regression.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
-from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.helpers.promotion import verify_promotion
-from tests.api.core.state import CONTRACTS
+from tests.api.core.client import APIError, require_fields
+from tests.api.helpers.prices import create_price_type, prices_by_card, room_price_ids, save_price, verify_price_type
+from tests.api.helpers.promotion import promotion_id, save_promotion, verify_promotion, verify_promotion_scope
 from tests.regression.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client
@@ -35,24 +35,19 @@ def run_prepare_price(baseline, data, directory):
     try:
         api = state.user()
         with allure.step("1 - Mavjud narxlar va xona bog‘lanishlarini o‘qish"):
-            def prices():
-                rows = api.model("anor/mr/product/product_set_price", product_id=baseline["product_id"])["prices"]
-                return {(str(r[0]), str(r[3])): Decimal(str(r[5])) for r in rows if r[5] not in (None, "")}
-            def attached():
-                return {str(r["price_type_id"]) for r in api.table("anor/mrf/room_attachment:table_price_type", ["price_type_id"], data={"room_id": baseline["room_id"], "attached": "Y"})}
-            before, before_ids = prices(), attached()
+            before = prices_by_card(api, baseline["product_id"])
+            before_ids = room_price_ids(api, baseline["room_id"])
         with allure.step("2 - Bonus limiti guruhi uchun alohida UZS narx turi"):
-            payload = state.payload("price_type_uzb")
-            payload.update(name=f"Order bonus limit UZS-pw{state.code}-{data['run_id']}", code=f"quota-{data['run_id']}")
-            identity = positive_id(api.call(CONTRACTS["price_type_uzb"]["endpoint"], payload)["price_type_id"])
-            data["prices"]["quota"] = {"id": identity, "name": payload["name"], "unit_price": "7000"}
+            name = f"Order bonus limit UZS-pw{state.code}-{data['run_id']}"
+            identity = create_price_type(api, state, name=name, code=f"quota-{data['run_id']}")
+            data["prices"]["quota"] = {"id": identity, "name": name, "unit_price": "7000"}
             persist(data, directory)
-            require_fields(api.model("anor/mkr/price_type_view", price_type_id=identity), name=payload["name"], currency_name="Узбекский сум", state="A")
+            verify_price_type(api, identity, name=name)
         with allure.step("3 - Yangi narx 7000; oldingi narxlar va bog‘lanishlar o‘zgarmagan"):
-            api.call("anor/mr/product/product_set_price$save", {"product_id": baseline["product_id"], "prices": [{"price_type_id": identity, "card_id": "-1", "price": "7000"}]})
-            if prices() != {**before, (identity, "-1"): Decimal("7000")}:
+            save_price(api, baseline["product_id"], identity, 7000)
+            if prices_by_card(api, baseline["product_id"]) != {**before, (identity, "-1"): Decimal("7000")}:
                 raise APIError("Yangi narx yoki oldingi narxlar saqlanishi mos emas")
-            if attached() != before_ids | {identity}:
+            if room_price_ids(api, baseline["room_id"]) != before_ids | {identity}:
                 raise APIError("Xona narx bog‘lanishlari mos emas")
             data["status"] = "price_ready"
             resource_status(data, "price", "passed")
@@ -87,21 +82,17 @@ def run_prepare_action(baseline, data, directory):
             reward = payload["conditions"][0]["bonuses"][0]["products"][0]
             reward.update(product_id=str(baseline["product_id_usa"]), value="1", max_value="")
             payload["bonus_limits"] = [{"product_id": str(baseline["product_id_usa"]), "inventory_kind": "G", "limit_quant": "2"}]
-            api.call(CONTRACTS["cyclic_bonus"]["endpoint"], payload)
-            row = api.one("anor/mcg/action_list:table", ["action_id", "name"], filters=["name", "=", payload["name"]])
-            identity = positive_id(row["action_id"])
+            save_promotion(api, "cyclic_bonus", payload)
+            identity = promotion_id(api, payload["name"])
             data["bonus"] = {"action_id": identity, "name": payload["name"]}
             persist(data, directory)
         with allure.step("2 - Saved cyclic qoida, boshqa bonus mahsuloti va global limit"):
-            verify_promotion(api, identity, payload)
-            model = api.model("anor/mcg/action+edit", action_id=identity)
+            model = verify_promotion(api, identity, payload)
             require_fields(model, forced="N", condition_operator=payload["condition_operator"])
             saved_reward = model["conditions"][0]["bonuses"][0]["products"][0]
             if "max_value" not in saved_reward or saved_reward["max_value"] not in (None, ""):
                 raise APIError("Bonus max_value bo‘sh bo‘lishi kerak: global limit boshqa chegara bilan almashtirilmaydi")
-            for field, expected in (("price_types", payload["price_type_id"]), ("rooms", payload["room_ids"])):
-                if {str(r[0]) for r in model[field]} != {str(v) for v in expected}:
-                    raise APIError(f"Global bonus {field} isolation mos emas")
+            verify_promotion_scope(model, payload, label="Global bonus", include_payments=False)
             # Captured action.html maps product_id,name,inventory_kind,kind_name,limit_quant,used_quant.
             limits = model["bonus_limits"]
             if len(limits) != 1 or str(limits[0][0]) != str(baseline["product_id_usa"]) or limits[0][2] != "G" or Decimal(str(limits[0][4])) != 2:

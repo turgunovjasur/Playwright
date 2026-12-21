@@ -12,6 +12,7 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 import allure
 
 from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.stock import balance_by_number, opening_balance, post_and_verify, save_balance
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 
@@ -53,12 +54,8 @@ def run_prepare_return_stock(case, directory):
                 persist()
             if required:
                 api = state.user()
-                payload = state.payload(contract)
                 number = 'RS' + uuid4(f'stock:{product_id}').hex[:8]
-                payload['balance_number'] = number
-                # Alohida kartochka mavjud boshlang'ich qoldiq bilan to'qnashmaydi.
-                payload['items'][0]['card_code'] = number
-                payload['items'][0]['quantity'] = str(required)
+                payload = opening_balance(state, number, required, contract=contract)
                 if str(payload['items'][0]['product_id']) != product_id:
                     raise APIError('Kirim kontrakti boshqa mahsulotga tegishli')
                 record = {'number': number, 'product_id': product_id, 'quantity': str(required),
@@ -66,18 +63,14 @@ def run_prepare_return_stock(case, directory):
                 metadata['documents'].append(record)
                 persist()
                 with allure.step(f"2 - {kind}: yetishmayotgan {required} donaga alohida kirim yaratish"):
-                    state.send(api, contract, **payload)
-                    route = 'anor/mkw/init_balance/init_inventory_balance_list'
-                    columns = ['balance_id', 'balance_number', 'warehouse_name', 'currency_name', 'posted']
-                    saved = api.one(route + ':table', columns, filters=['balance_number', '=', number])
+                    save_balance(api, payload, contract=contract)
+                    saved = balance_by_number(api, number)
                     require_fields(saved, posted=draft_or_reused_posted(saved), warehouse_name=metadata['warehouse'], currency_name=currency)
                     record.update(id=positive_id(saved['balance_id']), state='draft')
                     persist()
                 with allure.step('3 - Aynan yangi kirimni omborga o‘tkazish'):
-                    api.call(route + ':post', {'balance_id': record['id']})
-                    saved = api.one(route + ':table', columns, filters=['balance_id', '=', record['id']])
-                    require_fields(saved, posted='Y', balance_number=number,
-                                   warehouse_name=metadata['warehouse'], currency_name=currency)
+                    post_and_verify(api, record['id'], number=number, warehouse=metadata['warehouse'],
+                                    currency=currency)
                     record['state'] = 'posted'
                     persist()
                 with allure.step(f"4 - {kind}: UI'da kirim miqdori va avvalgi rezervni tekshirish"):

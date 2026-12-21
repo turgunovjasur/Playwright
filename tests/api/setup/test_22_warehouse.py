@@ -5,6 +5,7 @@ import pytest
 
 from tests.api.core.client import require_fields
 from tests.api.core.setup_reporting import api_setup_case
+from tests.api.helpers.branches import warehouse_by_name
 
 
 pytestmark = pytest.mark.api_setup
@@ -17,7 +18,7 @@ def run_warehouse(api_setup):
     s = api_setup
     with allure.step("1 - Resolve the main warehouse in the setup filial"):
         api = s.user()
-        row = api.one("anor/mkw/warehouse_list:table", ["warehouse_id", "name", "state"], filters=["name", "=", "Основной склад"])
+        row = warehouse_by_name(api, "Основной склад")
         s.save_id("warehouse_id", row["warehouse_id"])
     with allure.step("2 - Read back the active warehouse"):
         view = api.model("anor/mkw/warehouse_view", warehouse_id=s["warehouse_id"])

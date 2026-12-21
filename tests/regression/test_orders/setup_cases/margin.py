@@ -18,6 +18,7 @@ import allure
 import pytest
 
 from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.rooms import room_rows
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.helpers.environment import authorization
 from tests.shared.list_search import find_list_record
@@ -60,7 +61,6 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
     data["margin"] = margin
     state = RegressionSetupState(directory / "margin-state.json", deepcopy(baseline))
     base = AutoBasePage(page)
-    route = "anor/mrf/room_attachment"
 
     def persist(stage):
         margin["stage"] = stage
@@ -74,9 +74,8 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
         with allure.step("1 - Filial va xonadagi mavjud skidka IDlarini qayd etish"):
             api = state.admin()
             filial_before = {positive_id(row["margin_id"]) for row in api.table("anor/mkr/margin_list:table", ["margin_id"])}
-            room_before = {positive_id(row["margin_id"]) for row in api.table(
-                route + ":table_margin", ["margin_id"],
-                data={"room_id": margin["room_id"], "attached": "Y"})}
+            room_before = {positive_id(row["margin_id"]) for row in room_rows(
+                api, margin["room_id"], "margin", with_names=False)}
             margin["filial_ids_before"] = sorted(filial_before)
             margin["room_ids_before"] = sorted(room_before)
             persist("membership_snapshot")
@@ -191,9 +190,8 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
             base.grid_controller(search=margin["name"])
             base.grid(margin["name"], percent if markup else f"-{percent}", "Активный")
             api = state.admin()
-            room_after = {positive_id(row["margin_id"]) for row in api.table(
-                route + ":table_margin", ["margin_id"],
-                data={"room_id": margin["room_id"], "attached": "Y"})}
+            room_after = {positive_id(row["margin_id"]) for row in room_rows(
+                api, margin["room_id"], "margin", with_names=False)}
             margin["room_ids_after"] = sorted(room_after)
             if room_after != room_before | {margin["id"]}:
                 raise APIError("Xona skidkalari oldingi IDlar va yangi skidka IDsi yig'indisiga teng emas")

@@ -3,7 +3,8 @@ from decimal import Decimal
 
 import allure
 
-from tests.api.core.client import require_fields
+from tests.api.helpers.prices import price_values
+from tests.api.helpers.products import verify_product
 from tests.regression.helpers.preparation.catalog_price_history import (
     PRICE_SAVE, price_change_attempted, price_payload,
 )
@@ -18,15 +19,13 @@ def run_change_catalog_price(baseline, catalog, workflow, directory):
     state = RegressionSetupState(directory / "catalog-price-state.json", dict(baseline))
     try:
         api = state.user()
-        require_fields(api.model("anor/mr/product/inventory_view", product_id=product["id"]),
-                       name=product["name"], code=product["code"], state="A")
+        verify_product(api, product["id"], name=product["name"], code=product["code"])
 
         def read_price():
-            prices = api.model("anor/mr/product/product_set_price", product_id=product["id"])["prices"]
-            rows = [row for row in prices if str(row[0]) == price_type_id and str(row[3]) == "-1"]
-            if len(rows) != 1 or rows[0][5] in ("", None):
+            values = price_values(api, product["id"], price_type_id)
+            if len(values) != 1 or values[0] in ("", None):
                 raise AssertionError("Own SKUning kartasiz katalog narxi yagona emas yoki bo‘sh")
-            return Decimal(str(rows[0][5]))
+            return Decimal(str(values[0]))
 
         with allure.step("Birinchi order saqlangach faqat guruh SKU narxini 1 500 qilish"):
             prior = read_price()

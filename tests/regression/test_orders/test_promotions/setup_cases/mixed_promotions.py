@@ -8,8 +8,9 @@ import allure
 import pytest
 
 from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.helpers.promotion import verify_promotion
-from tests.api.core.state import CONTRACTS
+from tests.api.helpers.prices import create_price_type, prices_by_card, room_price_ids, save_price, verify_price_type
+from tests.api.helpers.promotion import promotion_id, save_promotion, verify_promotion, verify_promotion_scope
+from tests.api.helpers.rooms import room_rows
 from tests.regression.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
@@ -37,36 +38,26 @@ def run_prepare_price(baseline, data, directory):
     try:
         api = state.user()
         with allure.step("1 - Mavjud narxlar va roomdagi bank to‘lov turini tekshirish"):
-            payments = api.table("anor/mrf/room_attachment:table_payment_type", ["payment_type_id", "name"],
-                                 data={"room_id": baseline["room_id"], "attached": "Y"})
+            payments = room_rows(api, baseline["room_id"], "payment_type")
             bank = [row for row in payments if row["name"] == "Перечисление"]
             if len(bank) != 1:
                 raise APIError("Mixed aksiya uchun roomda yagona Перечисление turi kerak")
             data["payments"]["bank"] = {"id": positive_id(bank[0]["payment_type_id"]), "name": bank[0]["name"]}
-            rows = api.model("anor/mr/product/product_set_price", product_id=baseline["product_id"])["prices"]
-            before = {(str(row[0]), str(row[3])): Decimal(str(row[5])) for row in rows if row[5] not in (None, "")}
-            attached = api.table("anor/mrf/room_attachment:table_price_type", ["price_type_id"],
-                                 data={"room_id": baseline["room_id"], "attached": "Y"})
-            before_ids = {str(row["price_type_id"]) for row in attached}
+            before = prices_by_card(api, baseline["product_id"])
+            before_ids = room_price_ids(api, baseline["room_id"])
             _persist(data, directory)
         with allure.step("2 - Faqat shu guruh uchun UZS narx turi va 7 000 so‘m narx"):
-            payload = state.payload("price_type_uzb")
-            payload.update(name=f"Order mixed UZS-pw{state.code}-{data['run_id']}", code=f"mixed-{data['run_id']}")
-            identity = positive_id(api.call(CONTRACTS["price_type_uzb"]["endpoint"], payload)["price_type_id"])
-            data["prices"]["mixed"] = {"id": identity, "name": payload["name"], "unit_price": "7000"}
+            name = f"Order mixed UZS-pw{state.code}-{data['run_id']}"
+            identity = create_price_type(api, state, name=name, code=f"mixed-{data['run_id']}")
+            data["prices"]["mixed"] = {"id": identity, "name": name, "unit_price": "7000"}
             _persist(data, directory)
-            require_fields(api.model("anor/mkr/price_type_view", price_type_id=identity),
-                           name=payload["name"], currency_name="Узбекский сум", state="A")
-            api.call("anor/mr/product/product_set_price$save", {"product_id": baseline["product_id"],
-                     "prices": [{"price_type_id": identity, "card_id": "-1", "price": "7000"}]})
+            verify_price_type(api, identity, name=name)
+            save_price(api, baseline["product_id"], identity, 7000)
         with allure.step("3 - Yangi narx va room bog‘lanishi; oldingi narxlar o‘zgarmagan"):
-            rows = api.model("anor/mr/product/product_set_price", product_id=baseline["product_id"])["prices"]
-            actual = {(str(row[0]), str(row[3])): Decimal(str(row[5])) for row in rows if row[5] not in (None, "")}
+            actual = prices_by_card(api, baseline["product_id"])
             if actual != {**before, (identity, "-1"): Decimal("7000")}:
                 raise APIError("Yangi yoki mavjud mahsulot narxlari kutilgan qiymatlarga mos emas")
-            attached = api.table("anor/mrf/room_attachment:table_price_type", ["price_type_id"],
-                                 data={"room_id": baseline["room_id"], "attached": "Y"})
-            if {str(row["price_type_id"]) for row in attached} != before_ids | {identity}:
+            if room_price_ids(api, baseline["room_id"]) != before_ids | {identity}:
                 raise APIError("Room narx bog‘lanishlari oldingi ro‘yxat + yangi narxga teng emas")
             data["status"] = "price_ready"
             resource_status(data, "price", "passed")
@@ -102,18 +93,13 @@ def _prepare_action(baseline, data, directory, *, kind):
                           "threshold": "10", "bonus_value": reward, "product_id": product_id,
                           "start_date": payload["start_date"], "end_date": payload["end_date"]}
             _persist(data, directory)
-            api.call(CONTRACTS[contract]["endpoint"], payload)
-            row = api.one("anor/mcg/action_list:table", ["action_id", "name"], filters=["name", "=", payload["name"]])
-            data[kind]["action_id"] = positive_id(row["action_id"])
+            save_promotion(api, contract, payload)
+            data[kind]["action_id"] = promotion_id(api, payload["name"])
             _persist(data, directory)
         with allure.step("2 - Saved shart, bonus/chegirma va aynan shu narx/payment/roomni tekshirish"):
-            verify_promotion(api, data[kind]["action_id"], payload)
-            model = api.model("anor/mcg/action+edit", action_id=data[kind]["action_id"])
+            model = verify_promotion(api, data[kind]["action_id"], payload)
             require_fields(model, forced=forced, condition_operator=payload["condition_operator"])
-            for field, expected in (("price_types", payload["price_type_id"]),
-                                    ("payment_types", payload["payment_type_id"]), ("rooms", payload["room_ids"])):
-                if {str(row[0]) for row in model[field]} != {str(value) for value in expected}:
-                    raise APIError(f"Mixed aksiya {field} bog‘lanishi noto‘g‘ri")
+            verify_promotion_scope(model, payload, label="Mixed aksiya")
             resource_status(data, kind, "passed")
             data["status"] = "passed" if all(resource_ready(data, key) for key in ("bonus", "discount")) else "actions_partial"
     except Exception as error:

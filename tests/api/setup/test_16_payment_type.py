@@ -5,6 +5,7 @@ import pytest
 
 from tests.api.core.client import APIError
 from tests.api.core.setup_reporting import api_setup_case
+from tests.api.helpers.branches import attach_payment_types
 
 
 pytestmark = pytest.mark.api_setup
@@ -20,8 +21,7 @@ def run_payment_type(api_setup):
         api = s.user()
         rows = api.table("anor/mkr/payment_type_list+attach:table", ["payment_type_id", "name"], filters=["state", "=", "A"])
     with allure.step("2 - Attach the available payment types to the filial"):
-        if rows:
-            api.call("anor/mkr/payment_type_list+attach$attach", api.context(payment_type_id=[row["payment_type_id"] for row in rows]))
+        attach_payment_types(api, rows)
     with allure.step("3 - Verify the four baseline payment types and save the cash ID"):
         attached = api.table("anor/mkr/payment_type_list:table", ["payment_type_id", "name"], filters=["state", "=", "A"])
         expected = {"Наличные деньги", "Перечисление", "Терминал", "Чековая книжка"}

@@ -7,8 +7,7 @@ import allure
 import pytest
 
 from tests.api.core.client import positive_id, require_fields
-from tests.api.helpers.promotion import verify_promotion
-from tests.api.core.state import CONTRACTS
+from tests.api.helpers.promotion import promotion_by_name, save_promotion, verify_promotion
 from tests.regression.test_orders.helpers.preparations.resources import resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
@@ -50,17 +49,14 @@ def run_prepare_quantity_discount(baseline, promotions, directory):
                             price_type_name=f"Price Type UZB-pw{state.code}")
             promotions["discount"] = discount
             persist()
-            api.call(CONTRACTS["quantity_discount"]["endpoint"], payload)
+            save_promotion(api, "quantity_discount", payload)
         with allure.step("2 - Saqlangan aksiya IDsi, muddatlari va 10% shartini tekshirish"):
-            row = api.one("anor/mcg/action_list:table",
-                          ["action_id", "name", "calc_kind_name", "start_date", "end_date", "action_state"],
-                          filters=["name", "=", payload["name"]])
+            row = promotion_by_name(api, payload["name"], "calc_kind_name", "start_date", "end_date", "action_state")
             discount["action_id"] = positive_id(row["action_id"])
             persist()
             require_fields(row, name=payload["name"], start_date=payload["start_date"],
                            end_date=payload["end_date"], action_state="A", calc_kind_name="Кол-во")
-            verify_promotion(api, discount["action_id"], payload)
-            model = api.model("anor/mcg/action+edit", action_id=discount["action_id"])
+            model = verify_promotion(api, discount["action_id"], payload)
             require_fields(model, forced="N")
         with allure.step("3 - Tekshirilgan chegirmani shu guruhning orderlariga uzatish"):
             resource_status(promotions, "discount", "passed")

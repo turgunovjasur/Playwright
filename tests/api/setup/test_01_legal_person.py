@@ -6,8 +6,9 @@ from faker import Faker
 
 from tests.api.core.client import APIError, require_fields
 from tests.api.core.qa_environment import qa_environment
-from tests.api.helpers.bank_account import new_qa_account, read_qa_account
 from tests.api.core.setup_reporting import api_setup_case
+from tests.api.helpers.bank_account import new_qa_account, read_qa_account
+from tests.api.helpers.branches import legal_person_types
 
 
 pytestmark = pytest.mark.api_setup
@@ -23,7 +24,7 @@ def run_legal_person(api_setup, *, include_bank=True):
     legal_code = s.payload("legal_person")["code"]
     with allure.step("1 - Login as company admin and load legal-person defaults"):
         api = s.admin(head_filial=True)
-        model = api.model("anor/mr/person/legal_person+add")
+        person_types = legal_person_types(api)
     with allure.step("2 - Create the setup legal person"):
         if s.values.get("legal_person_id"):
             raise APIError(
@@ -34,7 +35,7 @@ def run_legal_person(api_setup, *, include_bank=True):
         if include_bank and qa_environment(s) is not None:
             account = new_qa_account(api, s.code)
         result = s.send(api, "legal_person", name=legal_name,
-                        person_types=[{"person_group_id": row[0]} for row in model.get("person_groups", [])],
+                        person_types=person_types,
                         bank_accounts=[account] if account else [])
         s.save_id("legal_person_id", result["person_id"])
     with allure.step("3 - Read back name, code and active state"):

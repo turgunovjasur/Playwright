@@ -5,7 +5,9 @@ from decimal import Decimal
 import allure
 
 from tests.api.core.client import positive_id, require_fields
-from tests.api.core.state import CONTRACTS
+from tests.api.helpers.prices import price_values, save_price
+from tests.api.helpers.products import create_product, measure_id, verify_product
+from tests.api.helpers.stock import BALANCE_TABLE, balance_by_id, opening_balance, post_balance, save_balance
 from tests.regression.helpers.preparation.models import PreparationSpec, PreparationResult
 from tests.regression.helpers.preparation.registry import Registry
 from tests.regression.helpers.preparation.ensure import ensure_preparation
@@ -58,8 +60,8 @@ def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, add
     try:
         api = state.user()
         if kg_goods:
-            kg_id = positive_id(api.one("anor/mr/product/inventory+add:measures", ["measure_id"],
-                                        filters=["short_name", "=", "кг"])["measure_id"])
+            kg_id = measure_id(api, "кг")
+
         def probe(entry):
             found = {}
             for kind, target in wanted.items():
@@ -69,8 +71,7 @@ def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, add
                         raise RetryBlocked("Oldin tasdiqlangan own TMZ hozir topilmadi; yangi ID bilan almashtirilmadi")
                     continue
                 identity = positive_id(row["product_id"])
-                model = api.model("anor/mr/product/inventory_view", product_id=identity)
-                require_fields(model, name=target["name"], code=target["code"], state="A")
+                verify_product(api, identity, name=target["name"], code=target["code"])
                 if kg_goods:
                     edit = api.model("anor/mr/product/inventory+edit", product_id=identity)
                     expected_measure = kg_id if kind == "goods" else baseline["measure_id"]
@@ -88,8 +89,8 @@ def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, add
                 if kg_goods and kind == "goods":
                     payload["measure_id"] = kg_id
                 with allure.step(f"{group}: {kind} uchun alohida TMZ yaratish"):
-                    result = api.call(CONTRACTS["product"]["endpoint"], payload)
-                    registry.checkpoint(spec, **{kind: {**target, "id": positive_id(result["product_id"])}})
+                    product_id = create_product(api, payload)
+                    registry.checkpoint(spec, **{kind: {**target, "id": product_id}})
         result = ensure_preparation(spec, registry=registry, probe=probe, prepare=prepare)
         data.update(result.entities, group=group, status="catalog_ready")
     finally:
@@ -109,12 +110,11 @@ def run_prepare_prices(baseline, data, directory, group, *, initial_price=7000):
         def values():
             found = {}
             for kind, product in products.items():
-                rows = api.model("anor/mr/product/product_set_price", product_id=product["id"])["prices"]
-                matches = [row for row in rows if str(row[0]) == price_id and str(row[3]) == "-1"]
+                matches = price_values(api, product["id"], price_id)
                 if len(matches) > 1:
                     raise RetryBlocked("Own TMZ uchun narx qatori yagona emas")
                 # The model includes attached price types before a price is set.
-                raw = matches[0][5] if matches else None
+                raw = matches[0] if matches else None
                 found[kind] = Decimal(str(raw)) if raw not in (None, "") else None
             return found
         def probe(entry):
@@ -127,8 +127,7 @@ def run_prepare_prices(baseline, data, directory, group, *, initial_price=7000):
                     continue
                 if actual is not None:
                     raise RetryBlocked("Own mahsulot narxi kutilmaganda o‘zgargan; ustidan yozilmadi")
-                api.call("anor/mr/product/product_set_price$save", {"product_id": products[kind]["id"],
-                    "prices": [{"price_type_id": price_id, "card_id": "-1", "price": str(initial_price)}]})
+                save_price(api, products[kind]["id"], price_id, initial_price)
         ensure_preparation(spec, registry=registry, probe=probe, prepare=prepare)
         data["status"] = "prices_ready"
     finally:
@@ -159,7 +158,6 @@ def _posted_stock(baseline, data, directory, group, *, goods_on_balance, second_
         parameters["second_sale_product"] = True
     spec = PreparationSpec("stock", group, parameters, ("prices",))
     state = RegressionSetupState(directory / "stock-api-state.json", deepcopy(baseline))
-    route = "anor/mkw/init_balance/init_inventory_balance_list"
     try:
         api = state.user()
         docs = []
@@ -168,11 +166,11 @@ def _posted_stock(baseline, data, directory, group, *, goods_on_balance, second_
             docs.append({"number": "RG" + suffix, "kind": kind, "product_id": data[kind]["id"],
                          "quantity": str(quantity), "card_code": "RG" + suffix})
         def lookup(document):
-            row = exact_row(api, route + ":table", "balance_id", "balance_number", document["number"])
+            row = exact_row(api, BALANCE_TABLE, "balance_id", "balance_number", document["number"])
             if not row:
                 return None
-            saved = api.one(route + ":table", ["balance_id", "balance_number", "warehouse_name", "posted"],
-                            filters=["balance_id", "=", row["balance_id"]])
+            saved = balance_by_id(api, row["balance_id"],
+                                  columns=["balance_id", "balance_number", "warehouse_name", "posted"])
             require_fields(saved, balance_number=document["number"], warehouse_name="Основной склад")
             return saved
         def probe(entry):
@@ -192,18 +190,19 @@ def _posted_stock(baseline, data, directory, group, *, goods_on_balance, second_
                 row = lookup(document)
                 if not row:
                     is_sale_product = document["kind"] != "bonus" or second_sale_product
-                    payload = state.payload("init_balance_uzb" if is_sale_product else "init_balance_usa")
-                    payload["balance_number"] = document["number"]
-                    if is_sale_product:
-                        payload["items"][0]["on_balance"] = goods_on_balance
-                    payload["items"][0].update(product_id=document["product_id"], quantity=document["quantity"], card_code=document["card_code"])
-                    api.call(CONTRACTS["init_balance_uzb"]["endpoint"], payload)
+                    contract = "init_balance_uzb" if is_sale_product else "init_balance_usa"
+                    payload = opening_balance(
+                        state, document["number"], document["quantity"], contract=contract,
+                        product_id=document["product_id"], card_code=document["card_code"],
+                        on_balance=goods_on_balance if is_sale_product else None,
+                    )
+                    save_balance(api, payload, contract=contract)
                     row = lookup(document)
                     if not row:
                         raise RetryBlocked("Save’dan keyin own kirim topilmadi; ikkinchi Save yuborilmadi")
                 registry.checkpoint(spec, **{document["number"]: {**document, "id": str(row["balance_id"]), "posted": row["posted"]}})
                 if row["posted"] == "N":
-                    api.call(route + ":post", {"balance_id": str(row["balance_id"])})
+                    post_balance(api, str(row["balance_id"]))
                 elif row["posted"] != "Y":
                     raise RetryBlocked("Kirim posted holati noma’lum")
         result = ensure_preparation(spec, registry=registry, probe=probe, prepare=prepare)

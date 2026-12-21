@@ -4,6 +4,8 @@ from decimal import Decimal
 import allure
 
 from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.prices import price_values, save_price
+from tests.api.helpers.products import measure_id
 from tests.regression.helpers.retry.reconcile import exact_row
 from tests.regression.helpers.retry.state import RetryBlocked, stable_uuid
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
@@ -17,8 +19,7 @@ def run_prepare_services(baseline, workflow, directory, *, count, unit_price=120
     services = []
     try:
         api = state.admin() if as_admin else state.user()
-        measure = api.one("anor/mr/product/service+add:measures", ["measure_id", "short_name"],
-                          filters=["short_name", "=", "шт"])
+        unit_id = measure_id(api, service=True)
         for index in range(count):
             code = "svc-" + stable_uuid(f"service-{index}").hex[:12]
             name = "Order service " + code
@@ -26,7 +27,7 @@ def run_prepare_services(baseline, workflow, directory, *, count, unit_price=120
                 match = exact_row(api, table, "product_id", "code", code)
                 if match is None:
                     api.call("anor/mr/product/service+add$save", {
-                        "name": name, "code": code, "state": "A", "measure_id": positive_id(measure["measure_id"]),
+                        "name": name, "code": code, "state": "A", "measure_id": unit_id,
                         "sector_ids": [baseline["sector_id"]], "supplier_ids": [],
                         "group_type_id": {}, "photos": [], "files": [], "barcodes": [],
                     })
@@ -35,17 +36,13 @@ def run_prepare_services(baseline, workflow, directory, *, count, unit_price=120
                 service_id = positive_id(row["product_id"])
             with allure.step(f"{name} uchun narxni belgilash va aynan shu narx turidan qayta o‘qish"):
                 def current_price():
-                    rows = api.model("anor/mr/product/product_set_price", product_id=service_id)["prices"]
-                    values = [r[5] for r in rows if str(r[0]) == price_id and str(r[3]) == "-1"]
+                    values = price_values(api, service_id, price_id)
                     if len(values) > 1:
                         raise RetryBlocked("Xizmat narxi takrorlangan")
                     return Decimal(str(values[0])) if values and values[0] not in (None, "") else None
 
                 if current_price() is None:
-                    api.call("anor/mr/product/product_set_price$save", {
-                        "product_id": service_id,
-                        "prices": [{"price_type_id": price_id, "card_id": "-1", "price": str(unit_price)}],
-                    })
+                    save_price(api, service_id, price_id, unit_price)
                 if current_price() != Decimal(unit_price):
                     raise RetryBlocked(f"Xizmat narxi {unit_price} so‘mga mos emas")
             services.append({"id": service_id, "name": name, "code": code})

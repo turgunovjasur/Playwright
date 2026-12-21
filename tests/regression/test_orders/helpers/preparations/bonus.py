@@ -6,15 +6,14 @@ order yaratish, chegirmani qo'llash va moliyaviy tekshiruvlar UI testlarda qolad
 
 import json
 from copy import deepcopy
-from decimal import Decimal
 from pathlib import Path
 from tests.regression.helpers.retry.state import stable_uuid as uuid4
 
 import allure
 
 from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.helpers.promotion import verify_promotion
-from tests.api.core.state import CONTRACTS
+from tests.api.helpers.prices import verify_price
+from tests.api.helpers.promotion import promotion_by_name, save_promotion, verify_promotion
 from tests.regression.test_orders.helpers.preparations.resources import resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
@@ -78,11 +77,8 @@ def prepare_business_promotions(baseline):
             ):
                 model = api.model("anor/mr/product/inventory_view", product_id=product_id)
                 require_fields(model, name=product_name, state="A")
-            prices = api.model("anor/mr/product/product_set_price", product_id=metadata["product_id"])
-            rows = [row for row in prices["prices"]
-                    if str(row[0]) == metadata["price_type_id"] and str(row[3]) == "-1"]
-            if len(rows) != 1 or Decimal(str(rows[0][5])) != Decimal("7000"):
-                raise APIError("Setup mahsulotining narxi 7 000 so'm emas")
+            verify_price(api, metadata["product_id"], metadata["price_type_id"], 7000,
+                         message="Setup mahsulotining narxi 7 000 so'm emas")
 
         with allure.step("2 - 10 dona mahsulotga 1 dona boshqa mahsulot bonusi yaratish"):
             payload = state.payload("quantity_bonus")
@@ -100,21 +96,16 @@ def prepare_business_promotions(baseline):
                 "threshold": "10", "bonus_value": "1", "forced": "N",
             }
             persist()
-            api.call(CONTRACTS["quantity_bonus"]["endpoint"], payload)
+            save_promotion(api, "quantity_bonus", payload)
 
         with allure.step("3 - Saqlangan bonus aksiya va boshqa mahsulot ID sini tekshirish"):
-            row = api.one(
-                "anor/mcg/action_list:table",
-                ["action_id", "name", "calc_kind_name", "start_date", "end_date", "action_state"],
-                filters=["name", "=", payload["name"]],
-            )
+            row = promotion_by_name(api, payload["name"], "calc_kind_name", "start_date", "end_date", "action_state")
             action_id = positive_id(row["action_id"])
             metadata["bonus"]["action_id"] = action_id
             persist()
             require_fields(row, name=payload["name"], calc_kind_name="Кол-во",
                            start_date=payload["start_date"], end_date=payload["end_date"], action_state="A")
-            verify_promotion(api, action_id, payload)
-            model = api.model("anor/mcg/action+edit", action_id=action_id)
+            model = verify_promotion(api, action_id, payload)
             require_fields(model, forced="N")
 
         with allure.step("4 - Tekshirilgan bonus ma’lumotlarini guruhga uzatish"):
