@@ -18,11 +18,21 @@ def save_group(api, method, kind, code):
     accepted(method(api, {kind + "_group": [group_data(kind, code)]}), code=code)
 
 
+def export_group(api, method, group, code, *, with_type=True):
+    # An unknown code can return the entire catalog until the import becomes visible.
+    def ready(reply):
+        rows = reply[group]
+        if not any(row["code"] == code for row in rows):
+            return False
+        # A newly created parent may be visible before its first type.
+        return len(rows) != 1 or not with_type or bool(rows[0][group + "_types"])
+
+    return read_after_import(lambda: method(api, {"code": code}), ready)
+
+
 def read_group(api, method, kind, code):
     group = kind + "_group"
-    # An unknown code can return the entire catalog until the import becomes visible.
-    reply = read_after_import(lambda: method(api, {"code": code}),
-                              lambda result: any(item["code"] == code for item in result[group]))
+    reply = export_group(api, method, group, code)
     row = one(reply, group, name=code, code=code, state="A")
     child = one(row, group + "_types", code=code + "T", state="A")
     return positive_id(row[group + "_id"]), positive_id(child[kind + "_type_id"])
@@ -77,7 +87,7 @@ def seed_empty_person_group(api, setup, code):
     data = setup.model(route, person_kind="L")
     data.update(name=code, group_name=code, code=code, is_required="N")
     setup.call(route + ":save", data)
-    reply = partners.person_group_export(api, {"code": code})
+    reply = export_group(api, partners.person_group_export, "person_group", code, with_type=False)
     group = one(reply, "person_group", code=code, name=code, person_kind="L")
     return positive_id(group["person_group_id"])
 

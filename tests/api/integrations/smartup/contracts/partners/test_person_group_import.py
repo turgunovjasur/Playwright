@@ -6,7 +6,7 @@ from ... import pending
 from ...client import accepted, one
 from ...methods import partners
 from ...methods.partners import person_group_import
-from ..catalog import group_data, read_group, save_group, seed_empty_person_group
+from ..catalog import export_group, group_data, read_group, save_group, seed_empty_person_group
 from ..checks import marks
 
 
@@ -33,7 +33,7 @@ def test_person_group_import_update(api, api_state, qa_code):
         item["name"] = qa_code + " updated"
         accepted(person_group_import(api, {"person_group": [item]}), code=qa_code)
     with allure.step("3 · Avvalgi ID, o‘zgargan nom va ichki turni eksportda tekshirish"):
-        reply = partners.person_group_export(api, {"code": qa_code})
+        reply = export_group(api, partners.person_group_export, "person_group", qa_code)
         saved = one(reply, "person_group", person_group_id=identity, code=qa_code,
                     name=item["name"], person_kind="L", state="A")
         if "is_required" in saved:
