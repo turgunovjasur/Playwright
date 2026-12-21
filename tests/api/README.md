@@ -8,9 +8,6 @@ Mavjud QA kompaniyasida to‘liq ro‘yxat 190 ta testdan iborat.
 | [business/test_00_runner.py](business/test_00_runner.py) | Xarid, sotuv, to‘lov, USD kursini yangilash va boshqa biznes jarayonlarini tekshiradi | 33 |
 | [methods/test_00_runner.py](methods/test_00_runner.py) | 97 ta API metodini 132 ta holatda tekshiradi | 132 |
 
-[operations](operations/test_change_license.py) litsenziyani foydalanuvchiga biriktirish yoki undan olish
-uchun alohida tanlanadi. Bu amal 190 ta testga kirmaydi.
-
 PyCharm’da kerakli `test_00_runner.py` faylini ochib **Run pytest** ni tanlang.
 Bitta holatni tekshirish uchun uning raqamlangan
 faylini tanlash ham mumkin. Masalan, [03 · Sotuv va ikki to‘lov](business/test_03_sale_with_two_payments.py)
@@ -56,6 +53,22 @@ buyruqda ko‘rsating. Alohida ishga tushirilganda har biri Smartup natijalar pa
 
 Allure’da setup alohida ko‘rinadi. Qolgan 165 ta test avvalgidek `API Business`
 guruhiga kiradi. Regression uchun ishlatiladigan setup natijalari alohida saqlanadi.
+
+## ERP litsenziyasini boshqarish
+
+[scripts/test_change_license.py](../../scripts/test_change_license.py) alohida ishga tushiriladi.
+Bu amal 190 ta API testiga kirmaydi. Skript tanlangan server va kompaniyaga mos
+muvaffaqiyatli API setup natijasini tekshiradi va mavjud litsenziyadan foydalanadi.
+
+| Berilgan o‘zgaruvchilar | Amal |
+|---|---|
+| `LICENSE_FROM_USER_ID` | Litsenziyani shu foydalanuvchidan oladi |
+| `LICENSE_TO_USER_ID` | Litsenziyani shu foydalanuvchiga beradi |
+| Ikkalasi | Litsenziyani bir foydalanuvchidan boshqasiga o‘tkazadi |
+
+Kerakli IDlarni muhitda belgilang. Loyiha ildizidagi `.env` qiymatlari ustun turadi.
+Skriptni loyiha ildizidan `./.venv/bin/python scripts/test_change_license.py` orqali
+ishga tushiring. Muvaffaqiyatli o‘zgarish serverda saqlanadi.
 
 ## API setup
 

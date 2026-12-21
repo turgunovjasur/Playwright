@@ -74,10 +74,9 @@ def _api_suite(arg):
     root = ROOT / "tests/api"
     if path.is_relative_to(root / "business") or path.is_relative_to(root / "methods"):
         return "smartup"
-    for suite in ("setup", "operations"):
-        if path.is_relative_to(root / suite):
-            return suite
-    raise pytest.UsageError("API uchun setup, business, methods yoki operations papkasini tanlang")
+    if path.is_relative_to(root / "setup"):
+        return "setup"
+    raise pytest.UsageError("API uchun setup, business yoki methods papkasini tanlang")
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -88,13 +87,11 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "api_setup: sequential HTTP setup chain")
     config.addinivalue_line("markers", "api_external: external-service API integration")
     config.addinivalue_line("markers", "api_method: independent Smartup method test")
-    config.addinivalue_line("markers", "api_operation: standalone account operation")
     suites = {_api_suite(arg) for arg in config.args}
     if len(suites) != 1:
-        raise pytest.UsageError("Faqat business va methods birga ishlaydi. Setup va litsenziya alohida tanlanadi.")
+        raise pytest.UsageError("Faqat business va methods birga ishlaydi. Setup alohida tanlanadi.")
     suite = suites.pop()
     config._smartup_run = suite == "smartup"
-    config._api_operation_run = suite == "operations"
     config._api_failures = {}
     config._api_failure_summary = ""
     config._api_default_baseline = (
@@ -106,16 +103,15 @@ def pytest_configure(config):
     setup_results = ROOT / "test-results/api/allure-results"
     if not config.option.allure_report_dir:
         config.option.allure_report_dir = str(setup_results)
-    if config._smartup_run or config._api_operation_run:
-        report_name = "license-operation" if config._api_operation_run else "smartup-integration"
+    if config._smartup_run:
         # Integration runs must never clean setup results, overwrite its JUnit,
         # or invalidate the successful baseline used by regression.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
             raise pytest.UsageError("Alohida API testi setup JUnit faylini almashtira olmaydi")
         if not config.option.collectonly and not config.option.xmlpath:
-            config.option.xmlpath = str(ROOT / "test-results/api" / f"{report_name}.xml")
+            config.option.xmlpath = str(ROOT / "test-results/api/smartup-integration.xml")
         if Path(config.option.allure_report_dir).resolve() == setup_results.resolve():
-            config.option.allure_report_dir = str(ROOT / "test-results/api" / f"{report_name}-results")
+            config.option.allure_report_dir = str(ROOT / "test-results/api/smartup-integration-results")
     # Collection/custom baseline eski regression dalilini almashtirmasin.
     if not config.option.collectonly and config._api_default_baseline:
         if not config.pluginmanager.hasplugin("junitxml"):
@@ -147,7 +143,7 @@ def pytest_sessionfinish(session, exitstatus):
         _record_completed_setup(session)
     record_phase(config.option.allure_report_dir, "API", int(session.exitstatus),
                  problem=getattr(config, "_api_baseline_error", None))
-    if config._smartup_run or config._api_operation_run:
+    if config._smartup_run:
         return
 
     if run_config.env_flag("SMARTUP_RUNNER"):
@@ -219,11 +215,6 @@ def _select_smartup_cases(config, items):
 
 
 def pytest_collection_modifyitems(config, items):
-    operation_items = [item for item in items if item.get_closest_marker("api_operation")]
-    if operation_items:
-        if not config._api_operation_run or len(operation_items) != len(items):
-            raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
-        return
     if config._smartup_run:
         if any(not item.get_closest_marker("api_external") for item in items):
             raise pytest.UsageError("Smartup API uchun api_external belgisi kerak")
