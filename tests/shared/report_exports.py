@@ -1,4 +1,5 @@
 """Rows from Smartup reports opened through the web menu."""
+import warnings
 from time import monotonic
 from urllib.parse import parse_qs, urlsplit
 
@@ -97,7 +98,10 @@ def _download(page, button):
 def export_rows(page, button):
     download = _download(page, button)
     with download.path().open("rb") as stream:
-        workbook = load_workbook(stream, read_only=True, data_only=True)
+        # Smartup exports can omit the Normal style. We only read cell values.
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=r"^Workbook contains no default style, apply openpyxl's default$", category=UserWarning, module=r"^openpyxl\.styles\.stylesheet$")
+            workbook = load_workbook(stream, read_only=True, data_only=True)
         try:
             return list(workbook.active.values)
         finally:
