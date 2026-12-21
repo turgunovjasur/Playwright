@@ -2,7 +2,7 @@
 import allure
 
 from ...client import accepted, check
-from ...inventory import stock
+from ...inventory import check_stock_after_import, stock
 from ...methods.warehouse import stocktaking_import
 from ...stocktaking import stocktaking_case
 from ..checks import marks
@@ -28,4 +28,4 @@ def test_stocktaking_import_shortage(api, smartup):
     with allure.step("1 · Sanoq hujjati ombor qoldig‘ini 10 dan 9 ga tushiradi"):
         data, product, warehouse = stocktaking_case(smartup)
         accepted(stocktaking_import(api, {"stocktaking": [data]}))
-        check("Sanoqdan keyin", stock(api, warehouse, product), (9, 9))
+        check_stock_after_import("Sanoqdan keyin", api, warehouse, product, (9, 9))

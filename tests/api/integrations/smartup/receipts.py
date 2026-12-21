@@ -9,7 +9,7 @@ from tests.api.client import APIError, positive_id, require_fields
 
 from .methods import warehouse as wh
 from .client import IntegrationSession, check, evidence, exported, import_one, now
-from .inventory import stock
+from .inventory import check_stock_after_import, stock
 from .warehouse_rooms import ensure_warehouses
 
 
@@ -168,9 +168,10 @@ def receive_purchase(smartup, prepared, parts, *, ordered=10, verify_purchase_st
             number = f"{reference}R{pos}"
             ids.append(receive(external, warehouse, product, source, number, units))
             total += units
-            ending_stock = stock(external, warehouse, product,
-                                 currency_filial=state["filial_legal_person_code"] if by_currency else None)
-            check("Kirimdan keyin jami va erkin qoldiq", ending_stock, (total, total))
+            ending_stock = check_stock_after_import(
+                "Kirimdan keyin jami va erkin qoldiq", external, warehouse, product, (total, total),
+                currency_filial=state["filial_legal_person_code"] if by_currency else None,
+            )
             evidence("Ombor", total=ending_stock[0], free=ending_stock[1])
     check("Kirimlar alohida saqlangan", len(set(ids)), len(parts))
     check("Jami kirim", total, ordered)
@@ -202,4 +203,4 @@ def run_automatic_receipt(smartup):
         check("Xaridga bog‘langan kirimlar", len(matches), 1)
         receipt = matches[0]
         verify_receipt(receipt, warehouse, product, source, 10)
-        check("Avtomatik kirimdan so‘ng", stock(external, warehouse, product), (10, 10))
+        check_stock_after_import("Avtomatik kirimdan so‘ng", external, warehouse, product, (10, 10))

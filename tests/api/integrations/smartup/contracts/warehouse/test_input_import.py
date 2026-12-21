@@ -2,7 +2,7 @@
 import allure
 
 from ...client import accepted, check
-from ...inventory import stock
+from ...inventory import check_stock_after_import, stock
 from ...methods.warehouse import input_import
 from ...receipts import receipt_data
 from ..checks import marks
@@ -19,7 +19,7 @@ def test_input_import_partial(api, qa_purchase):
         ref, _, goods, warehouse = prepared
         item = receipt_data(warehouse, source, ref + "R", 6)
         accepted(input_import(api, {"input": [item]}))
-        check("Ombor", stock(api, warehouse, goods), (6, 6))
+        check_stock_after_import("Ombor", api, warehouse, goods, (6, 6))
 
 
 @allure.title("Kirim / Import · X statusi omborni o‘zgartirmaydi")

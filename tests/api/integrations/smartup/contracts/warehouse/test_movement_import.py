@@ -27,4 +27,4 @@ def test_movement_import_complete(api, qa_movement):
         prepared, source, destination = qa_movement
         item = dict(movement_data(prepared, destination), status="C")
         accepted(movement_import(api, {"movement": [item]}))
-        verify_pair(api, source, destination, prepared[2], 6, 4)
+        verify_pair(api, source, destination, prepared[2], 6, 4, posted=True)

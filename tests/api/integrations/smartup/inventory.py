@@ -54,6 +54,16 @@ def stock(external, warehouse, product, *, currency_filial=None):
     return total, free
 
 
+def check_stock_after_import(title, external, warehouse, product, expected, *, currency_filial=None):
+    """Wait for both stock exports only after an accepted change."""
+    actual = read_after_import(
+        lambda: stock(external, warehouse, product, currency_filial=currency_filial),
+        lambda result: result == expected,
+    )
+    check(title, actual, expected)
+    return actual
+
+
 def seed_control(state, setup, warehouse):
     """Give a fresh QA branch one control lot, independently of other test runs."""
     require_qa_environment(state)

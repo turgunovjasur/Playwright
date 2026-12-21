@@ -6,16 +6,20 @@ import allure
 from tests.api.client import positive_id, require_fields
 
 from .methods import warehouse as wh
-from .client import check, evidence, exported, import_one, now
+from .client import check, evidence, exported, import_one, now, read_after_import
 from .invalid_documents import check_absent
-from .inventory import stock
+from .inventory import check_stock_after_import, stock
 from .warehouse_rooms import ensure_warehouses
 from .receipts import prepare, receive_purchase
 
 
-def verify_pair(external, source, destination, product, first, second):
-    pair = [stock(external, w, product) for w in (source, destination)]
-    check("Ikki ombordagi jami va erkin qoldiq", pair, [(first, first), (second, second)])
+def verify_pair(external, source, destination, product, first, second, *, posted=False):
+    def read():
+        return [stock(external, w, product) for w in (source, destination)]
+
+    expected = [(first, first), (second, second)]
+    pair = read_after_import(read, lambda rows: rows == expected) if posted else read()
+    check("Ikki ombordagi jami va erkin qoldiq", pair, expected)
     check("Omborlardagi jami", sum(row[0] for row in pair), 10)
     evidence("Ikki ombor", source=source["warehouse_id"], destination=destination["warehouse_id"],
              quantities=[first, second], total=10)
@@ -67,7 +71,7 @@ def run_movement(smartup):
         verify_pair(external, source, destination, goods, 10, 0)
     with allure.step("5 · Shu ID bilan yakunlanganda 6 va 4 dona qoladi"):
         check("Hujjat ID", save_movement(external, dict(data, status="C", movement_id=identity)), identity)
-        verify_pair(external, source, destination, goods, 6, 4)
+        verify_pair(external, source, destination, goods, 6, 4, posted=True)
     with allure.step("6 · Nol miqdorli alohida hujjat rad etiladi"):
         bad = dict(data, external_id=ref + "X", movement_number=ref + "X", status="C",
                    movement_items=[dict(data["movement_items"][0], external_id=ref + "XL", quantity="0")])
@@ -129,12 +133,12 @@ def run_writeoff(smartup):
     with allure.step("4 · 2 dona hisobdan chiqarilganda 8 dona qoladi"):
         import_one(external, wh.writeoff_import, "writeoff", data)
         identity = check_writeoff(external, data, 2)
-        check("Dastlabki chiqim", stock(external, warehouse, goods), (8, 8))
+        check_stock_after_import("Dastlabki chiqim", external, warehouse, goods, (8, 8))
     with allure.step("5 · Shu ID da 2 dan 3 ga tahrirlanganda 7 dona qoladi"):
         line["quantity"] = "3"
         import_one(external, wh.writeoff_import, "writeoff", dict(data, writeoff_id=identity))
         check("Yagona chiqim", check_writeoff(external, data, 3), identity)
-        check("Tahrirdan keyin", stock(external, warehouse, goods), (7, 7))
+        check_stock_after_import("Tahrirdan keyin", external, warehouse, goods, (7, 7))
     with allure.step("6 · Noma’lum mahsulot bilan yangi hujjat rad etiladi"):
         bad = dict(data, external_id=ref + "X", writeoff_number=ref + "X",
                    writeoff_items=[dict(line, product_code="BAD" + ref, external_id=ref + "XL")])

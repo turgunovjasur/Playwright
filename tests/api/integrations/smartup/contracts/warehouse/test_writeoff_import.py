@@ -1,8 +1,8 @@
 """Hisobdan chiqarish / Import · https://api.greenwhite.uz/#/documents-warehouse/write-off-import"""
 import allure
 
-from ...client import accepted, check
-from ...inventory import stock
+from ...client import accepted
+from ...inventory import check_stock_after_import
 from ...methods.warehouse import writeoff_import
 from ...warehouse_operations import writeoff_case
 from ..checks import marks
@@ -17,4 +17,4 @@ def test_writeoff_import(api, smartup):
     with allure.step("1 · Chiqim 2 donaga kamaytiradi"):
         data, goods, source = writeoff_case(smartup)
         accepted(writeoff_import(api, {"writeoff": [data]}))
-        check("Ombor", stock(api, source, goods), (8, 8))
+        check_stock_after_import("Ombor", api, source, goods, (8, 8))
