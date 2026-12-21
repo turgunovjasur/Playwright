@@ -3,15 +3,15 @@ from contextlib import nullcontext
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.license import receiver_license
-from tests.api.setup.test_12_change_password import run_change_password
-from tests.api.state import CONTRACTS
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.core.state import CONTRACTS
+from tests.api.helpers.license import receiver_license
+from tests.api.helpers.operators import operator_session
+from tests.api.helpers.stock import BALANCES, find_balance, post_balance, save_balance
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.test_orders.helpers.discounts import parse_amount
 
 
-BALANCES = "anor/mkw/init_balance/init_inventory_balance_list"
 QUANTITY = 10
 
 
@@ -27,15 +27,7 @@ def check_stock_role(api, role_id):
 
 
 def _document(api, number, warehouse):
-    columns = ["balance_id", "balance_number", "warehouse_name", "currency_name", "posted"]
-    rows = api.table(BALANCES + ":table", columns, filters=["balance_number", "=", number])
-    if not rows:
-        return None
-    if len(rows) != 1:
-        raise APIError(f"{number}: boshlang‘ich qoldiq hujjati takrorlangan")
-    row = rows[0]
-    require_fields(row, balance_number=number, warehouse_name=warehouse, currency_name="Узбекский сум")
-    return row
+    return find_balance(api, number, warehouse=warehouse, currency="Узбекский сум")
 
 
 def _post_stock(api, state, products, warehouse, number, previous):
@@ -48,14 +40,14 @@ def _post_stock(api, state, products, warehouse, number, previous):
         item = payload["items"][0]
         payload["items"] = [dict(item, product_id=product, price="1120", quantity=QUANTITY)
                             for product in products.values()]
-        api.call(CONTRACTS["init_balance_uzb"]["endpoint"], payload)
+        save_balance(api, payload)
         saved = _document(api, number, warehouse)
         if saved is None:
             raise APIError(f"{number}: kirim saqlangani tasdiqlanmadi")
     identity = positive_id(saved["balance_id"])
     value("vat_stock_id", identity)
     if saved["posted"] == "N":
-        api.call(BALANCES + ":post", {"balance_id": identity})
+        post_balance(api, identity)
     elif saved["posted"] != "Y":
         raise APIError(f"{number}: kirim holati noma’lum")
     current = _document(api, number, warehouse)
@@ -78,12 +70,7 @@ def prepare_stock(admin, state, baseline, products, warehouse):
         if baseline.get("license_id"):
             seat = receiver_license(baseline, state.code, state["user_id"])
         with seat:
-            operator = state.user()
-            info = operator.call("biruni/m:session")
-            if info["user"]["password_change_required"] == "Y":
-                run_change_password(state)
-                operator = state.user()
-                info = operator.call("biruni/m:session")
+            operator, info = operator_session(state)
             filials = {str(f[0]) for project in info.get("projects", []) if project.get("code") == operator.project_code
                        for f in project.get("filials", []) if f}
             if state["filial_id"] not in filials:

@@ -3,8 +3,8 @@
 import allure
 import pytest
 
-from tests.api.client import require_fields
-from tests.api.setup.reporting import api_setup_case
+from tests.api.core.setup_reporting import api_setup_case
+from tests.api.helpers.clients import create_client, verify_client, verify_person
 
 
 pytestmark = pytest.mark.api_setup
@@ -18,14 +18,11 @@ def run_natural_person_for_client_1(api_setup):
     s = api_setup
     with allure.step("1 - Create a natural person with the Client flag"):
         api = s.user()
-        result = s.send(api, "natural_client")
-        s.save_id("client_person_id", result["person_id"])
+        s.save_id("client_person_id", create_client(api, s.payload("natural_client")))
     with allure.step("2 - Read back the natural person"):
-        view = api.model("anor/mr/person/natural_person_view", person_id=s["client_person_id"])
-        require_fields(view, name=f"natural_client-pw{s.code}", code=f"c_n_c_pw{s.code}", state="A")
+        verify_person(api, s["client_person_id"], name=f"natural_client-pw{s.code}", code=f"c_n_c_pw{s.code}")
     with allure.step("3 - Verify the person appears in the client list"):
-        row = api.one("anor/mrf/client_list:table", ["client_id", "name"], filters=["client_id", "=", s["client_person_id"]])
-        require_fields(row, name=f"natural_client-pw{s.code}")
+        verify_client(api, s["client_person_id"], name=f"natural_client-pw{s.code}")
 
 
 @api_setup_case

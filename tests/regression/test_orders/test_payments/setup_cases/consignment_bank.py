@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
+from tests.api.core.client import positive_id
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.regression.helpers.retry.state import stable_uuid
 from tests.regression.test_orders.helpers.navigation import OrderPage

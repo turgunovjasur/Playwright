@@ -15,7 +15,7 @@
 
 Status: user-reported
 Verified: 2026-12-12
-Source: user, [API setup nomlari](../../../tests/api/setup/reporting.py), [regressiya hisoboti](../../../tests/regression/test_orders/helpers/reporting.py)
+Source: user, [API setup nomlari](../../../tests/api/core/setup_reporting.py), [regressiya hisoboti](../../../tests/regression/test_orders/helpers/reporting.py)
 
 - Test nomi `kod · tushunarli nom` shaklida yoziladi. Masalan, `API-02 · Filial yaratish va yuridik shaxsga bog‘lash` va `S1-F1-T01 · Alohida mahsulot tayyorlash`.
 - API setup runneri va alohida qadam bir xil `@api_setup_case` dekoratoridan foydalanadi. Order va Purchase testining sarlavhasi va turi `@order_report_case` yoki umumiy tayyorlov dekoratorida beriladi.

@@ -3,9 +3,9 @@
 import allure
 import pytest
 
-from tests.api.client import require_fields
-from tests.api.setup.bank_account import currency_id
-from tests.api.setup.reporting import api_setup_case
+from tests.api.core.setup_reporting import api_setup_case
+from tests.api.helpers.bank_account import currency_id
+from tests.api.helpers.branches import verify_branch
 
 
 pytestmark = pytest.mark.api_setup
@@ -26,8 +26,7 @@ def run_filial(api_setup):
         result = s.send(api, "filial")
         s.save_id("filial_id", result["filial_id"])
     with allure.step("3 - Verify the filial and legal-person link"):
-        view = api.model("anor/mr/filial_view", filial_id=s["filial_id"])
-        require_fields(view, name=f"filial-pw{s.code}", legal_person_code=s["legal_person_code"], base_currency_name="Узбекский сум", state="A")
+        view = verify_branch(api, s["filial_id"], name=f"filial-pw{s.code}", legal_person_code=s["legal_person_code"])
         s.save(filial_name=view["name"], filial_legal_person_code=s["legal_person_code"], filial_currency="Узбекский сум")
 
 

@@ -5,8 +5,8 @@ from contextlib import closing
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import APIError, positive_id
-from tests.api.state import SetupState
+from tests.api.core.client import APIError, positive_id
+from tests.api.core.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.helpers.retry.state import stable_uuid
 from tests.regression.test_orders.helpers.navigation import OrderPage

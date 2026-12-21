@@ -5,7 +5,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
+from tests.api.core.client import positive_id
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.regression.test_orders.helpers.discounts import parse_amount

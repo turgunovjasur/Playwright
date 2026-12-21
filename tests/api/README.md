@@ -1,4 +1,76 @@
-# Smartup API setup
+# Smartup API testlari
+
+Mavjud QA kompaniyasida to‘liq ro‘yxat 190 ta testdan iborat.
+
+| Papka | Vazifa | Testlar |
+|---|---|---:|
+| [setup](setup/test_0_setup_runner.py) | Filial, foydalanuvchi, mahsulot va boshlang‘ich qoldiqni tayyorlaydi | 25 |
+| [business/test_00_runner.py](business/test_00_runner.py) | Xarid, sotuv, to‘lov, USD kursini yangilash va boshqa biznes jarayonlarini tekshiradi | 33 |
+| [methods/test_00_runner.py](methods/test_00_runner.py) | 97 ta API metodini 132 ta holatda tekshiradi | 132 |
+
+PyCharm’da kerakli `test_00_runner.py` faylini ochib **Run pytest** ni tanlang.
+Bitta holatni tekshirish uchun uning raqamlangan
+faylini tanlash ham mumkin. Masalan, [03 · Sotuv va ikki to‘lov](business/test_03_sale_with_two_payments.py)
+yoki [52 · Buyurtmani ID bo‘yicha topish](methods/orders/test_52_order_export_by_id.py).
+
+Biznes fayllaridagi raqamlar mavjud `API-xx` kodlariga mos. Shu sababli 25 dan keyin
+28 keladi. Metod testlari 01 dan 132 gacha raqamlangan. Papka tanlansa, runner
+va alohida fayldagi bir xil test bir marta bajariladi.
+
+- [core/endpoints](core/endpoints/) ichida Smartup API so‘rovlarini yuboradigan funksiyalar bor.
+  Masalan, [buyurtma eksportini](core/endpoints/orders.py) metod testi ham, sotuv ssenariysi ham chaqiradi.
+- [core](core/) ichida ichki va tashqi API klientlari, sessiyalar, muhit tekshiruvi va hisobot kodi bor.
+  [core/request_templates.json](core/request_templates.json) setup so‘rovlari uchun shablonlarni saqlaydi.
+- [helpers](helpers/) test ma’lumotlarini tayyorlash, tekshirish, litsenziya va aksiya bilan ishlash uchun umumiy funksiyalarni saqlaydi.
+  Regression ham shu funksiyalardan foydalanadi.
+
+## Testlarni tanlash
+
+Repo ildizidan avval setupni bajaring. Tanlangan server va kompaniya uchun muvaffaqiyatli
+setup saqlangan bo‘lsa, undan foydalanish mumkin. Biznes va metod testlari birga yoki
+alohida tanlanadi. [USD kursi testi](business/test_53_currency_refresh.py) biznes runnerida oxirgi bo‘lib bajariladi.
+
+```bash
+# 25 ta tayyorlov qadami
+./run_tests.sh api-setup
+
+# Faqat 33 ta biznes ssenariysi
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py
+
+# Faqat 132 ta metod testi
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/methods/test_00_runner.py
+
+# Faqat API-53 · Markaziy bankdan USD kursini yangilash va avvalgi holatni tiklash
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_53_currency_refresh.py
+```
+
+Biznes va metodlarni bitta hisobotga yig‘ish uchun ikkala runner yo‘lini bitta
+buyruqda ko‘rsating. Alohida ishga tushirilganda har biri Smartup natijalar papkasini yangilaydi.
+
+```bash
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py tests/api/methods/test_00_runner.py
+```
+
+Allure’da setup alohida ko‘rinadi. Qolgan 165 ta test avvalgidek `API Business`
+guruhiga kiradi. Regression uchun ishlatiladigan setup natijalari alohida saqlanadi.
+
+## ERP litsenziyasini boshqarish
+
+[scripts/test_change_license.py](../../scripts/test_change_license.py) alohida ishga tushiriladi.
+Bu amal 190 ta API testiga kirmaydi. Skript tanlangan server va kompaniyaga mos
+muvaffaqiyatli API setup natijasini tekshiradi va mavjud litsenziyadan foydalanadi.
+
+| Berilgan o‘zgaruvchilar | Amal |
+|---|---|
+| `LICENSE_FROM_USER_ID` | Litsenziyani shu foydalanuvchidan oladi |
+| `LICENSE_TO_USER_ID` | Litsenziyani shu foydalanuvchiga beradi |
+| Ikkalasi | Litsenziyani bir foydalanuvchidan boshqasiga o‘tkazadi |
+
+Kerakli IDlarni muhitda belgilang. Loyiha ildizidagi `.env` qiymatlari ustun turadi.
+Skriptni loyiha ildizidan `./.venv/bin/python scripts/test_change_license.py` orqali
+ishga tushiring. Muvaffaqiyatli o‘zgarish serverda saqlanadi.
+
+## API setup
 
 Bazaviy test muhitini HTTP orqali tayyorlaydigan alohida suite. Testlar browser,
 `page` fixture yoki UI loginni ishlatmaydi. Login cookie sessiyasi ham HTTP orqali
@@ -7,8 +79,9 @@ olinadi. Asosiy runner: `setup/test_0_setup_runner.py`.
 API konfiguratsiyasi `pytest-playwright` pluginini o'chiradi: uning avtomatik
 output cleanup fixture'i UI natijalari yoki API baseline'ni tozalamaydi.
 Har run faqat tanlangan API Allure natijalar papkasini yangilaydi.
-`--confcutdir=tests/api` parent `tests/conftest.py`dagi UI fixture va report
-hooklarini ajratadi. Standart UI collection API papkasini yig'maydi.
+Pytest sozlamalarni [pytest.ini](pytest.ini) joylashgan papkagacha izlaydi.
+Shu sababli `tests/conftest.py`dagi UI sozlamalari API testlariga qo‘shilmaydi.
+Standart UI collection API papkasini yig'maydi.
 
 Repo rootidan ishga tushirish:
 
@@ -68,7 +141,7 @@ Smoke/UI runner ham 00–24 bazaviy qadamlardan iborat. UI’dagi 25–29 aksiya
 | 28 — summa shartli bonus | Hozir consumer biznes testi yo‘q. Kelajakdagi summa shartli bonus flowiga tegishli; avtomatik yaratilmaydi |
 | 29 — siklli bonus | Eski ID ishlatilmagan. `bonus_limit` runnerining `test_03_prepare_action` testi o‘z limitli aksiyasini yaratadi; limitsiz siklli bonus alohida kelajak qamrovi |
 
-Beshta HTTP payload shabloni `contracts.json`da saqlanadi; shablon mavjudligi
+Beshta HTTP payload shabloni `core/request_templates.json`da saqlanadi. Shablon mavjudligi
 uni setupda bajarish degani emas. Baseline uchun `action_*` IDlari majburiy emas.
 Eski muvaffaqiyatli setup tasdig‘i aynan eski beshta qo‘shimcha qadam bilan
 mos kelsa, baseline/JUnit hashlari o‘zgarmagan holda qabul qilinadi. Natija
@@ -147,7 +220,7 @@ requestlari hali capture qilinmagan: bu rejim aniq xato bilan to'xtaydi.
 
 ## Requestlar manbasi
 
-`contracts.json` — browser networkdan olingan save payloadlari. Entity IDlari,
+`core/request_templates.json` — browser networkdan olingan save payloadlari. Entity IDlari,
 code, sanalar va user paroli runtime qiymatlari bilan almashtiriladi. UI-only
 region katalogi bo'shatilgan; legal-person guruhlari esa joriy form modelidan
 olinadi. Companyga tegishli currency, role va measure IDlari query orqali topiladi.
@@ -157,8 +230,8 @@ Dastlabki manba:
 ichidagi `trace.network`; `source_request_index` nolga asoslangan snapshot indeksi.
 Bu trace runtime dependency emas. Testlar arxivga murojaat qilmaydi.
 
-`client.py` umumiy `BaseAPI` transportini qayta ishlatadi va Biruni model/table
-formatlarini ochadi. `state.py` faqat API baseline va sessiyalarini boshqaradi.
+`core/client.py` umumiy `BaseAPI` transportini qayta ishlatadi va Biruni model/table
+formatlarini ochadi. `core/state.py` faqat API baseline va sessiyalarini boshqaradi.
 Biznes qadamlari raqamlangan leaf fayllardagi `run_*` funksiyalarida; runner
 faqat ularni ketma-ket chaqiradi.
 
@@ -192,23 +265,24 @@ keyin saqlangan. Run tafsilotlari:
 `outputs/setup-api-groups-20261019-1210/verification.md`.
 
 
-## Markaziy bank kursi setupdan ajratilgan — 05.11.2026
+## USD kursi
 
-Setup 15 test uchun belgilangan kursni qo‘lda saqlaydi va bugungi qiymatni
-qayta o‘qib tekshiradi. Tashqi xizmatdan kurs olish uning dependency’si emas.
-Server HTTP 500 xatosi yashirilmaydi: alohida integratsiya testi FAIL beradi.
+[Setup 15](setup/test_15_currency.py) bugungi USD kursini 10 000 so‘m qilib saqlaydi
+va qayta o‘qiydi. [API-24](business/test_24_currency_lots.py) xarid narxlarini
+tekshirish uchun amaldagi kursni o‘qiydi.
 
-```sh
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/integrations/test_0_currency_runner.py
-```
+[API-53](business/test_53_currency_refresh.py) shu filialning kurslari va o‘zgarishlar
+tarixini o‘qiydi. Smartup orqali Markaziy bankdan USD kursini yangilaydi. Bank
+qaytargan sana bugundan oldin ham bo‘lishi mumkin. Test kursni mustaqil manba bilan
+solishtirmaydi.
 
-Bu runner muvaffaqiyatli API baseline’dagi user/valyutani ishlatadi, yangi user
-yaratmaydi va `NEW_CODE`ga qaramaydi. Setup manifesti, JUnit va Allure natijalarini
-almashtirmaydi. Natijalari `test-results/api/external-currency-results`, JUnit
-esa `test-results/api/external-currency.xml`da. Setup bilan birga collect qilish
-taqiqlangan. Kurs yangilash shu baseline valyutasining server kursiga ta’sir qiladi;
-deterministik regression bilan parallel run qilmang.
+Test xato bilan tugasa ham avvalgi holatni tiklashga urinadi. Yangi sanaga test
+qo‘shgan kurs o‘chiriladi. Avvaldan bor sanaga yozilgan kursning eski qiymati
+qaytariladi. Yakunda barcha sanalar va qiymatlar qayta tekshiriladi. O‘zgarishni
+test foydalanuvchisiga bog‘lab bo‘lmasa, test yozuvlarga tegmay xato beradi.
+Tiklash muvaffaqiyatli o‘tsa ham yangilashdagi xato hisobotda qoladi.
 
-Tashqi testning oracle chegarasi: HTTP 200 va qayta o‘qilgan musbat kurs tekshiriladi.
-U mustaqil Markaziy bank manbasi bilan taqqoslamaydi; eski musbat kursning aynan
-Markaziy bankdan yangilanganini isbotlaydi deb talqin qilinmasin.
+Bir kompyuterda bir xil filialdan foydalanayotgan asosiy regression va API-53
+bir vaqtda kurs bilan ishlamaydi. Boshqa kompyuterlarda shu filialni parallel
+ishlatmang. Filialda kurslar tarixini o‘qish, yangilash, tahrirlash va o‘chirish
+huquqlari kerak.

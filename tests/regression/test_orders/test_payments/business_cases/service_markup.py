@@ -9,8 +9,8 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
-from tests.api.state import SetupState
+from tests.api.core.client import positive_id
+from tests.api.core.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.regression.helpers.retry.state import stable_uuid

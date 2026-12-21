@@ -8,6 +8,8 @@ const historyPath =
 
 export const reportGroupLabel = "smartupGroup";
 const groupBy = [reportGroupLabel, "epic", "feature", "story"];
+// Include archived contracts.* and integrations.* results in the same group.
+const businessPackages = /^(?:tests\.api\.)?(?:business|methods|external|contracts|integrations)\./;
 // Setup and regression both have "test_01_*" cases. Use the module, not
 // the display title, to preserve the same grouping across languages and retries.
 export function reportGroup(test) {
@@ -16,7 +18,7 @@ export function reportGroup(test) {
   if (/^(?:tests\.api\.)?setup\./.test(moduleName)) return "API setup";
   if (/^tests\.(?:smoke\.test_setup|regression\.legacy\.setup)\./.test(moduleName)) return "UI setup";
   if (/^tests\.regression\./.test(moduleName)) return "Regression";
-  if (/^(?:tests\.api\.)?integrations\./.test(moduleName)) return "API Business";
+  if (businessPackages.test(moduleName)) return "API Business";
   return undefined; // Other smoke suites retain their existing hierarchy.
 }
 export const visibleTest = (test) =>
@@ -47,7 +49,8 @@ export default defineConfig({
     api: {
       name: "HTTP API",
       variables: { Client: "HTTP API" },
-      matcher: ({ labels }) => hasPackage(labels, /^(?:tests\.api\.|setup\.|operations\.|integrations\.)/),
+      matcher: ({ labels }) =>
+        hasPackage(labels, /^(?:tests\.api\.|setup\.|operations\.)/) || hasPackage(labels, businessPackages),
     },
     browser: {
       name: "Chromium UI",

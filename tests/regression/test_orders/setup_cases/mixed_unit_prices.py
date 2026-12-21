@@ -2,8 +2,8 @@
 from copy import deepcopy
 from decimal import Decimal
 
-from tests.api.client import positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import positive_id
+from tests.api.helpers.prices import create_price_type, price_rows, room_price_ids, save_prices, verify_price_type
 from tests.regression.helpers.preparation.ensure import ensure_preparation
 from tests.regression.helpers.preparation.models import PreparationResult, PreparationSpec
 from tests.regression.helpers.preparation.registry import Registry
@@ -30,18 +30,14 @@ def run_mixed_prices(baseline, catalog, directory, group, *, change_price):
             if previous and (not row or str(row["price_type_id"]) != previous["id"]):
                 raise RetryBlocked("Oldin tasdiqlangan narx turi o‘zgargan")
             if row is None:
-                payload = state.payload("price_type_uzb")
-                payload.update(name=name, code=code)
-                row = api.call(CONTRACTS["price_type_uzb"]["endpoint"], payload)
-            identity = positive_id(row["price_type_id"])
-            require_fields(api.model("anor/mkr/price_type_view", price_type_id=identity),
-                           name=name, state="A", code=code, currency_name="Узбекский сум")
+                identity = create_price_type(api, state, name=name, code=code)
+            else:
+                identity = positive_id(row["price_type_id"])
+            verify_price_type(api, identity, name=name, code=code)
             types[kind] = {"id": identity, "name": name}
             registry.checkpoint(spec, **{kind: types[kind]})
 
-        attached = api.table("anor/mrf/room_attachment:table_price_type", ["price_type_id"],
-                             data={"room_id": baseline["room_id"], "attached": "Y"})
-        attached_ids = {str(row["price_type_id"]) for row in attached}
+        attached_ids = room_price_ids(api, baseline["room_id"])
         if not {price_type["id"] for price_type in types.values()} <= attached_ids:
             raise RetryBlocked("Narx turi guruhning ish zonasiga biriktirilmagan")
 
@@ -49,7 +45,7 @@ def run_mixed_prices(baseline, catalog, directory, group, *, change_price):
                   "bonus": {entry["id"]: Decimal(1500) for entry in types.values()}}
 
         def current(kind):
-            rows = api.model("anor/mr/product/product_set_price", product_id=products[kind])["prices"]
+            rows = price_rows(api, products[kind])
             result = {}
             for row in rows:
                 if str(row[3]) == "-1" and row[5] not in (None, ""):
@@ -73,9 +69,7 @@ def run_mixed_prices(baseline, catalog, directory, group, *, change_price):
             for kind, wanted in prices.items():
                 if wanted.items() <= current(kind).items():
                     continue
-                api.call("anor/mr/product/product_set_price$save", {"product_id": products[kind],
-                         "prices": [{"price_type_id": key, "card_id": "-1", "price": str(value)}
-                                    for key, value in wanted.items()]})
+                save_prices(api, products[kind], wanted)
         ensure_preparation(spec, registry=registry, probe=probe, prepare=prepare)
         catalog["mixed_prices"] = types
     finally:

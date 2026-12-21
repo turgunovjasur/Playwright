@@ -4,7 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
+from tests.api.core.client import positive_id
 from tests.regression.test_orders.helpers.discounts import parse_amount, set_line_discount_amount
 from tests.regression.test_orders.helpers.flows.order import (
     existing_order, open_new_order, open_order_summary, product_loaded, save_order_by_reference,

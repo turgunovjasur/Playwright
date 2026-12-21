@@ -3,8 +3,8 @@
 import allure
 import pytest
 
-from tests.api.client import require_fields
-from tests.api.setup.reporting import api_setup_case
+from tests.api.core.setup_reporting import api_setup_case
+from tests.api.helpers.operators import prepare_setup_operator, verify_setup_operator
 
 
 pytestmark = pytest.mark.api_setup
@@ -17,11 +17,9 @@ def run_user(api_setup):
     s = api_setup
     with allure.step("1 - Create a user linked to the person and staff"):
         api = s.admin()
-        result = s.send(api, "user", user_id=s["user_person_id"])
-        s.save_id("user_id", result["user_id"])
+        prepare_setup_operator(api, s)
     with allure.step("2 - Verify user, staff and filial links"):
-        view = api.model("anor/mr/user_view", user_id=s["user_id"])
-        require_fields(view, login=f"user-pw{s.code}", person_name=f"natural_person-pw{s.code}", robot_names=f"robot-pw{s.code}", filial_names=f"filial-pw{s.code}", state="A")
+        verify_setup_operator(api, s, branch=f"filial-pw{s.code}")
 
 
 @api_setup_case

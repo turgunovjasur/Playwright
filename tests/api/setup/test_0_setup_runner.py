@@ -2,7 +2,7 @@
 
 import pytest
 
-from tests.api.setup.reporting import api_setup_case
+from tests.api.core.setup_reporting import api_setup_case
 from tests.api.setup.test_00_company import run_company
 from tests.api.setup.test_01_legal_person import run_legal_person
 from tests.api.setup.test_02_filial import run_filial
