@@ -5,19 +5,27 @@ Mavjud QA kompaniyasida to‘liq ro‘yxat 190 ta testdan iborat.
 | Papka | Vazifa | Testlar |
 |---|---|---:|
 | [setup](setup/test_0_setup_runner.py) | Filial, foydalanuvchi, mahsulot va boshlang‘ich qoldiqni tayyorlaydi | 25 |
-| [business](business/test_smartup_runner.py) | Xarid, sotuv, to‘lov va boshqa biznes jarayonlarini tekshiradi | 32 |
-| [contracts](contracts/) | Har bir API metodining javobini alohida tekshiradi | 132 |
+| [business/test_00_runner.py](business/test_00_runner.py) | Xarid, sotuv, to‘lov va boshqa biznes jarayonlarini tekshiradi | 32 |
+| [methods/test_00_runner.py](methods/test_00_runner.py) | 97 ta API metodini 132 ta holatda tekshiradi | 132 |
 | [external](external/test_0_currency_runner.py) | Markaziy bankdan valyuta kursini yangilashni tekshiradi | 1 |
 
 [operations](operations/test_change_license.py) litsenziyani foydalanuvchiga biriktirish yoki undan olish
 uchun alohida tanlanadi. Bu amal 190 ta testga kirmaydi.
 
-- [methods](methods/) ichida Smartup API so‘rovlarini yuboradigan funksiyalar bor.
-  Masalan, [buyurtma eksportini](methods/orders.py) [alohida metod testi](contracts/orders/test_order_export.py)
-  ham, [sotuv ssenariysi](business/sale.py) ham chaqiradi.
+PyCharm’da kerakli `test_00_runner.py` faylini ochib **Run pytest** ni tanlang.
+Bitta holatni tekshirish uchun uning raqamlangan
+faylini tanlash ham mumkin. Masalan, [03 · Sotuv va ikki to‘lov](business/test_03_sale_with_two_payments.py)
+yoki [52 · Buyurtmani ID bo‘yicha topish](methods/orders/test_52_order_export_by_id.py).
+
+Biznes fayllaridagi raqamlar mavjud `API-xx` kodlariga mos. Shu sababli 25 dan keyin
+28 keladi. Metod testlari 01 dan 132 gacha raqamlangan. Papka tanlansa, runner
+va alohida fayldagi bir xil test bir marta bajariladi.
+
+- [core/endpoints](core/endpoints/) ichida Smartup API so‘rovlarini yuboradigan funksiyalar bor.
+  Masalan, [buyurtma eksportini](core/endpoints/orders.py) metod testi ham, sotuv ssenariysi ham chaqiradi.
 - [core](core/) ichida ichki va tashqi API klientlari, sessiyalar, muhit tekshiruvi va hisobot kodi bor.
-  [core/contracts.json](core/contracts.json) setup so‘rovlari uchun shablonlarni saqlaydi.
-- [helpers](helpers/) litsenziya va aksiya bilan ishlash uchun umumiy funksiyalarni saqlaydi.
+  [core/request_templates.json](core/request_templates.json) setup so‘rovlari uchun shablonlarni saqlaydi.
+- [helpers](helpers/) test ma’lumotlarini tayyorlash, tekshirish, litsenziya va aksiya bilan ishlash uchun umumiy funksiyalarni saqlaydi.
   Regression ham shu funksiyalardan foydalanadi.
 
 ## Testlarni tanlash
@@ -30,11 +38,21 @@ alohida tanlanadi. Kursni yangilash alohida bajariladi.
 # 25 ta tayyorlov qadami
 ./run_tests.sh api-setup
 
-# 32 ta biznes ssenariysi va 132 ta metod testi
-./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business tests/api/contracts
+# Faqat 32 ta biznes ssenariysi
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py
+
+# Faqat 132 ta metod testi
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/methods/test_00_runner.py
 
 # 1 ta tashqi xizmat testi
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/external/test_0_currency_runner.py
+```
+
+Biznes va metodlarni bitta hisobotga yig‘ish uchun ikkala runner yo‘lini bitta
+buyruqda ko‘rsating. Alohida ishga tushirilganda har biri Smartup natijalar papkasini yangilaydi.
+
+```bash
+./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/business/test_00_runner.py tests/api/methods/test_00_runner.py
 ```
 
 Allure’da setup alohida ko‘rinadi. Qolgan 165 ta test avvalgidek `API Business`
@@ -49,8 +67,9 @@ olinadi. Asosiy runner: `setup/test_0_setup_runner.py`.
 API konfiguratsiyasi `pytest-playwright` pluginini o'chiradi: uning avtomatik
 output cleanup fixture'i UI natijalari yoki API baseline'ni tozalamaydi.
 Har run faqat tanlangan API Allure natijalar papkasini yangilaydi.
-`--confcutdir=tests/api` parent `tests/conftest.py`dagi UI fixture va report
-hooklarini ajratadi. Standart UI collection API papkasini yig'maydi.
+Pytest sozlamalarni [pytest.ini](pytest.ini) joylashgan papkagacha izlaydi.
+Shu sababli `tests/conftest.py`dagi UI sozlamalari API testlariga qo‘shilmaydi.
+Standart UI collection API papkasini yig'maydi.
 
 Repo rootidan ishga tushirish:
 
@@ -110,7 +129,7 @@ Smoke/UI runner ham 00–24 bazaviy qadamlardan iborat. UI’dagi 25–29 aksiya
 | 28 — summa shartli bonus | Hozir consumer biznes testi yo‘q. Kelajakdagi summa shartli bonus flowiga tegishli; avtomatik yaratilmaydi |
 | 29 — siklli bonus | Eski ID ishlatilmagan. `bonus_limit` runnerining `test_03_prepare_action` testi o‘z limitli aksiyasini yaratadi; limitsiz siklli bonus alohida kelajak qamrovi |
 
-Beshta HTTP payload shabloni `core/contracts.json`da saqlanadi; shablon mavjudligi
+Beshta HTTP payload shabloni `core/request_templates.json`da saqlanadi. Shablon mavjudligi
 uni setupda bajarish degani emas. Baseline uchun `action_*` IDlari majburiy emas.
 Eski muvaffaqiyatli setup tasdig‘i aynan eski beshta qo‘shimcha qadam bilan
 mos kelsa, baseline/JUnit hashlari o‘zgarmagan holda qabul qilinadi. Natija
@@ -189,7 +208,7 @@ requestlari hali capture qilinmagan: bu rejim aniq xato bilan to'xtaydi.
 
 ## Requestlar manbasi
 
-`core/contracts.json` — browser networkdan olingan save payloadlari. Entity IDlari,
+`core/request_templates.json` — browser networkdan olingan save payloadlari. Entity IDlari,
 code, sanalar va user paroli runtime qiymatlari bilan almashtiriladi. UI-only
 region katalogi bo'shatilgan; legal-person guruhlari esa joriy form modelidan
 olinadi. Companyga tegishli currency, role va measure IDlari query orqali topiladi.

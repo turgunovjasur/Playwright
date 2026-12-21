@@ -8,8 +8,8 @@ const historyPath =
 
 export const reportGroupLabel = "smartupGroup";
 const groupBy = [reportGroupLabel, "epic", "feature", "story"];
-// Retain the same group for archived integrations.* results and the new packages.
-const businessPackages = /^(?:tests\.api\.)?(?:business|contracts|external|integrations)\./;
+// Include archived contracts.* and integrations.* results in the same group.
+const businessPackages = /^(?:tests\.api\.)?(?:business|methods|external|contracts|integrations)\./;
 // Setup and regression both have "test_01_*" cases. Use the module, not
 // the display title, to preserve the same grouping across languages and retries.
 export function reportGroup(test) {

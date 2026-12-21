@@ -46,7 +46,7 @@
 1. Tashrif mavjud filialni tanlang. `from` va `to` ni `DD/MM/YYYY` formatida, `filial_id` ni son sifatida yuboring. Ketma-ket ikki kunning har birini, keyin ikkala kunni bitta so‘rovda oling.
 2. `visits` uchala so‘rovda teng. Har kun uchun `new_visits` yig‘indisi ikki kunlik qiymatga teng.
 
-- [ ] `tests/api/contracts/visits/test_visit_aggregated_export.py::test_visit_aggregated_export`
+- [ ] `tests/api/methods/test_00_runner.py::test_101_visit_aggregated_export`
 
 **Tekshiruv holati.** Git farqi ko‘rib chiqildi. Paketning kompilyatsiyasi va tuzatishdan keyingi API sinovi kutilmoqda.
 
@@ -75,8 +75,8 @@
 1. Yangi, band bo‘lmagan kod bilan `person_group` ichida `name`, `code`, `person_kind=L`, `state=A` va bir dona `person_group_types` yuboring. Ichki turga ham alohida kod, nom va faol holat bering. Eksport orqali guruhni o‘qing. Oldindan `Is_Required=Y` bo‘lgan QA guruhida faqat nomini yangilang.
 2. Yangi guruh va turi bittadan saqlanadi. Mavjud guruh yangilanganda ID va `Y` belgisi o‘zgarmaydi. `Y` holatini alohida tekshirish kerak.
 
-- [ ] `tests/api/contracts/partners/test_person_group_import.py::test_person_group_import`
-- [ ] `tests/api/contracts/partners/test_person_group_import.py::test_person_group_import_update`
+- [ ] `tests/api/methods/test_00_runner.py::test_68_person_group_import`
+- [ ] `tests/api/methods/test_00_runner.py::test_69_person_group_import_update`
 
 **Tekshiruv holati.** Git farqi ko‘rib chiqildi. Paketning kompilyatsiyasi va tuzatishdan keyingi API sinovi kutilmoqda.
 
@@ -105,9 +105,9 @@
 1. Faol QA shtatining kodini oling. Avval faqat `code`, keyin shu yozuvning `robot_id` qiymatini yuboring. Alohida sinovda kodlari `0012` va `12` bo‘lgan ikkita shtatni har biri bo‘yicha qidiring.
 2. ID bilan va matnli kod bilan topilgan shtat bir xil. `0012` bilan `12` aralashmaydi. Sana bo‘yicha qidirish ham ishlaydi. Boshida nol bo‘lgan kodlar alohida tekshiriladi.
 
-- [ ] `tests/api/contracts/partners/test_robot_export.py::test_robot_export`
-- [ ] `tests/api/contracts/partners/test_robot_export.py::test_robot_export_by_id`
-- [ ] `tests/api/contracts/partners/test_robot_export.py::test_robot_export_by_modified_date`
+- [ ] `tests/api/methods/test_00_runner.py::test_72_robot_export`
+- [ ] `tests/api/methods/test_00_runner.py::test_73_robot_export_by_id`
+- [ ] `tests/api/methods/test_00_runner.py::test_74_robot_export_by_modified_date`
 
 **Tekshiruv holati.** Git farqi ko‘rib chiqildi. Paketning kompilyatsiyasi va tuzatishdan keyingi API sinovi kutilmoqda.
 
@@ -136,8 +136,8 @@
 1. `{"deal_id":-1,"products":[{"product_unit_id":-1,"marking_codes":["QA-MISSING"]}]}` yuboring. So‘ng haqiqiy QA buyurtmasi va mavjud bo‘lmagan qator bilan qayta tekshiring.
 2. Birinchi so‘rovda `HTTP 200`, bo‘sh `successes`, bitta xato va buyurtma topilmagani haqida izoh kutiladi. Taklif etilgan kod `code=-1` qaytaradi. API hujjatida buyurtma topilmaganda `code` tushib qolishi ko‘rsatilgan. Test ikkisini ham qabul qiladi. Ikkinchi so‘rovda buyurtma holati va kodlari o‘zgarmaydi.
 
-- [ ] `tests/api/contracts/orders/test_order_attach_marking_codes.py::test_order_attach_marking_codes`
-- [ ] `tests/api/contracts/orders/test_order_attach_marking_codes.py::test_order_attach_marking_codes_unknown_line`
+- [ ] `tests/api/methods/test_00_runner.py::test_48_order_attach_marking_codes`
+- [ ] `tests/api/methods/test_00_runner.py::test_49_order_attach_marking_codes_unknown_line`
 
 **Tekshiruv holati.** Git farqi ko‘rib chiqildi. Paketning kompilyatsiyasi va tuzatishdan keyingi API sinovi kutilmoqda.
 
@@ -166,7 +166,7 @@
 1. Bir mijoz uchun A va B shartnomalarni yarating. B shartnomasining to‘liq ma’lumotlarini uning harfli `external_id` qiymati bilan qayta yuboring. Faqat `contract_id` ga A ning ID sini yozing. Sonli tashqi ID lar bilan ham takrorlang.
 2. Ikkala holatda `HTTP 400 · A02-24-044` va xabarda ikkala ID qaytadi. Qayta eksportda hech qaysi shartnomaning muddati yoki ID si o‘zgarmaydi.
 
-- [ ] `tests/api/business/test_smartup_runner.py::test_api_37`
-- [ ] `tests/api/contracts/partners/test_contract_import.py::test_contract_import_numeric_conflict`
+- [ ] `tests/api/business/test_00_runner.py::test_37_order_contract`
+- [ ] `tests/api/methods/test_00_runner.py::test_62_contract_import_numeric_conflict`
 
 **Tekshiruv holati.** Git farqi ko‘rib chiqildi. Paketning kompilyatsiyasi va tuzatishdan keyingi API sinovi kutilmoqda.

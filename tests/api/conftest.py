@@ -72,12 +72,12 @@ def _api_suite(arg):
     """Reject ambiguous targets before setup can overwrite the regression baseline."""
     path = Path(str(arg).split("::", 1)[0]).resolve()
     root = ROOT / "tests/api"
-    if path.is_relative_to(root / "business") or path.is_relative_to(root / "contracts"):
+    if path.is_relative_to(root / "business") or path.is_relative_to(root / "methods"):
         return "smartup"
     for suite in ("setup", "external", "operations"):
         if path.is_relative_to(root / suite):
             return suite
-    raise pytest.UsageError("API uchun setup, business, contracts, external yoki operations papkasini tanlang")
+    raise pytest.UsageError("API uchun setup, business, methods, external yoki operations papkasini tanlang")
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -87,11 +87,11 @@ def pytest_configure(config):
         raise pytest.UsageError("API setup is sequential; run without pytest-xdist workers")
     config.addinivalue_line("markers", "api_setup: sequential HTTP setup chain")
     config.addinivalue_line("markers", "api_external: external-service API integration")
-    config.addinivalue_line("markers", "api_contract: independent Smartup method test")
+    config.addinivalue_line("markers", "api_method: independent Smartup method test")
     config.addinivalue_line("markers", "api_operation: standalone account operation")
     suites = {_api_suite(arg) for arg in config.args}
     if len(suites) != 1:
-        raise pytest.UsageError("Faqat business va contracts birga ishlaydi. Setup, kurs va litsenziya alohida tanlanadi.")
+        raise pytest.UsageError("Faqat business va methods birga ishlaydi. Setup, kurs va litsenziya alohida tanlanadi.")
     suite = suites.pop()
     config._smartup_run = suite == "smartup"
     config._api_external_run = suite in {"smartup", "external"}
@@ -103,6 +103,10 @@ def pytest_configure(config):
         == (ROOT / "test-results/api/data_store.json").resolve()
         and suite == "setup"
     )
+    # IDEs may start pytest in the runner's directory. Keep default reports at the repo root.
+    setup_results = ROOT / "test-results/api/allure-results"
+    if not config.option.allure_report_dir:
+        config.option.allure_report_dir = str(setup_results)
     if config._api_external_run or config._api_operation_run:
         report_name = "license-operation" if config._api_operation_run else "external-currency"
         if config._smartup_run:
@@ -111,9 +115,9 @@ def pytest_configure(config):
         # or invalidate the successful baseline used by regression.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
             raise pytest.UsageError("Alohida API testi setup JUnit faylini almashtira olmaydi")
-        if not config.option.xmlpath:
+        if not config.option.collectonly and not config.option.xmlpath:
             config.option.xmlpath = str(ROOT / "test-results/api" / f"{report_name}.xml")
-        if Path(config.option.allure_report_dir).resolve() == (ROOT / "test-results/api/allure-results").resolve():
+        if Path(config.option.allure_report_dir).resolve() == setup_results.resolve():
             config.option.allure_report_dir = str(ROOT / "test-results/api" / f"{report_name}-results")
     # Collection/custom baseline eski regression dalilini almashtirmasin.
     if not config.option.collectonly and config._api_default_baseline:
@@ -197,6 +201,26 @@ def _record_completed_setup(session):
             terminal.write_line(f"API setup tasdiq fayli yozilmadi: {error}", red=True)
 
 
+def _select_smartup_cases(config, items):
+    """Prefer the runner for each selected scenario, retaining direct leaf selections."""
+    selected = {}
+    duplicates = []
+    for item in items:
+        scenario = getattr(item.obj, "api_scenario", item)
+        key = (scenario, getattr(getattr(item, "callspec", None), "id", None))
+        previous = selected.get(key)
+        if previous is None:
+            selected[key] = item
+        elif item.path.name == "test_00_runner.py":
+            duplicates.append(previous)
+            selected[key] = item
+        else:
+            duplicates.append(item)
+    if duplicates:
+        items[:] = selected.values()
+        config.hook.pytest_deselected(items=duplicates)
+
+
 def pytest_collection_modifyitems(config, items):
     operation_items = [item for item in items if item.get_closest_marker("api_operation")]
     if operation_items:
@@ -212,6 +236,7 @@ def pytest_collection_modifyitems(config, items):
     if config._smartup_run:
         if len(external_items) != len(items):
             raise pytest.UsageError("Smartup API uchun api_external belgisi kerak")
+        _select_smartup_cases(config, items)
         return
     # A directory selection sees both reusable leaf wrappers and the runner.
     # Keep a single execution of each step; an explicit leaf path still works.
@@ -239,9 +264,6 @@ def _report_api_case(item, call, report):
     if report.failed and not case.failure:
         case.failure = _failure_summary(item, call, report).partition("Qadam: ")[-1].replace("\n", " · ")
     if report.when == "setup":
-        if item.config._smartup_run:
-            from tests.api.core.reporting import describe_case
-            describe_case(item, result.name)
         case.phase = "Sinov"
     elif report.when == "call":
         case.phase = "Yakunlash"
@@ -366,7 +388,7 @@ def api_setup(pytestconfig, request):
         state.close()
 
 
-# Business and contract tests reuse the same verified setup for each case.
+# Business and method tests reuse the same verified setup for each case.
 @pytest.fixture
 def api_state(tmp_path):
     baseline = validate_api_baseline(ROOT, os.environ)

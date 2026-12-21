@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from tests.api.core.client import APIError, SmartupAPI, positive_id
 
 
-CONTRACTS = json.loads(Path(__file__).with_name("contracts.json").read_text(encoding="utf-8"))
+CONTRACTS = json.loads(Path(__file__).with_name("request_templates.json").read_text(encoding="utf-8"))
 
 
 class SetupState:

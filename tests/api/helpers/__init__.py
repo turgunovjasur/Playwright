@@ -1,1 +1,1 @@
-"""Reusable Smartup license and promotion helpers."""
+"""Shared Smartup test data, operations and assertions."""

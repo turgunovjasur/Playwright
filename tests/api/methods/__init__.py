@@ -1,1 +1,1 @@
-"""One named Python function per public POST operation, grouped by domain."""
+"""Focused external method checks, independent of the business runner."""
