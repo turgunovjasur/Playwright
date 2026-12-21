@@ -8,7 +8,7 @@ import pytest
 from tests.api.client import positive_id, require_fields
 from ..inventory import quantity
 from ..methods import products
-from ..client import accepted, check, now, one, records
+from ..client import accepted, check, now, one, read_after_import, records
 
 
 def marks(feature):
@@ -129,16 +129,6 @@ def check_incoming(api, method, journal, ref, amount):
     identity, _ = journal.read(api, item)
     check("Yangi operatsiya", identity in before, False)
     check("Yakuniy jurnal", journal.snapshot(api), before | {identity: amount})
-
-
-def read_after_import(read, ready):
-    """Re-read a missing or stale export. Never resubmit the import or ignore errors."""
-    for attempt in range(1, 4):
-        with allure.step(f"Eksportga yozuv kelishini tekshirish · {attempt}/3"):
-            result = read()
-            if ready(result):
-                return result
-    return result
 
 
 def verify_price(api, price, product_id, amount):

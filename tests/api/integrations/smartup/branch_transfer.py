@@ -30,7 +30,8 @@ def transfer_data(state, prepared, sale, reference, units):
 
 
 def verify_transfer(api, data, status, identity=None):
-    doc = exported(api, wh.branch_movement_export, "movement", data["external_id"])
+    doc = exported(api, wh.branch_movement_export, "movement", data["external_id"],
+                   ready=lambda row: row["status"] == status)
     for key in ("from_filial_code", "to_filial_code", "from_warehouse_code", "delivery_number", "currency_code"):
         check(key, doc[key], data[key])
     if status == "C":

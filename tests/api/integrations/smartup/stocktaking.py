@@ -16,7 +16,7 @@ from .warehouse_operations import coded_reason
 
 
 def purchase_lots(smartup, number, supplier, warehouse, currency, lines):
-    _, external, setup = smartup
+    _, external, _ = smartup
     data = purchase_data(number, supplier, lines[0][0], warehouse)
     prototype = data["purchase_items"][0]
     data["currency_code"] = currency
@@ -25,7 +25,7 @@ def purchase_lots(smartup, number, supplier, warehouse, currency, lines):
              quantity=str(units), price=str(price))
         for product, lot, units, price in lines
     ]
-    with purchase_status(setup) as code:
+    with purchase_status(smartup) as code:
         import_one(external, wh.purchase_import, "purchase", dict(data, status_code=code))
     saved = exported(external, wh.purchase_export, "purchase", number)
     require_fields(saved, supplier_code=supplier, currency_code=currency, posted="Y", warehouse_code=warehouse["code"])

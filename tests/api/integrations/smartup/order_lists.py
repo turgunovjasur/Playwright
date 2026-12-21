@@ -7,7 +7,7 @@ from tests.api.client import APIError, positive_id, require_fields
 
 from .methods import orders as orders_api
 from .methods import lists
-from .client import check, evidence, import_one, one
+from .client import check, evidence, exported_order, import_one, one
 from .receipts import prepare, receive_purchase
 from .reservations import stocked_sale
 from .sale import order_data
@@ -55,10 +55,8 @@ def check_pages(external, orders, sale):
 
 def check_export(external, method, orders, sale):
     for identity, lines in orders.items():
-        rows = external.rows(method, "order", {"deal_id": identity})
-        check("Eksportda bir buyurtma", len(rows), 1)
-        row = rows[0]
-        require_fields(row, deal_id=identity, person_code=sale["client"], status="A", currency_code="860")
+        row = exported_order(external, method, identity, "A")
+        require_fields(row, person_code=sale["client"], currency_code="860")
         check("Eksport qatorlari", sorted(map(product_tuple, row["order_products"])), sorted(lines))
         check("Eksport summasi", Decimal(row["total_amount"]), sum(q * p for _, q, p in lines))
 

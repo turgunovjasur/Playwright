@@ -6,6 +6,7 @@ from uuid import uuid4
 import allure
 
 from tests.api.client import APIError, positive_id, require_fields
+from tests.api.license import license_admin, members
 
 from .methods import warehouse as wh
 from .client import check, evidence, exported, import_one, now
@@ -38,12 +39,38 @@ def prepare(smartup, *, warehouses=None):
     return reference, supplier, product, warehouse
 
 
+def _read_purchase_status(state, setup, endpoint):
+    def read():
+        return setup.one(endpoint, ["status_id", "name", "code", "pcode", "state"],
+                         filters=["pcode", "=", "ANOR:5"])
+
+    try:
+        return read()
+    except APIError as error:
+        if str(error) != f"POST {endpoint}: HTTP 401 — Нет лицензии для входа в систему!":
+            raise
+        # A license denial can interrupt an already authenticated session.
+        # Never change seat ownership or repeat a save/import on this path.
+        with allure.step("HTTP 401 · ERP litsenziyasini tekshirish va xarid holatini qayta o‘qish"):
+            user = str(state["user_id"])
+            filial = str(state["filial_id"])
+            if setup.user_id != user or setup.filial_id != filial:
+                raise APIError("Xarid sessiyasi QA foydalanuvchisi yoki filialiga mos emas") from error
+            with license_admin(state.values) as (admin, license_id):
+                if user not in members(admin, license_id):
+                    raise APIError("Faol ERP litsenziyasi QA foydalanuvchisiga biriktirilmagan") from error
+                # SetupState reuses this client's cookies and verifies the logged-in user ID.
+                if state.user(fresh=True) is not setup or setup.filial_id != filial:
+                    raise APIError("Qayta kirishda xarid sessiyasi yoki filial o‘zgardi") from error
+                return read()
+
+
 @contextmanager
-def purchase_status(setup):
+def purchase_status(smartup):
     """Populate only an empty QA status code, preserving any concurrent edit."""
+    state, _, setup = smartup
     route = "anor/mkw/purchase/purchase_status"
-    row = setup.one(route + "_list:table", ["status_id", "name", "code", "pcode", "state"],
-                  filters=["pcode", "=", "ANOR:5"])
+    row = _read_purchase_status(state, setup, route + "_list:table")
     require_fields(row, name="Завершено", state="A")
     if row["code"]:
         yield row["code"]
@@ -86,10 +113,10 @@ def purchase_data(reference, supplier, product, warehouse=None):
 
 
 def purchase(smartup, reference, supplier, product, *, warehouse=None, units=10):
-    _, external, setup = smartup
+    _, external, _ = smartup
     data = purchase_data(reference, supplier, product, warehouse)
     data["purchase_items"][0]["quantity"] = str(units)
-    with purchase_status(setup) as code:
+    with purchase_status(smartup) as code:
         import_one(external, wh.purchase_import, "purchase", {**data, "status_code": code})
     saved = exported(external, wh.purchase_export, "purchase", reference)
     require_fields(saved, supplier_code=supplier, purchase_number=reference, posted="Y", currency_code="860")

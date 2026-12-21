@@ -111,7 +111,8 @@ class Journal:
         return self.read(external, data)
 
     def read(self, external, data):
-        doc = exported(external, self.methods[1], self.key, data["external_id"])
+        doc = exported(external, self.methods[1], self.key, data["external_id"],
+                       ready=lambda row: Decimal(row["amount"]) == Decimal(data["amount"]))
         for field in (self.account + "_code", "cashflow_kind", "currency_code", "posted",
                       "corr_coa_code", "cashflow_reason_code", "corr_person_code", "note"):
             check(field, doc[field], data[field])

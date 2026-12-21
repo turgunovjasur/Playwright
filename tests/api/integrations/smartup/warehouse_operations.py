@@ -23,7 +23,8 @@ def verify_pair(external, source, destination, product, first, second):
 
 def save_movement(external, data):
     import_one(external, wh.movement_import, "movement", data)
-    doc = exported(external, wh.movement_export, "movement", data["external_id"])
+    doc = exported(external, wh.movement_export, "movement", data["external_id"],
+                   ready=lambda row: row["status"] == data["status"])
     for field in ("movement_number", "status", "from_warehouse_code", "to_warehouse_code"):
         check(field, doc[field], data[field])
     items = doc["movement_items"]
@@ -88,7 +89,11 @@ def coded_reason(state, setup, kind):
 
 
 def check_writeoff(external, data, amount):
-    doc = exported(external, wh.writeoff_export, "writeoff", data["external_id"])
+    def updated(row):
+        items = row["writeoff_items"]
+        return len(items) != 1 or Decimal(items[0]["quantity"]) == amount
+
+    doc = exported(external, wh.writeoff_export, "writeoff", data["external_id"], ready=updated)
     for field in ("warehouse_code", "reason_code", "currency_code", "writeoff_number", "status"):
         check(field, doc[field], data[field])
     check("Chiqim qatori", len(doc["writeoff_items"]), 1)

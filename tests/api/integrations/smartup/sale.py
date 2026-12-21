@@ -9,7 +9,7 @@ from tests.api.client import positive_id, require_fields
 
 from .methods import orders
 from .methods import finance as finance_api
-from .client import check, evidence, exported, import_one, now
+from .client import check, evidence, exported, exported_order, import_one, now
 from .inventory import balances, quantity, stock
 from .receipts import prepare, receive_purchase
 
@@ -99,10 +99,8 @@ def draft(external, prepared, sale):
 def verify_order(external, prepared, sale, order_id, status, *, number=None, units=4, price=7000):
     reference, _, product, warehouse = prepared
     reference = number or reference
-    rows = external.rows(orders.order_export, "order", {"deal_id": order_id})
-    check("Buyurtma ID bo‘yicha", len(rows), 1)
-    saved = rows[0]
-    require_fields(saved, deal_id=order_id, status=status, delivery_number=reference,
+    saved = exported_order(external, orders.order_export, order_id, status)
+    require_fields(saved, delivery_number=reference,
                    person_code=sale["client"], currency_code="860")
     check("Order summasi", Decimal(saved["total_amount"]), units * price)
     check("Order qatorlari", len(saved["order_products"]), 1)

@@ -5,13 +5,15 @@ import re
 from contextlib import closing, contextmanager
 from datetime import datetime
 from decimal import Decimal
+from threading import Event
+from time import monotonic
 from zoneinfo import ZoneInfo
 
 import allure
 
 from tests.api.client import APIError, BaseAPI, SmartupAPI, require_fields
 from tests.api.qa_environment import require_qa_environment
-from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError
+from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError, DEFAULT_API_TIMEOUT
 from utils.api_evidence import record_check, redact
 from utils.http_reporting import public_method
 from utils.report_safety import safe_text
@@ -69,11 +71,55 @@ def import_one(api, method, key, item):
     return accepted(method(api, {key: [item]}))
 
 
-def exported(api, method, key, reference):
-    rows = api.rows(method, key, {"external_id": reference})
-    matching = [r for r in rows if r.get("external_id") == reference]
+def read_after_import(read, ready):
+    """Poll only the export. Leave transport errors and final checks to the caller."""
+    started = monotonic()
+    deadline = started + DEFAULT_API_TIMEOUT[0]
+    pause = Event()
+    # Read immediately, then back off to avoid exhausting the per-method API quota.
+    delays = (0, 0.5, 1, 2, 4, 4, 4, 4, 4)
+    for attempt, delay in enumerate(delays, 1):
+        if delay:
+            if monotonic() + delay >= deadline:
+                break
+            pause.wait(delay)
+        with allure.step(f"Eksportda yozuvni tekshirish · {attempt}/{len(delays)}"):
+            result = read()
+            if ready(result):
+                if attempt > 1:
+                    evidence("Eksport yangilandi", attempts=attempt, seconds=round(monotonic() - started, 2))
+                return result
+    # Keep the last response so the scenario reports its specific expected/actual values.
+    return result
+
+
+def exported(api, method, key, reference, *, ready=None):
+    def read():
+        rows = api.rows(method, key, {"external_id": reference})
+        return [r for r in rows if r.get("external_id") == reference]
+
+    def available(matches):
+        # Duplicate IDs are a contract failure, not a propagation delay.
+        return len(matches) > 1 or (len(matches) == 1 and (ready is None or ready(matches[0])))
+
+    matching = read_after_import(read, available)
     check(f"{key} · {reference} saqlangan hujjatlar soni", len(matching), 1)
     return matching[0]
+
+
+def exported_order(api, method, order_id, status):
+    def available(rows):
+        if not rows:
+            return False
+        # Only a previous status on the same order can be stale.
+        if len(rows) != 1 or str(rows[0]["deal_id"]) != str(order_id):
+            return True
+        return rows[0]["status"] == status
+
+    rows = read_after_import(lambda: api.rows(method, "order", {"deal_id": order_id}), available)
+    check("Buyurtma ID bo‘yicha", len(rows), 1)
+    require_fields(rows[0], deal_id=order_id, status=status)
+    return rows[0]
 
 
 class ExternalAPI(BaseAPI):

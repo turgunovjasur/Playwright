@@ -4,7 +4,7 @@ import allure
 from tests.api.client import positive_id, require_fields
 
 from .methods import orders
-from .client import check, evidence
+from .client import check, evidence, read_after_import
 from .inventory import stock
 from .receipts import prepare, receive_purchase
 from .sale import change_status, draft, ledger, order_data, prepare_sale, verify_order
@@ -47,7 +47,9 @@ def run_cancel(smartup):
 
 
 def check_only_order(external, sale, order_id):
-    rows = external.rows(orders.order_export, "order", {"client_codes": [sale["client"]]})
+    rows = read_after_import(
+        lambda: external.rows(orders.order_export, "order", {"client_codes": [sale["client"]]}), bool,
+    )
     check("Noyob mijozning barcha buyurtmalari", [str(row["deal_id"]) for row in rows], [order_id])
 
 

@@ -5,7 +5,7 @@ import allure
 
 from tests.api.client import positive_id, require_fields
 
-from .client import accepted, check, evidence, import_one, one, records
+from .client import accepted, check, evidence, exported_order, import_one, one, records
 from .contracts.catalog import attach_qa_service, product_data, qa_measure
 from .contracts.checks import read_after_import
 from .inventory import stock
@@ -47,8 +47,8 @@ def run_service_sale(smartup):
         order = positive_id(import_one(api, orders.order_import, "order", data)["deal_id"])
         evidence("Xizmatli buyurtma", order=order, product=goods["id"], service=identity)
     with allure.step("6 · Ikkala qator va 10 000 so‘mni eksportda tekshirish"):
-        row = one(orders.order_export(api, {"deal_id": order}), "order", deal_id=order,
-                  person_code=sale["client"], currency_code="860", status="A")
+        row = exported_order(api, orders.order_export, order, "A")
+        require_fields(row, person_code=sale["client"], currency_code="860")
         check("Jami", Decimal(row["total_amount"]), 10000)
         expected = [(goods["id"], 1, 7000), (identity, 1, 3000)]
         check("Tovar va xizmat", sorted(map(product_tuple, row["order_products"])), sorted(expected))
