@@ -109,14 +109,14 @@ def exported(api, method, key, reference, *, ready=None):
     return matching[0]
 
 
-def exported_order(api, method, order_id, status):
+def exported_order(api, method, order_id, status, *, ready=None):
     def available(rows):
         if not rows:
             return False
-        # Only a previous status on the same order can be stale.
+        # A previous version of the same order can have the same status.
         if len(rows) != 1 or str(rows[0]["deal_id"]) != str(order_id):
             return True
-        return rows[0]["status"] == status
+        return rows[0]["status"] == status and (ready is None or ready(rows[0]))
 
     rows = read_after_import(lambda: api.rows(method, "order", {"deal_id": order_id}), available)
     check("Buyurtma ID bo‘yicha", len(rows), 1)

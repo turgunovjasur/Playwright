@@ -31,10 +31,14 @@ def attach(external, identity, **changes):
     check("Yangilangan ID", [str(row["code"]) for row in result["successes"]], [identity])
 
 
-def verify_delivery(smartup, prepared, sale, identity, note, van, pickup):
+def verify_delivery(smartup, prepared, sale, identity, note, van, pickup, *, updated=False):
     _, external, _ = smartup
     reference, _, goods, warehouse = prepared
-    row = verify_order(external, prepared, sale, identity, "B#N")
+
+    def ready(doc):
+        return (doc["note"] or "", doc["van_code"] or "", doc["self_shipment"]) == (note, van, pickup)
+
+    row = verify_order(external, prepared, sale, identity, "B#N", ready=ready if updated else None)
     check("Izoh", row["note"] or "", note)
     check("Transport", row["van_code"] or "", van)
     check("Olib ketish", row["self_shipment"], pickup)
@@ -56,7 +60,7 @@ def run_delivery(smartup):
         verify_delivery(smartup, prepared, sale, identity, "", van, "N")
     with allure.step("5 · Faqat izoh yuborilganda TTN va transport saqlanadi"):
         attach(external, identity, note=note)
-        verify_delivery(smartup, prepared, sale, identity, note, van, "N")
+        verify_delivery(smartup, prepared, sale, identity, note, van, "N", updated=True)
     with allure.step("6 · Noma’lum transport rad etiladi va buyurtma o‘zgarmaydi"):
         missing = "BAD" + reference
         external.expect_rejection(orders.order_attach_data, {"order": [{"deal_id": identity, "van_code": missing}]},
@@ -64,5 +68,5 @@ def run_delivery(smartup):
         verify_delivery(smartup, prepared, sale, identity, note, van, "N")
     with allure.step("7 · Mijoz o‘zi olib ketsa transport tozalanadi"):
         attach(external, identity, self_shipment="Y")
-        verify_delivery(smartup, prepared, sale, identity, note, "", "Y")
+        verify_delivery(smartup, prepared, sale, identity, note, "", "Y", updated=True)
         check_only_order(external, sale, identity)

@@ -96,10 +96,10 @@ def draft(external, prepared, sale):
     return positive_id(result["deal_id"])
 
 
-def verify_order(external, prepared, sale, order_id, status, *, number=None, units=4, price=7000):
+def verify_order(external, prepared, sale, order_id, status, *, number=None, units=4, price=7000, ready=None):
     reference, _, product, warehouse = prepared
     reference = number or reference
-    saved = exported_order(external, orders.order_export, order_id, status)
+    saved = exported_order(external, orders.order_export, order_id, status, ready=ready)
     require_fields(saved, delivery_number=reference,
                    person_code=sale["client"], currency_code="860")
     check("Order summasi", Decimal(saved["total_amount"]), units * price)
