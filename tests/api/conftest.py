@@ -6,15 +6,21 @@ import os
 import random
 import re
 import time
+from contextlib import closing
 from pathlib import Path
 
+import allure
 import pytest
 
-from scripts.api_setup_bridge import _expected_steps, record_setup_success
+from scripts.api_setup_bridge import _expected_steps, record_setup_success, validate_api_baseline
 from scripts.allure_run_metadata import record_phase
 from scripts.report_lifecycle import generate_report
-from tests.api.state import SetupState
+from tests.api.core.public_client import ExternalAPI, IntegrationState, evidence
+from tests.api.core.qa_environment import require_qa_environment
+from tests.api.core.state import SetupState
 from tests.shared import config as run_config
+from utils.api_evidence import api_case, attach_json, current_case
+from utils.http_reporting import business_summary_only
 from utils.report_safety import safe_text
 
 
@@ -62,6 +68,17 @@ def pytest_addoption(parser):
     options.addoption("--api-data-file", default=str(ROOT / "test-results/api/data_store.json"))
 
 
+def _api_suite(arg):
+    """Reject ambiguous targets before setup can overwrite the regression baseline."""
+    path = Path(str(arg).split("::", 1)[0]).resolve()
+    root = ROOT / "tests/api"
+    if path.is_relative_to(root / "business") or path.is_relative_to(root / "methods"):
+        return "smartup"
+    if path.is_relative_to(root / "setup"):
+        return "setup"
+    raise pytest.UsageError("API uchun setup, business yoki methods papkasini tanlang")
+
+
 @pytest.hookimpl(tryfirst=True)
 def pytest_configure(config):
     run_config.configure_environment(config)
@@ -69,43 +86,32 @@ def pytest_configure(config):
         raise pytest.UsageError("API setup is sequential; run without pytest-xdist workers")
     config.addinivalue_line("markers", "api_setup: sequential HTTP setup chain")
     config.addinivalue_line("markers", "api_external: external-service API integration")
-    config.addinivalue_line("markers", "api_operation: standalone account operation")
-    integration_root = (ROOT / "tests/api/integrations").resolve()
-    selected_paths = [Path(str(arg).split("::", 1)[0]).resolve() for arg in config.args]
-    config._api_external_run = bool(selected_paths) and all(
-        path == integration_root or integration_root in path.parents for path in selected_paths
-    )
-    operations = ROOT / "tests/api/operations"
-    config._api_operation_run = bool(selected_paths) and all(
-        path == operations or operations in path.parents for path in selected_paths
-    )
-    if any(path == operations or operations in path.parents for path in selected_paths) and not config._api_operation_run:
-        raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
-    includes_integration = any(
-        path == integration_root or integration_root in path.parents
-        or path in integration_root.parents for path in selected_paths
-    )
-    if includes_integration and not config._api_external_run:
-        # Reject before sessionstart invalidates the baseline or Allure cleans
-        # setup results. A broad tests/api selection is deliberately ambiguous.
-        raise pytest.UsageError("Setup va tashqi kurs integratsiyasini alohida runnerlarda Run qiling")
+    config.addinivalue_line("markers", "api_method: independent Smartup method test")
+    suites = {_api_suite(arg) for arg in config.args}
+    if len(suites) != 1:
+        raise pytest.UsageError("Faqat business va methods birga ishlaydi. Setup alohida tanlanadi.")
+    suite = suites.pop()
+    config._smartup_run = suite == "smartup"
     config._api_failures = {}
     config._api_failure_summary = ""
     config._api_default_baseline = (
         Path(config.getoption("--api-data-file")).resolve()
         == (ROOT / "test-results/api/data_store.json").resolve()
-        and not config._api_external_run and not config._api_operation_run
+        and suite == "setup"
     )
-    if config._api_external_run or config._api_operation_run:
-        report_name = "license-operation" if config._api_operation_run else "external-currency"
+    # IDEs may start pytest in the runner's directory. Keep default reports at the repo root.
+    setup_results = ROOT / "test-results/api/allure-results"
+    if not config.option.allure_report_dir:
+        config.option.allure_report_dir = str(setup_results)
+    if config._smartup_run:
         # Integration runs must never clean setup results, overwrite its JUnit,
         # or invalidate the successful baseline used by regression.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
             raise pytest.UsageError("Alohida API testi setup JUnit faylini almashtira olmaydi")
-        if not config.option.xmlpath:
-            config.option.xmlpath = str(ROOT / "test-results/api" / f"{report_name}.xml")
-        if Path(config.option.allure_report_dir).resolve() == (ROOT / "test-results/api/allure-results").resolve():
-            config.option.allure_report_dir = str(ROOT / "test-results/api" / f"{report_name}-results")
+        if not config.option.collectonly and not config.option.xmlpath:
+            config.option.xmlpath = str(ROOT / "test-results/api/smartup-integration.xml")
+        if Path(config.option.allure_report_dir).resolve() == setup_results.resolve():
+            config.option.allure_report_dir = str(ROOT / "test-results/api/smartup-integration-results")
     # Collection/custom baseline eski regression dalilini almashtirmasin.
     if not config.option.collectonly and config._api_default_baseline:
         if not config.pluginmanager.hasplugin("junitxml"):
@@ -137,7 +143,7 @@ def pytest_sessionfinish(session, exitstatus):
         _record_completed_setup(session)
     record_phase(config.option.allure_report_dir, "API", int(session.exitstatus),
                  problem=getattr(config, "_api_baseline_error", None))
-    if config._api_external_run or config._api_operation_run:
+    if config._smartup_run:
         return
 
     if run_config.env_flag("SMARTUP_RUNNER"):
@@ -188,23 +194,39 @@ def _record_completed_setup(session):
             terminal.write_line(f"API setup tasdiq fayli yozilmadi: {error}", red=True)
 
 
+def _select_smartup_cases(config, items):
+    """Prefer the runner for each selected scenario, retaining direct leaf selections."""
+    selected = {}
+    duplicates = []
+    for item in items:
+        scenario = getattr(item.obj, "api_scenario", item)
+        key = (scenario, getattr(getattr(item, "callspec", None), "id", None))
+        previous = selected.get(key)
+        if previous is None:
+            selected[key] = item
+        elif item.path.name == "test_00_runner.py":
+            duplicates.append(previous)
+            selected[key] = item
+        else:
+            duplicates.append(item)
+    if duplicates:
+        items[:] = selected.values()
+        config.hook.pytest_deselected(items=duplicates)
+
+
 def pytest_collection_modifyitems(config, items):
-    operation_items = [item for item in items if item.get_closest_marker("api_operation")]
-    if operation_items:
-        if not config._api_operation_run or len(operation_items) != len(items):
-            raise pytest.UsageError("Litsenziya amalini alohida ishga tushiring")
+    if config._smartup_run:
+        if any(not item.get_closest_marker("api_external") for item in items):
+            raise pytest.UsageError("Smartup API uchun api_external belgisi kerak")
+        _select_smartup_cases(config, items)
         return
-    external_items = [item for item in items if item.get_closest_marker("api_external")]
-    if external_items and (len(external_items) != len(items) or not config._api_external_run):
-        raise pytest.UsageError("Tashqi kurs integratsiyasini o‘z runnerida setupdan alohida Run qiling")
-    api_items = [item for item in items if item.get_closest_marker("api_setup") or item.get_closest_marker("api_external")]
-    if len(api_items) != len(items):
-        raise pytest.UsageError("Run tests/api separately from the UI suites")
+    if any(not item.get_closest_marker("api_setup") for item in items):
+        raise pytest.UsageError("Run API setup separately from other suites")
     # A directory selection sees both reusable leaf wrappers and the runner.
     # Keep a single execution of each step; an explicit leaf path still works.
-    runner_present = any(item.path.name in {"test_0_setup_runner.py", "test_0_currency_runner.py"} for item in items)
+    runner_present = any(item.path.name == "test_0_setup_runner.py" for item in items)
     deselected = [item for item in items if
-                  (runner_present and item.path.name not in {"test_0_setup_runner.py", "test_0_currency_runner.py"}) or
+                  (runner_present and item.path.name != "test_0_setup_runner.py") or
                   (os.environ["COMPANY_CODE"] != "1" and item.name == "test_00_company")]
     items[:] = [item for item in items if item not in deselected]
     if deselected:
@@ -212,12 +234,39 @@ def pytest_collection_modifyitems(config, items):
 
 
 @pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item):
+    with api_case():
+        yield
+
+
+def _report_api_case(item, call, report):
+    case = current_case()
+    listener = item.config.pluginmanager.getplugin("allure_listener")
+    result = listener.allure_logger.get_test(None) if listener else None
+    if case is None or result is None:
+        return
+    if report.failed and not case.failure:
+        case.failure = _failure_summary(item, call, report).partition("Qadam: ")[-1].replace("\n", " · ")
+    if report.when == "setup":
+        case.phase = "Sinov"
+    elif report.when == "call":
+        case.phase = "Yakunlash"
+    elif report.when == "teardown":
+        if case.requests:
+            attach_json("HTTP · URL, status va vaqt", case.requests)
+        if case.comparisons:
+            attach_json("Assertions · Kutilgan va haqiqiy", case.comparisons)
+        allure.dynamic.description(case.description(result.description))
+
+
+@pytest.hookimpl(hookwrapper=True)
 def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
+    _report_api_case(item, call, report)
     if report.failed and item.name not in item.config._api_failures:
         item.config._api_failures[item.name] = item.nodeid
-        if (not item.config._api_failure_summary and not item.config._api_external_run
+        if (not item.config._api_failure_summary and not item.config._smartup_run
                 and not run_config.env_flag("SMARTUP_RUNNER")):
             item.config._api_failure_summary = _failure_summary(item, call, report)
 
@@ -260,6 +309,10 @@ def _failed_prerequisite(step, failures):
 def pytest_runtest_setup(item):
     failures = item.config._api_failures
     if not failures:
+        return
+    # Smartup methods and business flows each start from a fresh signed setup
+    # context. Only an explicit pytest -x / --maxfail should stop other cases.
+    if item.config._smartup_run:
         return
     if item.get_closest_marker("api_setup"):
         blocker = _failed_prerequisite(item.name, failures)
@@ -317,3 +370,28 @@ def api_setup(pytestconfig, request):
         yield state
     finally:
         state.close()
+
+
+# Business and method tests reuse the same verified setup for each case.
+@pytest.fixture
+def api_state(tmp_path):
+    baseline = validate_api_baseline(ROOT, os.environ)
+    environment = require_qa_environment(baseline)
+    with business_summary_only(), closing(IntegrationState(tmp_path / "context.json", baseline)) as state:
+        report = current_case()
+        if report is not None:
+            report.environment = f'**{environment.name}** · {state["company_code"]} · {state["filial_name"]}'
+        evidence("QA", filial=state["filial_name"], user_id=state["user_id"])
+        yield state
+
+
+@pytest.fixture
+def api(api_state):
+    client = ExternalAPI(api_state)
+    with closing(client.session):
+        yield client
+
+
+@pytest.fixture
+def smartup(api_state, api):
+    return api_state, api, api_state.user()

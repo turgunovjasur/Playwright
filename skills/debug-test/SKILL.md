@@ -16,14 +16,12 @@ muammosi — `maintain-test-infra`; failure bo'lmagan static review —
 
 ## Tahlil tartibi
 
-### 1. Log va trace fayllarni o'qi
-```
-test-results/logs/          — xato loglari
-test-results/traces/        — Playwright trace (.zip)
-test-results/allure-results/ — Allure natijalar
-```
+### 1. Xato dalilini topish
 
-Avval `test-results/logs/` dagi tegishli log faylni o'qi.
+[Oqimga mos natija faylini](../run-smoke/SKILL.md#natijani-tekshirish) tanla.
+Regressionda aynan shu ijro va testning birinchi muvaffaqiyatsiz urinishini
+och. `blocked_by` bo‘lsa, avval to‘sqinlik qilgan qadamga qayt.
+Qayta urinish natijasini dastlabki xato bilan solishtir.
 
 ### 2. Xato turini aniqlash
 

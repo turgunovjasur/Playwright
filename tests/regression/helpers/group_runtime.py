@@ -10,6 +10,7 @@ import allure
 import pytest
 
 from scripts.api_setup_bridge import select_api_baseline, validate_api_baseline
+from tests.api.helpers.currency import currency_lock
 from tests.regression.helpers.environment import RegressionEnvironmentError
 from tests.regression.test_orders.helpers.reporting import GROUP_FEATURES, order_report_title
 from tests.regression.test_orders.helpers.models import OrderContext, _json_value
@@ -68,7 +69,8 @@ def api_business_baseline():
             data = read(manifest)
             data["baseline_signature"] = signature
             write(manifest, data)
-    return baseline
+    with currency_lock(baseline):
+        yield baseline
 
 
 @pytest.fixture(scope="module")
@@ -263,7 +265,7 @@ def regression_retry_capture(monkeypatch, request):
     if request.node.get_closest_marker("order_positive") is None:
         yield
         return
-    from tests.api.client import SmartupAPI
+    from tests.api.core.client import SmartupAPI
     from tests.regression.helpers.retry.reconcile import api_send
     from tests.regression.helpers.retry.hooks import attach_attempt
     original = SmartupAPI._send

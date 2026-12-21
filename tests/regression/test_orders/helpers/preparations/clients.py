@@ -12,12 +12,18 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 
 import allure
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import APIError, positive_id
+from tests.api.helpers.clients import create_client, verify_client, verify_person
+from tests.api.helpers.rooms import attach_to_room, room_snapshot
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
 
 CLIENT_TYPES = {
+    "bulk_ttn": ("Tanlangan ikki qoralamaga ommaviy TTN berish", {"primary"}),
+    "partial_request": ("Arizadan qisman buyurtma va qoldiqni tiklash", {"primary"}),
+    "repeat_save": ("Ikki oynadagi takroriy saqlash", {"primary"}),
+    "last_unit": ("Oxirgi donani ikki oynadan band qilish", {"primary", "second"}),
+    "short_advance": ("Ikki qarz uchun yetarli bo‘lmagan avans", {"primary"}),
     "payment": ("Payment klient", {"ordinary", "promoted", "auto-offset", "prepayment-first"}),
     "bonus-limit": ("Bonus limiti klienti", {"first", "second"}),
     "returns": ("Qaytarish klienti", {"promoted"}),
@@ -73,11 +79,6 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
         "code": f"{purpose}-{kind}-{baseline['code']}-{run_id}",
         "retention": "retained", "stage": "planned",
     }
-    attachment_keys = {
-        "natural_person": "person_id", "payment_type": "payment_type_id",
-        "warehouse": "warehouse_id", "cashbox": "cashbox_id", "price_type": "price_type_id",
-    }
-    route = "anor/mrf/room_attachment"
 
     def persist(stage):
         metadata["stage"] = stage
@@ -88,18 +89,11 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
         label = CLIENT_TYPES[purpose][0]
         allure.attach(text, f"{label} — {kind}: {stage}", allure.attachment_type.JSON)
 
-    def attachments(api):
-        return {attachment_kind: {
-            positive_id(row[id_field]): row["name"]
-            for row in api.table(route + ":table_" + attachment_kind, [id_field, "name"],
-                                 data={"room_id": state["room_id"], "attached": "Y"})
-        } for attachment_kind, id_field in attachment_keys.items()}
-
     persist("planned")
     try:
         with allure.step("1 - Setup xonasining mavjud klient, to'lov, ombor, kassa va narx bog'lanishlarini o'qish"):
             api = state.user()
-            before = attachments(api)
+            before = room_snapshot(api, state["room_id"])
             metadata["attachments_before"] = before
             persist("room_snapshot")
         with allure.step(f"2 - {purpose}/{kind} uchun alohida aktiv klient yaratish"):
@@ -111,12 +105,10 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
                      "address_full": f"QA manzili {letter}, {house}-uy", "state": "A"}
                     for letter, house in (("A", 29), ("B", 30))
                 ]
-            result = api.call(CONTRACTS["natural_client"]["endpoint"], payload)
-            metadata["person_id"] = positive_id(result["person_id"])
+            metadata["person_id"] = create_client(api, payload)
             persist("created")
         with allure.step("3 - Yangi klientning saved modeli va klient listidagi aynan shu IDni tekshirish"):
-            view = api.model("anor/mr/person/natural_person_view", person_id=metadata["person_id"])
-            require_fields(view, name=metadata["name"], code=metadata["code"], state="A")
+            verify_person(api, metadata["person_id"], name=metadata["name"], code=metadata["code"])
             if purpose == "delivery-address":
                 saved = api.model("anor/mr/person/natural_person+edit", person_id=metadata["person_id"])["addresses"]
                 expected = {(a["code"], a["address_short"], a["address_full"], "A", "N")
@@ -125,17 +117,14 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
                         or {(row[5], row[1], row[2], row[4], row[6]) for row in saved} != expected):
                     raise APIError("Klientning ikkita faol, standart bo‘lmagan yetkazish manzili tasdiqlanmadi")
                 metadata["addresses"] = payload["addresses"]
-            client_row = api.one("anor/mrf/client_list:table", ["client_id", "name"],
-                                 filters=["client_id", "=", metadata["person_id"]])
-            require_fields(client_row, client_id=metadata["person_id"], name=metadata["name"])
+            verify_client(api, metadata["person_id"], name=metadata["name"])
             persist("client_verified")
         with allure.step("4 - Faqat yangi klientni mavjud xonaga qo'shish"):
             # Additive endpoint: barcha IDlarni qayta save/replace qilmaydi.
-            api.call(route + "$attach_natural_person",
-                     api.context(room_id=state["room_id"], person_id=metadata["person_id"]))
+            attach_to_room(api, state["room_id"], "natural_person", [metadata["person_id"]])
             persist("attached")
         with allure.step("5 - Yangi membership va barcha oldingi bog'lanishlar saqlanganini qayta o'qish"):
-            after = attachments(api)
+            after = room_snapshot(api, state["room_id"])
             metadata["attachments_after"] = after
             expected = deepcopy(before)
             expected["natural_person"][metadata["person_id"]] = metadata["name"]

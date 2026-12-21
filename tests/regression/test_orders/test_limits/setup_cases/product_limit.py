@@ -14,8 +14,10 @@ from playwright.sync_api import expect
 from tests.shared.list_search import find_list_record
 from tests.regression.test_orders.helpers.navigation import OrderPage
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.prices import save_price, verify_price
+from tests.api.helpers.products import create_product, verify_product
+from tests.api.helpers.stock import balance_by_number, opening_balance, post_and_verify, save_balance
 from tests.regression.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client
@@ -47,24 +49,17 @@ def run_prepare_product(baseline, data, directory):
             payload = state.payload("product")
             payload.update(name=f"Order product limit-pw{state.code}-{data['run_id']}",
                            code=f"opl-{data['run_id']}")
-            result = api.call(CONTRACTS["product"]["endpoint"], payload)
-            data["product"] = {"id": positive_id(result["product_id"]),
+            data["product"] = {"id": create_product(api, payload),
                                "name": payload["name"], "code": payload["code"]}
             data["price"] = {"id": str(baseline["price_type_id_uzb"]),
                              "name": f"Price Type UZB-pw{state.code}", "unit_price": "7000"}
             persist(data, directory)
         with allure.step("2 - Yangi mahsulotga mavjud UZS narx turida 7000 so‘m belgilash"):
-            api.call("anor/mr/product/product_set_price$save", {
-                "product_id": data["product"]["id"], "prices": [{
-                    "price_type_id": data["price"]["id"], "card_id": "-1", "price": "7000"}]})
+            save_price(api, data["product"]["id"], data["price"]["id"], 7000)
         with allure.step("3 - Saqlangan mahsulot IDsi, kodi, nomi va 7000 so‘mlik narx"):
-            view = api.model("anor/mr/product/inventory_view", product_id=data["product"]["id"])
-            require_fields(view, name=payload["name"], code=payload["code"], state="A")
-            model = api.model("anor/mr/product/product_set_price", product_id=data["product"]["id"])
-            rows = [row for row in model["prices"] if str(row[0]) == data["price"]["id"]
-                    and str(row[3]) == "-1"]
-            if len(rows) != 1 or Decimal(str(rows[0][5])) != Decimal("7000"):
-                raise APIError("TMZ limiti mahsulotining saqlangan narxi 7000 emas")
+            verify_product(api, data["product"]["id"], name=payload["name"], code=payload["code"])
+            verify_price(api, data["product"]["id"], data["price"]["id"], 7000,
+                         message="TMZ limiti mahsulotining saqlangan narxi 7000 emas")
             data["status"] = "product_ready"
             resource_status(data, "product", "passed")
     except Exception:
@@ -93,26 +88,20 @@ def run_prepare_stock(case, directory):
     state = RegressionSetupState(directory / "product-limit-stock-state.json", deepcopy(case.baseline))
     try:
         api = state.user()
-        payload = state.payload("init_balance_uzb")
         number = "PL" + uuid4("product_limit_stock").hex[:8]
-        payload["balance_number"] = number
-        payload["items"][0].update(product_id=data["product"]["id"], quantity="20", card_code=number)
+        payload = opening_balance(state, number, 20, product_id=data["product"]["id"])
         data["stock_document"] = {"number": number, "product_id": data["product"]["id"],
                                   "quantity": "20", "state": "pending"}
         persist(data, directory)
-        route = "anor/mkw/init_balance/init_inventory_balance_list"
-        columns = ["balance_id", "balance_number", "warehouse_name", "currency_name", "posted"]
         with allure.step("1 - Own TMZ uchun asosiy omborga alohida 20 dona kirim yaratish"):
-            api.call(CONTRACTS["init_balance_uzb"]["endpoint"], payload)
-            row = api.one(route + ":table", columns, filters=["balance_number", "=", number])
+            save_balance(api, payload)
+            row = balance_by_number(api, number)
             require_fields(row, posted=draft_or_reused_posted(row), warehouse_name="Основной склад", currency_name="Узбекский сум")
             identity = positive_id(row["balance_id"])
             data["stock_document"].update(id=identity, state="draft")
             persist(data, directory)
         with allure.step("2 - Aynan yangi kirimni omborga o‘tkazish"):
-            api.call(route + ":post", {"balance_id": identity})
-            row = api.one(route + ":table", columns, filters=["balance_id", "=", identity])
-            require_fields(row, posted="Y", balance_number=number, warehouse_name="Основной склад", currency_name="Узбекский сум")
+            post_and_verify(api, identity, number=number, warehouse="Основной склад", currency="Узбекский сум")
             data["stock_document"]["state"] = "posted"
             persist(data, directory)
         with allure.step("3 - UI’da test mahsuloti: mavjud 20, rezerv 0, erkin 20"):

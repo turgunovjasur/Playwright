@@ -6,10 +6,11 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
+from tests.api.core.client import positive_id
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.regression.helpers.retry.state import stable_uuid
 from tests.regression.test_orders.helpers.navigation import OrderPage
+from utils.base_pages.angular_requests import a2_request_paths
 
 
 ROOM = "anor/mrf/room_attachment"
@@ -18,7 +19,7 @@ FINANCE = "trade/pref/finance_setting"
 PAYMENT_ACCOUNTS = "trade/tcs/offset/order_payment:bank_accounts"
 CURRENCY = "Узбекский сум"
 TRANSFER = "Перечисление"
-BANK = "Центр расчетов Центрального банка по г. Ташкенту"
+BANK_MFO = "00001"
 TRIPLE = ("payment_type_id", "currency_id", "bank_account_id")
 
 
@@ -143,14 +144,18 @@ def run_prepare_consignment_bank(case):
         expect(modal).to_have_count(1)
         base.input(label="Название счета", value=bank["name"], root=modal)
         base.input(label="Расчетный счет", value=bank["number"], root=modal)
-        base.b_input(label="Банк", action="search", search_text="00001", root=modal)
-        option = page.get_by_role("listitem").filter(has_text=BANK).filter(visible=True)
-        expect(option).to_have_count(1)
-        option.click()
+        # Names vary by directory. Require one exact MFO match and verify the
+        # code populated by the selection before accepting the account.
+        bank["bank_name"] = base.b_input(
+            label="Банк", search_text=BANK_MFO, option_contains=BANK_MFO, return_value=True, root=modal,
+        )
+        base.input(label="МФО", expect_value=BANK_MFO, root=modal)
         base.b_input(label="Валюта", expect_value=CURRENCY, root=modal)
         base.click(name="Создать и закрыть", exact=True, root=modal)
         expect(modal).to_be_hidden()
-    base.grid(bank["name"], bank["number"], BANK)
+    if not bank.get("bank_name", "").strip():
+        raise AssertionError("MFO bo‘yicha tanlangan bank nomi aniqlanmadi")
+    base.grid(bank["name"], bank["number"], bank["bank_name"])
     if not identity:
         if owner_model() != initial:
             raise AssertionError("Filial kartasi tahrir vaqtida o‘zgardi, hisob saqlanmadi")
@@ -271,7 +276,11 @@ class ConsignmentBankBinding:
 
     def _save(self, page, model, before, target, adding, read_model):
         endpoint = FINANCE + ":save"
-        url = self.baseline["url"].rstrip("/") + "/b/" + endpoint
+        save_urls = a2_request_paths(self.baseline["url"].rstrip("/") + "/a2/" + endpoint)
+
+        def is_save(url):
+            return url.partition("?")[0] in save_urls
+
         snapshot = _comparable_finance_model(model)
         send = []
         def adjust(route):
@@ -291,14 +300,14 @@ class ConsignmentBankBinding:
             send.append(True)
             route.continue_(post_data=json.dumps(wire))
 
-        page.route(url, adjust)
+        page.route(is_save, adjust)
         try:
-            with page.expect_response(lambda r: _matches(r, endpoint)) as saved:
+            with page.expect_response(lambda r: is_save(r.url)) as saved:
                 page.get_by_role("button", name="Сохранить", exact=True).click()
             if not send or saved.value.status != 200:
                 raise RuntimeError("Moliya sozlamasini saqlash tasdiqlanmadi")
         finally:
-            page.unroute(url, adjust)
+            page.unroute(is_save, adjust)
         after = read_model()
         expected = before.copy()
         if adding:

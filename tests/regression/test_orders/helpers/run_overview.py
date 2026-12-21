@@ -43,6 +43,7 @@ def reconcile_results(directory, run_directory):
         sources[2] = run_directory.parent / retry_id
     ledgers, nodes, latest, attempts_by_node = {}, {}, {}, {}
     from tests.regression.helpers.retry.planning import final_result
+    from tests.regression.helpers.runtime import completed_with_planned_skips
     for round_number, source in sources.items():
         for path in sorted(source.glob("*/attempt-*/result.json")):
             phase = _read(path)
@@ -54,9 +55,13 @@ def reconcile_results(directory, run_directory):
             ledgers[name, attempt] = (phase, path.parent)
             nodes[name] = node
             attempts_by_node.setdefault(node, []).append((attempt, path, phase))
+    planned_skips = 0
     for node, attempts in attempts_by_node.items():
         attempts.sort(key=lambda entry: entry[0])
-        latest[node] = final_result([(path, phase) for _, path, phase in attempts])[1].get("status", "unknown")
+        _, final = final_result([(path, phase) for _, path, phase in attempts])
+        latest[node] = final.get("status", "unknown")
+        if latest[node] == "skipped" and final.get("planned_skip"):
+            planned_skips += 1
     manifest = _read(run_directory / "retry-manifest.json")
     dependencies = {case["nodeid"]: case for case in manifest.get("cases", [])}
     for case in manifest.get("cases", []):
@@ -180,7 +185,7 @@ def reconcile_results(directory, run_directory):
         final_status = "interrupted"
     elif counts["failed"] or counts["broken"] or final_exit not in (0, None):
         final_status = "failed"
-    elif latest and counts["passed"] == len(latest) and final_exit == 0:
+    elif completed_with_planned_skips(counts, planned_skips) and final_exit == 0:
         final_status = "passed"
     else:
         final_status = "incomplete"

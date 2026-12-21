@@ -6,7 +6,8 @@ from urllib.parse import urlparse
 import allure
 import pytest
 
-def open_admin_licenses(page, base):
+
+def switch_to_license_admin(page, base):
     """On A2 the admin menu is rebuilt after switching back to the dashboard."""
     if "/a2/" in urlparse(page.url).path:
         admin = page.get_by_role("banner").get_by_role(
@@ -23,6 +24,10 @@ def open_admin_licenses(page, base):
             base.text("Администрирование", root="main")
     else:
         base.switch_filial(name="Администрирование")
+
+
+def open_admin_licenses(page, base):
+    switch_to_license_admin(page, base)
     base.navigate_to(tab="Главное", name="Лицензии")
     base.expect_page(heading="Лицензии", url="biruni/kl/license_list")
 
@@ -51,7 +56,7 @@ def attach_license_policy_skip_note(logger, step_name):
 
 
 def license_purchase_server_unsupported():
-    """License purchase ishlamaydigan smartup.online serverini aniqlaydi."""
+    """Smartup Online setup yangi xarid o‘rniga mavjud litsenziyani ishlatadi."""
     company_url = os.environ["COMPANY_URL"]
     hostname = (urlparse(company_url).hostname or "").lower()
     return hostname == "smartup.online" or hostname.endswith(".smartup.online")
@@ -74,7 +79,7 @@ def skip_license_purchase_if_needed(logger, step_name):
     if license_purchase_server_unsupported():
         message = (
             f"{step_name} o'tkazib yuborildi: smartup.online serverida "
-            "license purchase flow ishlamaydi."
+            "setup mavjud ERP users litsenziyasidan foydalanadi."
         )
         allure.attach(
             message,

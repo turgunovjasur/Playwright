@@ -12,7 +12,7 @@ from utils.date_utils import format_date, resolve_date
 from utils.helper_utils import first_non_admin_filial, label_pattern
 from utils.base_pages.page_diagnostics import expectation_gate, report_page_expectation
 from utils.base_pages.page_errors import expect_no_application_error, load_a2_document
-from utils.base_pages.angular_requests import AngularPageRequests
+from utils.base_pages.angular_requests import AngularPageRequests, a2_request_paths
 from utils.base_pages.angular_page_errors import ERROR_MARKER, angular_action, check_observed_error, watch_errors
 from utils.base_pages.page_values import expect_text_or_readonly_value
 from utils.report_context import record_filial
@@ -1980,14 +1980,14 @@ class AngularBasePage:
         # Serialize each Save with its own completed table request, rather
         # than relying on a loader shared by overlapping refreshes.
         route = urlsplit(self.page.url)
-        table_path = route.path.replace("/a2/", "/b/", 1)
+        table_paths = a2_request_paths(route.path)
 
         def table_refresh(request):
             target = urlsplit(request.url)
             page_path, separator, action = target.path.rpartition(":")
             if (request.method != "POST" or not separator or not action
-                    or (target.scheme, target.netloc, page_path)
-                    != (route.scheme, route.netloc, table_path)):
+                    or (target.scheme, target.netloc) != (route.scheme, route.netloc)
+                    or page_path not in table_paths):
                 return False
             # Some grids use a named query such as offset_history_list:offset.
             # Match the grid-query contract, excluding model/action requests.

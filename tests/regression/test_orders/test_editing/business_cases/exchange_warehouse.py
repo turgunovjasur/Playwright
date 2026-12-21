@@ -1,11 +1,13 @@
 """Eski Заказы kartasida almashuvning ikki tomoni va qaytarim ombori."""
 import json
 import re
+from contextlib import nullcontext
+from urllib.parse import unquote, urlsplit
 
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
+from tests.api.core.client import positive_id
 from tests.regression.helpers.retry.checkpoints import reuse, value, verified
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.regression.test_orders.helpers.discounts import parse_amount
@@ -13,17 +15,20 @@ from tests.regression.test_orders.helpers.flows.order import open_order_summary,
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
 from tests.shared.navigation import open_form_from_list
+from utils.base_pages import UI_TIMEOUT_MS
 
 
 def _return_warehouse(base, fixture):
     if fixture["return_warehouse"]:
         return fixture["return_warehouse"]
-    name = "QA-MIG-Exchange-Return"
+    name = fixture["return_name"]
+    if is_retry():
+        allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
     base.navigate_to(tab="Склад", name="Склады")
     base.expect_page(heading="Склады", url="warehouse_list")
     open_form_from_list(base.page, heading="Склад (создание)", url="warehouse")
     base.input(label="Название", value=name)
-    base.input(label="Код", value="QA-MIG-SW-RET")
+    base.input(label="Код", value=name)
     base.b_input(label="Тип склада", value="Minor")
     base.multiselect(label="Рабочие зоны", value=fixture["room"])
     base.click(name="Сохранить", exact=True)
@@ -42,6 +47,22 @@ def _submit(base, order_id):
 def _same_order(base, order_id):
     base.expect_page(heading="Заказ / Просмотр", url="order_view")
     base.form_view(label="ИД заказа", expect_value=order_id)
+
+
+def _saved_return(response, order_id):
+    """The card omits the return field until the first exchange is saved."""
+    if not response.ok:
+        raise AssertionError(f"Buyurtma kartasini ochish HTTP {response.status}")
+    model = response.json()
+    if isinstance(model, list) and len(model) >= 3 and model[0] == "(^_^)":
+        model = model[2]
+    if not isinstance(model, dict) or str(model.get("deal_id")) != str(order_id) or model.get("status") != "D":
+        raise AssertionError("Qayta urinishda aynan shu buyurtma qoralamasi kutilgan edi")
+    amount = parse_amount(str(model["exchange_return_amount"]))
+    returns = model["exchange_returns"]
+    if amount not in (0, 1120, 2240) or not isinstance(returns, list) or bool(returns) != bool(amount):
+        raise AssertionError(f"№{order_id}: qaytarim summasi yoki almashuv qatorlari mos emas ({amount})")
+    return amount
 
 
 def _exchange_card(base, product, quantity, warehouse):
@@ -75,14 +96,19 @@ def run_exchange_warehouse(page, baseline, directory):
         (directory / "exchange-result.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n",
                                                         encoding="utf-8")
 
+    def order_view(response):
+        return (response.request.method == "POST"
+                and unquote(urlsplit(response.url).path).endswith("/trade/tdeal/order/order_view:model"))
+
     record()
-    base.open_route(route, heading="Заказ / Просмотр")
+    pending = page.expect_response(order_view, timeout=UI_TIMEOUT_MS) if is_retry() else nullcontext()
+    with pending as loaded:
+        base.open_route(route, heading="Заказ / Просмотр")
     base.form_view(label="ИД заказа", expect_value=order_id)
     base.form_view(label="Клиент", expect_value=fixture["client"])
-    saved_return = 0
-    if is_retry():
-        saved_return = parse_amount(base.form_view(label="Сумма возврата", return_value=True) or "0")
-        assert saved_return in (0, 1120, 2240), f"№{order_id}: noma’lum qaytarim summasi {saved_return}"
+    saved_return = _saved_return(loaded.value, order_id) if loaded is not None else 0
+    if loaded is not None and saved_return == 0:
+        base.form_view(label="Сумма заказа", expect_value=re.compile(r"^1\s*120(?:[.,]0+)?$"))
     for quantity in (1, 2):
         checkpoint = f"exchange_view_{quantity}"
         if saved_return > 1120 * quantity:

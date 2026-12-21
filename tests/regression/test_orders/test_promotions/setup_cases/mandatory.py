@@ -12,9 +12,10 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
 
-from tests.api.client import APIError, positive_id, require_fields
-from tests.api.promotion import verify_promotion
-from tests.api.state import CONTRACTS
+from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.helpers.prices import create_price_type, prices_by_card, room_price_ids, save_price, verify_price_type
+from tests.api.helpers.promotion import promotion_id, save_promotion, verify_promotion, verify_promotion_scope
+from tests.api.helpers.rooms import room_rows
 from tests.regression.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 
@@ -41,38 +42,30 @@ def run_prepare_prices(baseline, data, directory):
     try:
         api = state.user()
         with allure.step('1 - Xonadagi to‘lov turlari va mavjud narxlarni tekshirish'):
-            payments = api.table('anor/mrf/room_attachment:table_payment_type', ['payment_type_id', 'name'], data={'room_id': baseline['room_id'], 'attached': 'Y'})
-            data['payments'] = {}
+            payments = room_rows(api, baseline['room_id'], 'payment_type')
             for key, name in (('bank', 'Перечисление'), ('terminal', 'Терминал')):
                 found = [row for row in payments if row['name'] == name]
                 if len(found) != 1:
                     raise APIError(f'Xonada yagona {name} to‘lov turi kerak')
                 data['payments'][key] = {'id': positive_id(found[0]['payment_type_id']), 'name': name}
-            before = api.model('anor/mr/product/product_set_price', product_id=baseline['product_id'])['prices']
-            old_prices = {(str(row[0]), str(row[3])): Decimal(str(row[5])) for row in before if row[5] not in (None, '')}
-            memberships = api.table('anor/mrf/room_attachment:table_price_type', ['price_type_id'], data={'room_id': baseline['room_id'], 'attached': 'Y'})
-            before_ids = {str(row['price_type_id']) for row in memberships}
+            old_prices = prices_by_card(api, baseline['product_id'])
+            before_ids = room_price_ids(api, baseline['room_id'])
             _persist(data, directory)
         for key in ('bank', 'terminal'):
             with allure.step(f'2 - {key} aksiya uchun alohida UZS narx turini yaratish'):
-                payload = state.payload('price_type_uzb')
-                payload.update(name=f'Order {key} UZS-pw{state.code}-{data["run_id"]}', code=f'og-{key}-{data["run_id"]}')
-                result = api.call(CONTRACTS['price_type_uzb']['endpoint'], payload)
-                identity = positive_id(result['price_type_id'])
-                data['prices'][key] = {'id': identity, 'name': payload['name'], 'unit_price': '7000'}
+                name = f'Order {key} UZS-pw{state.code}-{data["run_id"]}'
+                identity = create_price_type(api, state, name=name, code=f'og-{key}-{data["run_id"]}')
+                data['prices'][key] = {'id': identity, 'name': name, 'unit_price': '7000'}
                 _persist(data, directory)
-                model = api.model('anor/mkr/price_type_view', price_type_id=identity)
-                require_fields(model, name=payload['name'], currency_name='Узбекский сум', price_type_kind_name='Цена продажи', state='A')
+                verify_price_type(api, identity, name=name, price_type_kind_name='Цена продажи')
             with allure.step(f'3 - {key} yangi narx turiga 7 000 qo‘yish va qayta o‘qish'):
-                api.call('anor/mr/product/product_set_price$save', {'product_id': baseline['product_id'], 'prices': [{'price_type_id': identity, 'card_id': '-1', 'price': '7000'}]})
-                rows = api.model('anor/mr/product/product_set_price', product_id=baseline['product_id'])['prices']
-                actual = {(str(row[0]), str(row[3])): Decimal(str(row[5])) for row in rows if row[5] not in (None, '')}
+                save_price(api, baseline['product_id'], identity, 7000)
+                actual = prices_by_card(api, baseline['product_id'])
                 if actual.get((identity, '-1')) != Decimal('7000') or any(actual.get(k) != v for k, v in old_prices.items()):
                     raise APIError('Yangi narx saqlanmagan yoki mavjud narx o‘zgargan')
                 old_prices = actual
-        attached = api.table('anor/mrf/room_attachment:table_price_type', ['price_type_id'], data={'room_id': baseline['room_id'], 'attached': 'Y'})
         expected_ids = before_ids | {row['id'] for row in data['prices'].values()}
-        if {str(row['price_type_id']) for row in attached} != expected_ids:
+        if room_price_ids(api, baseline['room_id']) != expected_ids:
             raise APIError('Xona narx bog‘lanishlari eski ro‘yxat + ikkita yangi narxga teng emas')
         data['status'] = 'prices_ready'
         resource_status(data, 'prices', 'passed')
@@ -106,19 +99,14 @@ def run_prepare_action(baseline, data, directory, kind):
             reward.update(product_id=str(baseline['product_id_usa']), value='1')
             data['actions'][kind] = {'name': payload['name'], 'price_type_id': payload['price_type_id'][0], 'payment_type_id': payload['payment_type_id'][0], 'forced': 'Y'}
             _persist(data, directory)
-            api.call(CONTRACTS['quantity_bonus']['endpoint'], payload)
-            row = api.one('anor/mcg/action_list:table', ['action_id', 'name'], filters=['name', '=', payload['name']])
-            identity = positive_id(row['action_id'])
+            save_promotion(api, 'quantity_bonus', payload)
+            identity = promotion_id(api, payload['name'])
             data['actions'][kind]['action_id'] = identity
             _persist(data, directory)
         with allure.step('2 - Saqlangan aksiya shartlari va izolyatsiyasini qayta o‘qish'):
-            verify_promotion(api, identity, payload)
-            model = api.model('anor/mcg/action+edit', action_id=identity)
+            model = verify_promotion(api, identity, payload)
             require_fields(model, forced='Y', condition_operator=payload['condition_operator'])
-            # Positional model contract: captured action.html maps id/name/room_ids.
-            for field, expected in (('price_types', payload['price_type_id']), ('payment_types', payload['payment_type_id']), ('rooms', payload['room_ids'])):
-                if {str(row[0]) for row in model[field]} != {str(value) for value in expected}:
-                    raise APIError(f'Majburiy aksiya {field} bog‘lanishi expectedga mos emas')
+            verify_promotion_scope(model, payload, label='Majburiy aksiya')
             resource_status(data, kind + '_action', 'passed')
             data['status'] = 'passed' if all(resource_ready(data, key + '_action') for key in ('bank', 'terminal')) else 'actions_partial'
     except Exception as error:

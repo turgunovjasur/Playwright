@@ -3,7 +3,7 @@ from urllib.parse import unquote, urlsplit
 
 import allure
 
-from tests.api.client import positive_id, require_fields
+from tests.api.core.client import positive_id, require_fields
 from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, confirm_entity, one_row, query_payload
 from tests.regression.helpers.retry.state import ACTIVE, RetryBlocked
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS

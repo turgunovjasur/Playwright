@@ -1,15 +1,16 @@
 """Admin prepares one ordinary draft in the dedicated 12% VAT branch."""
-import os
 import re
+from contextlib import closing
 
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id
-from tests.api.state import SetupState
+from tests.api.core.client import APIError, positive_id
+from tests.api.core.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value
-from tests.regression.test_orders.helpers.discounts import parse_amount
+from tests.regression.helpers.retry.state import stable_uuid
 from tests.regression.test_orders.helpers.navigation import OrderPage
+from tests.regression.test_orders.setup_cases.vat_setup import prepare_vat_branch
 from tests.regression.test_orders.test_imports.business_cases.order_date_import import (
     DATE, FIELDS, QUANTITY, order_import_workbook, submit_order_import,
 )
@@ -18,46 +19,24 @@ from tests.shared.authorization import dashboard, login
 
 @allure.step("QQS 12% bo‘lgan QA filialini admin sifatida ochish")
 def open_vat_branch(page, baseline, directory, *, exchange=False):
-    branch = os.getenv("ORDER_VAT_BRANCH", "QA-Order-MIG-0412")
-    prefix = os.getenv("ORDER_VAT_FIXTURE_CODE", "QAOM0412")
-    state = SetupState(directory / "vat-branch.json", dict(baseline))
-    try:
-        head = state.admin(head_filial=True)
-        branch_id = head.one("anor/mr/filial_list:table", ["filial_id"], filters=["name", "=", branch])["filial_id"]
-        view = head.model("anor/mr/filial_view", filial_id=branch_id)
-        assert parse_amount(str(view["filial_vat_percent"])) == 12, f"{branch}: QQS 12% bo‘lishi kerak"
-        api = head.use_filial(branch_id)
-        ids, names = {}, {}
-        for key, label, route, column, suffix in (
-            ("room", "Рабочая зона", "anor/mrf/room_list", "room_id", "room"),
-            ("staff", "Штат", "anor/mrf/robot_list", "robot_id", "staff"),
-            ("client", "Клиент", "anor/mr/person/natural_person_list", "person_id", "client"),
-            ("price_type", "ИД типа цены", "anor/mkr/price_type_list", "price_type_id", "price"),
-            ("goods", "ТМЦ", "anor/mr/product/inventory_list", "product_id", "Base"),
-        ):
-            item = api.one(route + ":table", [column, "name"], filters=["code", "=", prefix + "-" + suffix])
-            ids[label], names[key] = int(item[column]), item["name"]
-        for label, route, column, name in (
-            ("Тип оплаты", "anor/mkr/payment_type_list", "payment_type_id", "Наличные деньги"),
-            ("Склад", "anor/mkw/warehouse_list", "warehouse_id", "Основной склад"),
-        ):
-            ids[label] = int(api.one(route + ":table", [column], filters=["name", "=", name])[column])
-        if exchange:
-            names["swap"] = api.one("anor/mr/product/inventory_list:table", ["name"],
-                                    filters=["code", "=", prefix + "-Swap"])["name"]
-            attached = api.table("anor/mrf/room_attachment:table_warehouse", ["warehouse_id", "name"],
-                                 data={"room_id": ids["Рабочая зона"], "attached": "Y"})
-            names["return_warehouse"] = next((item["name"] for item in attached
-                                              if int(item["warehouse_id"]) != ids["Склад"]), None)
-    finally:
-        state.close()
+    code = value("vat_fixture_code")
+    if not code:
+        if value("exchange_draft_id" if exchange else "vat_draft_id"):
+            raise APIError("Eski qoralamaning test filiali noma’lum. Uni yangi filialda ishlatib bo‘lmaydi")
+        code = "v" + stable_uuid("vat_branch").hex[:11]
+        value("vat_fixture_code", code)
+    branch = "QA-VAT-" + code
+    # Use the configured company, never another test's filial, room or product IDs.
+    local = dict(url=baseline["url"], company_code=baseline["company_code"], code=code, branch=branch)
+    with closing(SetupState(directory / "vat-branch.json", local)) as state:
+        fixture = prepare_vat_branch(state, baseline, exchange=exchange)
     login(page, email="admin@" + baseline["company_code"], profile="admin")
     dashboard(page)
     base = OrderPage(page)
     if not page.get_by_role("button", name="SFA " + branch, exact=True).is_visible():
         base.switch_filial(name=branch)
     expect(page.get_by_role("button", name="SFA " + branch, exact=True)).to_be_visible()
-    return {"branch": branch, "ids": ids, **names}
+    return fixture
 
 
 @allure.step("Eski «Заказы → Создать → Импорт по датам» orqali 1 dona uchun yangi qoralama saqlash")

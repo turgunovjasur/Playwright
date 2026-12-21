@@ -1,1 +1,1 @@
-"""HTTP-only equivalents of the Smartup UI setup chain."""
+"""Smartup API setup, business scenarios and individual method checks."""

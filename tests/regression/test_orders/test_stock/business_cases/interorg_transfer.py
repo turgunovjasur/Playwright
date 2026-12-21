@@ -6,9 +6,9 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.api.client import positive_id, require_fields
-from tests.api.license import receiver_license
-from tests.api.state import SetupState
+from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.license import receiver_license
+from tests.api.core.state import SetupState
 from tests.regression.helpers.retry.checkpoints import value, verified, reuse
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.authorization import authorization
@@ -140,20 +140,24 @@ def send_four(case, data):
     check_movement_totals(case, {"Межорганизационные перемещения в пути": 4})
 
 
-def receive_four(case, data, browser):
+def accept_transfer(case, data, page):
     identity = data["movement_id"]
+    base = OrderPage(page)
+    route = f"anor/mfm/to_movement_view?movement_id={identity}"
+    if not reuse("interorg_accepted"):
+        base.open_route(route, heading=VIEW)
+        base.input(label="Номер товарно-транспортной накладной", expect_value=data["reference"])
+        base.input(label="Организация-отправитель", expect_value=f"filial-pw{case.code}")
+        base.click(name="Изменить статус", exact=True)
+        base.click(role="menuitem", name="Принято", exact=True)
+        base.confirm_biruni('Вы действительно хотите изменить статус на "Принято"?')
+        verified("interorg_accepted")
+    finish_receipt(case, data, page)
+
+
+def receive_four(case, data, browser):
     with receiving_page(browser, case) as page:
-        base = OrderPage(page)
-        route = f"anor/mfm/to_movement_view?movement_id={identity}"
-        if not reuse("interorg_accepted"):
-            base.open_route(route, heading=VIEW)
-            base.input(label="Номер товарно-транспортной накладной", expect_value=data["reference"])
-            base.input(label="Организация-отправитель", expect_value=f"filial-pw{case.code}")
-            base.click(name="Изменить статус", exact=True)
-            base.click(role="menuitem", name="Принято", exact=True)
-            base.confirm_biruni('Вы действительно хотите изменить статус на "Принято"?')
-            verified("interorg_accepted")
-        finish_receipt(case, data, page)
+        accept_transfer(case, data, page)
         delivery = replace(case, page=page)
         check_movement_totals(delivery, {"Межорг. перемещения: прием": 4, "Остаток на конец": 4})
         receiver_rows = material_report(page, include_empty=True)

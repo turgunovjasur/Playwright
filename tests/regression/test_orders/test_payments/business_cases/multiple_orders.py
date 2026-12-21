@@ -4,7 +4,10 @@ from tests.regression.helpers.retry.checkpoints import reuse, verified
 import allure
 from tests.shared.settlement_reports import check_client_turnover
 from tests.regression.test_orders.helpers.flows.sales_report import check_order_report
-from tests.regression.test_orders.helpers.flows.settlement import read_settlement, post_cashin, allocate_to_order
+from tests.regression.test_orders.helpers.flows.settlement import (
+    read_settlement, post_cashin, allocate_to_order, verify_order_offset,
+)
+from tests.regression.test_orders.helpers.flows.mixed_units import open_saved
 from tests.regression.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
 
 
@@ -81,3 +84,57 @@ def run_finish_second(case):
     """1. Ikkinchiorder21000to'lanadi. 2. Qarz0. 3. Ortiqcha5000avansda qoladi."""
     with allure.step('1 - Ikkinchi order yopiladi; ortiqcha 5 000 so‘m klient balansida qoladi'):
         _allocate(case,key="second",amount="21000",before_debt="21000",after_debt="0",prepayment="5000",expected_debts={})
+
+
+def run_shortfall_order(case, *, first):
+    """1. Bir mijozga mustaqil buyurtma. 2. Arxivlangan IDlar kesimida qarz."""
+    if first and not reuse("shortfall_zero"):
+        verify_balances(case, debt=0, prepayment=0, debts={})
+        verified("shortfall_zero")
+    key, quantity = ("first", 1) if first else ("second", 2)
+    with allure.step(f"1 - {quantity} dona tovar sotish va arxivlash"):
+        identity = create_and_archive(case, key=key, quantity=quantity, amount=7000 * quantity)
+        case.workflow[key]["reference"] = case.reference
+        case.checkpoint()
+    with allure.step("2 - Qarzlarni ikkita alohida buyurtma bo‘yicha solishtirish"):
+        debts = {case.workflow["first"]["id"]: Decimal(7000)}
+        if not first:
+            case.check("Ikkinchi buyurtma alohida saqlandi", False, identity in debts)
+            debts[identity] = Decimal(14000)
+        verify_balances(case, debt=sum(debts.values()), prepayment=0, debts=debts)
+
+
+def run_shortfall_payment(case):
+    """1. Avtomatik yopilmaydigan kirim. 2. Avans va har bir qarz."""
+    first, second = (case.workflow[key]["id"] for key in ("first", "second"))
+    with allure.step("1 - 20 500 so‘mlik yagona kirimni o‘tkazish"):
+        payment = {"number": case.reference + "-PAY", "state": "pending"}
+        case.payments.append(payment)
+        case.checkpoint()
+        payment.update(post_cashin(case.page, client=case.client, number=payment["number"],
+                                   amount=Decimal(20500), order_id=first, auto_offset=False))
+        payment["state"] = "posted"
+        case.checkpoint()
+    with allure.step("2 - Ikkala qarz saqlangan, avans yetishmaydi"):
+        verify_balances(case, debt=21000, prepayment=20500,
+                        debts={first: Decimal(7000), second: Decimal(14000)})
+
+
+def run_shortfall_allocation(case, *, first):
+    """1. Faqat tanlangan buyurtmani yopish. 2. Qolgan qarz va ikki asl kartani tekshirish."""
+    second = case.workflow["second"]["id"]
+    if first:
+        with allure.step("1 - Birinchi buyurtmaga 7 000 so‘m, ikkinchisiga hali 0"):
+            _allocate(case, key="first", amount=7000, before_debt=7000, after_debt=14000,
+                      prepayment=13500, expected_debts={second: Decimal(14000)})
+        return
+    with allure.step("1 - Ikkinchi buyurtmaga avansning qolgan 13 500 so‘mini ajratish"):
+        _allocate(case, key="second", amount=13500, before_debt=14000, after_debt=500,
+                  prepayment=0, expected_debts={second: Decimal(500)})
+    for key, total, paid in (("first", 7000, 7000), ("second", 14000, 13500)):
+        order = case.workflow[key]
+        with allure.step(f"2 - №{order['id']} kartasini ochib asl summani tekshirish"):
+            base = open_saved(case, order, status="Архив")
+            base.form_view(label="Сумма заказа", expect_value=str(total), remove_spaces=True)
+        verify_order_offset(case, order_id=order["id"], amount=paid, match_installment=True)
+    verify_balances(case, debt=500, prepayment=0, debts={second: Decimal(500)})

@@ -34,12 +34,7 @@ Bu skill Smartup bo'yicha bilimlarni tez topish uchun index vazifasini bajaradi.
 
 ## Ishonchlilik Modeli
 
-Dalillarni quyidagi ustuvorlikda ishlat:
-
-1. `trace-confirmed` yoki `live-ui-confirmed`
-2. `code-confirmed`
-3. `user-reported`
-4. To'liq provenance metadatasiz eski entry
+Dalil kuchini [project-guide](../project-guide/SKILL.md#authority) bo‘yicha bahola.
 
 - `user-reported` bilimni test/kod o'zgartirish uchun tasdiqlangan fakt sifatida
   ishlatma; avval code, trace yoki live UI bilan tekshir.
@@ -57,25 +52,9 @@ Dalillarni quyidagi ustuvorlikda ishlat:
 
 ## Skill Chegarasi
 
-`smartup-guide` domain knowledge va dalillar manbasi; u test bajarish workflowini
-takrorlamaydi. Avval kerakli dossier/reference'ni o'qi, keyin vazifaga mos skillni
-ishlat. Skill nomi harness prefiksisiz yoziladi, chunki `skills/` ikkala
-entry-point uchun umumiy manba: chaqirish sintaksisini har bir agent o'zi
-qo'llaydi (`skills/<name>/SKILL.md` esa har ikkisida bir xil o'qiladi).
-Project bo'ylab authority va routing uchun avval
-[project-guide](../project-guide/SKILL.md)ga amal qil.
-
-- yangi test yozish: `write-test`
-- reusable UI flow yaratish yoki o'zgartirish: `new-flow`
-- failed test diagnostikasi: `debug-test`
-- test/smoke run: `run-smoke`
-- runner, config yoki reporting infrasi: `maintain-test-infra`
-- test/flow/runner review: `review-test`
-- tasdiqlangan yangi loyiha bilimini yozish: `learn`
-
-Action skilldagi umumiy workflow bilan bu skilldagi Smartup-specific fakt
-qarama-qarshi chiqsa, faktni dalil bilan qayta tekshir; workflow qoidasi va
-domain bilimni bir faylda takrorlama.
+Bu yerda Smartup formalari va biznes qoidalari saqlanadi. Kod yozish, ishga
+tushirish va diagnostika uchun [vazifaga mos skillni tanla](../project-guide/SKILL.md#ownership-va-routing).
+Ish tartibini domain fayllariga ko‘chirma.
 
 ## Reference Xarita
 
@@ -170,22 +149,10 @@ Misol: contract view haqida so'ralganda avval [references/forms/contract-view.md
 
 ## Bilim Qo'shish Formati
 
-Yangi bilim tegishli faylga quyidagi formatda qo'shilsin:
-
-```markdown
-### <qisqa mavzu>
-Tags: contract, order, payment-type, grid, error, setup, locator
-Status: user-reported | code-confirmed | live-ui-confirmed | trace-confirmed
-Verified: YYYY-MM-DD yoki `pending`
-Source: user | <fayl:qator> | live UI | <trace/log path>
-- Qayerda: <sahifa yoki flow>
-- Qoida: <biznes/UI xatti-harakati>
-- Testda ishlatish: <qanday assert yoki flow kerak>
-```
-
-`Status`, `Verified`, `Source` uchalasi birga yozilsin. Bir entryda bir nechta
-dalil bo'lsa eng kuchli statusni tanla, barcha manbalarni `Source`da `;` bilan
-ajrat.
+[Umumiy yozuv shakli](../learn/SKILL.md#entry-formati)ga Smartup uchun
+`Tags`, forma yoki oqim nomi va testda tekshiriladigan natijani qo‘sh.
+Bir nechta dalil bo‘lsa, eng kuchli statusni tanla va barcha manbalarni
+`Source`da ko‘rsat.
 
 ## Tekshirish
 
@@ -196,9 +163,8 @@ ishga tushir. U Smartup bilim bazasi tekshiruvlarini ham bajaradi.
 ./.venv/bin/python skills/scripts/validate_skills.py
 ```
 
-Validator broken Markdown linklar, indexdan tushib qolgan dossierlar, mavjud
-bo'lmagan repo pathlari, to'liq bo'lmagan provenance, uzun fayldagi mundarija va
-indekslanmagan screenshotlarni tekshiradi. Legacy provenance, JSON sidecar va
+Validator Markdown havolalari, dossier indeksi, repo yo‘llari, dalil manbalari,
+mundarija va skrinshotlarni tekshiradi. Legacy provenance, JSON sidecar va
 kanonik dossier bo'limlari qarzi ratchet bilan nazorat qilinadi: kamayishi
 mumkin, lekin yangi o'zgarishda ko'paymasligi kerak. Qarzni kamaytirsang
 validator ichidagi baseline'ni ham shu o'zgarishda pasaytir. Errorlarni

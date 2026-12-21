@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 import subprocess
 import sys
@@ -20,6 +21,9 @@ PROJECT_GUIDE = SKILLS_ROOT / "project-guide" / "SKILL.md"
 DOCS_SUPERPOWERS = REPO_ROOT / "docs" / "superpowers"
 SUPERPOWERS_SDD = REPO_ROOT / ".superpowers" / "sdd"
 MARKDOWN_LINK = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
+PYTHON_REFERENCE = re.compile(
+    r"`((?:scripts|tests|telegram_bot|utils)/(?:\w+/)*\w+\.py)::(\w+)"
+)
 FRONTMATTER = re.compile(r"\A---\s*\n(?P<body>.*?)\n---\s*\n", re.DOTALL)
 FRONTMATTER_FIELD = re.compile(r"^(?P<key>[A-Za-z0-9_-]+):\s*(?P<value>.+?)\s*$", re.MULTILINE)
 
@@ -175,10 +179,42 @@ def check_artifact_lifecycle(errors: list[str]) -> None:
             )
 
 
+def python_symbols(source: Path) -> set[str]:
+    """Read declarations without importing application modules or pytest fixtures."""
+    names = set()
+    for node in ast.walk(ast.parse(source.read_bytes(), filename=str(source))):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(node.name)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            names.add(node.id)
+        elif isinstance(node, ast.alias):
+            names.add(node.asname or node.name.split(".")[0])
+    return names
+
+
+def check_python_references(path: Path, text: str, symbols: dict, errors: list[str]) -> None:
+    if path == SKILLS_ROOT / "smartup-guide/references/history.md":
+        return  # Historical entries may reference deleted implementations.
+    for match in PYTHON_REFERENCE.finditer(text):
+        filename, name = match.groups()
+        source = REPO_ROOT / filename
+        if source not in symbols:
+            try:
+                symbols[source] = python_symbols(source)
+            except (OSError, SyntaxError) as exc:
+                errors.append(f"{relative(path)}: {filename} o‘qilmadi -> {exc}")
+                symbols[source] = None
+        if symbols[source] is not None and name not in symbols[source]:
+            line = text.count("\n", 0, match.start()) + 1
+            errors.append(f"{relative(path)}:{line}: topilmadi -> {filename}::{name}")
+
+
 def check_markdown_links(errors: list[str]) -> int:
     files = sorted(SKILLS_ROOT.rglob("*.md"))
+    symbols: dict[Path, set[str] | None] = {}
     for path in files:
         text = path.read_text(encoding="utf-8")
+        check_python_references(path, text, symbols, errors)
         for match in MARKDOWN_LINK.finditer(text):
             raw_target = match.group(1).strip().strip("<>")
             if raw_target.startswith(("http://", "https://", "mailto:", "#")):

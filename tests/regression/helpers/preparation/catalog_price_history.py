@@ -1,15 +1,13 @@
 """The historical-price scenario deliberately supersedes one setup price."""
+from tests.api.helpers.prices import PRICE_SAVE, prices_payload
 from tests.regression.helpers.retry.state import digest
 
 PRICE_CHANGE_GROUPS = {"catalog_price_history", "order_xml"}
 CHANGE_CASE = "test_02_change_catalog_price"
-PRICE_SAVE = "anor/mr/product/product_set_price$save"
 
 
 def price_payload(product_id, price_type_id, price):
-    return {"product_id": str(product_id), "prices": [
-        {"price_type_id": str(price_type_id), "card_id": "-1", "price": str(price)},
-    ]}
+    return prices_payload(str(product_id), {str(price_type_id): price})
 
 
 def price_change_attempted(journal, payload):

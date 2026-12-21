@@ -3,10 +3,38 @@
 import base64
 import json
 import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
 from email.message import Message
 from urllib.parse import parse_qsl
 
 import allure
+
+from utils.api_evidence import current_case, record_exchange
+
+
+_business_summary_only = ContextVar("business_summary_only", default=False)
+_public_status = ContextVar("public_api_expected_status", default=None)
+
+
+@contextmanager
+def public_method(expected_status=200):
+    """Only capture the public operation, not the login and internal preparation around it."""
+    token = _public_status.set(expected_status)
+    try:
+        yield
+    finally:
+        _public_status.reset(token)
+
+
+@contextmanager
+def business_summary_only():
+    """Integration checks report selected business fields, never Basic Auth or cookies."""
+    token = _business_summary_only.set(True)
+    try:
+        yield
+    finally:
+        _business_summary_only.reset(token)
 
 
 def _body(data, content_type, *, parse=True):
@@ -30,8 +58,20 @@ def _body(data, content_type, *, parse=True):
 
 
 def attach_exchange(method, endpoint, url, headers, options, *, response=None, error=None):
+    if _business_summary_only.get() and _public_status.get() is None:
+        return
     try:
         prepared = response.request if response is not None else getattr(error, "request", None)
+        if current_case() is not None:
+            # Use only parsed JSON. Login forms, uploads and signed URLs must not be copied.
+            if "log_in" in endpoint or "password" in endpoint:
+                return
+            record_exchange(method, prepared.url if prepared is not None else url,
+                            prepared.headers if prepared is not None else headers,
+                            options.get("json"), response, error, _public_status.get())
+            return
+        if _business_summary_only.get():
+            return
         if prepared is not None:
             request = {"method": prepared.method, "url": prepared.url,
                        "headers": dict(prepared.headers),

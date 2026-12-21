@@ -6,8 +6,8 @@ Initial failures are expected evidence; final checks still must pass independent
 from copy import deepcopy
 import allure
 import pytest
-from tests.api.client import positive_id, require_fields
-from tests.api.state import CONTRACTS
+from tests.api.core.client import positive_id, require_fields
+from tests.api.core.state import CONTRACTS
 from tests.regression.helpers.preparation.models import PreparationSpec, PreparationResult
 from tests.regression.helpers.preparation.registry import Registry
 from tests.regression.helpers.preparation.ensure import ensure_preparation
@@ -271,7 +271,7 @@ def test_11_unknown_offset(ordinary_payment_order, workflow_data):
 )
 @pytest.mark.order_requires('test_001_prices')
 def test_12_partial_attachment(business_baseline, regression_case_dir, monkeypatch):
-    from tests.api.client import SmartupAPI
+    from tests.api.core.client import SmartupAPI
     from tests.regression.test_orders.helpers.preparations.payment_clients import prepare_payment_client
     original = SmartupAPI.call
     def interrupt_before_attachment(api, endpoint, *args, **kwargs):

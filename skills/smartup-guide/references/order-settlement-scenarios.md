@@ -74,41 +74,36 @@ saqlangan `baseline → expected → actual` qiymatlarini ishlatadi.
 
 ## Order Yopish Va Settlement Ssenariylari
 
-| ID | Ssenariy | Coverage | Mavjud dalil yoki qolgan savol |
-|---|---|---|---|
-| `SCN-001` | `Новый → Архив → Payment → manual Взаиморасчет` | ✅ `DONE` | Group-0 `0-01`–`0-04`, live `4 passed` |
-| `SCN-002` | Kirimda order qarzini avtomatik yopish | ✅ `DONE` | [Mustaqil runner](../../../tests/regression/test_orders/test_payments/runners/test_auto_offset_runner.py). Kirim IDsi va posted holati tasdiqlanadi. Yagona qarz yopiladi, avans va balans 0.  [6 PASS, saqlangan run auditi](evidence/order-settlement-20261109.json). |
-| `SCN-003` | Normal operational lifecycle: `Черновик → Новый → В обработке → В ожидании → Отгружен → Доставлен → Архив` | 🟡 `PARTIAL` | `tests/smoke/test_life_cycle/test_order.py` statuslarni `Доставлен`gacha o'tkazadi; settlement natijasi tekshirilmaydi |
-| `SCN-004` | Orderni `Отменен` qilish | ⬜ `NOT_STARTED` | Avvalgi A/B implementatsiyasi o'chirilgan; stock booking va client debt/balance oldin-keyin tekshirilishi kerak |
-| `SCN-005` | Orderdan oldin olingan avans | ✅ `DONE` | [Mustaqil runner](../../../tests/regression/test_orders/test_payments/runners/test_prepayment_first_runner.py). Qarz 0, qolgan avans va balans 6 000, bronlangan avans 0.  [7 PASS, saqlangan run auditi](evidence/order-settlement-20261109.json). |
-| `SCN-006` | Qisman payment: payment debt summasidan kichik | ⬜ `NOT_STARTED` | Offsetdan keyin qolgan debt assert qilinishi kerak |
-| `SCN-007` | Ortiqcha payment: payment debt summasidan katta | ⬜ `NOT_STARTED` | Offsetdan keyin qolgan prepayment assert qilinishi kerak |
-| `SCN-008` | Bitta payment bilan bir nechta order/debtni yopish | ⬜ `NOT_STARTED` | Debt detail va qaysi orderlar yopilganini tekshirish kerak |
-| `SCN-009` | Project, contract yoki payment type bo'yicha ajratilgan offset | ⬜ `NOT_STARTED` | Offset modal optionlari live mavjud; allocation natijasi test qilinmagan |
-| `SCN-010` | Konsignatsiyali order settlementi | ⬜ `NOT_STARTED` | Avvalgi B implementatsiyasi o'chirilgan; payment/debt/offset lifecycle qaytadan yozilishi kerak |
-
-`SCN-003` va `SCN-004` uchun moliyaviy natija hali current truth sifatida
-qabul qilinmaydi. Avval live UI'da qaysi status `Заказ` summasini
-`Задолженность`ka o'tkazishi va cancellation debt yaratmasligini tekshirish
-kerak.
-
-### SCN-002 va SCN-005 runnerlari
+### Eski jadvaldan amaldagi testni topish
 
 Status: trace-confirmed
-Verified: 2026-11-09
-Source: `tests/regression/test_orders/helpers/ordering.py`; `tests/regression/test_orders/test_payments/runners/test_auto_offset_runner.py`; `tests/regression/test_orders/test_payments/runners/test_prepayment_first_runner.py`; [saqlangan run auditi](evidence/order-settlement-20261109.json)
+Verified: 2026-12-15
+Source: [Regression ijrosi](../../../ROADMAP.md), `suite-outcome.json` dagi `cases[].nodeid` va `final`, [Order kodlari](../../../tests/regression/test_orders/groups.py) hamda quyidagi runnerlar.
 
-Har bir guruh alohida klient, TMZ, narx va qoldiq tayyorlaydi. SCN-002 da kirimdan avval aynan bitta orderning qarzi tasdiqlanadi. SCN-005 da kirim orderdan oldin o‘tkaziladi, keyin shu orderga ajratilgan summa va qolgan avans solishtiriladi. Ikkala test yakunda tarixdan klient, order IDsi, musbat hisob-kitob IDsi, valyuta va 14 000 summaga mos yagona qatorni talab qiladi. 2026-11-09 kuni ikkala runner ketma-ket, har biri alohida pytest sessiyasida o‘z orderini yaratdi. SCN-002 6/6 va SCN-005 7/7 PASS bo‘ldi. Ikkala run ham birinchi urinishda o‘tdi.
+**Ishga tushirish uchun ikkinchi ustundagi kodni ishlating.** Birinchi ustun
+eski hisobotlarni topish uchun saqlandi. Masalan, eski jadvaldagi `SCN-002`
+hozir `--group SCN-013` orqali ishlaydi. Bugungi `--group SCN-002` aksiyalarni tekshiradi.
+
+| Eski jadvaldagi ID | Amaldagi guruh | Qamrov | Nima tekshiriladi |
+|---|---|---|---|
+| SCN-001 | [Smoke Group-0](../../../tests/smoke/test_groups/test_a_grup/test_0_group_runner.py) | DONE | Arxiv, to‘lov va qo‘lda hisob-kitob. Yuqoridagi 31-iyul dalili, regression hisobiga kirmaydi. |
+| SCN-002 | [SCN-013](../../../tests/regression/test_orders/test_payments/runners/test_auto_offset_runner.py) | DONE | Kirim aynan shu buyurtmaning 14 000 so‘m qarzini avtomatik yopadi. Avans va balans 0. |
+| SCN-003 | [SCN-001](../../../tests/regression/test_orders/test_statuses/runners/test_statuses_runner.py) | DONE | Yetkazilgunga qadar 14 000 so‘m ochiq buyurtmada turadi. «Доставлен»da ham qarz 0. «Архив»da aynan shu buyurtma bo‘yicha 14 000 so‘m qarz paydo bo‘ladi. |
+| SCN-004 | [SCN-019](../../../tests/regression/test_orders/test_statuses/runners/test_archive_restore_runner.py) | DONE | Arxivdan tiklangan buyurtma bekor qilinganda qarz yo‘qoladi va ikki tovarning qoldig‘i tiklanadi. |
+| SCN-005 | [SCN-014](../../../tests/regression/test_orders/test_payments/runners/test_prepayment_first_runner.py) | DONE | Oldindan olingan 20 000 so‘mdan 14 000 ajratiladi. Qarz 0, avans va balans 6 000 so‘m. |
+| SCN-006 | [SCN-003](../../../tests/regression/test_orders/test_payments/runners/test_payments_runner.py) | PARTIAL | 14 000 kirimdan 6 000 ajratilganda 8 000 qarz qoladi. Kirimning o‘zi qarzdan kichik bo‘lishi alohida shart. |
+| SCN-007 | [SCN-008](../../../tests/regression/test_orders/test_payments/runners/test_multi_payments_runner.py) | DONE | 35 000 so‘mlik ikki qarz uchun 40 000 kirim qilinadi. 5 000 so‘m avans qoladi. |
+| SCN-008 | [SCN-008](../../../tests/regression/test_orders/test_payments/runners/test_multi_payments_runner.py) | DONE | Bir kirim ikkita buyurtmaga ketma-ket ajratiladi. Har bosqichda har bir buyurtmaning qarzi ID bo‘yicha tekshiriladi. |
+| SCN-009 | — | NEEDS_ANALYSIS | Loyiha, shartnoma yoki to‘lov turiga ko‘ra ajratilgan summani alohida tekshirish kerak. |
+| SCN-010 | [SCN-018](../../../tests/regression/test_orders/test_payments/runners/test_consignment_due_dates_runner.py) | DONE | Konsignatsiyaning birinchi to‘lovidan keyin faqat keyingi muddat qoladi. Ikkinchisidan keyin qarz 0, tarixda ikki yozuv. |
 
 ## Keyingi Ustuvorlik
 
-1. `SCN-003`: normal delivery lifecycle'da debt qaysi statusda paydo
-   bo'lishini aniqlash va settlement assertionlarini qo'shish.
-2. `SCN-004`: `Отменен` holatida stock booking bo'shashi va qarz
-   yaratilmasligini tekshirish.
-3. `SCN-006` va `SCN-007`: partial va overpayment qoldiqlarini tekshirish.
-4. `SCN-008`, `SCN-009`, `SCN-010`: murakkab allocation va
-   konsignatsiya ssenariylari.
+- Kirim qarzdan kichik bo‘lganda qolgan qarzni tekshirishni to‘liq kirimdan
+  bir qismini ajratish bilan adashtirmang. [SCN-003](../../../tests/regression/test_orders/test_payments/runners/test_payments_runner.py)
+  va [keyingi ishlar](../../../ROADMAP.md) bilan solishtiring.
+- Loyiha, shartnoma yoki to‘lov turi bo‘yicha tanlovda tegishli qarz kamayishi
+  va boshqa qarz o‘zgarmasligi uchun dalil toping.
 
 ## Yangilash Qoidasi
 
@@ -121,5 +116,6 @@ Har bir guruh alohida klient, TMZ, narx va qoldiq tayyorlaydi. SCN-002 da kirimd
   jadvalda yoziladi.
 - Eng so'nggi tasdiqlangan run regressiya bersa `REGRESSION` qo'yiladi; muammo
   tuzatilib qayta o'tmaguncha `DONE`ga qaytarilmaydi.
-- Yangi ssenariy topilsa keyingi bo'sh `SCN-xxx` ID bilan shu registrga
-  qo'shiladi; yopilgan ssenariy o'chirilmaydi.
+- Yangi ssenariyning kodini [umumiy registr](../../../tests/regression/groups.py)
+  orqali ikkala modulda tekshir. Eski jadval raqamini davom ettirma.
+  Bitta guruh bir nechta biznes shartini tekshirsa, uni ijro hisobida bir marta sana.

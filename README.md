@@ -1,5 +1,7 @@
 # Playwright Smoke Tests — Smartup ERP
 
+[Joriy ish rejasi, bajarilgan ssenariylar va keyingi vazifalar](ROADMAP.md)
+
 Playwright + pytest asosida yozilgan smoke test suite. Allure hisoboti va trace yozish o'rnatilgan.
 
 Yangi autotestlar [Smartup QA bo‘limining yo‘l xaritasi](skills/project-guide/references/autotest-roadmap.md) asosida rejalashtiriladi. [Batafsil reja (PDF)](docs/smartup-qa-batafsil-roadmap.pdf) · [Word nusxasi](docs/smartup-qa-batafsil-roadmap.docx)
