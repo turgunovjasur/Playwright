@@ -7,7 +7,7 @@ from tests.api.client import APIError, positive_id, require_fields
 from tests.api.qa_environment import require_qa_environment
 
 from .methods import warehouse as wh
-from .client import check, evidence, now
+from .client import check, evidence, now, read_after_import
 from .warehouse_rooms import ensure_warehouses, warehouse_list
 
 
@@ -80,22 +80,18 @@ def run_inventory(smartup):
         attached = {str(w["warehouse_id"]): w for w in coded_rows}
         evidence("Ish zonasidagi kodli omborlar", ids=list(attached))
         product = {"id": state["product_id"], "code": state.payload("product")["code"]}
-        rows = balances(external, conditions=["F", "B"])
+        # Always use this setup's own control document, including on a resumed run.
+        coded, second = coded_rows[0], product
+        seed_control(state, setup, coded)
+        rows = read_after_import(
+            lambda: balances(external, conditions=["F", "B"]),
+            lambda snapshot: quantity(snapshot, coded, second) == 100 and quantity(snapshot, main, product) > 0,
+        )
+        check("Nazorat qoldig‘i", quantity(rows, coded, second), 100)
         total = quantity(rows, main, product)
         if total <= 0:
             raise APIError("Asosiy omborda musbat nazorat qoldig‘i topilmadi")
         free = quantity(balances(external, conditions=["F"]), main, product)
-        available = [r for r in rows if r.get("warehouse_code") and r["inventory_kind"] == "G"
-                     and Decimal(str(r["quantity"])) > 0 and str(r["warehouse_id"]) in attached]
-        if available:
-            row = min(available, key=lambda r: (int(r["warehouse_id"]), int(r["product_id"])))
-            coded = attached[str(row["warehouse_id"])]
-            second = {"id": row["product_id"], "code": row["product_code"]}
-        else:
-            coded, second = coded_rows[0], product
-            seed_control(state, setup, coded)
-            rows = balances(external, conditions=["F", "B"])
-            check("Nazorat qoldig‘i", quantity(rows, coded, second), 100)
     with allure.step("2 · Bitta ombor filtri va V2 erkin miqdorini mustaqil solishtirish"):
         physical, normal_free = stock(external, coded, second)
         check("Filtrlangan qoldiq", physical, quantity(rows, coded, second))
