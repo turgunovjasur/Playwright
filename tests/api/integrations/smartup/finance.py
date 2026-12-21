@@ -52,7 +52,7 @@ def qa_cashbox(state, setup):
 
 def counterparty(state, setup, reference):
     code = "L" + reference
-    person = state.send(setup, "legal_person", name=code, code=code, is_supplier="Y")
+    person = state.create_supplier(setup, code)
     identity = positive_id(person["person_id"])
     saved = setup.model("anor/mr/person/legal_person+edit", person_id=identity)
     require_fields(saved, code=code, state="A", person_id=identity)

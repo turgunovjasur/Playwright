@@ -68,7 +68,7 @@ def run_stocktaking(smartup):
         reason = coded_reason(state, setup, "stocktaking")
         warehouse = ensure_warehouses(smartup)[0]
         supplier = "S" + ref
-        vendor = state.send(setup, "legal_person", name=supplier, code=supplier, is_supplier="Y")
+        vendor = state.create_supplier(setup, supplier)
         goods = [create_goods(state, setup, "G" + ref + suffix, positive_id(vendor["person_id"])) for suffix in "ABC"]
         lots = [ref + suffix for suffix in "ABC"]
         purchase_lots(smartup, ref, supplier, warehouse, "860",

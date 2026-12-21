@@ -37,8 +37,7 @@ def priced_lot(row):
 def producer_people(state, setup, codes):
     regions = setup.model("anor/mr/person/legal_person+add")["regions"]
     country, = [r[0] for r in regions if r[1] == "Узбекистан" and not r[2]]
-    return [state.send(setup, "legal_person", name=code, code=code, is_supplier="Y", details={"region_id": country})
-               for code in codes]
+    return [state.create_supplier(setup, code, details={"region_id": country}) for code in codes]
 
 
 def run_currency_lots(smartup):

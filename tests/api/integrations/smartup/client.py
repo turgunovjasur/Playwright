@@ -14,7 +14,7 @@ import allure
 from tests.api.client import APIError, BaseAPI, SmartupAPI, require_fields
 from tests.api.license import license_admin, members
 from tests.api.qa_environment import require_qa_environment
-from tests.api.state import SetupState
+from tests.api.state import CONTRACTS, SetupState
 from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError, DEFAULT_API_TIMEOUT
 from utils.api_evidence import record_check, redact
 from utils.http_reporting import public_method
@@ -137,6 +137,33 @@ class IntegrationState(SetupState):
 
     def _new_user_client(self):
         return IntegrationSession(self)
+
+    def create_supplier(self, setup, code, **fields):
+        """Reconcile a denied QA supplier save by its unique code before any second write."""
+        supplier = dict(name=code, code=code, is_supplier="Y", **fields)
+        try:
+            return self.send(setup, "legal_person", **supplier)
+        except APIError as error:
+            setup.recover_license(CONTRACTS["legal_person"]["endpoint"], error)
+
+        table = "anor/mr/person/legal_person_list:table"
+        columns = ["person_id", "code", "name", "state"]
+        query = dict(filters=["code", "=", code], data={})
+        rows = setup.table(table, columns, **query)
+        if not rows:
+            created = self.send(setup, "legal_person", **supplier)
+            row = setup.one(table, columns, **query)
+            require_fields(row, person_id=created["person_id"])
+        elif len(rows) == 1:
+            row = rows[0]
+        else:
+            raise APIError("Bir xil kodli bir nechta QA yetkazib beruvchi topildi")
+        require_fields(row, code=code, name=code, state="A")
+        saved = setup.model("anor/mr/person/legal_person+edit", person_id=row["person_id"])
+        require_fields(saved, person_id=row["person_id"], code=code, name=code, state="A", is_supplier="Y")
+        if fields.get("details"):
+            require_fields(saved["details"], **fields["details"])
+        return row
 
 
 class IntegrationSession(SmartupAPI):

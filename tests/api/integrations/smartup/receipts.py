@@ -31,7 +31,7 @@ def prepare(smartup, *, warehouses=None):
         raise APIError("Ish zonasida tashqi kodi bor QA ombori kerak")
     warehouse = candidates[0]
     evidence("Tayyorlov", reference=reference, warehouse=warehouse["warehouse_id"], product=product_code)
-    vendor = state.send(setup, "legal_person", name=supplier, code=supplier, is_supplier="Y")
+    vendor = state.create_supplier(setup, supplier)
     supplier_id = positive_id(vendor["person_id"])
     product = create_goods(state, setup, product_code, supplier_id)
     evidence("QA ma’lumotlari", product_id=product["id"], supplier=supplier)
