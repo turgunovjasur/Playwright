@@ -9,7 +9,7 @@ from tests.api.license import license_admin, members, receiver_license
 from tests.api.state import SetupState
 
 from .methods import warehouse as wh
-from .client import ExternalAPI, check, evidence, exported, import_one, now, read_after_import
+from .client import ExternalAPI, PublicHTTPError, check, evidence, exported, import_one, now, read_after_import
 from .inventory import balances, quantity, stock
 from .reservations import stocked_sale
 from .warehouse_rooms import ensure_warehouses, warehouse_list
@@ -77,20 +77,37 @@ def receiver(state):
     with closing(SetupState(state.path.parent / "receiver.json", values)) as target:
         check("B boshqa filial", target["filial_id"] != state["filial_id"], True)
         with receiver_license(state.values, target.code, target["user_id"]):
+            # Confirm B's identity on both handoffs, including the final receipt.
+            target.user()
             api = ExternalAPI(target)
             with closing(api.session):
                 yield target, api
 
 
-def initial_stock(api, dest, goods, *, created):
-    """The balance export can lag behind B's confirmed warehouse registration."""
-    if not created:
-        return stock(api, dest, goods)
+def receiver_stock(target, api, dest, goods, *, created=False, received=False):
+    """Only read balances while B holds the verified seat. Never replay a transfer."""
+    refreshed = False
 
-    return read_after_import(
-        lambda: stock(api, dest, goods), lambda result: result is not None,
-        pending=("anor/mxsx/mkw/balance$export", 400, "A02-24-012"),
-    )
+    def read():
+        nonlocal refreshed
+        try:
+            return stock(api, dest, goods)
+        except PublicHTTPError as error:
+            if (refreshed or error.status != 401
+                    or error.endpoint not in {"anor/mxsx/mkw/balance$export", "anor/api/v2/mkw/inventory_balance:export"}
+                    or str(error) != f"{error.endpoint} HTTP 401 · Нет лицензии для входа в систему!"):
+                raise
+            with allure.step("B · HTTP 401 dan so‘ng sessiyani tekshirish va qoldiqni qayta o‘qish"):
+                refreshed = True
+                target.user(fresh=True)
+                return stock(api, dest, goods)
+
+    if received:
+        return read_after_import(read, lambda result: result == (4, 4))
+    if created:
+        return read_after_import(read, lambda result: result is not None,
+                                 pending=("anor/mxsx/mkw/balance$export", 400, "A02-24-012"))
+    return read()
 
 
 def prepare_destination(state, goods):
@@ -116,7 +133,7 @@ def prepare_destination(state, goods):
         active = warehouse_list(setup)
         dest = ensure_warehouses((target, api, setup), active=active)[0]
         created = str(dest["warehouse_id"]) not in {str(row["warehouse_id"]) for row in active}
-        check("B boshlang‘ich qoldiq", initial_stock(api, dest, goods, created=created), (0, 0))
+        check("B boshlang‘ich qoldiq", receiver_stock(target, api, dest, goods, created=created), (0, 0))
         return dest, payment["code"]
 
 
@@ -153,8 +170,8 @@ def run_branch_transfer(smartup):
                                               movement_unit_id=positive_id(line["movement_unit_id"]))])
         import_one(api, wh.branch_movement_import, "movement", completed)
         verify_transfer(api, completed, "C", identity)
-        with receiver(state) as (_, recipient):
-            check("B · qabul", stock(recipient, destination, goods), (4, 4))
+        with receiver(state) as (target, recipient):
+            check("B · qabul", receiver_stock(target, recipient, destination, goods, received=True), (4, 4))
     with allure.step("8 · Litsenziya A da, qoldiq 6 dona, yo‘lda 0"):
         sender_license(state)
         check("A dagi yakuniy qoldiq", stock(api, warehouse, goods), (6, 6))
