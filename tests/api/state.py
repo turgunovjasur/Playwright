@@ -50,9 +50,12 @@ class SetupState:
         api = self.clients["admin"]
         return api.use_filial(api.admin_filial_id if head_filial else self["filial_id"])
 
+    def _new_user_client(self):
+        return SmartupAPI(self["url"])
+
     def user(self, *, fresh=False):
         if fresh or "user" not in self.clients:
-            api = self.clients.get("user") or SmartupAPI(self["url"])
+            api = self.clients.get("user") or self._new_user_client()
             try:
                 info = api.login(f"user-pw{self.code}@{self['company_code']}", os.environ["USER_PASSWORD"])
                 if str(info["user"]["user_id"]) != str(self["user_id"]):

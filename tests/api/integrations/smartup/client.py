@@ -12,7 +12,9 @@ from zoneinfo import ZoneInfo
 import allure
 
 from tests.api.client import APIError, BaseAPI, SmartupAPI, require_fields
+from tests.api.license import license_admin, members
 from tests.api.qa_environment import require_qa_environment
+from tests.api.state import SetupState
 from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError, DEFAULT_API_TIMEOUT
 from utils.api_evidence import record_check, redact
 from utils.http_reporting import public_method
@@ -120,6 +122,45 @@ def exported_order(api, method, order_id, status):
     check("Buyurtma ID bo‘yicha", len(rows), 1)
     require_fields(rows[0], deal_id=order_id, status=status)
     return rows[0]
+
+
+class IntegrationState(SetupState):
+    """Only Smartup integration users opt in to recovery of interrupted reads."""
+
+    def _new_user_client(self):
+        return IntegrationSession(self)
+
+
+class IntegrationSession(SmartupAPI):
+    def __init__(self, state):
+        super().__init__(state["url"])
+        self.state = state
+        self.reauthenticated = False
+
+    def call(self, endpoint, payload=None, *, timeout=None):
+        try:
+            return super().call(endpoint, payload, timeout=timeout)
+        except APIError as error:
+            # Allow only Biruni table reads and models. Never replay a business write,
+            # login, public import or payment, even if it returns the same denial.
+            operation = endpoint.partition(":")[2]
+            if (self.reauthenticated or "$" in endpoint
+                    or not (operation in {"table", "model"} or operation.startswith("table_"))
+                    or str(error) != f"POST {endpoint}: HTTP 401 — Нет лицензии для входа в систему!"):
+                raise
+            with allure.step(f"HTTP 401 · ERP litsenziyasini tekshirish va qayta o‘qish · {endpoint}"):
+                user = str(self.state["user_id"])
+                filial = str(self.state["filial_id"])
+                if self.user_id != user or self.filial_id != filial:
+                    raise APIError("Sessiya QA foydalanuvchisi yoki filialiga mos emas") from error
+                with license_admin(self.state.values) as (admin, license_id):
+                    if user not in members(admin, license_id):
+                        raise APIError("Faol ERP litsenziyasi QA foydalanuvchisiga biriktirilmagan") from error
+                    self.reauthenticated = True
+                    # Reuse cookies and require the original authenticated user and branch.
+                    if self.state.user(fresh=True) is not self or self.filial_id != filial:
+                        raise APIError("Qayta kirishda sessiya yoki filial o‘zgardi") from error
+                    return super().call(endpoint, payload, timeout=timeout)
 
 
 class ExternalAPI(BaseAPI):

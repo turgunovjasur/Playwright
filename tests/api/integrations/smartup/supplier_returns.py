@@ -64,12 +64,12 @@ def save_return(external, prepared, data):
 
 
 def taxed_return(smartup):
-    _, external, _ = smartup
+    _, external, setup = smartup
     prepared = prepare(smartup)
     ref, supplier, product, warehouse = prepared
     order = purchase_data(ref, supplier, product)
     order["purchase_items"][0].update(price="5600", vat_percent="12", vat_amount="6000")
-    with purchase_status(smartup) as code:
+    with purchase_status(setup) as code:
         import_one(external, wh.purchase_import, "purchase", dict(order, status_code=code))
     saved = exported(external, wh.purchase_export, "purchase", ref)
     item = saved["purchase_items"][0]

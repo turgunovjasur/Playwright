@@ -19,7 +19,7 @@ def test_purchase_import_no_input(api, smartup):
     with allure.step("1 · Xarid omborsiz yuborilganda kirim bo‘lmaydi"):
         ref, supplier, goods, warehouse = prepare(smartup)
         doc = purchase_data(ref, supplier, goods)
-        with purchase_status(smartup) as status:
+        with purchase_status(smartup[2]) as status:
             accepted(purchase_import(api, {"purchase": [dict(doc, status_code=status)]}))
         saved = exported(api, wh.purchase_export, "purchase", ref)
         require_fields(saved, supplier_code=supplier, posted="Y")
