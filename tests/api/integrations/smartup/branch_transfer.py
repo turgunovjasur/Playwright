@@ -9,10 +9,10 @@ from tests.api.license import license_admin, members, receiver_license
 from tests.api.state import SetupState
 
 from .methods import warehouse as wh
-from .client import ExternalAPI, check, evidence, exported, import_one, now
+from .client import ExternalAPI, PublicHTTPError, check, evidence, exported, import_one, now, read_after_import
 from .inventory import balances, quantity, stock
 from .reservations import stocked_sale
-from .warehouse_rooms import ensure_warehouses
+from .warehouse_rooms import ensure_warehouses, warehouse_list
 
 
 def transfer_data(state, prepared, sale, reference, units):
@@ -82,6 +82,25 @@ def receiver(state):
                 yield target, api
 
 
+def initial_stock(api, dest, goods, *, created):
+    """The balance export can lag behind B's confirmed warehouse registration."""
+    if not created:
+        return stock(api, dest, goods)
+
+    def read():
+        try:
+            return stock(api, dest, goods)
+        except PublicHTTPError as exc:
+            if (exc.endpoint, exc.status, exc.code) != ("anor/mxsx/mkw/balance$export", 400, "A02-24-012"):
+                raise
+            return exc
+
+    result = read_after_import(read, lambda value: not isinstance(value, PublicHTTPError))
+    if isinstance(result, PublicHTTPError):
+        raise result
+    return result
+
+
 def prepare_destination(state, goods):
     """Attach the new item to B's setup sector and select an isolated coded warehouse."""
     destination = state["receiver"]
@@ -102,8 +121,10 @@ def prepare_destination(state, goods):
         payment = setup.one("anor/mkr/payment_type_list:table", ["code", "state"],
                             filters=["payment_type_id", "=", target["payment_type_id"]])
         require_fields(payment, state="A")
-        dest = ensure_warehouses((target, api, setup))[0]
-        check("B boshlang‘ich qoldiq", stock(api, dest, goods), (0, 0))
+        active = warehouse_list(setup)
+        dest = ensure_warehouses((target, api, setup), active=active)[0]
+        created = str(dest["warehouse_id"]) not in {str(row["warehouse_id"]) for row in active}
+        check("B boshlang‘ich qoldiq", initial_stock(api, dest, goods, created=created), (0, 0))
         return dest, payment["code"]
 
 

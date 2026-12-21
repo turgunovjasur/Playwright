@@ -167,6 +167,20 @@ class IntegrationSession(SmartupAPI):
                     raise APIError("Qayta kirishda sessiya yoki filial o‘zgardi") from error
 
 
+class PublicHTTPError(APIError):
+    """Keep the Smartup error code separate from translated or redacted text."""
+
+    def __init__(self, message, endpoint, response):
+        super().__init__(message)
+        self.endpoint = endpoint
+        self.status = response.status_code
+        try:
+            body = response.json()
+        except ValueError:
+            body = None
+        self.code = body.get("error_code") if isinstance(body, dict) else None
+
+
 class ExternalAPI(BaseAPI):
     # Company forms are checked before the user's action permissions.
     _access_requirements = {
@@ -209,7 +223,7 @@ class ExternalAPI(BaseAPI):
             if response.status_code != expected_status:
                 hint = self._access_requirements.get(endpoint) if response.status_code == 403 else None
                 message = f"{endpoint} HTTP {response.status_code} · {safe_text(response.text[:300])}"
-                raise APIError(f"{message} · {hint}" if hint else message)
+                raise PublicHTTPError(f"{message} · {hint}" if hint else message, endpoint, response)
             try:
                 result = response.json()
             except ValueError:

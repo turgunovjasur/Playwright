@@ -7,7 +7,7 @@ from tests.api.client import APIError, positive_id, require_fields
 from tests.api.qa_environment import require_qa_environment
 
 from .methods import warehouse as wh
-from .client import check, evidence
+from .client import check, evidence, read_after_import
 
 
 def warehouse_list(setup):
@@ -61,13 +61,18 @@ def save_warehouse(external, data):
 
 
 def read_warehouse(external, data, **filters):
-    rows = external.rows(wh.warehouse_export, "warehouse", filters)
+    def ready(rows):
+        if len(rows) != 1:
+            return bool(rows)
+        return sorted(r["room_code"] for r in rows[0]["rooms"]) == expected_rooms
+
+    expected_rooms = sorted(r["room_code"] for r in data["rooms"])
+    rows = read_after_import(lambda: external.rows(wh.warehouse_export, "warehouse", filters), ready)
     check("Eksportdagi omborlar", len(rows), 1)
     row = rows[0]
     for field in ("name", "code", "state", "warehouse_type_code", "is_main"):
         check(field, row[field], data[field])
-    check("Ombor zonalari", sorted(r["room_code"] for r in row["rooms"]),
-          sorted(r["room_code"] for r in data["rooms"]))
+    check("Ombor zonalari", sorted(r["room_code"] for r in row["rooms"]), expected_rooms)
     return positive_id(row["warehouse_id"])
 
 
