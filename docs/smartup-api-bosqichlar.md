@@ -125,7 +125,7 @@ Filial `filial-pw194572` · ID `23041924`. Har ikkala tekshiruv ham bir xil tasd
 
 ### API setup bank hisobini qanday ochadi?
 
-[Setupning 01-qadami](../tests/api/setup/test_01_legal_person.py) A filial uchun yuridik shaxsni yaratish paytida so‘m hisobini ham ochadi. [Hisob tekshiruvi](../tests/api/setup/bank_account.py) MFO `00001` va valyuta `860` bo‘yicha ID larni Smartup’dan oladi. [API-18 va uchta bank testi](../tests/api/business/test_18_update_bank_expense.py) aynan shu egaga tegishli faol QA hisobini tekshiradi. Mavjud hisoblar, asosiy hisob tanlovi va B filialiga tegilmaydi.
+[Setupning 01-qadami](../tests/api/setup/test_01_legal_person.py) A filial uchun yuridik shaxsni yaratish paytida so‘m hisobini ham ochadi. [Hisob tekshiruvi](../tests/api/helpers/bank_account.py) MFO `00001` va valyuta `860` bo‘yicha ID larni Smartup’dan oladi. [API-18 va uchta bank testi](../tests/api/business/test_18_update_bank_expense.py) aynan shu egaga tegishli faol QA hisobini tekshiradi. Mavjud hisoblar, asosiy hisob tanlovi va B filialiga tegilmaydi.
 
 - [x] Alohida QA ma’lumotlari bilan faqat 01 va 02-qadamlar bajarildi. Smartup’da `filial-pw430371` (ID `23042723`) va bitta sinov hisobi (ID `425743`) qoldi. Har bir yangi sessiyada aynan shu hisob topildi.
 - [x] Avvalgi `filial-pw194572` filialida ikkita hisob orasidan oldingi QA hisobi `425739` tanlandi. Tasdiqlangan asosiy setup fayli almashtirilmadi.

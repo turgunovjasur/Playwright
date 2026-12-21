@@ -7,7 +7,7 @@ import pytest
 
 from tests.api.core.client import require_fields
 from tests.api.helpers.license import receiver_license
-from tests.api.setup.reporting import api_setup_case
+from tests.api.core.setup_reporting import api_setup_case
 from tests.api.setup.test_01_legal_person import run_legal_person
 from tests.api.setup.test_02_filial import run_filial
 from tests.api.setup.test_03_room import run_room

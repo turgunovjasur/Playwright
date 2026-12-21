@@ -4,7 +4,7 @@ import allure
 from tests.api.core.client import positive_id
 from tests.api.core.public_client import check
 from tests.api.helpers.finance import Journal, counterparty, operation_reason
-from tests.api.setup.bank_account import read_qa_account
+from tests.api.helpers.bank_account import read_qa_account
 
 
 def prepare_account(state, setup):

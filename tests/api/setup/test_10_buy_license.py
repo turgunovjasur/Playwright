@@ -7,7 +7,7 @@ import allure
 import pytest
 
 from tests.api.core.client import APIError
-from tests.api.setup.reporting import api_setup_case
+from tests.api.core.setup_reporting import api_setup_case
 from tests.smoke.test_setup.flow_setup.flow_license import license_policy_disabled, license_purchase_server_unsupported
 
 pytestmark = pytest.mark.api_setup
