@@ -43,6 +43,7 @@ def run_prepare_prices(baseline, data, directory):
         api = state.user()
         with allure.step('1 - Xonadagi to‘lov turlari va mavjud narxlarni tekshirish'):
             payments = room_rows(api, baseline['room_id'], 'payment_type')
+            data['payments'] = {}
             for key, name in (('bank', 'Перечисление'), ('terminal', 'Терминал')):
                 found = [row for row in payments if row['name'] == name]
                 if len(found) != 1:
