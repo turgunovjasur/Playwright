@@ -6,7 +6,7 @@ from pathlib import Path
 import json
 from uuid import NAMESPACE_URL, uuid5
 
-from scripts.allure_identity import previous_regression_full_name
+from scripts.allure.allure_identity import previous_regression_full_name
 
 
 def _read(path):

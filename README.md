@@ -243,7 +243,7 @@ Telegram kodi, Windows launcher va deploy fayllari
 [`telegram_bot/`](telegram_bot/README.md) papkasida jamlangan.
 
 ✅ Tayyor — hisobot brauzerda ochiladi. Report tabini yopsangiz, lokal server ham avtomatik to'xtaydi.
-Keyinroq hisobotni qayta ochish uchun: `python scripts/open_allure_report.py`.
+Keyinroq hisobotni qayta ochish uchun: `python scripts/allure/open_allure_report.py`.
 
 ---
 
@@ -275,6 +275,18 @@ python scripts/run_tests.py [target] --url <server_url> [company mode] [options]
 Bu buyruq macOS, Linux va Windowsda ishlaydi. Repo rootida `.env` mavjud
 bo'lsa runner mode va credentiallarni undan oladi; `.env` bo'lmasa CLI flaglari
 ishlatiladi.
+
+### Skriptlarni qayerdan topish mumkin?
+
+Asosiy kirish fayli [scripts/run_tests.py](scripts/run_tests.py). Yordamchi skriptlar vazifasiga qarab ajratilgan.
+
+| Papka | Vazifasi |
+|---|---|
+| [runner/](scripts/runner/) | Test muhitini sozlash va API setup tayyorlagan ma’lumotlarni tekshirish |
+| [allure/](scripts/allure/) | Natijalarni yig‘ish, Allure hisobotini yaratish, ochish va CI orqali e’lon qilish |
+| [analysis/](scripts/analysis/) | Xatolarni tahlil qilish va natijalar xulosasini tayyorlash |
+| [validation/](scripts/validation/) | Sahifalar orasidagi o‘tishlar va sahifa obyektlarini kod bo‘yicha tekshirish |
+| [maintenance/](scripts/maintenance/) | Eski natijalarni tozalash va mavjud litsenziyani boshqarish |
 
 ### <a id="buyruqlar-nima-qiladi"></a>Buyruqlar nima qiladi
 
@@ -742,19 +754,19 @@ history avtomatik convert qilinmaydi.
 
 ```bash
 # Natijalardan hisobot yaratish
-python scripts/allure_report_cli.py generate \
+python scripts/allure/allure_report_cli.py generate \
   test-results/allure-results \
   --output test-results/allure-report \
   --config allurerc.mjs
 
 # Hisobotni brauzerda ochish; report tabini yopganda server ham to'xtaydi
-python scripts/open_allure_report.py
+python scripts/allure/open_allure_report.py
 ```
 
 ### <a id="allure-serve"></a>Tayyor reportni qayta ochish
 
 ```bash
-python scripts/open_allure_report.py test-results/allure-report
+python scripts/allure/open_allure_report.py test-results/allure-report
 ```
 
 ---

@@ -7,7 +7,7 @@ on:
   push:
     paths:
       - "tests/**/*.py"
-      - "scripts/validate_page_navigation.py"
+      - "scripts/validation/validate_page_navigation.py"
       - ".github/workflows/validate-page-navigation.yml"
 
 permissions:
@@ -27,4 +27,4 @@ jobs:
           python-version: "3.13"
 
       - name: Validate page navigation
-        run: python scripts/validate_page_navigation.py
+        run: python scripts/validation/validate_page_navigation.py

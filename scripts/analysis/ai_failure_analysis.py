@@ -6,7 +6,7 @@ import textwrap
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scripts.failure_evidence import local_time
+from scripts.analysis.failure_evidence import local_time
 from utils.report_safety import safe_payload, safe_text
 
 AI_MARKER = "\n\nAI TAHLILI\n"

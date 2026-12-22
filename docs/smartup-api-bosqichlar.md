@@ -178,7 +178,7 @@ Birinchi so‘rov 19:02:09 da yuborilgan. Oxirgi muvaffaqiyatli so‘rov 19:20:1
 | **Jami** | **552** | **512** | **23** | **9** | **8** |
 
 - [x] Avvalgi jami bilan solishtirish. 552 ta test saqlandi. 23 ta HTTP 429 holati JUnit yozuvlari bilan mos.
-- [x] [Allure hisoboti](../scripts/generate_allure.mjs), CSV, `run-summary.json` va `group-summary.md` uchun bir xil guruhlash qo‘shildi. Avvalgi ishga tushirish usullari va valyuta testining alohida muhiti saqlandi.
+- [x] [Allure hisoboti](../scripts/allure/generate_allure.mjs), CSV, `run-summary.json` va `group-summary.md` uchun bir xil guruhlash qo‘shildi. Avvalgi ishga tushirish usullari va valyuta testining alohida muhiti saqlandi.
 - [x] 16-dekabr arxividan hisobot qayta yaratildi. SCN-046 va SCN-047 dagi 13 ta testning Allure fayllari saqlanmagan. Ularning JUnit XML fayllari ishlatildi. To‘rtta guruhda 552 ta natija, guruhsiz 0 ta. 32 ta muvaffaqiyatsiz natija sababli Allure yakuniy tekshiruvi 4 kodi bilan tugadi. Bu arxiv natijasi.
 
 ### Alohida ishga tushirilgan testlarni bitta hisobotga yig‘ish
@@ -186,7 +186,7 @@ Birinchi so‘rov 19:02:09 da yuborilgan. Oxirgi muvaffaqiyatli so‘rov 19:20:1
 Quyidagi misolda birinchi papka asosiy manba. Boshqa papkalar uchun `--also-results` takrorlanadi. Yo‘llarni aynan bir sinovga tegishli papkalarga almashtiring. Bir testning Allure va JUnit yozuvini birga bermang. JUnit faqat Allure fayli yo‘q holatlar uchun kerak.
 
 ```bash
-./.venv/bin/python scripts/allure_report_cli.py generate test-results/api/allure-results \
+./.venv/bin/python scripts/allure/allure_report_cli.py generate test-results/api/allure-results \
   --also-results "test-results/regression-natijalari" \
   --also-results "test-results/ui-setup-natijalari" \
   --also-results "test-results/api-business-natijalari" \

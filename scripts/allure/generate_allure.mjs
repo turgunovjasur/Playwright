@@ -9,7 +9,7 @@ import {
 import CsvPlugin from "@allurereport/plugin-csv";
 import MetricsPlugin from "@allurereport/plugin-metrics";
 import { BufferResultFile } from "@allurereport/reader-api";
-import { reportGroup, reportGroupLabel, visibleTest } from "../allurerc.mjs";
+import { reportGroup, reportGroupLabel, visibleTest } from "../../allurerc.mjs";
 
 const [resultsDir, output, configPath, ...extraResults] = process.argv.slice(2);
 const sources = new Set([resultsDir, ...extraResults]);

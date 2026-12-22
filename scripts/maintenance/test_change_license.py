@@ -4,12 +4,12 @@ import os
 from pathlib import Path
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(ROOT))
 
-from scripts.api_setup_bridge import validate_api_baseline
-from scripts.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.api_setup_bridge import validate_api_baseline
+from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
 from tests.api.helpers.license import license_admin, run_change_license
 from tests.shared.config import load_local_dotenv
 

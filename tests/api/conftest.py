@@ -12,9 +12,9 @@ from pathlib import Path
 import allure
 import pytest
 
-from scripts.api_setup_bridge import _expected_steps, record_setup_success, validate_api_baseline
-from scripts.allure_run_metadata import record_phase
-from scripts.report_lifecycle import generate_report
+from scripts.runner.api_setup_bridge import _expected_steps, record_setup_success, validate_api_baseline
+from scripts.allure.allure_run_metadata import record_phase
+from scripts.allure.report_lifecycle import generate_report
 from tests.api.core.public_client import ExternalAPI, IntegrationState, evidence
 from tests.api.core.qa_environment import require_qa_environment
 from tests.api.core.state import SetupState

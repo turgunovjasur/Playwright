@@ -57,4 +57,4 @@ jobs:
         env:
           REPORT_BASE: ${{ vars.ALLURE_REPORT_BASE_URL }}
           UPLOAD_PASSWORD: ${{ secrets.ALLURE_UPLOAD_PASSWORD }}
-        run: bash scripts/publish_allure_html.sh "$RUNNER_TEMP/report.html"
+        run: bash scripts/allure/publish_allure_html.sh "$RUNNER_TEMP/report.html"

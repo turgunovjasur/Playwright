@@ -492,7 +492,7 @@ Bu bosqichda to‘lov deganda mijozdan kelgan pul olinadi. Yetkazib beruvchiga t
 
 ### A. Muhit va ma’lumotlar
 
-- [x] Mavjud `tests/api/setup/test_0_setup_runner.py` saqlanadi. `scripts/api_setup_bridge.py` ichidagi `validate_api_baseline` bilan setup muvaffaqiyatli tugagani va server hamda kompaniya mosligi tekshiriladi. Natijaning nusxasi bilan ishlanadi.
+- [x] Mavjud `tests/api/setup/test_0_setup_runner.py` saqlanadi. `scripts/runner/api_setup_bridge.py` ichidagi `validate_api_baseline` bilan setup muvaffaqiyatli tugagani va server hamda kompaniya mosligi tekshiriladi. Natijaning nusxasi bilan ishlanadi.
 - [x] [Tashqi kirish](https://api.greenwhite.uz/#/guide/external-access-restriction) haqiqiy amallar bilan tekshirildi. Tashqi API orqali xarid, kirim, buyurtma va mijoz to‘lovlari eksport va import qilindi. Qoldiq, status o‘zgartirish va solishtirma dalolatnoma ishladi. Boshqa filialga umumlashtirilmaydi.
 - [x] Asosiy omborning kodi bo‘sh. Kirim va jo‘natish uchun ish zonasidagi kodli ombor ishlatiladi. Xona, shtat, savdo vakili va sotuv narxi turi kodlari setup shablonidan, to‘lov turi esa filialdan olinadi. «Завершено» holatining ichki `ANOR:5` belgisi bilan import rad etilgan. Tashqi kod bo‘sh bo‘lsa, test vaqtinchalik kodni faqat xarid importi davomida qo‘yadi va qayta o‘qib tiklanishini tekshiradi.
 - [x] Har bir yozuvchi ssenariyga alohida QA tovari, xaridga tegishli yetkazib beruvchi va zarur bo‘lsa yangi mijoz tayyorlanadi. Mavjud tayyorlov funksiyalarining mos qismlari qayta ishlatiladi. Umumiy 100 donalik tovarlar sotilmaydi. Bir test boshqasidan qolgan buyurtma, pul yoki qoldiqqa tayanmaydi.

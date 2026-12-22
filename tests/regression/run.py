@@ -17,10 +17,10 @@ from tempfile import TemporaryDirectory
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from dotenv import load_dotenv
-from scripts.validate_page_navigation import main as validate_page_navigation
-from scripts.report_lifecycle import generate_test_summary, _open_report
-from scripts.allure_report_cli import AllureCliNotInstalled, generate_report as generate_allure_report
-from scripts.allure_run_metadata import record_regression
+from scripts.validation.validate_page_navigation import main as validate_page_navigation
+from scripts.allure.report_lifecycle import generate_test_summary, _open_report
+from scripts.allure.allure_report_cli import AllureCliNotInstalled, generate_report as generate_allure_report
+from scripts.allure.allure_run_metadata import record_regression
 from tests.regression.helpers.runtime import finalize_run, new_run_id, prepare_run
 
 from tests.regression.groups import (

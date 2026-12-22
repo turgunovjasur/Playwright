@@ -15,12 +15,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from scripts.failure_evidence import local_time, trace_evidence
-from scripts.ai_failure_analysis import (
+from scripts.analysis.failure_evidence import local_time, trace_evidence
+from scripts.analysis.ai_failure_analysis import (
     AIAnalysisError, aggregate_analyses, attach_case_analysis, build_case_input, build_case_prompt, case_response_schema,
     next_check, normalize_case_analysis, plain_report, unavailable_analysis,
 )
