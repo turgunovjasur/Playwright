@@ -67,6 +67,14 @@ Smartup reference ownershipi:
 - Escalation kerak bo'lsa xavfsiz, qayta ishlatiladigan `prefix_rule` taklif qil.
 - Uzun inline Python o'rniga workspace scriptidan foydalan.
 
+### Codex ichida Smartup’ga kirish
+
+Status: user-reported
+Verified: 2026-12-22
+Source: user
+
+- Smartup’ni brauzerda tekshirish so‘ralganda Codex ichki brauzeridan foydalan. Server va sinov kompaniyasini tekshir. Kirish kerak bo‘lsa, joriy loyiha papkasidagi `.env` va `tests/shared/authorization.py::authorization`dagi rolga mos hisob bilan o‘zing kir. Foydalanuvchidan mavjud login va parolni qayta so‘rama. Maxfiy qiymatlarni faqat tegishli Smartup kirish formasiga kirit, ularni chat, log yoki hisobotga chiqarma.
+
 ### Git ish tartibi
 
 Status: user-reported
