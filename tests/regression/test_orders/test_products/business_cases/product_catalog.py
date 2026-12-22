@@ -71,7 +71,7 @@ def _single_prices(case, product, *, verify):
         base.grid(product["code"], product["name"], click=action.count() == 0)
         base.click(name="Установить цены", exact=True)
         base.expect_page(heading="ТМЦ (установка цен)", url="anor/mr/product/product_set_price")
-        base.text(product["name"])
+        base.input(label="ТМЦ", expect_value=product["name"])
         table = case.page.get_by_text("Цена с НДС и акцизом", exact=True).filter(visible=True).locator(
             "xpath=ancestor::*[self::b-grid or self::b-pg-grid or self::table or self::smt-data-table or self::smt-table][1]"
         )

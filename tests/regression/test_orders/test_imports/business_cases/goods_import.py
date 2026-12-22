@@ -53,14 +53,20 @@ def _upload(case, modal, rows):
     base.confirm_biruni("Загрузить выбранный файл?")
 
 
+def _quantity_display(qty):
+    # A2 can display -1 as 1 in the numeric editor. The signed line total
+    # and the server's rejection of the negative order are checked separately.
+    return re.compile(rf"^-?{abs(qty)}$") if qty < 0 else str(qty)
+
+
 def _preview(case, modal, expected):
     rows = modal.locator(".smt-data-row").filter(has_text=case.product).filter(has_text=case.price_type)
     expect(rows).to_have_count(len(expected))
     for row, qty in zip(rows.all(), expected, strict=True):
         expect(row).to_contain_text("Основной склад")
         expect(row.get_by_text("Балансовый", exact=True)).to_be_visible()
-        expect(row.get_by_text(re.compile(r"^\s*100(?:[.,]0+)?\s*$"))).to_be_visible()
-        expect(row.locator("input:visible").first).to_have_value(str(qty))
+        expect(row.locator('[data-smt-col-key="price"]')).to_have_text(re.compile(r"^\s*100(?:[.,]0+)?\s*$"))
+        expect(row.locator('[data-smt-col-key="quantity"] input')).to_have_value(_quantity_display(qty))
 
 
 def _transfer(case, modal, expected):
@@ -73,7 +79,8 @@ def _transfer(case, modal, expected):
         expect(rows).to_have_count(len(expected))
         for row, qty in zip(rows.all(), expected, strict=True):
             base.b_input(placeholder="Выберите...", root=row, expect_value=case.product)
-            base.input(locator=row.locator('[data-smt-col-key="quantity"] input'), expect_value=str(qty))
+            base.input(locator=row.locator('[data-smt-col-key="quantity"] input'), expect_value=_quantity_display(qty))
+            expect(row.locator('[data-smt-col-key="sold_amount"]')).to_have_text(str(qty * 100))
 
 
 def run_import_rows(case, *, quantities, ending_row, expected):
@@ -156,7 +163,7 @@ def run_picker(case):
             base.click(name="Подбор", exact=True)
             heading = page.get_by_role("heading", name="Заказ (подбор)", exact=True)
             expect(heading).to_be_visible()
-            picker = page.locator("main:visible").filter(has=page.get_by_role("button", name="Закрыть", exact=True))
+            picker = page.locator("main:visible").filter(has=page.get_by_role("tab", name=re.compile("^Доступные")))
             expect(picker).to_have_count(1)
             base.b_input(label="Склад", value="Основной склад", clear=True, root=picker)
             base.b_input(label="Тип цены", value=case.price_type, clear=True, root=picker)
@@ -166,13 +173,14 @@ def run_picker(case):
                 base.grid_controller(search=case.product, root=picker)
                 row = base.grid(case.product, case.price_type, "Основной склад", root=picker)
                 base.input(locator=row.locator('[data-smt-col-key="quantity"] input'), value="3", press_tab=True)
-                base.click(name="Действия", exact=True, root=row)
+                base.click(name="Выбранные", exact=True, root=row)
                 base.tab(name=re.compile("^Выбранные"), root=picker)
                 selected = base.grid(case.product, case.price_type, "Основной склад", root=picker)
                 base.input(locator=selected.locator('[data-smt-col-key="quantity"] input'), expect_value="3")
-                base.text("100", "300", root=selected)
+                expect(selected.locator('[data-smt-col-key="price"]')).to_have_text("100")
+                expect(selected.locator('[data-smt-col-key="sold_amount"]')).to_have_text("300")
                 if attempt == 1:
-                    base.click(name="Удалить", exact=True, root=selected)
+                    base.click(name="Доступные", exact=True, root=selected)
                     expect(selected).to_have_count(0)
         with allure.step("4. Buyurtmaga faqat uch dona o‘tadi"):
             base.click(name="Закрыть", exact=True, root=picker)

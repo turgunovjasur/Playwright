@@ -57,7 +57,7 @@ def test_00_prepare_client(business_baseline, workflow_data, regression_case_dir
 @order_report_case(
     "4-sonli yukxatni buyurtmaga solishtirish", kind="Biznes testi",
     purpose="Buyurtmaning o‘z HTML yukxatini ochish va qatorini tekshirish.",
-    expected="TTN, mijoz, valyuta, kod va mahsulot mos. 2 × 100 USD, jami 200 USD.",
+    expected="TTN, mahsulot, miqdor va jami 200 USD mos. Mijoz, valyuta, kod va narx shablon sozlamasiga mos.",
 )
 @pytest.mark.order_requires("test_002_stock", "test_00_prepare_client")
 def test_01_invoice_four(workflow_order, catalog_data):
