@@ -117,7 +117,7 @@ def open_debt_details(page, client):
         base.expect_page(heading="Детали задолженности", url="offset_detail_list")
 
 
-def _check_empty_debt_detail(case, page):
+def _check_zero_debt_detail(case, page, reserved_order_id, open_amount):
     base = OrderPage(page)
     scope = {"person_id": case.client_id, "currency_id": str(case.baseline["currency_id_uzb"])}
     with debt_table_loaded(page) as initial:
@@ -144,13 +144,24 @@ def _check_empty_debt_detail(case, page):
     case.check("Qarz sanasi, status yoki buyurtma bo‘yicha qo‘shimcha cheklovlar", [],
                applied[1] if applied and applied[0] == "and" else applied)
     result = response.json()
+    if reserved_order_id is not None:
+        # Доставлен orders appear in detail as booked, before they become debt in Архив.
+        case.check("Qarz tafsilotida faqat bitta band qilingan buyurtma", (1, 1),
+                   (int(result["count"]), len(result["data"])))
+        row = dict(zip(request["p"]["column"], result["data"][0], strict=True))
+        case.check("Band qilingan buyurtma, mijoz, valyuta, summa va avans",
+                   (str(reserved_order_id), scope["person_id"], scope["currency_id"], "B", open_amount, Decimal(0)),
+                   (row["deal_id"], row["person_id"], row["currency_id"], row["base_status"],
+                    _number(row["debt_amount"]), _number(row["advance_amount"])))
+        base.grid(case.client, str(reserved_order_id), CURRENCY, "Забронировано")
+        return
     case.check("Barcha muddatlar bo‘yicha mijozning UZS qarz qatorlari", (0, []),
                (int(result["count"]), result["data"]))
     base.grid(state="empty")
     expect(page.locator("main:visible .smt-data-row")).to_have_count(0)
 
 
-def read_debts(case, *, settlement):
+def read_debts(case, *, settlement, reserved_order_id=None):
     """Read the client's UZS debt detail, including after its summary row disappears."""
     with named_tab(case.page, "settlement") as page:
         client = case.client
@@ -159,7 +170,7 @@ def read_debts(case, *, settlement):
             # A fully settled client can disappear from the summary. The same detail
             # page remains accessible by the person and currency IDs from setup.
             with allure.step("Umumiy qarz nol bo‘lganda mijozning UZS qarz tafsilotini qayta ochish"):
-                _check_empty_debt_detail(case, page)
+                _check_zero_debt_detail(case, page, reserved_order_id, settlement["open_order"])
             return {}
         open_debt_details(page, client)
         with allure.step("Klientning barcha mavjud order qarzlarini ID va summa bilan qayd etish"):

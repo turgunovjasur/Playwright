@@ -29,12 +29,12 @@ def run_forward(case, current, target):
 
 
 def run_archive(case):
+    oid = case.workflow["mixed_order"]["id"]
     if not reuse("delivered_before_archive"):
         run_forward(case, "Отгружен", "Доставлен")
-        verify_balances(case, debt=0, prepayment=0, open_order=3750, debts={})
+        verify_balances(case, debt=0, prepayment=0, open_order=3750, debts={}, reserved_order_id=oid)
         verified("delivered_before_archive")
     run_forward(case, "Доставлен", "Архив")
-    oid = case.workflow["mixed_order"]["id"]
     with named_tab(case.page, "settlement") as page:
         balances = read_settlement(page, case.client)
         case.check("Arxivda ochiq buyurtma summasi qarzga o‘tdi", {
@@ -51,8 +51,11 @@ def run_archive(case):
 
 
 def run_restore(case, *, current):
-    restore_order(case, case.workflow["mixed_order"], amount=3750, current=current)
-    verify_balances(case, debt=0, prepayment=0, debts={}, open_order=3750 if current == "Архив" else 0)
+    order = case.workflow["mixed_order"]
+    restore_order(case, order, amount=3750, current=current)
+    from_archive = current == "Архив"
+    verify_balances(case, debt=0, prepayment=0, debts={}, open_order=3750 if from_archive else 0,
+                    reserved_order_id=order["id"] if from_archive else None)
 
 
 def run_cancel(case, catalog):
