@@ -32,7 +32,7 @@ Masalan, aksiya guruhini `python tests/regression/test_orders/run.py --category 
 3. Naqd kirimda avtomatik hisob-kitob o‘chiqligini tekshiradi. To‘lovdan keyin qarz va avans 7 000 so‘mdan qoladi.
 4. `Взаиморасчет` oynasida bugungi sana va to‘rtta belgini tekshiradi. Tasdiqlangach qarz, avans, balans va buyurtmaning hisob-kitob tarixi tekshiriladi.
 
-Test hisob-kitobdan oldin filtrsiz jadvaldagi barcha qatorlarni tekshiradi. Qarz va avans birga mavjud bo‘lgan yagona qator shu mijozniki bo‘lishi kerak.
+Test faqat o‘z mijozining so‘mdagi qatorini belgilab, `Взаиморасчет 1` tugmasini bosadi. So‘rovda aynan shu mijoz va valyuta IDlari bo‘lishi kerak. Boshqa mijoz tanlansa yoki so‘rov takrorlansa, test uni serverga yubormaydi.
 
 Guruh to‘liq Order ijrosida boshqa guruhlar ish zonasiga mijoz qo‘shishidan oldin ishlaydi. Alohida ishga tushirish uchun `./.venv/bin/python tests/regression/run.py --group SCN-059` buyrug‘idan foydalaning.
 

@@ -32,11 +32,11 @@ Source: user
 
 ## SCN-059 hisob-kitob oqimi
 
-Status: code-confirmed
+Status: live-ui-confirmed
 Verified: 2026-12-22
-Source: [S4-F9 runneri](../../../tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py), [biznes amallari](../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py), [mijoz tayyorlovi](../../../tests/regression/test_orders/test_payments/setup_cases/offset_client.py)
+Source: SCN-059 Chromium ijrosi `20261222T111328Z-2275c147`, `suite-outcome.json` va `test_04_client_offset` kuzatuvlari, [S4-F9 runneri](../../../tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py), [biznes amallari](../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py), [mijoz tayyorlovi](../../../tests/regression/test_orders/test_payments/setup_cases/offset_client.py)
 
-**IMPLEMENTED / NOT RUN.** To‘rt qadam Order regressiondagi bitta guruhda ishlaydi. Eski Smoke natijasi yangi runnerning ijro dalili hisoblanmaydi.
+**DONE.** Chromiumda 4 ta tayyorlov va 4 ta biznes testi birinchi urinishda o‘tdi. Ish zonasida bir nechta mijoz bo‘lgani uchun guruh alohida mijoz yaratdi.
 
 Yangi ish zonasida yagona setup mijozining avtomatik tanlanishi tekshiriladi. Bir nechta mijoz bo‘lsa, guruh o‘z mijozini yaratadi. Boshlang‘ich qarz, avans, ochiq buyurtma va bronlangan avans nol bo‘lishi kerak.
 
@@ -47,7 +47,7 @@ Yangi ish zonasida yagona setup mijozining avtomatik tanlanishi tekshiriladi. Bi
 | 03 · Avtomatik hisob-kitobsiz kirim | 7 000 | 7 000 | 0 | 0 |
 | 04 · `Взаиморасчет` orqali avansni qarzga yo‘naltirish | 0 | 0 | 0 | 0 |
 
-Kirimda `Баланс` va avtomatik hisob-kitobning boshlang‘ich holati tekshiriladi. Jadvalda filtr qolsa, barcha qatorlarni bitta sahifaga sig‘dirib bo‘lmasa yoki boshqa mijozning ham qarzi va avansi bo‘lsa, ssenariy hisob-kitobni tasdiqlashdan oldin to‘xtaydi. Umumiy hisob-kitob oynasida bugungi sana va to‘rtta belgi tekshiriladi. Tasdiqlangach, yakuniy saldo bilan birga tarixdagi aynan shu buyurtma va summaga tegishli yozuv ham tekshiriladi.
+Kirimda `Баланс` va avtomatik hisob-kitobning boshlang‘ich holati tekshiriladi. Test [faqat tanlangan mijoz va valyuta](forms/client-offset.md#flow-and-tests) uchun hisob-kitobni tasdiqlaydi. Oynada bugungi sana va to‘rtta belgi tekshiriladi. Tasdiqlangach, yakuniy saldo bilan birga tarixdagi aynan shu buyurtma va summaga tegishli yozuv ham tekshiriladi.
 
 ## Order Yopish Va Settlement Ssenariylari
 
@@ -63,7 +63,7 @@ hozir `--group SCN-013` orqali ishlaydi. Bugungi `--group SCN-002` aksiyalarni t
 
 | Eski jadvaldagi ID | Amaldagi guruh | Qamrov | Nima tekshiriladi |
 |---|---|---|---|
-| SCN-001 | [SCN-059](../../../tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py) | IMPLEMENTED / NOT RUN | [Qo‘lda hisob-kitob](#scn-059-hisob-kitob-oqimi) Order regressionga ko‘chirilgan. |
+| SCN-001 | [SCN-059](../../../tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py) | DONE | [Qo‘lda hisob-kitob](#scn-059-hisob-kitob-oqimi) Order regressionga ko‘chirilgan. |
 | SCN-002 | [SCN-013](../../../tests/regression/test_orders/test_payments/runners/test_auto_offset_runner.py) | DONE | Kirim aynan shu buyurtmaning 14 000 so‘m qarzini avtomatik yopadi. Avans va balans 0. |
 | SCN-003 | [SCN-001](../../../tests/regression/test_orders/test_statuses/runners/test_statuses_runner.py) | DONE | Yetkazilgunga qadar 14 000 so‘m ochiq buyurtmada turadi. «Доставлен»da ham qarz 0. «Архив»da aynan shu buyurtma bo‘yicha 14 000 so‘m qarz paydo bo‘ladi. |
 | SCN-004 | [SCN-019](../../../tests/regression/test_orders/test_statuses/runners/test_archive_restore_runner.py) | DONE | Arxivdan tiklangan buyurtma bekor qilinganda qarz yo‘qoladi va ikki tovarning qoldig‘i tiklanadi. |
