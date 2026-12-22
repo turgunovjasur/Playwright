@@ -257,7 +257,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Status/type/Name/VAT/VAT%/Excise aniqlandi; bo‘sh Save disabled.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -270,7 +270,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A va B legal supplier listda paydo bo‘ldi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -283,7 +283,7 @@
       "method": "manual",
       "result": "needs_review",
       "actual": "Name fill + Save natija bermadi. App bug tasdiqlanmagan; autocomplete commit tekshirildi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -296,7 +296,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "C yaratildi; code/name/natural/active mos. Dastlabki urinish alohida qaydda.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": "SUP-R03a"
     },
@@ -309,7 +309,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A legal/VAT12/active, C natural/active va code/name to‘g‘ri.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -322,7 +322,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Xatosiz ochildi; historyda A create/VAT12 bor. Hujjatli tablar empty-state bilan tekshirildi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -335,7 +335,7 @@
       "method": "manual",
       "result": "failed",
       "actual": "Ошибка: URL: anor/mkw/supplier_view:purchase. A va C da takrorlandi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "SUP-001",
       "previous": ""
     },
@@ -348,7 +348,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "VAT15, inactive, excise false saqlandi. Type/name readonly. Listdan edit ham ochildi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -361,7 +361,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A active, C inactive row matni tekshirildi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -374,7 +374,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Attached: product-pw157168, 1/1.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -387,7 +387,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Attached empty; product Availableda qaytdi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -400,7 +400,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Ikkala product kodi Attached ro‘yxatda.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -413,7 +413,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Attached: 0/0.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -426,7 +426,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "B mavjud, A yo‘q, 1/1.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -439,7 +439,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "0/0 → A/B 2/2. fill-empty no-op test/tool kuzatuvi alohida qayd.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -452,7 +452,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A bor, B yo‘q.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -465,7 +465,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "Empty → A/B qaytdi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -478,7 +478,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A/B inactive; keyin A/B active.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -491,7 +491,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "12 hodisa, Admin va vaqtlar ko‘rindi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -504,7 +504,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "4 maydon/qiymat mos.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -517,7 +517,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A/B listda qoldi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -530,7 +530,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "A yo‘q, B bor; C yakunda o‘chirildi.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -543,7 +543,7 @@
       "method": "manual",
       "result": "passed",
       "actual": "0/0; reload ham empty. Oxirida C delete bilan list yana empty.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "",
       "previous": ""
     },
@@ -556,7 +556,7 @@
       "method": "manual",
       "result": "failed",
       "actual": "Natural supplier C (369344) view → Закупки: xuddi shu error dialog. Ikkinchi mustaqil reproduction.",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "issue": "SUP-001",
       "previous": "SUP-R06"
     }
@@ -572,7 +572,7 @@
       "steps": "A yoki C supplier → Просмотреть → Закупки",
       "expected": "Xatosiz grid yoki empty-state",
       "actual": "Ошибка: URL: anor/mkw/supplier_view:purchase",
-      "evidence": "outputs/a2-migration-01a0e663/supplier-20260928.md",
+      "evidence": "docs/reports/a2-migration-01a0e663/supplier-20260928.md",
       "status": "open",
       "retest": "SUP-R06b",
       "note": "Legal va natural supplierda takrorlandi. HTTP status/root cause aniqlanmagan."

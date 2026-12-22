@@ -11,7 +11,7 @@ truth emas: implementatsiyadan oldin tegishli form dossieri va joriy kod/UI
 bilan qayta tasdiqlanadi. Actual automation coverage source of truth'i joriy
 setup/group runnerlaridir.
 
-Lokal `docs/Order-avtotest-katalogi.md` mavjud bo‘lsa, Order, Order Beta va
+Lokal `docs/plans/local/Order-avtotest-katalogi.md` mavjud bo‘lsa, Order, Order Beta va
 Order NEW uchun qo‘lda sinovlarni, Xtrade va Online retestlarini hamda tegishli
 runnerlarni case ID bo‘yicha shu katalogdan topish mumkin.
 

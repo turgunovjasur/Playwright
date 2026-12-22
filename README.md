@@ -4,7 +4,19 @@
 
 Playwright + pytest asosida yozilgan smoke test suite. Allure hisoboti va trace yozish o'rnatilgan.
 
-Yangi autotestlar [Smartup QA bo‘limining yo‘l xaritasi](skills/project-guide/references/autotest-roadmap.md) asosida rejalashtiriladi. [Batafsil reja (PDF)](docs/smartup-qa-batafsil-roadmap.pdf) · [Word nusxasi](docs/smartup-qa-batafsil-roadmap.docx)
+Yangi autotestlar [Smartup QA bo‘limining yo‘l xaritasi](skills/project-guide/references/autotest-roadmap.md) asosida rejalashtiriladi. [Batafsil reja (PDF)](docs/plans/smartup-qa-batafsil-roadmap.pdf) · [Word nusxasi](docs/plans/smartup-qa-batafsil-roadmap.docx)
+
+### Hujjatlar va test natijalari
+
+| Papka | Nima saqlanadi |
+|---|---|
+| [docs/plans/](docs/plans/) | API, UI va regression rejalari, yo‘l xaritalari |
+| [docs/reports/](docs/reports/) | API qamrovi va A2 migratsiyasi hisobotlari |
+| [docs/archive/](docs/archive/) | Oldingi regression rejasi, reliz jurnali va eski Excel shabloni |
+| `test-results/` | Runnerlar yaratadigan API setup maʼlumotlari, Allure natijalari, tarix va trace fayllari |
+
+`docs/plans/local/` va `docs/reports/local/` ichidagi ishchi hujjatlar GitHub’ga yuborilmaydi.
+Saqlangan PDF hisobotlar `docs/reports/local/pdf/` ichida. Eski jurnallardagi ayrim havolalar faqat tegishli sinov natijalari saqlangan kompyuterda ochiladi.
 
 ---
 
@@ -626,7 +638,7 @@ Smoke va regression setup ma'lumotlari uchun bitta `test-results/data/data_store
 hamda mavjud natija papkalaridan foydalanadi. TMZ natijalari test yonidagi
 `tests/regression/legacy/products/cases/data_store.json`ga yoziladi. Runlar ketma-ket bajariladi. Yangi setup yozgan
 kalitlar yangilanadi, qolgan eski kalitlar avtomatik yangi baseline hisoblanmaydi.
-Yangi regression ishlarining holati [regression-plan.md](regression-plan.md)da.
+Joriy ishlar [ROADMAP.md](ROADMAP.md)da, oldingi [regression rejasi](docs/archive/regression-plan.md) arxivda saqlanadi.
 
 Regression bazaviy setup targeti:
 
@@ -709,7 +721,7 @@ tekshirilgandan so'ng `card_verified=True`, `price_verified=True`,
 `stock_verified=False`: kirim/qoldiq va order hali yozilmagan.
 
 Asosiy runner hozir setup + shu product testlarini birlashtiradi. Barcha
-checklistlar [regression-plan.md](regression-plan.md) va [reliz.md](reliz.md)da.
+checklistlar [regression-plan.md](docs/archive/regression-plan.md) va [reliz.md](docs/archive/reliz.md)da.
 **2026-09-22 local product run: 4 FAIL.** TMZ-1/2/3 karta va narxlari saqlanib,
 yakuniy close locatorida xato bo'lgan; import preview input qiymatini matn deb
 qidirgan. Ikkala locator tuzatildi, lekin tuzatishdan keyingi run bajarilmagan.
