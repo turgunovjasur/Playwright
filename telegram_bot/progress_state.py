@@ -36,7 +36,6 @@ def sync_run_code_from_data_store(state):
         "setup-group-0",
         "setup-smoke",
         "setup-report",
-        "setup-a2-admin",
         "setup-forms",
         "company",
     }

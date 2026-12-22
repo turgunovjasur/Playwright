@@ -327,7 +327,7 @@ def render_message(state):
         if run_code and run_code != "not found" and target != "forms":
             lines.append(f"Test data kodi: {run_code}")
         lines.extend(["", *_final_result_lines(state)])
-        if target in {"setup-forms", "setup-a2-admin"}:
+        if target == "setup-forms":
             lines.extend(final_coverage_lines(state))
 
     expandables = []

@@ -31,7 +31,6 @@ GROUP_RUNNER_PATHS = (
     GROUP_REPORT_RUNNER_PATH,
 )
 FORMS_RUNNER_PATH = "tests/smoke/test_forms/test_0_forms_runner.py"
-A2_ANGULAR_FORMS_PATH = "tests/smoke/test_forms/test_a2_angular_forms.py"
 
 TARGETS = {
     "all": (
@@ -71,13 +70,6 @@ TARGETS = {
         (
             "tests/smoke/test_setup/test_0_setup_runner.py",
             GROUP_VISIT_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
-    "setup-a2-admin": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            A2_ANGULAR_FORMS_PATH,
         ),
         "--new-code",
     ),
@@ -150,7 +142,7 @@ def parse_args():
         default="all",
         help=(
             "Default: all. CI uchun: setup-smoke yoki forms. Debug uchun: api-setup, setup, "
-            "setup-smoke, setup-group-0, setup-visit, setup-report, setup-a2-admin, "
+            "setup-smoke, setup-group-0, setup-visit, setup-report, "
             "company, groups, group-0, group-visit, group-report, "
             "forms, regression-order-business yoki pytest target path. "
             "Order va Purchase guruhlari uchun python tests/regression/run.py ishlating."
@@ -228,7 +220,7 @@ def main():
             file=sys.stderr,
         )
         return 2
-    if create_company and args.target in {"setup-report", "setup-a2-admin"}:
+    if create_company and args.target == "setup-report":
         print(f"{args.target} targeti faqat mavjud kompaniya kodi bilan ishlaydi", file=sys.stderr)
         return 2
     if args.target == "company" and not create_company:
