@@ -12,7 +12,7 @@ from tests.regression.test_orders.helpers.flows.order import (
     save_edited_order, save_order_by_reference, select_order_client, select_order_product,
 )
 from tests.regression.test_orders.helpers.flows.price_draft import check_edit_price
-from tests.regression.test_orders.helpers.flows.settlement import search_order_by_id
+from tests.regression.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
 from tests.shared.list_search import search_list_by_field
@@ -134,7 +134,7 @@ def run_copy_discard(case):
 
 
 def run_order_validation(case):
-    """1. Tovarsiz. 2. Nol miqdor. 3. To‘lov turisiz saqlash. 4. Yangi status rad etilishi."""
+    """1. Tovarsiz. 2. Nol miqdor. 3. To‘lov turisiz saqlash. 4. To‘lov turi talab qilinadigan statuslar."""
     page, base = case.page, OrderPage(case.page)
     identity = existing_order(case)
     if not identity:
@@ -159,14 +159,26 @@ def run_order_validation(case):
             base.input(label=TTN, value=case.reference)
             identity = save_order_by_reference(page, case.reference)
     case.remember_order(identity)
-    with allure.step("4. To‘lov turisiz buyurtmani tasdiqlash rad etiladi"):
+    order = {"id": identity, "reference": case.reference}
+    with allure.step("4. To‘lov turisiz qoralamani qayta ochish"):
+        open_saved(case, order).form_view(label="Тип оплаты", expect_value="")
+    for current, target in (("Черновик", "Новый"), ("Новый", "В обработке")):
+        change_order_status(page, identity, current=current, target=target)
+        base.form_view(label="Тип оплаты", expect_value="")
+    with allure.step("5. Qayta ishlanayotgan buyurtmani ID bo‘yicha topish"):
         base.navigate_to(tab="Продажа", name="Заказы")
         base.expect_page(heading="Заказы", url="order_list")
-        column = search_order_by_id(page, identity)["id"]
+        cols = search_order_by_id(page, identity, fields={"status": "Статус"})
         row = base.grid(identity, case.client)
-        expect(base.grid_cell(row, column)).to_have_text(identity)
-        base.click(name="Изменить статус", exact=True, root=row)
-        base.click(name="Новый", role="menuitem", exact=True)
-        base.confirm_biruni("Изменить статус на Новый?")
-        base.close_biruni_alert("A02-16-047", "Выберите тип оплаты!")
-    _check_draft(case, {"id": identity, "reference": case.reference}, 1)
+        expect(base.grid_cell(row, cols["id"])).to_have_text(identity)
+    for target in ("В ожидании", "Отгружен", "Доставлен", "Архив"):
+        with allure.step(f"To‘lov turisiz «{target}»ga o‘tish rad etiladi"):
+            expect(base.grid_cell(row, cols["status"])).to_have_text("В обработке")
+            base.click(name="Изменить статус", exact=True, root=row)
+            base.click(name=target, role="menuitem", exact=True)
+            base.confirm_biruni(f"Изменить статус на {target}?")
+            base.close_biruni_alert("A02-16-047", "Выберите тип оплаты!", identity)
+    with allure.step("6. Rad etilgan urinishlardan keyin shu ID va status saqlangan"):
+        open_saved(case, order, status="В обработке").form_view(label="Тип оплаты", expect_value="")
+    change_order_status(page, identity, current="В обработке", target="Черновик")
+    _check_draft(case, order, 1)

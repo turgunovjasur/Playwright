@@ -78,8 +78,8 @@ def test_02_edit_metadata(workflow_order):
 
 @order_report_case(
     "Bo‘sh buyurtma, nol miqdor va to‘lov turi", kind="Biznes testi",
-    purpose="Noto‘g‘ri qiymatlar bilan keyingi bosqichga va yangi statusga o‘tishga urinish.",
-    expected="Uchta aniq xato chiqadi. To‘lov turisiz buyurtma qoralama bo‘lib qoladi.",
+    purpose="Bo‘sh, nol miqdorli va to‘lov turisiz buyurtma cheklovlarini tekshirish.",
+    expected="To‘lov turisiz «Новый» va «В обработке» mumkin. Keyingi to‘rt statusda A02-16-047 chiqadi.",
 )
 @pytest.mark.order_requires("test_002_stock", "test_00_prepare_client")
 def test_03_order_validation(workflow_order):
