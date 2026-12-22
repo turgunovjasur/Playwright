@@ -16,7 +16,7 @@ REQUIRED_COLUMNS = {
     "ИД", "Код", "Название", "Товар", "Продукция", "Сырьё", "Оборудование",
     "Ед. изм.", "Вес нетто", "Вес брутто", "Литр", "Статус",
 }
-VIEW = re.compile(r"^ТМЦ \(просмотр\)(?:\s*:\s*.+)?$")
+VIEW = re.compile(r"^\s*ТМЦ\s+\(просмотр\)(?:\s*:\s*\S.*)?\s*$")
 
 
 def _product(case, number):
@@ -250,7 +250,7 @@ def _bulk_prices(case, products, kind, currency, amount_key, *, verify):
         base.grid(price_type, currency, click=True)
     with allure.step(f"{price_type} bo‘yicha beshta mahsulot narxini ochish"):
         base.click(name="Установка цен", exact=True)
-        base.expect_page(heading=f"Установка цен: {price_type}", url="product_price?price_type_id=")
+        base.expect_page(heading=f"Установка цен: {price_type}({currency})", url="product_price?price_type_id=")
         for product in products:
             base.grid_controller(search=product["code"])
             row = base.grid(product["code"], product["name"])
