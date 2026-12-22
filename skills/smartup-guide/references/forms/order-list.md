@@ -3,7 +3,7 @@
 Tags: order, order-list, grid, row-action, locator, screenshot
 Status: trace-confirmed
 Verified: 2026-07-21
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`; `references/forms/screenshots/order-list/order-list__row-actions-open__desktop-2880x1566__20260720.json`
+Source: `references/forms/screenshots/order-list/order-list__row-actions-open__desktop-2880x1566__20260720.json`
 
 ## Mundarija
 
@@ -23,7 +23,7 @@ Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`; `references
 - Navigation: `Продажа > Заказы`
 - URL pattern: `*/trade/tdeal/order/order_list`
 - Main grid: `b-grid`
-- Main flow: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`
+- [Buyurtmalar ro‘yxati bilan ishlash](#flow-and-tests)
 - Related docs: `../orders.md`, `../ui-patterns.md`, `order-add.md`
 
 ## Screenshot Paths
@@ -38,14 +38,12 @@ Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`; `references
 ### Row Selection And View
 
 - Order qatori `.tbl-row`; qator yoki uning cell'i bosilganda pastdagi `.tbl-row-menu` ochiladi.
-- 2026-07-20 arxivlangan qator menyusida view actionining matni `Просмотр`. Joriy `flow_order_list` ikki variantni `^Просмотр(?:еть)?$` bilan row ichida qamrab oladi.
+- 2026-07-20 arxivlangan qator menyusida view actionining matni `Просмотр`. Group-0 va SCN-043 qo‘llaydigan [tugma nomlari](../orders.md#order-list-view-tugmasi) ikkala variantni qamrab oladi.
 - Tasdiqlangan locator: `get_by_role("button", name="Просмотр", exact=True)`; row ochilganda uni shu row scope'ida qidirish kerak.
 - `Просмотреть` exact locator ushbu arxiv holatida element topmagan. Bu loader/race emas: row menu ochiq va `Просмотр` tugmasi ko'rinib turgan holatda locator text mismatch sabab timeout beradi.
 - Edit actionining ko'rinadigan matni va exact accessible name'i `Редактировать`; `Изменить` exact locator order listda element topmaydi.
 - BasePage-first row patterni: `base.grid_controller(search=row_text)` bilan barcha sahifalar bo'yicha qidiruvni toraytirish, `row = base.grid(row_text, click=True)` bilan qatorni ochish, `base.text(root=row.locator(".tbl-row-menu"))` bilan action menu ko'rinishini kutish, keyin actionni `row` scope'ida bosish.
-- `flow_order_list` ichida eski `_order_grid_row` va `_ensure_order_grid_row_open` local raw-locator helperlari ishlatilmaydi; grid search/select uchun mavjud `BasePage.grid_controller` va `BasePage.grid` yagona pattern hisoblanadi.
-- `view`, `edit` yoki `status` actioni uchun `find_row` majburiy; action tugmasi faqat `base.grid(...)` qaytargan row scope'ida bosiladi. Butun `page` bo'yicha fallback qidiruv ishlatilmaydi, chunki boshqa/yashirin row actionini bosishi mumkin.
-- Order listga o'tish uchun alohida `flow_open_order_list` wrapperi yozilmaydi: caller `base.navigate_to(tab="Продажа", name="Заказы")` ni to'g'ridan-to'g'ri chaqiradi. Keyingi `flow_order_list(...)` o'z boshidagi `base.expect_page(heading="Заказы", url="order_list")` bilan page state'ni bir marta tekshiradi.
+- A2 da amallar paneli tanlangan qatorning yonida ochilishi mumkin. [SCN-043](../../../../tests/regression/test_orders/test_imports/business_cases/order_date_import.py) aynan shu panel ichidagi tugmani bosadi.
 
 ## Known Issues
 
@@ -134,4 +132,10 @@ Source: live UI;
 
 ## Flow And Tests
 
-`tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list` yaratish, qidirish, view, edit va status actionlarini boshqaradi. `tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py` yaratilgan order arxivlanishini tekshiradi.
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, `tests/regression/test_orders/helpers/flows/settlement.py::change_order_status`
+
+- [Group-0](../../../../tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py) menyudan `Продажа → Заказы`ni ochadi, `Заказы` sarlavhasini va `order_list` manzilini tekshiradi. So‘ng `open_form_from_list` yordamida buyurtma yaratish formasiga o‘tadi.
+- [Keyingi qadam](../../../../tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py) yaratilgan buyurtmani arxivga o‘tkazadi.
+- Regressionda [buyurtmani ID bo‘yicha qidirish va statusni o‘zgartirish](../orders.md#mavjud-order-flowlar) hamda [importdan keyin kartani ochish](../orders.md#order-list-view-tugmasi) alohida bajariladi.

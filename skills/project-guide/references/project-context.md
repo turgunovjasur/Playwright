@@ -31,7 +31,7 @@ Source: `tests/shared/authorization.py`, `tests/shared/config.py`, `tests/smoke/
 - Login va konfiguratsiya `tests/shared/authorization.py` va `tests/shared/config.py`da.
   Smoke’dagi `flow_authorization.py` va `smoke_config.py` eski importlarni qo‘llaydi.
 - Setup UI flowlari: `tests/smoke/test_setup/flow_setup/`.
-- Order lifecycle flowlari: `tests/smoke/test_life_cycle/flow_order/`.
+- [Order regression yordamchilari](../../../tests/regression/test_orders/helpers/flows/) buyurtma yaratish, qidirish va statusni o‘zgartirishni boshqaradi. Group-0 va regression uchun umumiy navigatsiya [navigation.py](../../../tests/shared/navigation.py)da. [Order amallari](../../smartup-guide/references/orders.md#mavjud-order-flowlar).
 - Visit API, authorization va navigatsiya: `tests/smoke/test_groups/test_visit_grup/flow_visit/`.
 - Report helperlari: `tests/smoke/test_groups/test_report_grup/flow_report/`.
 - Aksiya formasining umumiy amallari `tests/test_action/flow_action/`da.

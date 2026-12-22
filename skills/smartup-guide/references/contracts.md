@@ -19,11 +19,11 @@ Eski Group A contract yaratish uchun kod, raqam, mijoz, valyuta va summani to‘
 ### Orderda Contract Tanlash
 Tags: contract, order, b-input
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_main_page`; `flow_order_prepare_with_contract`
-- Qayerda: order add main page `Договор`.
-- Qoida: Order helperi `Договор` maydoniga `contract_name` qiymatini uzatadi.
-- Testda ishlatish: `base.b_input(label="Договор", value=contract_name, exact=False)`.
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/test_payments/setup_cases/consignment_contract.py::run_prepare_consignment_project_contract`, `tests/regression/test_orders/test_payments/business_cases/consignment_dates.py::_create_order`
+
+- Konsignatsiya uchun tayyorlov shartnoma nomini `case.workflow["consignment_contract"]`da, IDni esa alohida saqlaydi.
+- [Buyurtma yaratishda](../../../tests/regression/test_orders/test_payments/business_cases/consignment_dates.py) mijoz va loyiha tanlangach, `base.b_input(label="Договор", value=case.workflow["consignment_contract"], clear=True)` shartnomani nomi bo‘yicha tanlaydi.
 
 ### Contract Sum Limit
 Limitdan oshgan va limit ichida qolgan order uchun tekshirilgan tarixiy testcase hamda kutilgan xato matni — [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).

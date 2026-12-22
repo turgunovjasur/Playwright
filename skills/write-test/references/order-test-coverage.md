@@ -429,8 +429,8 @@ runner va u chaqiradigan biznes tekshiruvi bilan solishtiring.
    saqlanishi, `Договор` boshqa mijozga tegishli bo‘lganda rad etilishi yoki
    `Акция` chegarasida bonus va yakuniy summaning to‘g‘riligi alohida tekshiriladi.
 3. [Tayyorlov va flow chegaralari](project-rules.md#flow-admission-gate)ga amal qiling.
-   Umumiy ro‘yxatga kirish uchun `flow_order_list`ni tekshiring. Tanlov va biznes
-   natijasini testda ko‘rsating. Summani mustaqil `Decimal` hisobidan oling.
+   Yaratish va ID bo‘yicha qidirish uchun [mavjud Order amallarini](../../smartup-guide/references/orders.md#mavjud-order-flowlar)
+   tekshiring. Tanlov va biznes natijasini testda ko‘rsating. Summani mustaqil `Decimal` hisobidan oling.
 4. Saqlangan buyurtmani ID bo‘yicha ro‘yxatdan topib qayta oching. Jadval yoki
    vidjet sozlamasi o‘zgarsa, dastlabki qiymatni tiklang.
 5. Qamrovni qayd etishda katalog IDsi, guruh, test yo‘li, tekshirilgan shart va

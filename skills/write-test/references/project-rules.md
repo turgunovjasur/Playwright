@@ -351,8 +351,8 @@ Source: user
 
 Yangi `flow_*` faqat quyidagilardan kamida bittasi rost bo'lsa yaratiladi:
 
-1. Ko'pchilik shu domain testlari o'tishga majbur bo'lgan umumiy gateway
-   (`flow_order_list` kabi).
+1. Ko‘pchilik testlarda bir xil bajariladigan umumiy amal, masalan,
+   [ro‘yxatdan yaratish formasini ochish](../../../tests/shared/navigation.py).
 2. Kamida uchta mustaqil leaf testda aynan bir xil ko'p qadamli UI choreography
    takrorlanadi va uni ajratish test maqsadini yashirmaydi.
 3. Popup/download/modal kabi texnik state machine bir nechta testda bir xil
@@ -418,16 +418,15 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 - Order formasidagi `Договор` maydoni contract code emas, contract name bilan
   tanlanadi. Contract testcase-specific bo'lsa aynan shu case Arrange qismida
   yaratiladi; shared baseline bo'lsa setup keydan olinadi.
-- Order testlari ko'p yozilishi kutiladi; yangi case avval BasePage va
-  tasdiqlangan `flow_order_list`dan foydalanadi. Boshqa order flowi faqat
-  yuqoridagi Flow admission gate'dan o'tsa saqlanadi/yaratiladi.
+- Yangi Order testida avval [mavjud yordamchi funksiyalarni](../../smartup-guide/references/orders.md#mavjud-order-flowlar)
+  tekshir. Regressionda yangi buyurtma uchun `open_new_order`, ro‘yxat
+  allaqachon ochiq bo‘lsa `open_form_from_list` ishlatiladi.
 - Test yozish, migratsiya yoki debug paytida xato testcase, noto'g'ri flow, ortiqcha murakkablik yoki dublikat kod ko'rinsa, foydalanuvchiga alohida xabar ber va tavsiya qilingan tuzatishni qisqa tushuntir.
 - Contract testlari alohida fayllarda, self-contained yoziladi; Contract add/list/view qadamlari `flow_contract` ga chiqarilmaydi. Har fayl o'z `run_*` va standalone `test_*` funksiyasiga ega bo'ladi.
 - Order leaf testlarida page state va assertionlar uchun
   `BasePage.expect_page`, `text`, `grid`, `input`, `b_input`, `form_view`,
-  `close_biruni_alert`, `click` va `confirm_biruni` ishlatiladi. Umumiy list
-  gateway `flow_order_list`da qoladi; boshqa wizard flowlar faqat Flow
-  admission gate'dan o'tsa saqlanadi.
+  `close_biruni_alert`, `click` va `confirm_biruni` ishlatiladi. Yangi flow
+  faqat [ajratish mezonlariga](#flow-admission-gate) mos kelsa yaratiladi.
 - Contract to‘lov turi uchun tarixiy case va valyuta almashtirish bo‘yicha
   ochiq savol [contract reference](../../smartup-guide/references/contracts.md)da.
 

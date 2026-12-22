@@ -23,7 +23,7 @@ Qidiruv kalitlari: order, order-add, order-list, order-view, product, payment-ty
 Tags: order, navigation
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`; `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_main_page`; `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`
+Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
 - Qayerda: `Продажа > Заказы`.
 - URLlar:
   - list: `*/order_list`
@@ -47,17 +47,13 @@ Source: user — 2026-11-27, ombor harakati va real foydalanuvchilarning xaridda
 ### Mavjud Order Flowlar
 Tags: order, flow
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`; `tests/smoke/test_life_cycle/flow_order/flow_order_add.py`; `tests/smoke/test_life_cycle/flow_order/flow_order_view.py`
-- Qayerda: `tests/smoke/test_life_cycle/flow_order/`.
-- Flowlar:
-  - `flow_order_list(page, add=True/find_row/view/edit/status)`
-  - `flow_order_main_page(...)`
-  - `flow_order_product_page(...)`
-  - `flow_order_final_page(...)`
-  - `flow_order_view(page, get_value=...)`
-- Hozirgi inventory yuqoridagi funksiyalar mavjudligini bildiradi; har bir
-  mavjud flow yangi test uchun avtomatik tavsiya degani emas.
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/helpers/flows/order.py`, `tests/regression/test_orders/helpers/flows/settlement.py`, `tests/shared/navigation.py::open_form_from_list`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
+
+- [Group-0](../../../tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py) buyurtmalar ro‘yxatini ochadi va tekshiradi. So‘ng [open_form_from_list](../../../tests/shared/navigation.py) `Создать`ni bosib, yaratish formasining sarlavhasi va URLini tekshiradi.
+- [Order regression](../../../tests/regression/test_orders/helpers/flows/order.py)da `open_new_order(page)` ro‘yxatga o‘tadi va shu umumiy funksiya bilan formani ochadi. Mijozni `select_order_client`, mahsulotni `select_order_product` tanlaydi.
+- `save_order_by_reference` buyurtmani saqlab, TTN bo‘yicha topadi. `reopen_order_goods` tahrirlash uchun mahsulotlar bosqichini ochadi.
+- [settlement.py](../../../tests/regression/test_orders/helpers/flows/settlement.py)dagi `search_order_by_id` joriy ro‘yxatda ID bo‘yicha qidiradi. `change_order_status` statusni o‘zgartirib, saqlangan qiymatni kartada tekshiradi.
 
 ### Order Settlement Scenario Coverage
 Tags: order, settlement, coverage, test-plan
@@ -73,22 +69,13 @@ Source: user
 
 ### Order flow chegarasi — target architecture
 Tags: order, flow, group, base-page, refactor
-Status: user-reported
-Verified: pending
-Source: user; historical Group A implementation removed 2026-07-31
-- Qayerda: yangi va refactor qilinadigan order group testlari.
-- Qoida: `flow_order_list` order testlari uchun tasdiqlangan umumiy gateway,
-  chunki create/view/edit/status oqimlari order listdan o'tadi. Main/product/
-  final biznes qadamlar testcase ichida `BasePage` bilan ochiq yoziladi.
-- Qoida: `flow_order_prepare_with_contract` kabi product, payment, status va
-  savegacha butun scenario tayyorlaydigan orchestrator flow target pattern
-  emas; u leaf testga qaytariladigan refactor kandidati.
-- Qoida: boshqa order flow faqat ko'p mustaqil testda aynan bir xil majburiy
-  choreography qayta-qayta paydo bo'lsa qoladi. Flow testcase-specific
-  assertion, data yoki `save_data/load_data`ni yashirmaydi.
-- Testda ishlatish: page state/input/grid/view/save uchun mavjud `BasePage`
-  funksiyalaridan foydalan; raw Playwright faqat BasePage qamramagan maxsus
-  interactionda minimal scope bilan qoladi.
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, [flow ajratish mezonlari](../../write-test/references/project-rules.md#flow-admission-gate)
+
+- [Umumiy amallar](#mavjud-order-flowlar) navigatsiya va takroriy UI qadamlarini bajaradi. Mahsulot, miqdor, to‘lov turi, kutilgan summa va statusni ssenariyning o‘zi belgilaydi.
+- Group-0 avtomatik to‘lgan maydonlarni va yakuniy summani tekshiradi. SCN-043 importdan keyin har bir buyurtmaning IDsi, sanalari, miqdori va summasini tekshiradi.
+- Yangi testda biznes tekshiruvlari va `save_data` hamda `load_data` chaqiruvlarini testning o‘zida saqlang. UI amallari uchun [mavjud page-object metodlarini](ui-patterns.md#page-object-tanlash) ishlating.
 
 ### Minimal Order Setup Entitylar
 Tags: order, setup
@@ -139,10 +126,11 @@ Konsignatsiya kartasi va uning fieldlari [order-add dossierida](forms/order-add.
 ### Order list view tugmasi
 Tags: order, order-list, view, locator
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`
-- Helper tanlangan row ichida `Просмотр` yoki `Просмотреть` nomli tugmani kutadi.
-- Testda ishlatish: amount cellni qo'lda bosib global tugma qidirmang. `flow_order_list(page, find_row=<unique client>, view=True)` ishlating; flow ikkala matn variantini qabul qiladi va tugmani tanlangan row ichida qidiradi.
+Verified: 2026-12-22
+Source: `tests/shared/navigation.py`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`
+
+- Group-0 va SCN-043 [ORDER_VIEW_BUTTON_NAME](../../../tests/shared/navigation.py) orqali `Просмотр` va `Просмотреть` nomlarini qabul qiladi.
+- Group-0 yaratilgan buyurtma qatorini tanlaydi. SCN-043 da mijozning ikkita qatori bor. Test kerakli qatorni summa bo‘yicha ajratadi, sanani tekshiradi va tugmani shu qator yonidagi amallar panelidan qidiradi. Ochilgan kartadagi ID importdagi IDga mos kelishi kerak.
 
 ### Consignment Edit And Split Case
 B-group tarixiy case’i ikki sana bo‘yicha ajratilgan summalarni tekshirgan. Fixture, chegara va view assertionlari — [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).

@@ -11,7 +11,6 @@
 - [Masked inputs](#masked-dateamount-inputs)
 - [Biruni confirm va error](#biruni-confirm)
 - [Legacy va A2 modal helper ownershipi](#legacy-va-a2-modal-helper-ownershipi)
-- [Status dialog return semantikasi](#status-dialog-return-semantikasi)
 - [Alert kutish va o'lik timeout](#alert-kutish--is_visibletimeout-olik-parametr)
 - [Blocking loader va aria-busy](#blocking-loader-va-aria-busy-2026-08-05)
 - [A2 sahifada `pageerror` chiqmaydi](#a2-sahifada-pageerror-chiqmaydi-2026-08-05)
@@ -93,10 +92,11 @@ Source: `test-results/traces/tests_smoke_test_groups_test_report_grup_test_0_gro
 ### View qiymatini label bilan olish
 Tags: locator, order-view, label, xpath
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`; `tests/smoke/test_life_cycle/flow_order/flow_order_view.py`; `utils/base_pages/base_page.py::BasePage.form_view`; `utils/helper_utils.py::label_pattern`
-- `flow_order_list(..., view=True)` tanlangan qator ichidan `Просмотр` yoki `Просмотреть` tugmasini qidiradi.
-- `flow_order_view` qiymatlarni `form_view(label=..., return_value=True)` orqali o‘qiydi. Legacy helper aniq label matniga mos `label` yonidagi `.form-view`, tarjima `t` yonidagi qiymat yoki ketma-ket `span` juftligini qidiradi.
+Verified: 2026-12-22
+Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `utils/base_pages/base_page.py::BasePage.form_view`, `utils/helper_utils.py::label_pattern`
+
+- [Buyurtmani ko‘rish tugmasi](orders.md#order-list-view-tugmasi) bosilgach, Group-0 karta sarlavhasini va `order_view` manzilini tekshiradi.
+- Group-0 buyurtma IDsini `base.form_view(label="ИД заказа", expect_value=re.compile(r"^\d+$"), return_value=True)` orqali o‘qiydi. Legacy helper aniq label matniga mos `label` yonidagi `.form-view`, tarjima `t` yonidagi qiymat yoki ketma-ket `span` juftligini qidiradi.
 - Formatlangan summada `remove_spaces=True` satr qiymatini solishtirish va qaytarishda whitespace’ni olib tashlaydi. Default `False`. Masalan, `7 000` va `7000`ni solishtirishda flag ochiq beriladi.
 
 ### Form Field Discovery
@@ -180,10 +180,10 @@ Source: `utils/base_pages/base_page.py::BasePage.input`; `utils/base_pages/angul
 ### Biruni Confirm
 Tags: biruni, confirm, modal
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `utils/base_pages/base_page.py::BasePage.confirm_biruni`; `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`
+Verified: 2026-12-22
+Source: `utils/base_pages/base_page.py::BasePage.confirm_biruni`, `tests/regression/test_orders/helpers/flows/settlement.py::change_order_status`
 - Legacy `confirm_biruni(expected_text=None, button_name="да")` ko‘rinadigan modal candidate’lardan kerakli tugmasi borini tanlaydi. Matn berilgan bo‘lsa uni va modalning opacity qiymati `1`ga yetganini tekshiradi. Tugmani shu modal ichida bosib, modal yashirilishini kutadi.
-- `flow_order_list` status o‘zgartirishda `Изменить статус на {status}?` matnini kutadi. A2/CDK dialoglari uchun [modal helper ownershipi](#legacy-va-a2-modal-helper-ownershipi)ga qarang.
+- `change_order_status` statusni o‘zgartirganda `Изменить статус на {target}?` matnini kutadi. A2/CDK dialoglari uchun [modal helper ownershipi](#legacy-va-a2-modal-helper-ownershipi)ga qarang.
 
 ### Legacy va A2 modal helper ownershipi
 Tags: modal, biruni, a2, cdk, locator, page-object
@@ -207,18 +207,6 @@ Source: live UI `*/trade/rep/integration/integration_two`;
 - Close tugmasi faqat visible semantic `Закрыть`/`Close`/`×` candidate'laridan
   tanlanadi. Legacy oddiy alertdagi `button.close` DOMda mavjud bo'lsa ham
   nol o'lchamli hidden nusxa bo'lishi mumkin.
-
-### Status Dialog Return Semantikasi
-
-Tags: modal, status, helper, return-value, known-issue
-Status: code-confirmed
-Verified: 2026-08-14
-Source: `tests/smoke/test_life_cycle/flow_order/flow_status_dialog.py::dialog_status`
-
-- Docstring “modal topilsa `True`, topilmasa `False`” deydi, ammo joriy kod
-  modalni topib yopganda `False`, topilmaganda `True` qaytaradi.
-- Joriy caller return qiymatini ishlatmaydi. Yangi consumer docstringka tayanib
-  branch qilmasin; semantika tuzatilmaguncha helperni side-effect-only deb ol.
 
 ### Biruni Error
 Tags: biruni, error, modal
@@ -481,9 +469,14 @@ Source: user; `utils/base_pages/base_page.py`; `tests/smoke/test_setup/test_13_p
 Tags: order, locator, error
 Status: trace-confirmed
 Verified: 2026-11-16
-Source: `docs/reports/local/online-regression-20261018/canonical-traces/tests_smoke_test_groups_test_a_grup_test_0_group_runner.zip` (`trace.trace`, `after@call@12560`, `after@call@12812`); `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_final_page`; `utils/base_pages/base_page.py::BasePage.click`
+Source: `docs/reports/local/online-regression-20261018/canonical-traces/tests_smoke_test_groups_test_a_grup_test_0_group_runner.zip` (`trace.trace`, `after@call@12560`, `after@call@12812`)
 - Arxivlangan Group-0 trace’da `#anor279-button-next_step` oldingi qadamda `Далее`, oxirgi qadamda `Сохранить` bo‘lgan. Oxirgi button ichida `fa-save` ikonka bor. Snapshot accessibility tree’dagi yakuniy nomni o‘lchamagan.
-- `flow_order_final_page(save=True)` oxirgi qadamda `base.click(name="Сохранить")`dan foydalanadi. Click helperida button default role va `exact=False`. Keyin `Сохранить?` confirmi hamda `Заказы` headingi va `order_list` route’i tekshiriladi.
+
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `utils/base_pages/base_page.py::BasePage.click`
+
+- Group-0 oxirgi qadamda `base.click(name="Сохранить")`dan foydalanadi. Click helperida button default role va `exact=False`. Keyin `Сохранить?` confirmi hamda `Заказы` headingi va `order_list` route’i tekshiriladi.
 
 ## Loyiha Xususiyatlari
 

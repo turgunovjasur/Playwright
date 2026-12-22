@@ -134,6 +134,15 @@ Replaced by: [Order guruhlari](../../../tests/regression/test_orders/README.md#m
   bosqichda arxivga o‘tkazgan. Ikkinchi test ID ustuni va qidiruvini yoqqan.
   Joriy SCN-001 statuslar va SCN-053 tahrirni alohida tekshiradi.
 
+### Smoke’dagi eski Order yordamchilari
+Status: superseded
+Observed: 2026-12-22
+Superseded: 2026-12-22
+Source: Git `2afb89e0` dagi Smoke buyurtmalar ro‘yxati va status oynasi yordamchilari
+Replaced by: [Order amallari va umumiy navigatsiya](orders.md#mavjud-order-flowlar)
+
+- Eski modul ro‘yxatdan yaratish formasini ochish va qator amallarini birlashtirgan. Status oynasini yopganda yordamchi funksiya o‘z izohiga teskari qiymat qaytargan. Joriy regression o‘zgarishdan so‘ng buyurtma kartasidagi statusni tekshiradi.
+
 ## Forma testlarining eski qamrovi
 
 Status: superseded
@@ -409,7 +418,7 @@ Replaced by: `tests/smoke/test_setup/test_buy_license.py` va
 Status: superseded
 Observed: 2026-07-07
 Superseded: 2026-07-27
-Source: historical `tests/smoke/test_life_cycle/test_a2_new_forms.py`
+Source: Git `66f78a04` dagi `test_a2_new_forms.py`
 Replaced by: `tests/smoke/test_forms/test_a2_admin_menu_forms.py` va
 `tests/smoke/test_forms/test_forms_runner.py`
 - Old behavior: 53 ta A2 route `direct`, `via_list` va `skip` modelida URL
