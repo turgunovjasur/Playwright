@@ -1,4 +1,4 @@
-"""Aksiya setup testlaridagi umumiy forma ochish va asosiy maydonlar."""
+"""Aksiya testlarida formani ochish va asosiy maydonlarni to‘ldirish."""
 
 import re
 from urllib.parse import unquote, urlsplit

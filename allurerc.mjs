@@ -19,7 +19,7 @@ export function reportGroup(test) {
   if (/^tests\.smoke\.test_setup\./.test(moduleName)) return "UI setup";
   if (/^tests\.regression\./.test(moduleName)) return "Regression";
   if (businessPackages.test(moduleName)) return "API Business";
-  return undefined; // Other smoke suites retain their existing hierarchy.
+  return undefined; // Keep the hierarchy defined by the test's Allure labels.
 }
 export const visibleTest = (test) =>
   !["system.test.summary", "ai.test.summary"].includes(test.fullName);
@@ -55,7 +55,7 @@ export default defineConfig({
     browser: {
       name: "Chromium UI",
       variables: { Client: "Playwright Chromium" },
-      matcher: ({ labels }) => hasPackage(labels, /^tests\.(?:smoke|regression)\./),
+      matcher: ({ labels }) => hasPackage(labels, /^tests\.(?:smoke|regression|test_action|test_suppliers)\./),
     },
   },
   hideLabels: [

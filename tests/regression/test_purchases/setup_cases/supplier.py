@@ -4,7 +4,7 @@ from playwright.sync_api import expect
 
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import find_list_record
-from tests.smoke.test_suppliers.flow_supplier.creation import fill_new_supplier
+from tests.test_suppliers.flow_supplier.creation import fill_new_supplier
 
 
 def run_prepare_supplier(case, *, additional_products=()):

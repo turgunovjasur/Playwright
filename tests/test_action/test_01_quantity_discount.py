@@ -4,14 +4,14 @@ import re
 
 import allure
 
-from tests.smoke.test_action.flow_action.flow_action import fill_action_scope, open_action_create, open_action_list, select_action_product
-from tests.smoke.flows.flow_authorization import authorization
+from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
+from tests.test_action.flow_action.flow_action import fill_action_scope, open_action_create, open_action_list, select_action_product
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.data_store import save_data
 
 
-pytestmark = [allure.epic("Smoke"), allure.feature("Aksiya Setup"), allure.story("01 - 10 dona mahsulotga 10% chegirma aksiyasi")]
+pytestmark = [allure.epic("Alohida UI testlari"), allure.feature("Aksiyalar"), allure.story("01 - 10 dona mahsulotga 10% chegirma aksiyasi")]
 
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -26,7 +26,7 @@ def run_quantity_discount(page, code):
     5. Скидка bonusi: setup mahsulotiga 10% berish.
     6. Saqlash va ro'yxatga qaytish.
     7. ID ustunini yoqish va saqlangan aksiyani ro'yxatda tekshirish.
-    8. Keyingi Visit ssenariylari uchun aksiya ma'lumotlarini saqlash.
+    8. Tekshirilgan aksiya ma’lumotlarini saqlash.
     """
     base = AutoBasePage(page)
     action_name = f"action-quantity-discount-pw{code}"
@@ -82,7 +82,7 @@ def run_quantity_discount(page, code):
         if action_id <= 0:
             raise AssertionError("Saqlangan aksiya IDsi musbat integer bo'lishi kerak")
 
-    with allure.step("8 - Aksiya setup ma'lumotlarini saqlash"):
+    with allure.step("8 - Aksiya ma’lumotlarini saqlash"):
         action_data = {
             "action_id": action_id,
             "name": action_name,

@@ -1,4 +1,4 @@
-"""A2 supplier purchase-tab regression; opt-in standalone test, not a runner item.
+"""Standalone UI test for the A2 supplier purchase tab.
 
 Creates its own legal-person prerequisite and supplier. The supplier is removed
 in finally; the uniquely named legal-person prerequisite remains for diagnostics.
@@ -11,12 +11,12 @@ from uuid import uuid4
 import allure
 from playwright.sync_api import expect
 
-from tests.smoke.flows.flow_authorization import authorization
-from tests.smoke.test_suppliers.flow_supplier.creation import fill_new_supplier
+from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
+from tests.test_suppliers.flow_supplier.creation import fill_new_supplier
 from utils.base_pages.auto_base_page import AutoBasePage
 
-pytestmark = [allure.epic("Smoke"), allure.feature("Поставщики"), allure.story("A2 purchase tab")]
+pytestmark = [allure.epic("Alohida UI testlari"), allure.feature("Yetkazib beruvchilar"), allure.story("A2 purchase tab")]
 
 
 def run_supplier_purchase_tab(page, code):

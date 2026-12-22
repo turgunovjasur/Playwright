@@ -215,8 +215,8 @@ __marimo__/
 /docs/plans/local/
 /docs/reports/local/
 test-results/
-tests/smoke/test_action/data_store.json
-tests/smoke/test_action/data_store.json.tmp
+tests/test_action/data_store.json
+tests/test_action/data_store.json.tmp
 daily-smoke-test-results*
 smoke-test-results*
 forms-test-results*
