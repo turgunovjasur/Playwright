@@ -41,6 +41,7 @@ Saqlangan PDF hisobotlar `docs/reports/local/pdf/` ichida. Eski jurnallardagi ay
 - [Test qamrovi](#test-qamrovi)
   - [Setup runner](#setup-runner)
   - [Group runnerlar](#group-runnerlar)
+  - [Alohida UI testlari](#alohida-ui-testlari)
 - [Test natijalari strukturasi](#test-natijalari)
 - [Allure hisoboti](#allure-hisoboti)
   - [Yaratish va ochish](#allure-yaratish-ochish)
@@ -607,6 +608,19 @@ Group runnerlar — har bir case alohida pytest/Allure test. User grouplarida gr
 
 > **Eslatma:** Report group testlari `independent=True` — biri yiqilsa
 > qolganlari davom etadi. Group-0 default chain qoidasida ishlaydi.
+
+### <a id="alohida-ui-testlari"></a>Alohida UI testlari
+
+[Beshta aksiya testi](tests/test_action/) chegirma va bonus aksiyalarini yaratish va saqlashni,
+[supplier testi](tests/test_suppliers/) esa yetkazib beruvchi kartasidagi `Закупки` tabini tekshiradi.
+Smoke va regression runnerlari bu testlarni ishga tushirmaydi.
+
+Tanlangan server va kompaniya uchun setup ma’lumotlari tayyor bo‘lgach, kerakli papkani alohida ishga tushiring.
+
+```sh
+./.venv/bin/python -m pytest tests/test_action/
+./.venv/bin/python -m pytest tests/test_suppliers/
+```
 
 ---
 

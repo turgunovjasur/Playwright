@@ -131,7 +131,7 @@ To‘liq runner yoki `NEW_CODE=1` bilan tanlangan qadam eski API baseline’ni h
 
 API setup `00–25` qadamlarini bajaradi. Mavjud kompaniyada `00 Company` tanlanmagani uchun 25 qadam bor.
 `25–29` aksiya yaratuvchi testlar API setupdan chiqarildi.
-Smoke/UI runner ham 00–24 bazaviy qadamlardan iborat. UI’dagi 25–29 aksiya testlari alohida fayllarda saqlangan, ammo setup runner ularni chaqirmaydi.
+[Beshta aksiya UI testi](../test_action/) alohida ishga tushiriladi. Smoke setup runneri ularni chaqirmaydi.
 
 | Oldingi qadam | Endi qayerga tegishli? |
 |---|---|

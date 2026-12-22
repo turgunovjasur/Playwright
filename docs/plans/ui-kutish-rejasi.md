@@ -193,7 +193,7 @@ Holatni kutish va o‘qish uchun `radio()` checkbox bosqichida ishlatilgan base 
 | 28 · `hide_ui()` | Role setup ishlatadigan yordamchi vidjet selektori Smartup brauzerida ikkita elementga mos tushdi, metod 2 qaytardi. | Bu bir martalik DOM amali. Keyin paydo bo‘ladigan elementlar uchun kutish yoki kuzatuvchi o‘rnatmaydi. [Chaqiruvchi](../../tests/smoke/test_setup/test_08_role.py#L74) |
 | 29 · `date()` | Base hisobida 28.02.2024 + 1 kun → 29.02.2024, 31.12.2025 + 1 kun → 01.01.2026 chiqdi. | Bu UI kutishiga bog‘liq bo‘lmagan hisob. Sana maydonining amaliy tekshiruvi 7-bosqichda. |
 
-**19-noyabr · 16/23-bosqich.** Angular `expect_page()` Smartup formasidagi `main app-page-model-load-error [role="alert"]` xabarini aniqlaydi. Xato loader yoki sarlavha kutilayotgan paytda ham tekshiriladi. Xabarning matni mavjud diagnostika helperidan hisobotga tushadi. `close_biruni_alert()` modal dialogni yopish uchun ishlatiladi. [Angular base](../../utils/base_pages/angular_base_page.py#L1519) · [Shu tekshiruvni chaqiradigan aksiya testi](../../tests/smoke/test_action/test_01_quantity_discount.py#L73)
+**19-noyabr · 16/23-bosqich.** Angular `expect_page()` Smartup formasidagi `main app-page-model-load-error [role="alert"]` xabarini aniqlaydi. Xato loader yoki sarlavha kutilayotgan paytda ham tekshiriladi. Xabarning matni mavjud diagnostika helperidan hisobotga tushadi. `close_biruni_alert()` modal dialogni yopish uchun ishlatiladi. [Angular base](../../utils/base_pages/angular_base_page.py#L1519) · [Shu tekshiruvni chaqiradigan aksiya testi](../../tests/test_action/test_01_quantity_discount.py#L73)
 
 «Акции» formasining model so‘roviga faqat kuzatuv brauzerida HTTP 500 berildi. Oldingi kod faqat URL berilganda muvaffaqiyat qaytardi, sarlavha berilganda esa sarlavhani kutishda yiqildi. Tuzatishdan so‘ng ikkala chaqiruv ham «Не удалось загрузить» matnini `application_error` bosqichida qaytardi. Oddiy javob qaytarilganda URL va «Акции» sarlavhasi tasdiqlandi. `check_no_error=False` bilan ataylab faqat URLni tekshirish ham ishladi.
 
@@ -220,7 +220,7 @@ UI Kit Country misolida `ui_select()` «Canada»ni tanladi va «Japan» qidiruvi
 
 Ombor yaratishdagi «Тип склада» va narx turi yaratishdagi «Валюта» ham `smt-data-select`. Arxiv trace’larida «Валюта» ayrim hisobotlarda `smt-select` bo‘lgan. App3 kompaniya yaratish formasida «Язык», «Маркировка», «План счетов», «Банки» ham `smt-data-select`. Setupdagi to‘rtta `b_input()` chaqiruvi bajarildi va har bir maydon qiymati o‘qildi. Forma saqlanmadi. Formadagi avvalgi kuzatuv [kompaniya tavsifida](../../skills/smartup-guide/references/forms/company.md).
 
-[Angular ui_select()](../../utils/base_pages/angular_base_page.py#L1293) · [Angular b_input()](../../utils/base_pages/angular_base_page.py#L547) · [Order chaqiruvlari](../../tests/regression/test_orders/helpers/discounts.py#L37) · [Aksiyadagi shart](../../tests/smoke/test_action/test_01_quantity_discount.py#L53)
+[Angular ui_select()](../../utils/base_pages/angular_base_page.py#L1293) · [Angular b_input()](../../utils/base_pages/angular_base_page.py#L547) · [Order chaqiruvlari](../../tests/regression/test_orders/helpers/discounts.py#L37) · [Aksiyadagi shart](../../tests/test_action/test_01_quantity_discount.py#L53)
 
 **30-bosqich natijasi.** Setup UI va Order regression runlari yakunlandi. Har bir urinish natijasi yuqoridagi 30-bosqich jadvalida ko‘rsatilgan.
 
