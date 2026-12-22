@@ -18,7 +18,7 @@ from tests.regression.test_orders.helpers.flows.mixed_units import check_line
 from tests.regression.test_orders.helpers.flows.order_goods_import import client_order_ids
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import search_list_by_field
-from tests.smoke.test_life_cycle.flow_order.flow_order_list import ORDER_VIEW_BUTTON_NAME
+from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.report_safety import safe_text
 

@@ -3,8 +3,8 @@ import re
 import allure
 import pytest
 
+from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME, open_form_from_list
 from tests.smoke.flows.flow_authorization import authorization
-from tests.smoke.test_life_cycle.flow_order.flow_order_list import flow_order_list
 from tests.smoke.test_groups.test_a_grup.flow_settlement.flow_settlement import settlement_columns
 from utils.data_store import save_data
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -67,11 +67,16 @@ def run_create_base_order(page, code):
 
         save_data("group_0_offset_baseline", baseline)
 
-    with allure.step("2 - Order listdan yaratish formasini ochish"):
+    with allure.step("2.1 - Buyurtmalar ro‘yxatini ochish"):
         base.navigate_to(tab="Продажа", name="Заказы")
         base.expect_page(heading="Заказы", url="order_list")
-        flow_order_list(page, add=True)
-        base.expect_page(heading="Заказ (создание)", url=re.compile(r"order(?:\+|%2[bB])add(?:[?#]|$)"))
+
+    with allure.step("2.2 - Yangi buyurtma yaratish formasini ochish"):
+        open_form_from_list(
+            page,
+            heading="Заказ (создание)",
+            url=re.compile(r"order(?:\+|%2[bB])add(?:[?#]|$)"),
+        )
 
     with allure.step("3 - Setup baseline auto-fill qiymatlarini tekshirish"):
         deal_time = base.input(
@@ -116,7 +121,7 @@ def run_create_base_order(page, code):
             rf"(?=.*{re.escape(client)})(?=.*{re.escape(deal_time)}).*", re.DOTALL
         )
         base.grid(created_order, "7 000", "Новый", click=True)
-        base.click(name=re.compile(r"^Просмотр(?:еть)?$"))
+        base.click(name=ORDER_VIEW_BUTTON_NAME)
         base.expect_page(heading="Заказ / Просмотр", url="order_view")
 
     with allure.step("7 - Order viewdagi asosiy qiymatlarni tekshirish"):
