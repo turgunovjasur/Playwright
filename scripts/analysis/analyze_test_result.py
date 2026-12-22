@@ -1174,10 +1174,6 @@ def _iter_steps(steps):
         yield from _iter_steps(step.get("steps"))
 
 
-def _is_a2_admin_forms_result(item):
-    return _form_suite_key(item) == "a2_admin"
-
-
 def _form_suite_key(item):
     identity = " ".join(
         (
@@ -1245,10 +1241,6 @@ def _form_steps(item, *, form_suite=None):
         for step in _iter_steps(item.get("steps"))
         if pattern.match(str(step.get("name") or "").strip())
     ]
-
-
-def _a2_form_steps(item):
-    return _form_steps(item, form_suite="a2_admin") if _is_a2_admin_forms_result(item) else []
 
 
 def _empty_form_counts():
