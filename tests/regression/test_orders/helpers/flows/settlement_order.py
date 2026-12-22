@@ -8,17 +8,18 @@ from tests.regression.test_orders.helpers.flows.order import select_order_client
 from tests.regression.test_orders.helpers.flows.settlement import read_settlement, read_debts, change_order_status
 
 
-def verify_balances(case, *, debt, prepayment, debts):
+def verify_balances(case, *, debt, prepayment, debts, open_order=0):
     actual = read_settlement(case.page, case.client)
     expected = {"debt": Decimal(debt), "prepayment": Decimal(prepayment),
-                "open_order": Decimal(0), "booked_prepayment": Decimal(0),
-                "balance": Decimal(prepayment)-Decimal(debt)}
+                "open_order": Decimal(open_order), "booked_prepayment": Decimal(0),
+                "balance": Decimal(prepayment) - Decimal(debt) - Decimal(open_order)}
     case.check("Klient balansi: qarz, avans, ochiq order, bronlangan avans, balans", expected, actual)
     case.check("Har bir orderning alohida qarzi", debts,
                read_debts(case, settlement=actual))
 
 
-def create_and_archive(case, *, key, quantity, amount, select_room=False, lot=None, warehouse="Основной склад"):
+def create_and_archive(case, *, key, quantity, amount, select_room=False, lot=None,
+                       warehouse="Основной склад", through_delivery=False):
     page, base = case.page, AutoBasePage(case.page)
     identity = existing_order(case)
     if not identity:
@@ -62,5 +63,10 @@ def create_and_archive(case, *, key, quantity, amount, select_room=False, lot=No
         headers = [x.strip() for x in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
         row = base.grid(case.product, root=grid)
         case.check("Saqlangan mahsulot miqdori", str(quantity), base.grid_cell(row, headers.index("Количество продажи"), return_value=True, remove_spaces=True))
-    change_order_status(page, identity, current="Черновик", target="Архив")
+    current = "Черновик"
+    if through_delivery:
+        for target in ("Новый", "В обработке", "В ожидании", "Отгружен", "Доставлен"):
+            change_order_status(page, identity, current=current, target=target)
+            current = target
+    change_order_status(page, identity, current=current, target="Архив")
     return identity

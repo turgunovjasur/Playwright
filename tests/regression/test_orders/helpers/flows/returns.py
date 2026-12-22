@@ -18,7 +18,7 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 NET_LABEL = "Итоговая сумма возврата с учетом общей скидки/наценки к заказу"
 
 
-def open_return_from_order(page, *, order_id, client, warehouse):
+def open_return_from_order(page, *, order_id, client, warehouse, partial=True):
     base = OrderPage(page)
     with allure.step("Arxivdan qaytariladigan orderni aniq ID bilan topish"):
         base.navigate_to(tab="Продажа", name="Архив заказов")
@@ -27,7 +27,7 @@ def open_return_from_order(page, *, order_id, client, warehouse):
         row = base.grid(order_id, client, click=True)
         expect(base.grid_cell(row, columns["id"])).to_have_text(order_id)
         expect(base.grid_cell(row, columns["client"])).to_have_text(client)
-    with allure.step("Shu orderdan qisman qaytarish formasini ochish"):
+    with allure.step("Shu orderdan qaytarish formasini ochish"):
         base.click(name="Возврат", exact=True)
         base.expect_page(heading="Возврат (создание)", url=re.compile(r"return(?:\+|%2[bB])add"))
         base.input(label="ИД заказа", expect_value=re.compile(rf"^{re.escape(order_id)}\s*/"))
@@ -35,7 +35,8 @@ def open_return_from_order(page, *, order_id, client, warehouse):
         base.b_input(label="Валюта", expect_value="Узбекский сум")
         base.b_input(label="Склад", value=warehouse, clear=True)
         base.input(label="Дата отгрузки", value=base.date("today"), press_tab=True)
-        base.checkbox(label="Частичный возврат", checked=True)
+        base.checkbox(label="Частичный возврат", checked=partial)
+        base.checkbox(label="Частичный возврат", expect_checked=partial)
 
 
 def return_lot_identity(page, row):
@@ -202,11 +203,15 @@ def save_return_draft(page):
 
 
 def archive_return(page, *, reference, source_id):
+    change_return_status(page, reference=reference, source_id=source_id, status="Архив")
+
+
+def change_return_status(page, *, reference, source_id, status):
     base = OrderPage(page)
     row = find_return(page, reference=reference, source_id=source_id)
-    with allure.step("Own qaytarishni arxivga o'tkazish"):
+    with allure.step(f"Qaytarishni {status} holatiga o‘tkazish"):
         # 328/335/338 A2 snapshot: row popup accessible nomi «Статус».
         base.click(name="Статус", exact=True, root=row)
-        base.click(name="Архив", role="menuitem", exact=True)
-        base.confirm_biruni("Изменить на Архив?")
+        base.click(name=status, role="menuitem", exact=True)
+        base.confirm_biruni(f"Изменить на {status}?")
         base.wait_for_loader()

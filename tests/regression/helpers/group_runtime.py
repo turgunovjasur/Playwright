@@ -109,6 +109,8 @@ def business_baseline(api_business_baseline, catalog_data):
         if kind in catalog_data:
             baseline[field] = catalog_data[kind]["id"]
             baseline[name] = catalog_data[kind]["name"]
+    if "sale_price_type" in catalog_data:
+        baseline["_sale_price_type"] = catalog_data["sale_price_type"]
     return baseline
 
 
@@ -119,12 +121,15 @@ def _context(page, baseline, promotions, directory, node, *, client=None):
         "name": f"natural_client-pw{code}",
         "person_id": str(baseline["client_person_id"]),
     }
+    price_type = baseline.get("_sale_price_type", {
+        "id": str(baseline["price_type_id_uzb"]), "name": f"Price Type UZB-pw{code}",
+    })
     case = OrderContext(
         page=page, baseline=baseline, code=code, room=f"room-pw{code}",
         staff=f"robot-pw{code}", client=client["name"], client_id=str(client["person_id"]),
         product=baseline.get("product_name", f"product-pw{code}"),
         bonus_product=baseline.get("bonus_product_name", f"product-usa-pw{code}"),
-        price_type=f"Price Type UZB-pw{code}", reference="B" + uuid4("order_reference").hex[:11],
+        price_type=price_type["name"], reference="B" + uuid4("order_reference").hex[:11],
         promotions=promotions,
     )
     from tests.regression.helpers.retry.state import ACTIVE
@@ -146,7 +151,7 @@ def _context(page, baseline, promotions, directory, node, *, client=None):
             "bonus_limit_setup": promotions if "limit" in promotions else {},
             "promotion_ids": {
                 key: promotions[key]["action_id"]
-                for key in ("bonus", "discount") if promotions.get(key, {}).get("action_id")
+                for key in ("bonus", "discount", "cyclic") if promotions.get(key, {}).get("action_id")
             },
             "fixtures": {
                 "product": {"id": str(baseline["product_id"]), "name": case.product},
@@ -154,7 +159,8 @@ def _context(page, baseline, promotions, directory, node, *, client=None):
                 "room": {"id": str(baseline["room_id"]), "name": case.room},
                 "staff_name": case.staff,
                 "warehouse_id": str(baseline["warehouse_id"]),
-                "price_type": next((value for value in promotions.get("prices", {}).values() if value["name"] == case.price_type), {"id": str(baseline["price_type_id_uzb"]), "name": case.price_type}),
+                "price_type": next((value for value in promotions.get("prices", {}).values() if value["name"] == case.price_type),
+                                   dict(price_type, name=case.price_type)),
             },
             "retention": "retained",
         }

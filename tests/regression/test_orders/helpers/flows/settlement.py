@@ -258,6 +258,29 @@ def change_order_status(page, order_id, *, current, target):
         base.form_view(label="Статус", expect_value=target)
 
 
+def fill_cashin(page, *, client, number, amount, order_id=None, auto_offset=False):
+    """To‘lovni ro‘yxatdan ochish va saqlashdan oldin to‘ldirish."""
+    base = OrderPage(page)
+    amount_text = _amount(amount)
+    with allure.step("Yangi kassa kirimi formasini ochish"):
+        open_form_from_list(base.page, heading="Оплата от клиента / Создание", url=re.compile(r"cashin(?:\+|%2[bB])add"))
+    note = f"Order {order_id}; payment {number}" if order_id else f"Order oldidan avans {number}"
+    with allure.step(f"{number}: {amount_text} so‘m kirimni to‘ldirish"):
+        base.input(label="Номер оплаты", value=number)
+        base.b_input(label="Валюта", value=CURRENCY, clear=True)
+        base.b_input(label="Клиент", value=client)
+        base.input(label="Сумма", value=amount_text, press_tab=True)
+        base.b_input(label="Тип оплаты", value="Наличные деньги")
+        base.b_input(label="Касса", value="Основная касса")
+        base.checkbox(label="Провести взаимозачёт", checked=auto_offset)
+        base.checkbox(label="Провести взаимозачёт", expect_checked=auto_offset)
+        if auto_offset:
+            for label in ("По договору", "По типу оплаты", "По проекту"):
+                base.checkbox(label=label, checked=True)
+            base.checkbox(label="С учётом консигнации", checked=False)
+        base.input(label="Примечание", value=note)
+
+
 def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=False):
     """Unique cashin UI orqali o'tkazilib ID/view qiymatlari qayta o'qiladi."""
     base = OrderPage(page)
@@ -284,23 +307,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         base.open_route("trade/tcs/cashin_view?cashin_id=" + str(existing["cashin_id"]),
                         heading="Оплата от клиента / Просмотр")
     else:
-        with allure.step("Yangi kassa kirimi formasini ochish"):
-            open_form_from_list(base.page, heading="Оплата от клиента / Создание", url=re.compile(r"cashin(?:\+|%2[bB])add"))
-        note = f"Order {order_id}; payment {number}" if order_id else f"Order oldidan avans {number}"
-        with allure.step(f"{number}: {amount_text} so‘m kirimni to‘ldirish"):
-            base.input(label="Номер оплаты", value=number)
-            base.b_input(label="Валюта", value=CURRENCY, clear=True)
-            base.b_input(label="Клиент", value=client)
-            base.input(label="Сумма", value=amount_text, press_tab=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги")
-            base.b_input(label="Касса", value="Основная касса")
-            base.checkbox(label="Провести взаимозачёт", checked=auto_offset)
-            base.checkbox(label="Провести взаимозачёт", expect_checked=auto_offset)
-            if auto_offset:
-                for label in ("По договору", "По типу оплаты", "По проекту"):
-                    base.checkbox(label=label, checked=True)
-                base.checkbox(label="С учётом консигнации", checked=False)
-            base.input(label="Примечание", value=note)
+        fill_cashin(page, client=client, number=number, amount=amount, order_id=order_id, auto_offset=auto_offset)
         with allure.step("Kassa kirimini o'tkazish"):
             base.click(name="Провести", exact=True)
             base.confirm_biruni("Провести?")

@@ -19,6 +19,12 @@ from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupSt
 
 
 CLIENT_TYPES = {
+    "draft_actions": ("Qoralamani tahrirlash mijozi", {"sale"}),
+    "goods_import": ("Mahsulotlar importi mijozi", {"sale"}),
+    "promotion_bounds": ("Chegaraviy aksiya shartlari mijozi", {"sale"}),
+    "invoice_four": ("4-sonli yukxat mijozi", {"sale"}),
+    "payment_reversal": ("To‘lovni bekor qilish mijozi", {"sale"}),
+    "return_reversal": ("To‘liq qaytarish mijozi", {"sale"}),
     "bulk_ttn": ("Tanlangan ikki qoralamaga ommaviy TTN berish", {"primary"}),
     "partial_request": ("Arizadan qisman buyurtma va qoldiqni tiklash", {"primary"}),
     "repeat_save": ("Ikki oynadagi takroriy saqlash", {"primary"}),

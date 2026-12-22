@@ -55,10 +55,10 @@ def open_discount_goods(case, quantity):
 
 def save_discount_draft(case, total, *, payment_type="Наличные деньги"):
     base = AutoBasePage(case.page)
-    with allure.step(f"{total} so'mlik orderga alohida TTN raqami berib saqlashga tayyorlash"):
+    with allure.step(f"Jami {total} bo‘lgan buyurtmaga alohida TTN raqami berish"):
         base.b_input(label="Тип оплаты", value=payment_type, clear=True)
         actual_total = base.input(label="ИТОГО", expect_value=str(total), return_value=True)
-        case.check("Saqlashdan oldingi jami (so'm)", Decimal(total), parse_amount(actual_total))
+        case.check("Saqlashdan oldingi jami", Decimal(total), parse_amount(actual_total))
         base.input(label="Номер товарно-транспортной накладной", value=case.reference)
         base.ui_select(label="Статус", value="Черновик")
     order_id = save_order_by_reference(case.page, case.reference)

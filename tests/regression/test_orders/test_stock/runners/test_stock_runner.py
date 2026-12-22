@@ -33,8 +33,8 @@ def test_002_stock(catalog_order, catalog_data, regression_case_dir):
 
 @order_report_case(
     "Bekor qilish ombor rezervini qaytaradi · OS-01", kind="Biznes testi",
-    purpose="Yangi own order rezervi va Cancel natijasini joriy ombor qoldig‘i bilan solishtirish.",
-    expected="2 dona New: physical o‘zgarmaydi, rezerv +2, available −2. Cancel: uchala qiymat baselinega qaytadi; canceled ID saqlanadi.",
+    purpose="Buyurtma bekor qilinganda va qoralamaga tiklanganda ombor va balansni solishtirish.",
+    expected="Yangi buyurtmada 2 dona rezerv va 14 000 so‘m ochiq summa. Bekor qilish va qoralamaga tiklashdan keyin qoldiq va balans dastlabki holatda.",
 )
 @pytest.mark.order_requires('test_002_stock')
 def test_01_cancel_reserve(ordinary_order):

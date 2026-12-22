@@ -15,6 +15,7 @@ from tests.regression.helpers.retry.state import RetryBlocked
 from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupState
 from tests.regression.test_orders.helpers.discounts import parse_amount
 from tests.regression.test_orders.helpers.flows.mixed_units import check_line
+from tests.regression.test_orders.helpers.flows.order_goods_import import client_order_ids
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import search_list_by_field
 from tests.smoke.test_life_cycle.flow_order.flow_order_list import ORDER_VIEW_BUTTON_NAME
@@ -176,14 +177,6 @@ def _preview(case):
     return orders
 
 
-def _client_orders(api, client_id):
-    rows = api.table("trade/tdeal/order/order_list:table", ["deal_id", "person_id"],
-                     filters=["person_id", "=", client_id])
-    if any(str(row["person_id"]) != client_id for row in rows):
-        raise AssertionError("Buyurtmalar ro‘yxatida klient filtri boshqa klientni ham qaytardi")
-    return sorted(positive_id(row["deal_id"]) for row in rows)
-
-
 def run_order_date_import(case, catalog, directory):
     """Ayni klientga Excelni bir marta saqlab, ikkala IDning sanasi va tovar qatorini qayta ochish."""
     base, page = OrderPage(case.page), case.page
@@ -194,7 +187,7 @@ def run_order_date_import(case, catalog, directory):
         api = state.user()
         prior = value("two_date_import_save")
         if prior is None:
-            case.check("Importdan avval alohida klientda buyurtma yo‘q", [], _client_orders(api, case.client_id))
+            case.check("Importdan avval alohida klientda buyurtma yo‘q", [], client_order_ids(api, case.client_id))
             require_available(case, 4)
             with allure.step("Eski Заказы ro‘yxatidan sanalar bo‘yicha importni ochish"):
                 base.action("Импорт по датам", menu="Создать")

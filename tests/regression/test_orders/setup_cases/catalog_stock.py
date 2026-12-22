@@ -26,6 +26,8 @@ BUDGETS = {"interorg_transfer": (10, 0), "stock_transfer": (10, 0), "stocktaking
     "fractional_quantity": (12, 0), "bulk_missing_price": (12, 12),
     "original_quantity": (6, 0),
     "bulk_ttn": (6, 0),
+    "draft_actions": (12, 0), "goods_import": (10, 0), "promotion_bounds": (12, 4),
+    "invoice_four": (2, 0), "payment_reversal": (2, 0), "return_reversal": (2, 0),
     "partial_request": (10, 0),
     "repeat_save": (12, 0),
     "last_unit": (1, 0),
@@ -97,10 +99,10 @@ def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, add
         state.close()
 
 
-def run_prepare_prices(baseline, data, directory, group, *, initial_price=7000):
+def run_prepare_prices(baseline, data, directory, group, *, initial_price=7000, usd=False):
     """1. Read current price. 2. Set only own SKU price. 3. Verify the requested starting price."""
     registry = Registry(baseline)
-    price_id = str(baseline["price_type_id_uzb"])
+    price_id = str(baseline["price_type_id_usa" if usd else "price_type_id_uzb"])
     products = {kind: data[kind] for kind in ("goods", "bonus") if kind in data}
     spec = PreparationSpec("prices", group,
         {"products": {k: v["id"] for k, v in products.items()}, "price_type": price_id, "price": str(initial_price)}, ("catalog",))
@@ -120,7 +122,7 @@ def run_prepare_prices(baseline, data, directory, group, *, initial_price=7000):
         def probe(entry):
             actual = values()
             return PreparationResult("ready" if all(v == Decimal(initial_price) for v in actual.values()) else "partial",
-                detail=f"Guruh mahsulotlarining kutilgan narxi {initial_price} so‘m", evidence={k: str(v) for k, v in actual.items()})
+                detail=f"Guruh mahsulotlarining kutilgan narxi {initial_price} {'USD' if usd else 'UZS'}", evidence={k: str(v) for k, v in actual.items()})
         def prepare(entry):
             for kind, actual in values().items():
                 if actual == Decimal(initial_price):
@@ -129,6 +131,8 @@ def run_prepare_prices(baseline, data, directory, group, *, initial_price=7000):
                     raise RetryBlocked("Own mahsulot narxi kutilmaganda o‘zgargan; ustidan yozilmadi")
                 save_price(api, products[kind]["id"], price_id, initial_price)
         ensure_preparation(spec, registry=registry, probe=probe, prepare=prepare)
+        if usd:
+            data["sale_price_type"] = {"id": price_id, "name": f"Price Type USA-pw{baseline['code']}"}
         data["status"] = "prices_ready"
     finally:
         state.close()

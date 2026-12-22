@@ -1,4 +1,4 @@
-"""Order New → Cancel: shu orderning ombor rezervi qaytadi.
+"""Order New → Cancel → Draft: shu orderning ombor rezervi qaytadi.
 
 A2 UI dalili: order-ui-elements-20261028/1414, 1418, 1419 va 1420.
 Tovar viewidagi Остатки barcha lot qatorlari bo'yicha o'qiladi. Mahsulot yoki
@@ -14,7 +14,8 @@ from playwright.sync_api import expect
 
 from tests.regression.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference
 from tests.regression.test_orders.helpers.flows.stock import read_stock as _read_stock
-from tests.regression.test_orders.helpers.flows.order_status import cancel_order
+from tests.regression.test_orders.helpers.flows.order_status import cancel_order, restore_order
+from tests.regression.test_orders.helpers.flows.settlement import read_settlement
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.helpers.preparation.stock_guard import require_available
 from tests.regression.helpers.retry.checkpoints import value as retry_value, reuse, verified, decimal_map
@@ -27,10 +28,8 @@ def run_cancel_reserve(case):
     2. 2 dona mahsulotli own orderni Новый holatda saqlash.
     3. Physical o'zgarmasligi, rezerv +2 va available −2 ni tekshirish.
     4. Exact orderni Клиент отменил sababi bilan bekor qilish.
-    5. Canceled viewda shu ID va status; qoldiq baselinega qaytishi.
-
-    Bu case shipment, limit, saldo va restore testlarini o'z ichiga olmaydi.
-    Order saqlanadi (Отменен), avtomatik delete/cleanup yo'q.
+    5. Bekor qilish qoldiq va balansni boshlang‘ich holatga qaytaradi.
+    6. Shu ID qoralamaga tiklanganda yangi rezerv yoki qarz yo‘q.
     """
     page, base = case.page, OrderPage(case.page)
     warehouse, quantity = "Основной склад", Decimal("2")
@@ -46,6 +45,12 @@ def run_cancel_reserve(case):
             retry_value("reserve_initial_stock", before)
         else:
             before = decimal_map(retained)
+    retained_balance = retry_value("reserve_initial_balance")
+    if retained_balance is None:
+        initial = read_settlement(page, case.client)
+        retry_value("reserve_initial_balance", initial)
+    else:
+        initial = decimal_map(retained_balance)
     order_id = existing_order(case)
     if not order_id:
         require_available(case, quantity, bonus_quantity=0)
@@ -85,10 +90,16 @@ def run_cancel_reserve(case):
             case.check("Новый: omborda jismonan mavjud miqdor", before["physical"], after_new["physical"])
             case.check("Новый: bronlangan miqdor", before["booked"] + quantity, after_new["booked"])
             case.check("Новый: sotish mumkin bo'lgan miqdor", before["available"] - quantity, after_new["available"])
+            expected = dict(initial, open_order=initial["open_order"] + 14000, balance=initial["balance"] - 14000)
+            case.check("Ochiq buyurtma balansda bir marta aks etdi", expected, read_settlement(page, case.client))
         verified("reserve_new_verified")
-    cancel_order(page, order_id=order_id, client=case.client, amount="14000")
-    with allure.step("11 - Bekor qilish aynan 2 dona rezervni qaytaradi; oldingi rezerv saqlanadi"):
-        after_cancel = _read_stock(case, warehouse)
-        case.check("Cancel: omborda jismonan mavjud miqdor", before["physical"], after_cancel["physical"])
-        case.check("Cancel: bronlangan miqdor boshlang'ich holatga qaytdi", before["booked"], after_cancel["booked"])
-        case.check("Cancel: sotish mumkin bo'lgan miqdor boshlang'ich holatga qaytdi", before["available"], after_cancel["available"])
+    if not reuse("reserve_cancel_verified"):
+        cancel_order(page, order_id=order_id, client=case.client, amount="14000")
+        with allure.step("11 - Bekor qilish rezerv va balansni tiklaydi"):
+            case.check("Bekor qilingach ombor", before, _read_stock(case, warehouse))
+            case.check("Bekor qilingach balans", initial, read_settlement(page, case.client))
+        verified("reserve_cancel_verified")
+    with allure.step("12 - Qoralamaga tiklanganda takroriy rezerv va qarz yo‘q"):
+        restore_order(case, {"id": order_id, "reference": case.reference}, amount=14000)
+        case.check("Tiklangach ombor", before, _read_stock(case, warehouse))
+        case.check("Tiklangach balans", initial, read_settlement(page, case.client))

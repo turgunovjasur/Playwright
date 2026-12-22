@@ -3,7 +3,7 @@ import pytest
 
 from tests.regression.test_orders.helpers.flows.mixed_units import run_mixed_draft
 from tests.regression.test_orders.test_statuses.business_cases.archive_restore import (
-    check_no_debt, check_stock, run_archive, run_cancel, run_forward, run_restore,
+    check_stock, run_archive, run_cancel, run_forward, run_restore,
 )
 from tests.regression.test_orders.setup_cases.mixed_unit_prices import run_mixed_prices
 from tests.regression.test_orders.helpers.preparations.clients import prepare_order_client
@@ -91,23 +91,24 @@ def test_03_ship(workflow_order, catalog_data):
 
 @order_report_case(
     "Arxivda order qarzini topish", kind="Biznes testi",
-    purpose="Arxivda order qarzini topish",
-    expected="Aynan shu klient va order uchun 3 750 so‘m qarz.",
+    purpose="Yetkazilgan buyurtma arxivga o‘tganda ochiq summa qarzga aylanishini tekshirish.",
+    expected="Aynan shu mijoz va buyurtma uchun 3 750 so‘m qarz, takroriy chiqim yo‘q.",
 )
 @pytest.mark.order_requires("test_03_ship")
-def test_04_archive(workflow_order):
+def test_04_archive(workflow_order, catalog_data):
     run_archive(workflow_order)
+    check_stock(workflow_order, catalog_data, sold=1, reserved=0)
 
 
 @order_report_case(
     "Arxivdan yetkazilgan holatga tiklash", kind="Biznes testi",
     purpose="Arxivdan yetkazilgan holatga tiklash",
-    expected="O‘sha order Доставлен holatida va jami 3 750 so‘m.",
+    expected="O‘sha order Доставлен holatida. Ochiq summa 3 750 so‘m, qarz nol, qayta chiqim yo‘q.",
 )
 @pytest.mark.order_requires("test_04_archive")
-def test_05_restore_delivered(workflow_order):
-    run_restore(workflow_order, current="Архив", target="Доставлен", list_name="Архив заказов",
-                endpoint="trade/tdeal/order/order_history_list:change_status")
+def test_05_restore_delivered(workflow_order, catalog_data):
+    run_restore(workflow_order, current="Архив")
+    check_stock(workflow_order, catalog_data, sold=1, reserved=0)
 
 
 @order_report_case(
@@ -127,7 +128,5 @@ def test_06_cancel(workflow_order, catalog_data):
 )
 @pytest.mark.order_requires("test_06_cancel")
 def test_07_restore_draft(workflow_order, catalog_data):
-    run_restore(workflow_order, current="Отменен", target="Черновик", list_name="Отмененные заказы",
-                endpoint="trade/tdeal/order/order_cancelled_list$change_status")
+    run_restore(workflow_order, current="Отменен")
     check_stock(workflow_order, catalog_data, sold=0, reserved=0)
-    check_no_debt(workflow_order)

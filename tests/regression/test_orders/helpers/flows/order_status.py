@@ -1,6 +1,8 @@
 """Own orderni exact ID bilan bekor qilish va saved statusini tekshirish."""
 import allure
 from playwright.sync_api import expect
+from tests.regression.helpers.retry.reconcile import allow_absent_ui_write, is_retry
+from tests.regression.test_orders.helpers.flows.mixed_units import open_saved, select_saved_order
 from tests.regression.test_orders.helpers.flows.settlement import search_order_by_id
 from tests.regression.test_orders.helpers.navigation import OrderPage
 
@@ -8,7 +10,6 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 def cancel_order(page, *, order_id, client, amount):
     """List → exact order → cancel reason → cancelled list → same View."""
     base = OrderPage(page)
-    from tests.regression.helpers.retry.reconcile import is_retry, allow_absent_ui_write
     if is_retry():
         with allure.step("Retry: oldingi bekor qilish saqlanganini tekshirish"):
             base.open_route("trade/tdeal/order/order_view?deal_id=" + str(order_id), heading="Заказ / Просмотр")
@@ -51,3 +52,25 @@ def cancel_order(page, *, order_id, client, amount):
         base.form_view(label="Клиент", expect_value=client)
         base.form_view(label="Статус", expect_value="Отменен")
         base.form_view(label="Сумма заказа", expect_value=amount, remove_spaces=True)
+
+
+def restore_order(case, order, *, amount, current="Отменен"):
+    """Avval shu IDni tekshirish, keyin tegishli ro‘yxatdan bir marta tiklash."""
+    target, list_name, endpoint = {
+        "Отменен": ("Черновик", "Отмененные заказы", "trade/tdeal/order/order_cancelled_list$change_status"),
+        "Архив": ("Доставлен", "Архив заказов", "trade/tdeal/order/order_history_list:change_status"),
+    }[current]
+    base = OrderPage(case.page)
+    base.open_route("trade/tdeal/order/order_view?deal_id=" + order["id"], heading="Заказ / Просмотр")
+    base.form_view(label="ИД заказа", expect_value=order["id"])
+    base.form_view(label="Номер ТТН", expect_value=order["reference"])
+    saved_status = base.form_view(label="Статус", return_value=True).strip()
+    if not (is_retry() and saved_status == target):
+        case.check("Tiklashdan oldingi status", current, saved_status)
+        select_saved_order(case, order, list_name)
+        if is_retry():
+            allow_absent_ui_write(endpoint, identity={"deal_id": order["id"]})
+        base.click(name="Восстановить", exact=True)
+        base.confirm_biruni("Восстановить заказ?")
+        base.grid(state="empty")
+    open_saved(case, order, status=target).form_view(label="Сумма заказа", expect_value=str(amount), remove_spaces=True)

@@ -45,6 +45,13 @@ FLOW_CATALOG = {
     "repeat_save": ("S8-F5", "SCN-049 · Ikki oynadagi takroriy saqlash"),
     "partial_request": ("S10-F2", "SCN-050 · Arizadan qisman buyurtma va qoldiqni tiklash"),
     "bulk_ttn": ("S8-F6", "SCN-051 · Tanlangan ikki qoralamaga ommaviy TTN berish"),
+    "product_catalog": ("S19-F1", "SCN-052 · Mahsulot yaratish, import va ikki valyutada narxlash"),
+    "draft_actions": ("S8-F7", "SCN-053 · USD buyurtmani nusxalash, tahrirlash va tekshirish"),
+    "goods_import": ("S11-F2", "SCN-054 · Mahsulot tanlash va Excel qatorlarini tekshirish"),
+    "promotion_bounds": ("S2-F6", "SCN-055 · Miqdor, summa va siklik aksiya chegaralari"),
+    "invoice_four": ("S12-F2", "SCN-056 · Buyurtma va 4-sonli yukxatni solishtirish"),
+    "payment_reversal": ("S4-F8", "SCN-057 · Hisob-kitob va mijoz kirimini bekor qilish"),
+    "return_reversal": ("S9-F4", "SCN-058 · Qaytarishni ikki marta arxivlash va qoralamaga tiklash"),
 }
 GROUP_FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 
@@ -53,19 +60,20 @@ GROUP_NAMES = tuple(group for group in GROUP_FEATURES if group not in VERIFICATI
 
 # CLI kaliti, Allure nomi va guruhga tegishli ssenariylar.
 CATEGORIES = {
-    "promotions": ("Order + aksiya", ("promotions", "mandatory", "mixed_promotions", "excel_import_promotion", "bonus_recalculation")),
+    "promotions": ("Order + aksiya", ("promotions", "mandatory", "mixed_promotions", "excel_import_promotion", "bonus_recalculation", "promotion_bounds")),
     "limits": ("Order + limit", ("bonus_limit", "product_limit")),
     "discounts": ("Order + chegirma", ("manual_discounts", "fractional_quantity", "discount_apply_all", "goods_service_discount")),
-    "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates", "short_advance", "service_markup")),
+    "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates", "short_advance", "service_markup", "payment_reversal")),
     "statuses": ("Order + statuslar", ("statuses", "archive_restore", "service_status")),
     "stock": ("Order + ombor va rezerv", ("stock", "two_warehouses", "stock_transfer", "stocktaking", "interorg_transfer", "last_unit")),
     "prices": ("Order + narx", ("catalog_price_history", "bulk_missing_price")),
-    "editing": ("Order + tahrirlash va tarix", ("delivery_address", "line_history", "original_quantity", "exchange_warehouse", "repeat_save", "bulk_ttn")),
-    "returns": ("Order + qaytarish", ("returns", "unpaid_return", "partial_refusal")),
+    "editing": ("Order + tahrirlash va tarix", ("delivery_address", "line_history", "original_quantity", "exchange_warehouse", "repeat_save", "bulk_ttn", "draft_actions")),
+    "returns": ("Order + qaytarish", ("returns", "unpaid_return", "partial_refusal", "return_reversal")),
     "requests": ("Order + savdo arizasi", ("order_request", "partial_request")),
-    "imports": ("Order + ro‘yxatdan import", ("order_date_import",)),
-    "export": ("Order + eksport", ("order_xml",)),
+    "imports": ("Order + import va tanlash", ("order_date_import", "goods_import")),
+    "export": ("Order + eksport va yukxat", ("order_xml", "invoice_four")),
     "purchase_to_return": ("Xariddan qaytarishgacha", ("purchase_to_return",)),
+    "products": ("Mahsulotlar va narxlar", ("product_catalog",)),
 }
 CATEGORY_BY_GROUP = {group: key for key, (_, groups) in CATEGORIES.items() for group in groups}
 
