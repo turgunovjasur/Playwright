@@ -409,7 +409,7 @@ Verified: 2026-08-24
 Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
 `.github/workflows/run-smartup-suite.yml`
 
-- Setup, Group-0 va boshqa lokal targetlar alohida-alohida ketma-ket run
+- Setup, Visit va boshqa lokal targetlar alohida-alohida ketma-ket run
   qilinganda oldingi target natijalari keyingi Allure report daraxtida saqlanib,
   yangi target natijalari bilan birga ko'rinishi kerak.
 - JSONL history bu talabning o'rnini bosmaydi: history trend va status

@@ -17,7 +17,7 @@ Qidiruv so‘zlari: smoke, setup, runner, dependency, data-store, license, balan
 ### Runner Qoidasi
 Tags: smoke, setup, dependency, data-store
 Status: code-confirmed
-Verified: 2026-12-15
+Verified: 2026-12-22
 Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/smoke/conftest.py`, `tests/smoke/test_forms/test_0_forms_runner.py`
 
 Bu sahifa UI Smoke uchun. [API setup va regression](../../run-smoke/SKILL.md#api-setup-va-regression)
@@ -26,12 +26,12 @@ alohida ishlaydi. Bot menyusi, jadval va GitHub dispatchlari
 
 | Lokal target | Tanlangan runnerlar |
 |---|---|
-| `all` | Bitta pytest sessiyasida Setup → Group-0 → Visit → Report → Forms |
+| `all` | Bitta pytest sessiyasida Setup → Visit → Report → Forms |
 | `setup` | UI setup |
-| `setup-smoke` | Setup → Group-0 → Visit |
-| `groups` | Group-0 → Visit → Report |
-| `group-0`, `group-visit`, `group-report`, `forms` | Faqat tanlangan runner |
-| `setup-group-0`, `setup-visit`, `setup-report`, `setup-forms` | Setup va tanlangan runner |
+| `setup-smoke` | Setup → Visit |
+| `groups` | Visit → Report |
+| `group-visit`, `group-report`, `forms` | Faqat tanlangan runner |
+| `setup-visit`, `setup-report`, `setup-forms` | Setup va tanlangan runner |
 
 - Har setup wrapper alohida pytest va Allure natijasi beradi. Ichki `allure.step`lar shu natijaga kiradi.
 - `user_setup` qadamlari umumiy `session_page`da bajariladi. Oddiy xato keyingi
@@ -43,8 +43,7 @@ alohida ishlaydi. Bot menyusi, jadval va GitHub dispatchlari
   [Forms](../../write-test/references/navbar-form-suite.md#forms-runner) ikkalasidan foydalanadi.
 - Har guruh alohida context oladi. [Login va fixturelar](testing-debug.md#admin-only-runnerda-ortiqcha-code-dependency)
   hamda [saqlangan UI kodi](testing-debug.md#code-fixture)ni tekshiring.
-  `groups` va alohida guruhlar mavjud kompaniyani talab qiladi. `group-0` va
-  `group-visit` uchun mos setup ma’lumoti kerak. [Report](testing-debug.md#report-group)
+  `groups` va alohida guruhlar mavjud kompaniyani talab qiladi. `group-visit` uchun mos setup ma’lumoti kerak. [Report](testing-debug.md#report-group)
   va admin Forms uchun `code` shart emas.
 - [Kompaniya rejimi](testing-debug.md#company-mode-va-birinchi-authorization)
   setupdagi birinchi qadam tanlanishini belgilaydi. Litsenziya siyosatini
@@ -94,23 +93,9 @@ Source: `scripts/runner/smoke_environment.py::check_requiremants`; `tests/shared
 - Har ikki rejimga `COMPANY_URL`, `COMPANY_CODE` va `USER_PASSWORD` kerak. Mavjud companyda admin paroli `COMPANY_PASSWORD` orqali beriladi. `COMPANY_CODE=1` rejimida `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD` talab qilinadi. Konfiguratsiya yangi kompaniya admini uchun `COMPANY_PASSWORD` qiymatini `CREATED_COMPANY_PASSWORD`dan o‘rnatadi.
 - Company server kodi `autotest{code}`. Admin login `admin@<company_code>` shaklida quriladi.
 
-### Group-0 — Base Order
-Tags: smoke, group-0, order, setup, runner
-Status: live-ui-confirmed
-Verified: 2026-07-31
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py`;
-`tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`; live UI
-- `0-01` setup baseline room, robot, representative, client, product, price,
-  payment type va balance bilan order add → list → view happy pathini
-  tekshiradi.
-- Leaf standalone va `test_0_group_runner.py` orqali alohida headless runlar
-  muvaffaqiyatli o'tgan.
+### Buyurtma va mijoz hisob-kitobi
 
-#### Joriy Group-0 case’lari orasida ma’lumot uzatish
-Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`; `tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py`
-- Create testi setup entity nomlarini `code`dan oladi. Settlement baseline va yangi order IDni `group_0_offset_baseline`, `group_0_order_id` bilan saqlaydi. Shu groupning Archive case’i ikkisini o‘qiydi.
+Buyurtmani yaratish, arxivlash, kirim va avans bilan qarzni yopish [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) orqali Order regressionda bajariladi. UI Smoke mijozga tegishli buyurtma yoki to‘lov yaratish uchun bu guruhni chaqirmaydi.
 
 ### Entity Naming
 Tags: smoke, entity, naming

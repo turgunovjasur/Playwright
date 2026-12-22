@@ -3,8 +3,7 @@
 ## Mundarija
 
 - [Coverage statuslari](#coverage-statuslari)
-- [Group-0 joriy manual settlement oqimi](#group-0-joriy-manual-settlement-oqimi)
-- [Group-0 testlar kesimidagi coverage](#group-0-testlar-kesimidagi-coverage)
+- [SCN-059 hisob-kitob oqimi](#scn-059-hisob-kitob-oqimi)
 - [Order yopish va settlement ssenariylari](#order-yopish-va-settlement-ssenariylari)
 - [Keyingi ustuvorlik](#keyingi-ustuvorlik)
 - [Yangilash qoidasi](#yangilash-qoidasi)
@@ -31,46 +30,24 @@ Source: user
 | 🔍 | `NEEDS_ANALYSIS` | UI mavjud, ammo kutiladigan biznes natija live aniqlanishi kerak |
 | 🔴 | `REGRESSION` | Test mavjud, lekin eng so'nggi tasdiqlangan run yiqilgan |
 
-## Group-0 Joriy Manual Settlement Oqimi
+## SCN-059 hisob-kitob oqimi
 
-### Archive debt, payment va manual offset
-Tags: group-0, order, archive, payment, offset, lifecycle
-Status: trace-confirmed
-Verified: 2026-07-31
-Source: `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`;
-`tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py`;
-`tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py`;
-`tests/smoke/test_groups/test_a_grup/test_03_post_client_payment.py`;
-`tests/smoke/test_groups/test_a_grup/test_04_offset_client_balance.py`;
-live Group-0 run (`4 passed`)
-- Qayerda: `Заказы`, `Оплаты от клиентов`,
-  `Взаиморасчеты с клиентами`.
-- Qoida: joriy Group-0 `Новый → Архив → payment (auto-offset o'chiq) →
-  manual Взаиморасчет` ssenariysini qoplaydi.
-- Testda ishlatish: aniq order ID, baseline-delta settlement summalari va
-  debt detaildagi order ID/summa/status tekshiriladi.
+Status: code-confirmed
+Verified: 2026-12-22
+Source: [S4-F9 runneri](../../../tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py), [biznes amallari](../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py), [mijoz tayyorlovi](../../../tests/regression/test_orders/test_payments/setup_cases/offset_client.py)
 
-Toza client uchun kutiladigan biznes o'tishlari:
+**IMPLEMENTED / NOT RUN.** To‘rt qadam Order regressiondagi bitta guruhda ishlaydi. Eski Smoke natijasi yangi runnerning ijro dalili hisoblanmaydi.
 
-| Test | Harakat | Задолженность | Предоплата | Заказ | Баланс |
-|---|---|---:|---:|---:|---:|
-| `0-01` | Order yaratish | 0 → 0 | 0 → 0 | 0 → summa | 0 → -summa |
-| `0-02` | Orderni `Архив` qilish | 0 → summa | 0 → 0 | summa → 0 | -summa → -summa |
-| `0-03` | Paymentni `Провести` qilish | summa → summa | 0 → summa | 0 → 0 | -summa → 0 |
-| `0-04` | Manual `Взаиморасчет` | summa → 0 | summa → 0 | 0 → 0 | 0 → 0 |
+Yangi ish zonasida yagona setup mijozining avtomatik tanlanishi tekshiriladi. Bir nechta mijoz bo‘lsa, guruh o‘z mijozini yaratadi. Boshlang‘ich qarz, avans, ochiq buyurtma va bronlangan avans nol bo‘lishi kerak.
 
-Rerun yoki oldindan ma'lumot mavjud clientda test absolute nollarni emas,
-saqlangan `baseline → expected → actual` qiymatlarini ishlatadi.
+| S4-F9 biznes qadami | Qarz | Avans | Ochiq buyurtma | Balans |
+|---|---:|---:|---:|---:|
+| 01 · Bitta mahsulot bilan `Новый` buyurtma | 0 | 0 | 7 000 | −7 000 |
+| 02 · Shu IDni bevosita `Архив`ga o‘tkazish | 7 000 | 0 | 0 | −7 000 |
+| 03 · Avtomatik hisob-kitobsiz kirim | 7 000 | 7 000 | 0 | 0 |
+| 04 · `Взаиморасчет` orqali avansni qarzga yo‘naltirish | 0 | 0 | 0 | 0 |
 
-## Group-0 Testlar Kesimidagi Coverage
-
-| Test | Status | Hozir tekshiriladi | Qolgan yaxshilash |
-|---|---|---|---|
-| `0-01` | ✅ `DONE` | Order create, list/view, qiymatlar va exact IDni saqlash | Order yaratilgach settlementdagi `Заказ +summa`ni bevosita assert qilish |
-| `0-02` | ✅ `DONE` | Exact IDni archive qilish, active listdan yo'qolishi, debt aggregate va debt detail | N/A |
-| `0-03` | ✅ `DONE` | Paymentni auto-offsetsiz post qilish, debt saqlanishi va prepayment oshishi | N/A |
-| `0-04` | ✅ `DONE` | Manual offset modal defaultlari va debt/prepayment net natijasi | Nol holatda client row qolishi yoki yo'qolishini alohida clean-data case bilan aniqlash |
-| Allure state table | ⬜ `NOT_STARTED` | Hozir har bir settlement ustuni `BasePage.grid_cell` bilan alohida tekshiriladi | Har testga `before → expected → actual` jadval attachmenti qo'shish |
+Kirimda `Баланс` va avtomatik hisob-kitobning boshlang‘ich holati tekshiriladi. Jadvalda filtr qolsa, barcha qatorlarni bitta sahifaga sig‘dirib bo‘lmasa yoki boshqa mijozning ham qarzi va avansi bo‘lsa, ssenariy hisob-kitobni tasdiqlashdan oldin to‘xtaydi. Umumiy hisob-kitob oynasida bugungi sana va to‘rtta belgi tekshiriladi. Tasdiqlangach, yakuniy saldo bilan birga tarixdagi aynan shu buyurtma va summaga tegishli yozuv ham tekshiriladi.
 
 ## Order Yopish Va Settlement Ssenariylari
 
@@ -86,7 +63,7 @@ hozir `--group SCN-013` orqali ishlaydi. Bugungi `--group SCN-002` aksiyalarni t
 
 | Eski jadvaldagi ID | Amaldagi guruh | Qamrov | Nima tekshiriladi |
 |---|---|---|---|
-| SCN-001 | [Smoke Group-0](../../../tests/smoke/test_groups/test_a_grup/test_0_group_runner.py) | DONE | Arxiv, to‘lov va qo‘lda hisob-kitob. Yuqoridagi 31-iyul dalili, regression hisobiga kirmaydi. |
+| SCN-001 | [SCN-059](../../../tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py) | IMPLEMENTED / NOT RUN | [Qo‘lda hisob-kitob](#scn-059-hisob-kitob-oqimi) Order regressionga ko‘chirilgan. |
 | SCN-002 | [SCN-013](../../../tests/regression/test_orders/test_payments/runners/test_auto_offset_runner.py) | DONE | Kirim aynan shu buyurtmaning 14 000 so‘m qarzini avtomatik yopadi. Avans va balans 0. |
 | SCN-003 | [SCN-001](../../../tests/regression/test_orders/test_statuses/runners/test_statuses_runner.py) | DONE | Yetkazilgunga qadar 14 000 so‘m ochiq buyurtmada turadi. «Доставлен»da ham qarz 0. «Архив»da aynan shu buyurtma bo‘yicha 14 000 so‘m qarz paydo bo‘ladi. |
 | SCN-004 | [SCN-019](../../../tests/regression/test_orders/test_statuses/runners/test_archive_restore_runner.py) | DONE | Arxivdan tiklangan buyurtma bekor qilinganda qarz yo‘qoladi va ikki tovarning qoldig‘i tiklanadi. |

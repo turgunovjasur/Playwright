@@ -167,7 +167,7 @@ yangi to‘liq API setup kerak (`NEW_CODE=1`); yaratilgan oldingi data o‘chiri
 Mavjud company rejimida API setup group testlarga kerak bo'lgan user, filial,
 room, robot, klient, mahsulot, narx va ombor qoldig'ini yaratadi. ID va `code`
 har run uchun yangi bo'ladi; biznes preconditionlar UI setupdagi kabi.
-Group-0 va Visit consumerlari o'qiydigan setup kalitlari API baseline'da bor.
+Visit uchun kerakli kalitlar API setupda bor. [Mijoz hisob-kitobi](../regression/test_orders/test_payments/runners/test_client_offset_runner.py) Order regressionda API setup ma’lumotlarini bevosita oladi.
 
 Hozir group testlar `test-results/data/data_store.json`ni o'qiydi. API natijasi
 avtomatik shu faylga ko'chirilmaydi. API runner to'liq muvaffaqiyatli tugagach,
@@ -186,14 +186,13 @@ almashtirish shart emas (`setup-*` targeti UI setupni qayta bajaradi):
 ```bash
 ./.venv/bin/python scripts/run_tests.py groups
 # yoki faqat bitta group:
-./.venv/bin/python scripts/run_tests.py group-0
 ./.venv/bin/python scripts/run_tests.py group-visit
 ```
 
 API setup faqat tayyorlovchi UI qadamlar o'rnini bosadi. Group ichidagi UI
 sahifalari ishlamayotgan bo'lsa, API baseline o'sha UI xatosini tuzatmaydi.
-API setup → UI group zanjiri 2026-10-19 kuni live tekshirildi: Group-0 4/4,
-Visit 2/2 passed. Dastlab Report 5 passed, 1 failed; aynan shu CisLink failure UI
+2026-10-19 kungi tarixiy UI tekshiruvida o‘sha paytdagi to‘rtta hisob-kitob testi va
+ikkala Visit testi o‘tgan. Dastlab Report 5 passed, 1 failed; aynan shu CisLink failure UI
 setup zanjirida ham takrorlandi. CisLink birinchi operatsion filialni tanlagan va
 o'sha filialda `price_types` javobi bo'sh bo'lgan. Keyingi tuzatishda CisLink
 `filial_name` va `price_type_name_UZB`ni umumiy baseline'dan oladigan qilindi;
@@ -253,9 +252,9 @@ API tekshiruvlari serverdan qayta o'qilgan qiymatlar, 100 dona qoldiq,
 
 | Zanjir | Natija | Vaqt |
 |---|---|---|
-| UI setup → Group-0 → Visit → Report | 39 passed, 1 failed, 1 skipped, 1 deselected | 1743.43 s |
+| UI setup → eski hisob-kitob guruhi → Visit → Report | 39 passed, 1 failed, 1 skipped, 1 deselected | 1743.43 s |
 | API setup | 28 passed, 1 skipped, 1 deselected | 54.23 s |
-| API baseline → Group-0 → Visit → Report | 11 passed, 1 failed | 425.38 s |
+| API baseline → eski hisob-kitob guruhi → Visit → Report | 11 passed, 1 failed | 425.38 s |
 
 Ikkala group runidagi 12 test natijasi bir xil. Yagona failure:
 `test_report_01_cislink` — `Тип цены` dropdownida tanlanadigan qiymat yo'q.

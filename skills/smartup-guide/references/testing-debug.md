@@ -60,12 +60,11 @@ Source: `tests/conftest.py::code`; `utils/data_store.py::write_data_file`
 ### Admin-only runnerda ortiqcha `code` dependency
 Tags: code, data-store, fixture, admin, forms
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/conftest.py::group_session_page`; `tests/conftest.py::group_user_page`; `tests/smoke/test_forms/test_0_forms_runner.py::forms_session`
+Verified: 2026-12-22
+Source: `tests/conftest.py::group_session_page`; `tests/smoke/test_forms/test_0_forms_runner.py::forms_session`
 - `group_session_page` browser context/page lifecycle fixture'i bo'lib,
   `code`ni qabul qilmaydi.
-- User login uchun `code` kerak bo'lsa uni `group_user_page`, test data uchun
-  kerak bo'lsa tegishli test wrapper o'zi so'raydi.
+- Login yoki test ma’lumoti uchun `code` kerak bo‘lsa, tegishli test uni parametr sifatida oladi.
 - Admin-only Forms runner `group_session_page` orqali ishlaydi. Umumiy fixture
   orqali baseline yaratish yoki tekshirish boshlanmaydi.
 
@@ -73,7 +72,7 @@ Source: `tests/conftest.py::group_session_page`; `tests/conftest.py::group_user_
 Tags: authorization, user, code, data-store, debug
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/shared/authorization.py::authorization`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::group_user_page`
+Source: `tests/shared/authorization.py::authorization`; `tests/shared/authorization.py::current_company_code`; `tests/test_action/test_01_quantity_discount.py::test_quantity_discount`
 - `authorization(page, who="user", code=code)` foydalanuvchi loginini session kodi va joriy company suffixidan yig‘adi. Create rejimida `current_company_code()` suffixni data store’dan o‘qiydi. `code`ni helperga runner fixture yoki standalone wrapper uzatadi. Argumentning defaulti `None`, shu sabab helper chaqirishdan oldin fixture qiymatini uzatish caller zimmasida.
 
 ### Debug Iteratsiyada Precondition Qayta Yaratilmaydi
@@ -83,9 +82,9 @@ Mavjud setup entity’ni qachon qayta ishlatish [debug-test](../../debug-test/SK
 ### Fresh Database Assumption
 Tags: fresh-db, setup, group, data
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
-- Group-0 birinchi case clientning settlement qatorini qidiradi. Qator mavjud bo‘lsa joriy summalarni saqlaydi. Bo‘sh gridda boshlang‘ich summalarni nol qilib, keyin o‘z orderini yaratadi.
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+- [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) mijozning boshlang‘ich saldosini tekshiradi. Buyurtma IDsi va kirim guruhi ichida `workflow_order` orqali uzatiladi.
 - Test yaratishda feature precondition va cleanup egasi [group testcase mustaqilligi](../../write-test/references/project-rules.md#group-testcase-mustaqilligi) bilan belgilanadi.
 
 ### Masked Input Replace
@@ -126,9 +125,9 @@ Source: `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `test
 ### Runner Va Debug Helper Qoidalari
 Tags: runner, debug, modal, data-store
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py::run_report_integration_two_check`
-- Setup va Report runnerlari leaf’lardan `run_*` import qiladi. Group-0 wrapperi login qilingan `group_user_page`ni uzatadi. Integration Two kabi admin testi esa `authorization(who="admin")`ni o‘z flow’ida chaqiradi.
+Verified: 2026-12-22
+Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`; `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py::run_report_integration_two_check`
+- Setup, Visit va Report runnerlari `run_*` funksiyalarini import qiladi. Visit va Report `group_session_page`ni uzatadi. Integration Two kabi admin testi esa `authorization(who="admin")`ni o‘z flow’ida chaqiradi.
 - Test/flow tuzilishi [write-test](../../write-test/SKILL.md)da, confirm modal kontrakti [Biruni Confirm](ui-patterns.md#biruni-confirm)da. Save’dan keyingi xatoda action, asl exception va dalillarni [debug-test](../../debug-test/SKILL.md) orqali tekshir.
 
 ### `load_data` strict data-store kontrakti

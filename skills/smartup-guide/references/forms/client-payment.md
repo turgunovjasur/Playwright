@@ -53,9 +53,11 @@ Source: live UI
 
 ## Flow And Tests
 
-- Mavjud reusable flow: N/A
-- Mavjud group-0 test:
-  `tests/smoke/test_groups/test_a_grup/test_03_post_client_payment.py`.
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_post_payment`, `tests/regression/test_orders/helpers/flows/settlement.py::fill_cashin`
+
+- [SCN-059](../order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) kirim formasida balans −7 000 so‘m ekanini tekshiradi. `auto_offset=None` rejimida `Провести взаимозачёт` belgisi o‘zgartirilmasdan o‘chiqligi tekshiriladi. To‘lov o‘tkazilgach, qarz va avans 7 000 so‘mdan qoladi.
 
 ## Business Rules
 

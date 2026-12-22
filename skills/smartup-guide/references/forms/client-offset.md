@@ -45,8 +45,7 @@ Source: live UI
 Tags: client-offset, grid, row, sliding, details
 Status: trace-confirmed
 Verified: 2026-07-31
-Source: `test-results/traces/test_0_group_runner.zip`;
-`tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py`; live UI
+Source: live UI va 2026-07-31 dagi arxivlash trace’i (Git `54f4718a`, ushbu bo‘lim)
 - Qoida: settlement row yoki ko'rinadigan client cell bosilganda checkbox
   checked bo'lmaydi; row `tbl-row open` holatiga o'tadi va
   `sliding.tbl-row-menu` ichida `Детали` actioni paydo bo'ladi.
@@ -83,10 +82,12 @@ Source: live UI
 
 ## Flow And Tests
 
-- Mavjud reusable flow: N/A
-- Mavjud group-0 testlar:
-  `tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py`,
-  `tests/smoke/test_groups/test_a_grup/test_04_offset_client_balance.py`.
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_archive_order`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_client_offset`
+
+- [SCN-059](../order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) arxivlangan buyurtmaning qarzini ID bo‘yicha tekshiradi. Mijozga tegishli avans bilan qarzni yopishdan oldin jadvalda qarzi va avansi bor yagona qator shu mijozniki ekanini tekshiradi.
+- [Hisob-kitob funksiyalari](../../../../tests/regression/test_orders/helpers/flows/settlement.py) saldo, qarzlar va buyurtmaga tegishli tarix yozuvini o‘qiydi. Yangi ssenariyning jonli ijrosi hali tasdiqlanmagan.
 
 ## Business Rules
 

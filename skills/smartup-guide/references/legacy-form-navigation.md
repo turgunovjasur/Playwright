@@ -14,7 +14,7 @@
 - [Главное mega-menu inventari](#главное-mega-menu-inventari-2026-08-11-live)
 - [Alert bleed-through gipotezasi yopildi](#alert-bleed-through--mexanizm-tasdiqlandi-trigger-hozir-yoq-2026-08-05)
 - [Legacy title check](#legacy-title-check-visible-headingni-exact-talab-qiladi-2026-08-06)
-- [Group-0 moliyaviy sahifalari](#group-0-moliyaviy-sahifalari-2026-07-31-live)
+- [Buyurtma va to‘lov sahifalari](#buyurtma-va-tolov-sahifalari-2026-07-31-live)
 
 Qidiruv kalitlari: legacy, forms, navigation, menu, navbar, page-link, dropdown, filial, administration
 
@@ -794,7 +794,7 @@ Source: `tests/smoke/test_forms/inventory/glavnoe.py`;
   `Роли` va ularning nested targetlari `Главное` trace'larini noto'g'ri
   bloklamaydi.
 
-## Group-0 moliyaviy sahifalari (2026-07-31 live)
+## Buyurtma va to‘lov sahifalari (2026-07-31 live)
 
 Tags: legacy, navigation, finance, sales, client-payment, client-offset
 Status: live-ui-confirmed

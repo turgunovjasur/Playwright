@@ -7,7 +7,7 @@
 | Order + aksiya | [test_promotions/](test_promotions/) | SCN-002, SCN-004, SCN-012, SCN-017, SCN-028, SCN-055 |
 | Order + limit | [test_limits/](test_limits/) | SCN-006, SCN-010 |
 | Order + chegirma | [test_discounts/](test_discounts/) | SCN-009, SCN-021, SCN-022, SCN-026 |
-| Order + to‘lov va qarz | [test_payments/](test_payments/) | SCN-003, SCN-008, SCN-013, SCN-014, SCN-018, SCN-046, SCN-047, SCN-057 |
+| Order + to‘lov va qarz | [test_payments/](test_payments/) | SCN-003, SCN-008, SCN-013, SCN-014, SCN-018, SCN-046, SCN-047, SCN-057, [SCN-059](test_payments/runners/test_client_offset_runner.py) |
 | Order + statuslar | [test_statuses/](test_statuses/) | SCN-001, SCN-019, SCN-025 |
 | Order + ombor va rezerv | [test_stock/](test_stock/) | SCN-005, SCN-011, SCN-039, SCN-040, SCN-041, SCN-048 |
 | Order + narx | [test_prices/](test_prices/) | SCN-016, SCN-020 |
@@ -22,6 +22,19 @@
 Masalan, aksiya guruhini `python tests/regression/test_orders/run.py --category promotions` tanlaydi. `--group S2-F4` yoki `--group SCN-017` Excel va bonus ssenariysini bajaradi. Allure uni **S2 · Order + aksiya → S2-F4 · Excel importidan keyin bonus aksiyasi** ostida ko‘rsatadi.
 
 [Har bir SCN uchun runner va testlar soni](runners/README.md)
+
+## SCN-059 · Mijoz bo‘yicha hisob-kitob
+
+[Runner](test_payments/runners/test_client_offset_runner.py) katalog, narx, qoldiq va mijozni tayyorlaydi. [To‘rtta biznes testi](test_payments/business_cases/client_offset.py) bir buyurtmaning IDsi orqali bog‘langan.
+
+1. Yagona setup mijozi bo‘lsa avtomatik tanlanishini tekshiradi. Xonada bir nechta mijoz bo‘lsa, alohida mijoz yaratib tanlaydi. Boshlang‘ich saldo nol bo‘lishi kerak.
+2. 7 000 so‘mlik buyurtmani `Новый`dan bevosita `Архив`ga o‘tkazib, qarzini tekshiradi.
+3. Naqd kirimda avtomatik hisob-kitob o‘chiqligini tekshiradi. To‘lovdan keyin qarz va avans 7 000 so‘mdan qoladi.
+4. `Взаиморасчет` oynasida bugungi sana va to‘rtta belgini tekshiradi. Tasdiqlangach qarz, avans, balans va buyurtmaning hisob-kitob tarixi tekshiriladi.
+
+Test hisob-kitobdan oldin filtrsiz jadvaldagi barcha qatorlarni tekshiradi. Qarz va avans birga mavjud bo‘lgan yagona qator shu mijozniki bo‘lishi kerak.
+
+Guruh to‘liq Order ijrosida boshqa guruhlar ish zonasiga mijoz qo‘shishidan oldin ishlaydi. Alohida ishga tushirish uchun `./.venv/bin/python tests/regression/run.py --group SCN-059` buyrug‘idan foydalaning.
 
 <a id="migratsiya"></a>
 ## Ko‘chirilgan 18 ta ssenariy

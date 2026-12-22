@@ -55,8 +55,9 @@ Bitta guruhni SCN kodi bilan tanlash mumkin, masalan `./.venv/bin/python tests/r
 | SCN-056 | [test_invoice_four_runner.py](../test_export/runners/test_invoice_four_runner.py) | 5 |
 | SCN-057 | [test_payment_reversal_runner.py](../test_payments/runners/test_payment_reversal_runner.py) | 5 |
 | SCN-058 | [test_return_reversal_runner.py](../test_returns/runners/test_return_reversal_runner.py) | 7 |
+| SCN-059 | [test_client_offset_runner.py](../test_payments/runners/test_client_offset_runner.py) | 8 |
 
-Order modulida 50 ta guruh bo‘yicha jami 366 ta tayyorlov va biznes qadami bor.
+Order modulida 51 ta guruh bo‘yicha jami 374 ta tayyorlov va biznes qadami bor.
 [Ko‘chirilgan 18 ta ssenariy](../README.md#migratsiya) shu guruhlarning to‘qqiztasiga kiradi.
 SCN-015 nazoratli uzilishlar uchun alohida verification runneriga ajratilgan.
 
@@ -78,6 +79,7 @@ SCN-015 nazoratli uzilishlar uchun alohida verification runneriga ajratilgan.
 | SCN-027 | Mahsulot → 1 000 so‘mlik narx → qoldiq. Alohida klient mustaqil tayyorlanadi. | Klient va qoldiq → 2 000 so‘mlik qoralama → shu mahsulot narxi 1 500 → 3 000 so‘mlik ikkinchi qoralama. Ikkala ID bo‘yicha XMLdagi mijoz, SKU, miqdor, narx va summalar solishtiriladi. Abgular 1309–1312. |
 | SCN-028 | Ikki mahsulot, qoldiq, klient, 1 000 va 1 500 so‘mlik narxlar, 17% chegirma va faqat eski narxga 5+1 aksiyasi. | Ikki alohida qoralamada bonus tanlanadi. Ro‘yxatdan narx turi almashtirilganda jami 6 225 so‘m va bonus 1 dona. Birinchi qoralamada Подборga kirib chiqish, ikkinchisida miqdorni 5 dan 6 ga o‘zgartirish bonusni olib tashlaydi. |
 | SCN-029 | Alohida mahsulot, mijoz, yetkazib beruvchi, sotuv narxi va qaytarish sababi. | 10 dona xarid va alohida ombor kirimi, 4 dona sotuv, to‘liq to‘lov va asl partiyadan 1 dona qaytarish. Yakunda 7 dona qoldiq, 0 qarz va 7 000 so‘m avans. |
+| SCN-059 | T01 mahsulot → T02 narx → T03 qoldiq. T04 mijoz tayyorlovi mustaqil. | T03 + T04 → T05 yangi buyurtma → T06 bevosita arxivlash → T07 naqd kirim → T08 avans bilan qarzni yopish va tarixni tekshirish. |
 
 SCN-022, SCN-023 va SCN-024 uchun qo‘lda bajarilgan qadamlar `abgular test/forms/order-ui-elements-20261028.md` da mos ravishda 1686–1691, 1570–1578 va 1555–1556 raqamlari bilan qayd etilgan.
 

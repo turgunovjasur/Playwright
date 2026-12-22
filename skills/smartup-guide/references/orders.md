@@ -23,7 +23,7 @@ Qidiruv kalitlari: order, order-add, order-list, order-view, product, payment-ty
 Tags: order, navigation
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
+Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - Qayerda: `Продажа > Заказы`.
 - URLlar:
   - list: `*/order_list`
@@ -48,10 +48,10 @@ Source: user — 2026-11-27, ombor harakati va real foydalanuvchilarning xaridda
 Tags: order, flow
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py`, `tests/regression/test_orders/helpers/flows/settlement.py`, `tests/shared/navigation.py::open_form_from_list`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
+Source: `tests/regression/test_orders/helpers/flows/order.py`, `tests/regression/test_orders/helpers/flows/settlement.py`, `tests/shared/navigation.py::open_form_from_list`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 
-- [Group-0](../../../tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py) buyurtmalar ro‘yxatini ochadi va tekshiradi. So‘ng [open_form_from_list](../../../tests/shared/navigation.py) `Создать`ni bosib, yaratish formasining sarlavhasi va URLini tekshiradi.
-- [Order regression](../../../tests/regression/test_orders/helpers/flows/order.py)da `open_new_order(page)` ro‘yxatga o‘tadi va shu umumiy funksiya bilan formani ochadi. Mijozni `select_order_client`, mahsulotni `select_order_product` tanlaydi.
+- [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)dagi buyurtma va to‘lov bir mijozga tegishli. To‘rtta test holatni guruhning `workflow_order` obyekti orqali uzatadi.
+- [Order regression](../../../tests/regression/test_orders/helpers/flows/order.py)da `open_new_order(page)` ro‘yxatga o‘tadi va [open_form_from_list](../../../tests/shared/navigation.py) orqali formani ochadi. Mijozni `select_order_client`, mahsulotni `select_order_product` tanlaydi.
 - `save_order_by_reference` buyurtmani saqlab, TTN bo‘yicha topadi. `reopen_order_goods` tahrirlash uchun mahsulotlar bosqichini ochadi.
 - [settlement.py](../../../tests/regression/test_orders/helpers/flows/settlement.py)dagi `search_order_by_id` joriy ro‘yxatda ID bo‘yicha qidiradi. `change_order_status` statusni o‘zgartirib, saqlangan qiymatni kartada tekshiradi.
 
@@ -71,17 +71,17 @@ Source: user
 Tags: order, flow, group, base-page, refactor
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, [flow ajratish mezonlari](../../write-test/references/project-rules.md#flow-admission-gate)
+Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, [flow ajratish mezonlari](../../write-test/references/project-rules.md#flow-admission-gate)
 
 - [Umumiy amallar](#mavjud-order-flowlar) navigatsiya va takroriy UI qadamlarini bajaradi. Mahsulot, miqdor, to‘lov turi, kutilgan summa va statusni ssenariyning o‘zi belgilaydi.
-- Group-0 avtomatik to‘lgan maydonlarni va yakuniy summani tekshiradi. SCN-043 importdan keyin har bir buyurtmaning IDsi, sanalari, miqdori va summasini tekshiradi.
+- SCN-059 avtomatik to‘lgan maydonlarni va yakuniy summani tekshiradi. SCN-043 importdan keyin har bir buyurtmaning IDsi, sanalari, miqdori va summasini tekshiradi.
 - Yangi testda biznes tekshiruvlari va `save_data` hamda `load_data` chaqiruvlarini testning o‘zida saqlang. UI amallari uchun [mavjud page-object metodlarini](ui-patterns.md#page-object-tanlash) ishlating.
 
 ### Minimal Order Setup Entitylar
 Tags: order, setup
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/test_19_product_usa.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
+Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/test_19_product_usa.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - Client: `natural_client-pw{code}`
 - Room: `room-pw{code}`
 - Robot: `robot-pw{code}`
@@ -90,7 +90,7 @@ Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/tes
   - `product-usa-pw{code}` — `Price Type USA-pw{code}`, 1 USD
 - Stock: Setup 23-qadam har ikkala productga 100 donadan boshlang'ich qoldiq
   o‘tkazishni ko‘zlaydi.
-- Group-0 `Наличные деньги`ni tanlaydi va buyurtmaning boshlang‘ich statusi `Новый` ekanini tekshiradi.
+- SCN-059 o‘z mahsulotini tayyorlaydi, `Наличные деньги`ni tanlaydi va buyurtmaning boshlang‘ich statusi `Новый` ekanini tekshiradi.
 
 ### Order currency va price type mosligi
 Tags: order, currency, price-type, mobile, validation
@@ -127,10 +127,10 @@ Konsignatsiya kartasi va uning fieldlari [order-add dossierida](forms/order-add.
 Tags: order, order-list, view, locator
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/shared/navigation.py`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`
+Source: `tests/shared/navigation.py`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`
 
-- Group-0 va SCN-043 [ORDER_VIEW_BUTTON_NAME](../../../tests/shared/navigation.py) orqali `Просмотр` va `Просмотреть` nomlarini qabul qiladi.
-- Group-0 yaratilgan buyurtma qatorini tanlaydi. SCN-043 da mijozning ikkita qatori bor. Test kerakli qatorni summa bo‘yicha ajratadi, sanani tekshiradi va tugmani shu qator yonidagi amallar panelidan qidiradi. Ochilgan kartadagi ID importdagi IDga mos kelishi kerak.
+- SCN-059 va SCN-043 [ORDER_VIEW_BUTTON_NAME](../../../tests/shared/navigation.py) orqali `Просмотр` va `Просмотреть` nomlarini qabul qiladi.
+- SCN-059 saqlangan buyurtmani TTN bo‘yicha topib, IDni tekshiradi. SCN-043 da mijozning ikkita qatori bor. Test kerakli qatorni summa bo‘yicha ajratadi, sanani tekshiradi va tugmani shu qator yonidagi amallar panelidan qidiradi. Ochilgan kartadagi ID importdagi IDga mos kelishi kerak.
 
 ### Consignment Edit And Split Case
 B-group tarixiy case’i ikki sana bo‘yicha ajratilgan summalarni tekshirgan. Fixture, chegara va view assertionlari — [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).
@@ -159,7 +159,7 @@ Source: `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`;
 Tags: order, add, view, date
 Status: trace-confirmed
 Verified: 2026-07-31
-Source: `test-results/traces/tests_smoke_test_groups_test_0_grup_test_create_base_order.py__test_create_base_order.zip`
+Source: 2026-07-31 dagi buyurtma yaratish va kartani ochish arxiv trace’i (Git `54f4718a`, ushbu bo‘lim)
 - Qayerda: order add final summary va saqlangandan keyingi `order_view`.
 - Qoida: add/final formadagi `Дата заказа` `DD.MM.YYYY HH:mm`, order viewdagi
   shu label esa faqat `DD.MM.YYYY` ko'rinishida chiqadi.

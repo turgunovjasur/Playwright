@@ -110,7 +110,7 @@ Source: user
 ## 3. Asosiy qoidalar
 
 - **Fixtures** — conftest.py dan keladi, import qilma:
-  - `page` — yakka test uchun fresh page; `session_page` — setup chain; `group_user_page` — group chain (login qilingan)
+  - `page` — yakka test uchun fresh page; `session_page` — setup chain; `group_session_page` — Visit, Report va Forms moduli uchun umumiy sahifa
   - `code` — sessionning 6 xonali qiymati; `logger` — test loggeri
 - **Data-store funksiyalari** — `save_data` / `load_data` fixture emas;
   `utils.data_store`dan keraklisini import qil.
@@ -246,8 +246,8 @@ Status: user-reported
 Verified: pending
 Source: user; 2026-07-31 current group/flow code audit
 
-Bu bo‘lim mustaqil Smoke testlariga tegishli. [Group-0](../../smartup-guide/references/order-settlement-scenarios.md#group-0-testlar-kesimidagi-coverage)
-bitta buyurtmadagi ketma-ket amallarni tekshiradi. Regression guruhlari uchun
+Bu bo‘lim mustaqil Smoke testlariga tegishli. [SCN-059](../../smartup-guide/references/order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)
+kabi regression guruhlari uchun
 [bog‘liqlik deklaratsiyasi](order-test-coverage.md#yangi-order-biznes-oqimini-suitega-qoshish)ni ishlating.
 
 #### API va Web testcase chegarasi
@@ -324,7 +324,7 @@ Source: `scripts/run_tests.py::TARGETS`, `tests/smoke/test_setup/test_0_setup_ru
 
 - Setup runner doim `test_0_setup_runner.py` deb nomlanadi; setup leaf fayli wrapper raqamiga mos `test_00_<case>.py`, `test_01_<case>.py`, ... prefixini oladi.
 - Mustaqil setup biznes amallari alohida pytest wrapper va alohida leaf fayl oladi; masalan UZB price type `test_13_price_type_uzb.py`, USA price type `test_14_price_type_usa.py`, Currency esa `test_15_currency.py`.
-- Group-0 va Report uchun `test_0_group_runner.py`, Visit uchun `test_0_visit_runner.py` ishlatiladi.
+- Report uchun `test_0_group_runner.py`, Visit uchun `test_0_visit_runner.py` ishlatiladi.
 - Har bir group leaf test fayli runnerdagi o'rniga mos ikki xonali prefix bilan nomlanadi: `test_01_<case>.py`, `test_02_<case>.py`, ....
 - Setup va guruh wrapperlarini leaf tartibiga mos nomlang. Forms uchun
   [navbar runner](navbar-form-suite.md#forms-runner) har formani alohida parametr qiladi.
@@ -395,11 +395,10 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 - Yangi bazada kerakli sozlamani tekshiring va zarur bo‘lsa yoqing.
   [Setup va guruh tartibi](../../smartup-guide/references/smoke-runner.md#runner-qoidasi)
   va [fixture chegaralari](../../smartup-guide/references/testing-debug.md#admin-only-runnerda-ortiqcha-code-dependency)ga amal qiling.
-- [Group-0](../../smartup-guide/references/smoke-runner.md#group-0--base-order)
-  yaratgan buyurtmani boshqa guruhga tayyorlov sifatida uzatmang.
+- Bir guruhdagi buyurtmani boshqa guruhga tayyorlov sifatida uzatmang.
 - Fixture nomidan uning lifecycle scope'i, runnerda ulashilishi va login roli
   tushunarli bo'lsin; yangi noaniq `group`/`session` kombinatsiyalari qo'shilmasin.
-- Group ichidagi `run_*` funksiyalari `login` parametrini qabul qilmaydi. User grouplarida loginni `group_user_page` fixture bir marta bajaradi; fresh `page` ishlatadigan standalone pytest wrapper esa `run_*` dan oldin `authorization(...)` qiladi. Admin rolidan boshlanishi testning o'z preconditioni bo'lgan caselar `authorization(who="admin")` ni parametrsiz va ochiq bajaradi.
+- Group ichidagi `run_*` funksiyalari `login` parametrini qabul qilmaydi. Alohida `page` ishlatadigan standalone pytest wrapper esa `run_*` dan oldin `authorization(...)` qiladi. Admin rolidan boshlanishi testning o'z preconditioni bo'lgan caselar `authorization(who="admin")` ni parametrsiz va ochiq bajaradi.
 - Bitta testga xos local yordamchi funksiyalar shu test faylida qolsin; helper/flow alohida faylga faqat funksiya bir nechta testda qayta ishlatilsa yoki haqiqiy umumiy flow bo'lsa chiqariladi.
 - Bitta test ichidagi 1 qatorlik wrapper/helper yoki constant-getter funksiyalar yozilmasin; oddiy test data va `f"..."` kabi expressionlar test/run flow boshida local variable bo'lib tursin. Helper faqat takrorlanadigan UI harakati, conditional/retry, download/file validation yoki o'qishni aniq yengillashtiradigan blok uchun ishlatilsin.
 - Download tekshiradigan testlar Windows, Linux va macOSda ishlashi kerak: contextlarda `accept_downloads=True` bo'lsin, fayl `download.save_as()` bilan `test-results/downloads/` ichiga OS-safe filename qilib saqlansin, va timeout bo'lsa Allurega URL/error/screenshot diagnostikasi yozilsin.

@@ -51,7 +51,7 @@
   - `#anor279-input-b_input-subfilial_name` — label "Проект", `d.subfilial_name`
   - `#anor279-input-b_input-contract_name` — label "Договор", `d.contract_name`
 - **Auto-fill**: user-pw{code} bilan kirilganda room/robot/client default qiymatlari avtomatik to'ladi
-  (room-pw{code} / robot-pw{code} / natural_client-pw{code}). Group-0 shu uchala maydonni `base.b_input(..., expect_value=...)` orqali tekshiradi.
+  (room-pw{code} / robot-pw{code} / natural_client-pw{code}). SCN-059 ish zonasida yagona setup mijozi bo‘lsa, shu uchala maydonni `base.b_input(..., expect_value=...)` orqali tekshiradi.
 - b-input search role: input placeholder "Поиск..." → `get_by_role("textbox", name="Поиск")` (substring match) ishlaydi.
 - Date labellar list/forma textida: "Дата заказа" (deal_time), "Дата отгрузки" (delivery_date).
 
@@ -101,13 +101,11 @@
 ### Ishlatiladigan flow va test fayllari
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/order.py::select_order_product`, `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
+Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/order.py::select_order_product`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 
-- [Order regression](../orders.md#mavjud-order-flowlar) yaratish formasini `open_new_order` orqali ochadi. Group-0 ro‘yxatni o‘zi ochadi. Ikkala holatda ham [open_form_from_list](../../../../tests/shared/navigation.py) tugmani bosadi va yangi sahifani tekshiradi.
+- [Order regression](../orders.md#mavjud-order-flowlar) yaratish formasini `open_new_order` orqali ochadi. [open_form_from_list](../../../../tests/shared/navigation.py) tugmani bosadi va yangi sahifani tekshiradi.
 - SCN-053 guruhida `tests/regression/test_orders/test_editing/runners/test_draft_actions_runner.py::test_02_edit_metadata` qoralamani yaratish va tahrirlash uchun `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`ni chaqiradi.
-- Group-0 base order:
-  - `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py`
-  - `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`
+- [SCN-059](../../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py)da sana, vakil, mijoz, narx, miqdor, boshlang‘ich `Новый` statusi va kartadagi qiymatlar tekshiriladi.
 
 ## Known Issues
 
@@ -119,7 +117,7 @@ Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `
 Tags: order, product, grid, locator, base-page
 Status: trace-confirmed
 Verified: 2026-07-31
-Source: `test-results/traces/tests_smoke_test_groups_test_0_grup_test_create_base_order.py__test_create_base_order.zip`
+Source: 2026-07-31 dagi mahsulot jadvali arxiv trace’i (Git `54f4718a`, ushbu bo‘lim)
 - Qayerda: step 1 dan step 2 ga `Далее` orqali o'tilgandan keyingi
   `b-pg-grid[name="goods_items"]`.
 - Qoida: grid screenshot/DOMda paydo bo'lishidan oldingi birinchi immediate

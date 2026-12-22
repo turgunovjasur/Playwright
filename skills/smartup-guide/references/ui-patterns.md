@@ -93,10 +93,10 @@ Source: `test-results/traces/tests_smoke_test_groups_test_report_grup_test_0_gro
 Tags: locator, order-view, label, xpath
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `utils/base_pages/base_page.py::BasePage.form_view`, `utils/helper_utils.py::label_pattern`
+Source: `tests/regression/test_orders/helpers/flows/order.py::save_order_by_reference`, `utils/base_pages/base_page.py::BasePage.form_view`, `utils/helper_utils.py::label_pattern`
 
-- [Buyurtmani ko‘rish tugmasi](orders.md#order-list-view-tugmasi) bosilgach, Group-0 karta sarlavhasini va `order_view` manzilini tekshiradi.
-- Group-0 buyurtma IDsini `base.form_view(label="ИД заказа", expect_value=re.compile(r"^\d+$"), return_value=True)` orqali o‘qiydi. Legacy helper aniq label matniga mos `label` yonidagi `.form-view`, tarjima `t` yonidagi qiymat yoki ketma-ket `span` juftligini qidiradi.
+- [Buyurtmani ko‘rish tugmasi](orders.md#order-list-view-tugmasi) bosilgach, SCN-059 karta sarlavhasini va `order_view` manzilini tekshiradi.
+- `save_order_by_reference` TTN bo‘yicha topilgan IDni `base.form_view(label="ИД заказа", expect_value=str(saved["deal_id"]), return_value=True)` yordamida solishtiradi. Legacy helper aniq label matniga mos `label` yonidagi `.form-view`, tarjima `t` yonidagi qiymat yoki ketma-ket `span` juftligini qidiradi.
 - Formatlangan summada `remove_spaces=True` satr qiymatini solishtirish va qaytarishda whitespace’ni olib tashlaydi. Default `False`. Masalan, `7 000` va `7000`ni solishtirishda flag ochiq beriladi.
 
 ### Form Field Discovery
@@ -469,14 +469,14 @@ Source: user; `utils/base_pages/base_page.py`; `tests/smoke/test_setup/test_13_p
 Tags: order, locator, error
 Status: trace-confirmed
 Verified: 2026-11-16
-Source: `docs/reports/local/online-regression-20261018/canonical-traces/tests_smoke_test_groups_test_a_grup_test_0_group_runner.zip` (`trace.trace`, `after@call@12560`, `after@call@12812`)
-- Arxivlangan Group-0 trace’da `#anor279-button-next_step` oldingi qadamda `Далее`, oxirgi qadamda `Сохранить` bo‘lgan. Oxirgi button ichida `fa-save` ikonka bor. Snapshot accessibility tree’dagi yakuniy nomni o‘lchamagan.
+Source: 2026-10-18 dagi buyurtma yaratish arxiv trace’i (Git `54f4718a`, ushbu bo‘lim) (`trace.trace`, `after@call@12560`, `after@call@12812`)
+- Arxivlangan Smoke trace’ida `#anor279-button-next_step` oldingi qadamda `Далее`, oxirgi qadamda `Сохранить` bo‘lgan. Oxirgi button ichida `fa-save` ikonka bor. Snapshot accessibility tree’dagi yakuniy nomni o‘lchamagan.
 
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `utils/base_pages/base_page.py::BasePage.click`
+Source: `tests/regression/test_orders/helpers/flows/order.py::save_order_by_reference`, `utils/base_pages/base_page.py::BasePage.click`
 
-- Group-0 oxirgi qadamda `base.click(name="Сохранить")`dan foydalanadi. Click helperida button default role va `exact=False`. Keyin `Сохранить?` confirmi hamda `Заказы` headingi va `order_list` route’i tekshiriladi.
+- `save_order_by_reference` yakuniy qadamda `base.click(name="Сохранить", exact=True)`ni chaqiradi. Keyin `Сохранить?` tasdig‘i, `Заказы` sarlavhasi va `order_list` manzili tekshiriladi.
 
 ## Loyiha Xususiyatlari
 

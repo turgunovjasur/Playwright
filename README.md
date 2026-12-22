@@ -320,17 +320,15 @@ Asosiy kirish fayli [scripts/run_tests.py](scripts/run_tests.py). Yordamchi skri
 | `GEMINI_MODEL` | Gemini model ID; default `gemini-2.5-flash-lite`. |
 | `GEMINI_API_KEY` | AI yoqilganda API chaqiruvi uchun kalit; bo'sh bo'lsa chaqirilmaydi. |
 | `--dry-run` | Testni ishga tushirmaydi, faqat pytest commandni ko'rsatadi. |
-| `all` | Default target. Setup + Group-0 + Visit + Report + Forms runner ishlaydi. |
+| `all` | Default target. Setup + Visit + Report + Forms runner ishlaydi. |
 | `setup` | Faqat setup runner ishlaydi. |
 | `api-setup` | Order va Purchase regression uchun kompaniya va boshlang‘ich ma’lumotlarni API orqali tayyorlaydi. |
-| `setup-group-0` | Setup, keyin Group-0 runnerni bitta sessiyada ishlatadi. |
-| `setup-smoke` | CI Smoke targeti: Setup, Group-0 va Visit runnerlarni bitta sessiyada ishlatadi. |
+| `setup-smoke` | CI Smoke targeti: Setup va Visit runnerlarni bitta sessiyada ishlatadi. |
 | `setup-visit` | Setup, keyin Visit runnerni bitta sessiyada ishlatadi. |
 | `setup-report` | Lokal target: Setup, keyin Report runner ishlaydi. |
 | `setup-forms` | Lokal compatibility target: Setup, keyin barcha form-opening testlar ishlaydi. |
 | `company` | Faqat yangi company yaratish testi ishlaydi. |
-| `groups` | Setupni ishlatmasdan Group-0, Visit va Report runnerlarni ishlatadi. |
-| `group-0` | Faqat Group-0 ishlaydi. |
+| `groups` | Setupni ishlatmasdan Visit va Report runnerlarni ishlatadi. |
 | `group-visit` | Faqat Visit group ishlaydi. |
 | `group-report` | Faqat Report group ishlaydi. |
 | `forms` | Setupni ishlatmasdan faqat Forms runner ishlaydi. |
@@ -344,7 +342,7 @@ python scripts/run_tests.py --url <server_url> --company-code <company_code> --c
 ```
 
 Nima qiladi: mavjud companyga `admin@<company_code>` login va
-`<company_password>` parol bilan kiradi, setup, Group-0, Report hamda Forms
+`<company_password>` parol bilan kiradi, setup, Visit, Report hamda Forms
 runnerlarini ishlatadi.
 
 #### Yangi company yaratib full smoke
@@ -377,34 +375,15 @@ Nima qiladi: faqat user setup zanjirini ishlatadi.
 python scripts/run_tests.py groups --url <server_url> --company-code <company_code> --company-password <company_password>
 ```
 
-Nima qiladi: saqlangan setup data bilan Group-0, Visit va Report runnerlarini ishlatadi.
+Nima qiladi: saqlangan setup data bilan Visit va Report runnerlarini ishlatadi.
 
-#### Setup va Group-0
-
-```bash
-python scripts/run_tests.py setup-group-0 --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: setup va Group-0ni bitta pytest sessiyasida yangi code bilan
-ishlatadi.
-
-#### CI Smoke: Setup, Group-0 va Visit
+#### CI Smoke uchun Setup va Visit
 
 ```bash
 python scripts/run_tests.py setup-smoke --url <server_url> --company-code <company_code> --company-password <company_password>
 ```
 
-Nima qiladi: setup, Group-0 va Visit runnerlarini bitta pytest sessiyasida
-yangi code bilan ishlatadi. Setup failed bo'lsa ikkala group skip qilinadi;
-Group-0 va Visit bir-birining natijasiga bog'liq emas.
-
-#### Faqat Group-0
-
-```bash
-python scripts/run_tests.py group-0 --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: saqlangan setup baseline bilan Group-0 testlarini ishlatadi.
+Setup va Visit bitta pytest sessiyasida yangi kod bilan ishlaydi. Setup muvaffaqiyatsiz tugasa, Visit o‘tkazib yuboriladi.
 
 #### Faqat Report group
 
@@ -486,21 +465,19 @@ Default target `all`, ya'ni full suite.
 
 | Target | Buyruq namunasi | Nima ishlaydi |
 |--------|------------------|---------------|
-| `all` | `python scripts/run_tests.py --url <url> --company-code <code> --company-password <pass>` | Setup + Group-0 + Visit + Report + Forms runner |
+| `all` | `python scripts/run_tests.py --url <url> --company-code <code> --company-password <pass>` | Setup + Visit + Report + Forms runner |
 | `setup` | `python scripts/run_tests.py setup --url <url> --company-code <code> --company-password <pass>` | Faqat user setup |
-| `setup-group-0` | `python scripts/run_tests.py setup-group-0 --url <url> --company-code <code> --company-password <pass>` | User setup + Group-0 |
-| `setup-smoke` | `python scripts/run_tests.py setup-smoke --url <url> --company-code <code> --company-password <pass>` | CI Smoke: User setup + Group-0 + Visit |
+| `setup-smoke` | `python scripts/run_tests.py setup-smoke --url <url> --company-code <code> --company-password <pass>` | CI Smoke — User setup + Visit |
 | `setup-visit` | `python scripts/run_tests.py setup-visit --url <url> --company-code <code> --company-password <pass>` | User setup + Visit |
 | `setup-report` | `python scripts/run_tests.py setup-report --url <url> --company-code <code> --company-password <pass>` | User setup + Report group; lokal target |
 | `setup-forms` | `python scripts/run_tests.py setup-forms --url <url> --company-code <code> --company-password <pass>` | User setup + barcha form-opening testlar; lokal compatibility target |
 | `company` | `python scripts/run_tests.py company --url <url> --company-code 1 --head-email <email> --head-password <pass>` | Faqat company yaratish testi |
-| `groups` | `python scripts/run_tests.py groups --url <url> --company-code <code> --company-password <pass>` | Setupdan tashqari Group-0 + Visit + Report |
-| `group-0` | `python scripts/run_tests.py group-0 --url <url> --company-code <code> --company-password <pass>` | Faqat Group-0 |
+| `groups` | `python scripts/run_tests.py groups --url <url> --company-code <code> --company-password <pass>` | Setupdan tashqari Visit + Report |
 | `group-visit` | `python scripts/run_tests.py group-visit --url <url> --company-code <code> --company-password <pass>` | Faqat Visit group |
 | `group-report` | `python scripts/run_tests.py group-report --url <url> --company-code <code> --company-password <pass>` | Faqat Report group |
 | `forms` | `python scripts/run_tests.py forms --url <url> --company-code <code> --company-password <pass>` | Faqat Forms runner |
 
-`--company-code 1` `all`, `setup`, `setup-smoke`, `setup-group-0`, `setup-visit`, `setup-forms` va `company`
+`--company-code 1` `all`, `setup`, `setup-smoke`, `setup-visit`, `setup-forms` va `company`
 targetlari bilan ishlatiladi. `groups`, `forms` va alohida group targetlari
 uchun avval mavjud company va setup data kerak.
 
@@ -539,7 +516,7 @@ Asosiy run uchun `scripts/run_tests.py` ishlatish tavsiya qilinadi. Debug uchun 
 ```bash
 ./.venv/bin/pytest \
   tests/smoke/test_setup/test_0_setup_runner.py \
-  tests/smoke/test_groups/test_a_grup/test_0_group_runner.py \
+  tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py \
   tests/smoke/test_groups/test_report_grup/test_0_group_runner.py \
   --new-code --url <server_url> --company-code <company_code> --company-password <company_password> -v
 ```
@@ -549,7 +526,7 @@ Yangi company bilan:
 ```bash
 ./.venv/bin/pytest \
   tests/smoke/test_setup/test_0_setup_runner.py \
-  tests/smoke/test_groups/test_a_grup/test_0_group_runner.py \
+  tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py \
   tests/smoke/test_groups/test_report_grup/test_0_group_runner.py \
   --new-code --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password> -v
 ```
@@ -557,19 +534,19 @@ Yangi company bilan:
 ---
 
 > **Muhim:** User setup testlari bir-biriga bog'liq — har biri oldingi test yaratgan ma'lumotdan foydalanadi.
-> Full smoke uchun `python scripts/run_tests.py all` ishlating: runner Setup → Group-0 → Visit → Report → Forms fayllarini shu tartibda pytestga beradi. Suite uchun `run_tests.py` targetidan, yakka testni debug qilish uchun pytestga aniq fayl yoki `fayl::test_nomi` berishdan foydalaning. Oddiy `pytest` yoki papka runida runner va alohida testlar endi avtomatik ajratilmaydi; ikkalasi ham collect qilinishi mumkin. `COMPANY_CODE != 1` bo'lsa company yaratish testi ro'yxatdan chiqariladi.
+> Full smoke uchun `python scripts/run_tests.py all` ishlating: runner Setup → Visit → Report → Forms fayllarini shu tartibda pytestga beradi. Suite uchun `run_tests.py` targetidan, yakka testni debug qilish uchun pytestga aniq fayl yoki `fayl::test_nomi` berishdan foydalaning. Oddiy `pytest` yoki papka runida runner va alohida testlar endi avtomatik ajratilmaydi; ikkalasi ham collect qilinishi mumkin. `COMPANY_CODE != 1` bo'lsa company yaratish testi ro'yxatdan chiqariladi.
 
 ---
 
 ## <a id="test-qamrovi"></a>Test qamrovi
 
-`scripts/run_tests.py` — full run uchun Setup, Group-0, Report va Forms runner
+`scripts/run_tests.py` — full run uchun Setup, Visit, Report va Forms runner
 fayllarini ketma-ket pytest targetlari sifatida beradi. Alohida outer
 `test_all_runner.py` ishlatilmaydi.
 
 `tests/smoke/test_setup/test_0_setup_runner.py` — user setup testlari **bitta browser sessiyasida** ketma-ket ishlaydi.
 
-Group runnerlar — har bir case alohida pytest/Allure test. User grouplarida group boshida bir marta login qilinadi va testlar shu module-scoped oynada davom etadi; keyingi group yangi context/page bilan boshlanadi.
+Visit va Report runnerlarining har biri alohida brauzer sessiyasida ishlaydi. Har bir tekshiruv pytest va Allure’da alohida test hisoblanadi.
 
 ### <a id="setup-runner"></a>Setup runner
 
@@ -603,11 +580,11 @@ Group runnerlar — har bir case alohida pytest/Allure test. User grouplarida gr
 
 | Group | Runner buyrug'i | Nima tekshiriladi |
 |-------|-----------------|-------------------|
-| Group-0 | `group-0` | Setup baseline asosida base order create → list → view happy pathi |
+| Visit | `group-visit` | Mobil tashrif va buyurtma bilan tashrif |
 | Report | `group-report` | CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two — har biri mustaqil |
 
 > **Eslatma:** Report group testlari `independent=True` — biri yiqilsa
-> qolganlari davom etadi. Group-0 default chain qoidasida ishlaydi.
+> qolganlari davom etadi.
 
 ### <a id="alohida-ui-testlari"></a>Alohida UI testlari
 
@@ -625,6 +602,8 @@ Tanlangan server va kompaniya uchun setup ma’lumotlari tayyor bo‘lgach, kera
 ---
 
 ## Smoke va regression uchun umumiy infratuzilma
+
+[SCN-059](tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py) Order regressionda buyurtma yaratish, arxivlash, kirim va mijoz qarzini avans bilan yopishni tekshiradi. Tayyor API setup bilan faqat shu guruh uchun `./.venv/bin/python tests/regression/run.py --group SCN-059` buyrug‘ini ishlating.
 
 `./run_tests.sh all` UI Smoke oqimini ishga tushiradi. [Regression runneri](tests/regression/run.py)
 avval Order, keyin Purchase guruhlarini bajaradi. [Order guruhlari](tests/regression/test_orders/README.md#migratsiya)

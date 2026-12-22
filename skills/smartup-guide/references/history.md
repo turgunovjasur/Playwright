@@ -123,6 +123,15 @@ Source: Git `fa8adcf5` dagi `legacy-form-navigation.md` run qaydi va
   toraytirilgani ko‘rinadi. [Joriy tanlov](a2-migrated-forms.md#legacy-dropdown-linklarini-filial-deb-qabul-qilish-regressiyasi-2026-07-27)
   shell page-objectiga topshiriladi.
 
+### Smoke’dagi buyurtma va hisob-kitob zanjiri
+Status: superseded
+Observed: 2026-07-31
+Superseded: 2026-12-22
+Source: Git `54f4718a` dagi Smoke runneri va 2026-07-31 dagi to‘rtta muvaffaqiyatli test qaydi
+Replaced by: [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)
+
+- Eski guruh ID va boshlang‘ich saldoni UI setup fayli orqali uzatgan. Regressionda to‘rtta biznes qadamining bog‘liqliklari runnerda ko‘rsatilgan. Tarixiy natija yangi regression ijrosiga tegishli emas.
+
 ### Alohida Order Life Cycle testlari
 Status: superseded
 Observed: 2026-12-22
@@ -736,7 +745,7 @@ Replaced by: `skills/project-guide/references/project-context.md`; `skills/smart
 - Old guidance: page-objectlar `utils/*.py`, domain flowlar
   `tests/smoke/flows/` ichida edi. Joriy joylashuv `utils/base_pages/` va
   consumer domaini yonidagi flow papkalari.
-- Old guidance: GitHub cron va `setup-group-0` CI Smoke targeti, pytest
+- Old guidance: GitHub cron va eski Setup + buyurtma CI Smoke targeti, pytest
   `--maxfail=3`. Joriy konfiguratsiyada bot scheduling, `setup-smoke` va
   `--maxfail=0` ishlatiladi. Audit sanasi deploy/migratsiya sanasi emas.
 

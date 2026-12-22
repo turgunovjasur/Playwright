@@ -38,7 +38,7 @@ Source: `references/forms/screenshots/order-list/order-list__row-actions-open__d
 ### Row Selection And View
 
 - Order qatori `.tbl-row`; qator yoki uning cell'i bosilganda pastdagi `.tbl-row-menu` ochiladi.
-- 2026-07-20 arxivlangan qator menyusida view actionining matni `Просмотр`. Group-0 va SCN-043 qo‘llaydigan [tugma nomlari](../orders.md#order-list-view-tugmasi) ikkala variantni qamrab oladi.
+- 2026-07-20 arxivlangan qator menyusida view actionining matni `Просмотр`. SCN-059 va SCN-043 qo‘llaydigan [tugma nomlari](../orders.md#order-list-view-tugmasi) ikkala variantni qamrab oladi.
 - Tasdiqlangan locator: `get_by_role("button", name="Просмотр", exact=True)`; row ochilganda uni shu row scope'ida qidirish kerak.
 - `Просмотреть` exact locator ushbu arxiv holatida element topmagan. Bu loader/race emas: row menu ochiq va `Просмотр` tugmasi ko'rinib turgan holatda locator text mismatch sabab timeout beradi.
 - Edit actionining ko'rinadigan matni va exact accessible name'i `Редактировать`; `Изменить` exact locator order listda element topmaydi.
@@ -119,8 +119,7 @@ Source: live UI
 Tags: order, list, row, status, modal, locator
 Status: live-ui-confirmed
 Verified: 2026-07-31
-Source: live UI;
-`test-results/logs/tests_smoke_test_groups_test_0_grup_test_0_group_runner.py__test_0_02_archive_base_order_20260731_163648.log`
+Source: live UI va 2026-07-31 dagi arxivlash logi (Git `54f4718a`, ushbu bo‘lim)
 - Qoida: exact order row konteynerini `row.click()` qilish
   `modal-order-copy` oynasini ochishi mumkin; bu modal keyingi
   status action clickini intercept qiladi. `#status-btn-{order_id}` status
@@ -134,8 +133,7 @@ Source: live UI;
 
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, `tests/regression/test_orders/helpers/flows/settlement.py::change_order_status`
+Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, `tests/regression/test_orders/helpers/flows/settlement.py::change_order_status`
 
-- [Group-0](../../../../tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py) menyudan `Продажа → Заказы`ni ochadi, `Заказы` sarlavhasini va `order_list` manzilini tekshiradi. So‘ng `open_form_from_list` yordamida buyurtma yaratish formasiga o‘tadi.
-- [Keyingi qadam](../../../../tests/smoke/test_groups/test_a_grup/test_02_archive_base_order.py) yaratilgan buyurtmani arxivga o‘tkazadi.
+- [SCN-059](../../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py) buyurtmani TTN bo‘yicha topadi. Keyingi qadam saqlangan ID bo‘yicha `Новый → Архив` o‘tishini, faol ro‘yxatdan chiqishini va qarz tafsilotlarini tekshiradi.
 - Regressionda [buyurtmani ID bo‘yicha qidirish va statusni o‘zgartirish](../orders.md#mavjud-order-flowlar) hamda [importdan keyin kartani ochish](../orders.md#order-list-view-tugmasi) alohida bajariladi.
