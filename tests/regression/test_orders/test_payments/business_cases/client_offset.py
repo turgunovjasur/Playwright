@@ -111,65 +111,62 @@ def run_post_payment(case):
         verify_balances(case, debt=AMOUNT, prepayment=AMOUNT, debts={identity: AMOUNT})
 
 
-def _check_offset_scope(case, base):
-    """Check all rows before using the toolbar action, even if a saved filter hid other clients."""
-    page = base.page
-    cols = grid_columns(page, {"client": "Клиент", "currency": "Валюта",
-                               "debt": "Задолженность", "advance": "Предоплата"}, search_name="Клиент")
-
-    def table_response(response):
-        return (unquote(urlsplit(response.url).path).endswith("/offset/offset_list:table")
-                and response.request.method == "POST"
-                and "column" in (response.request.post_data_json or {}).get("p", {}))
-
-    def load_rows(**action):
-        with page.expect_response(table_response) as pending:
-            base.grid_controller(**action)
-        response = pending.value
-        if not response.ok:
-            raise AssertionError(f"Hisob-kitob jadvali HTTP {response.status}")
-        return response.request.post_data_json["p"], response.json()
-
-    # Start with a search so clearing it always requests a fresh, unfiltered list.
+def _select_offset_client(case, base):
+    """Select the exact account. An unselected toolbar action would settle other clients too."""
+    cols = grid_columns(base.page, {"client": "Клиент", "currency": "Валюта",
+                                   "debt": "Задолженность", "advance": "Предоплата"}, search_name="Клиент")
     base.grid_controller(search=case.client)
-    base.grid(case.client, CURRENCY)
-    params, result = load_rows(search="")
-    if int(result["count"]) > len(result["data"]):
-        params, result = load_rows(expand="1000")
-    filters = params.get("filter") or []
-    if filters == ["and", []]:
-        filters = []
-    case.check("Hisob-kitob jadvali filtrsiz va birinchi sahifada", ([], 0),
-               (filters, int(params.get("offset", 0))))
-    count = int(result["count"])
-    case.check("Barcha mijozlar bir sahifada", count, len(result["data"]))
-    rows = page.locator("smt-data-table:visible .smt-data-row")
-    expect(rows).to_have_count(count)
-    candidates = []
-    for row in rows.all():
-        amounts = [parse_amount(base.grid_cell(row, cols[k], return_value=True).strip() or "0")
-                   for k in ("debt", "advance")]
-        if all(amount > 0 for amount in amounts):
-            candidates.append((row, amounts))
-    case.check("Qarzi va avansi bor mijozlar soni", 1, len(candidates))
-    row, amounts = candidates[0]
+    row = base.grid(case.client, CURRENCY, checkbox="row")
     expect(base.grid_cell(row, cols["client"])).to_have_text(case.client)
     expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
-    case.check("Yagona mijozning qarzi va avansi", [AMOUNT, AMOUNT], amounts)
+    expect(row.get_by_role("checkbox")).to_be_checked()
+    amounts = [parse_amount(base.grid_cell(row, cols[key], return_value=True)) for key in ("debt", "advance")]
+    case.check("Tanlangan mijozning qarzi va avansi", [AMOUNT, AMOUNT], amounts)
+
+
+def _submit_offset(case, base, modal):
+    """Only allow the UI to submit the selected client and currency once, without changing its payload."""
+    page = base.page
+    expected = {"person_ids": [case.client_id], "currency_ids": [str(case.baseline["currency_id_uzb"])]}
+    submitted = False
+
+    def offset_url(url):
+        return unquote(urlsplit(url).path).endswith("/anor/mdeal/order/offset/offset_list$offset")
+
+    def guard(route, request):
+        nonlocal submitted
+        payload = request.post_data_json if request.method == "POST" else None
+        if submitted or not isinstance(payload, dict) or any(payload.get(k) != v for k, v in expected.items()):
+            route.abort("blockedbyclient")
+            return
+        submitted = True
+        route.fallback()  # Keep the regression retry journal in the request chain.
+
+    page.route(offset_url, guard)
+    try:
+        with page.expect_request(lambda request: offset_url(request.url)) as pending:
+            # Set the checkpoint in the test context, before the UI can send a write.
+            value("offset_submitted", True)
+            base.click(name="Подтвердить", exact=True, root=modal)
+        response = pending.value.response()
+        if not submitted:
+            raise AssertionError("Hisob-kitob mijoz yoki valyuta IDsi mos kelmagani uchun yuborilmadi")
+        if response is None or not response.ok:
+            raise AssertionError("Hisob-kitob so‘roviga muvaffaqiyatli javob olinmadi")
+        expect(modal).to_be_hidden()
+    finally:
+        page.unroute(offset_url, guard)
 
 
 def _confirm_offset(case):
-    # The toolbar action does not require selecting a row. Never offset another client's balance.
     with named_tab(case.page, "settlement") as page:
         base = OrderPage(page)
-        with allure.step("Hisob-kitob uchun qarz va avans faqat shu mijozda birga mavjud"):
+        with allure.step("Hisob-kitob uchun faqat shu mijozning so‘mdagi qatorini belgilash"):
             base.navigate_to(tab="Продажа", name="Взаиморасчеты с клиентами")
             base.expect_page(heading="Взаиморасчеты с клиентами", url="offset_list")
-            _check_offset_scope(case, base)
-            base.grid_controller(search=case.client)
-            base.grid(case.client, CURRENCY)
+            _select_offset_client(case, base)
         with allure.step("Взаиморасчет oynasida bugungi sana va to‘rtta boshlang‘ich belgi"):
-            base.click(name="Взаиморасчет", exact=True)
+            base.click(name="Взаиморасчет 1", exact=True)
             modal = page.get_by_role("dialog").filter(
                 has=page.get_by_role("heading", name="Взаиморасчет", exact=True)
             )
@@ -178,9 +175,7 @@ def _confirm_offset(case):
             for label in ("с учетом консигнации", "по проекту", "по договору", "по типу оплаты"):
                 base.checkbox(label=label, expect_checked=True, root=modal)
         with allure.step("Mijoz qarzini avans bilan yopish"):
-            value("offset_submitted", True)
-            base.click(name="Подтвердить", exact=True, root=modal)
-            expect(modal).to_be_hidden()
+            _submit_offset(case, base, modal)
             base.expect_page(heading="Взаиморасчеты с клиентами", url="offset_list")
 
 
