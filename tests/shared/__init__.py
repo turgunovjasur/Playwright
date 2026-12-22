@@ -1,1 +1,1 @@
-"""Smoke va regression uchun umumiy test infratuzilmasi."""
+"""Smartup modullari uchun umumiy test infratuzilmasi."""

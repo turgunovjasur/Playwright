@@ -2,13 +2,14 @@
 
 Creates its own legal-person prerequisite and supplier. The supplier is removed
 in finally; the uniquely named legal-person prerequisite remains for diagnostics.
-This focused regression does not claim coverage of the whole CRUD checklist.
+This focused test does not claim coverage of the whole CRUD checklist.
 """
 
 from urllib.parse import unquote
 from uuid import uuid4
 
 import allure
+import pytest
 from playwright.sync_api import expect
 
 from tests.shared.authorization import authorization
@@ -16,7 +17,12 @@ from tests.shared.list_search import find_list_record
 from tests.test_suppliers.flow_supplier.creation import fill_new_supplier
 from utils.base_pages.auto_base_page import AutoBasePage
 
-pytestmark = [allure.epic("Alohida UI testlari"), allure.feature("Yetkazib beruvchilar"), allure.story("A2 purchase tab")]
+pytestmark = [
+    pytest.mark.ui_group("Suppliers", independent=True),
+    allure.epic("Suppliers"),
+    allure.feature("Yetkazib beruvchilar"),
+    allure.story("A2 purchase tab"),
+]
 
 
 def run_supplier_purchase_tab(page, code):

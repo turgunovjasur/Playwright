@@ -1,4 +1,4 @@
-"""Inventory preparation shared by API setup and regression groups."""
+"""Inventory preparation shared by API setup and business groups."""
 import allure
 
 from tests.api.core.client import APIError, positive_id, require_fields
@@ -24,7 +24,7 @@ def verify_product(api, product_id, *, name, code):
 
 
 def prepare_setup_product(state, *, contract, product_key, price_key, price):
-    """Reuse a setup SKU by its exact code. Regression owns its separate retry policy."""
+    """Reuse a setup SKU by its exact code. Business runners have their own retry policy."""
     with allure.step("1 - Resolve the unit of measure"):
         api = state.user()
         state.save_id("measure_id", measure_id(api))

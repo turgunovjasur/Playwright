@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import allure
+import pytest
 
 from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
@@ -12,7 +13,12 @@ from utils.base_pages.auto_base_page import AutoBasePage
 from utils.data_store import save_data
 
 
-pytestmark = [allure.epic("Alohida UI testlari"), allure.feature("Aksiyalar"), allure.story("04 - 100 000 summaga 1 dona bonus aksiyasi")]
+pytestmark = [
+    pytest.mark.ui_group("Action", independent=True),
+    allure.epic("Action"),
+    allure.feature("Aksiyalar"),
+    allure.story("04 - 100 000 summaga 1 dona bonus aksiyasi"),
+]
 
 ACTION_DATA_PATH = Path(__file__).resolve().with_name("data_store")
 

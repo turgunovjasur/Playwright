@@ -1,4 +1,4 @@
-"""Smoke va regression uchun umumiy pytest fixture va lifecycle hooklari."""
+"""Smartup modullari uchun umumiy pytest fixture va lifecycle hooklari."""
 
 import hashlib
 import os
@@ -37,7 +37,7 @@ def pytest_addoption(parser):
     smartup = parser.getgroup("smartup")
     smartup.addoption(
         "--order-retries", type=int, choices=(0, 1), default=1,
-        help="Barcha Order regression testlari uchun darhol retry soni: 0 yoki 1",
+        help="Barcha Order testlari uchun darhol retry soni: 0 yoki 1",
     )
     smartup.addoption(
         "--headless",
@@ -88,6 +88,7 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     """Run environmentini tekshiradi va Allure metadata fayllarini tayyorlaydi."""
+    config.pluginmanager.import_plugin("tests.runners.ui_plugin")
     config._smartup_started_at = time.time()
     expect.set_options(timeout=UI_TIMEOUT_MS)
     run_info = run_config.configure_environment(config)
@@ -162,7 +163,7 @@ def session_context(session_browser):
     Kim ishlatadi: `session_page` orqali barcha setup runner testlari.
     Nima qaytaradi: login, cookie va holatni saqlaydigan bitta `BrowserContext`.
     """
-    with browser_context(session_browser, Path(TRACE_DIR) / "smoke_trace.zip") as context:
+    with browser_context(session_browser, Path(TRACE_DIR) / "setup_trace.zip") as context:
         yield context
 
 
@@ -213,7 +214,7 @@ def code(request):
     Final tanlov tekshiriladi: -k/-m/node ID orqali setup chiqarib tashlansa
     yangi code yaratilmaydi. Setup + group run bitta session code'ni bo'lishadi.
     """
-    setup_dir = ROOT_DIR / "tests/smoke/test_setup"
+    setup_dir = ROOT_DIR / "tests/test_setup"
     setup_selected = any(
         "code" in item.fixturenames and (
             item.get_closest_marker("user_setup") is not None
@@ -340,7 +341,7 @@ def pytest_sessionfinish(session, exitstatus):
     """Direct pytest summarysini yaratadi va so'ralgan trace/Allure reportni ochadi."""
     config = session.config
     if not config.option.collectonly and not hasattr(config, "workerinput") and not (
-        os.environ.get("REGRESSION_RUN_ID") or getattr(config, "_regression_run_dir", None)
+        os.environ.get("SMARTUP_MODULE_RUN_ID") or getattr(config, "_module_run_dir", None)
     ):
         record_phase(config.option.allure_report_dir, "Pytest", int(exitstatus))
     if run_config.env_flag("SMARTUP_RUNNER"):

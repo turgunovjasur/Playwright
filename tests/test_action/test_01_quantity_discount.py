@@ -3,6 +3,7 @@
 import re
 
 import allure
+import pytest
 
 from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
@@ -11,7 +12,12 @@ from utils.base_pages.auto_base_page import AutoBasePage
 from utils.data_store import save_data
 
 
-pytestmark = [allure.epic("Alohida UI testlari"), allure.feature("Aksiyalar"), allure.story("01 - 10 dona mahsulotga 10% chegirma aksiyasi")]
+pytestmark = [
+    pytest.mark.ui_group("Action", independent=True),
+    allure.epic("Action"),
+    allure.feature("Aksiyalar"),
+    allure.story("01 - 10 dona mahsulotga 10% chegirma aksiyasi"),
+]
 
 # ----------------------------------------------------------------------------------------------------------------------
 

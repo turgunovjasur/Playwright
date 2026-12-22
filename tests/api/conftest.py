@@ -69,7 +69,7 @@ def pytest_addoption(parser):
 
 
 def _api_suite(arg):
-    """Reject ambiguous targets before setup can overwrite the regression baseline."""
+    """Reject ambiguous targets before setup can overwrite the business baseline."""
     path = Path(str(arg).split("::", 1)[0]).resolve()
     root = ROOT / "tests/api"
     if path.is_relative_to(root / "business") or path.is_relative_to(root / "methods"):
@@ -105,14 +105,14 @@ def pytest_configure(config):
         config.option.allure_report_dir = str(setup_results)
     if config._smartup_run:
         # Integration runs must never clean setup results, overwrite its JUnit,
-        # or invalidate the successful baseline used by regression.
+        # or invalidate the successful baseline used by business tests.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
             raise pytest.UsageError("Alohida API testi setup JUnit faylini almashtira olmaydi")
         if not config.option.collectonly and not config.option.xmlpath:
             config.option.xmlpath = str(ROOT / "test-results/api/smartup-integration.xml")
         if Path(config.option.allure_report_dir).resolve() == setup_results.resolve():
             config.option.allure_report_dir = str(ROOT / "test-results/api/smartup-integration-results")
-    # Collection/custom baseline eski regression dalilini almashtirmasin.
+    # Collection/custom baseline eski modul dalilini almashtirmasin.
     if not config.option.collectonly and config._api_default_baseline:
         if not config.pluginmanager.hasplugin("junitxml"):
             raise pytest.UsageError(

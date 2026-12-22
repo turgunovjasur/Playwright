@@ -1,4 +1,4 @@
-"""Branch settings shared by the setup and dedicated regression branches."""
+"""Branch settings shared by the setup and dedicated business test branches."""
 from tests.api.core.client import APIError, positive_id, require_fields
 
 

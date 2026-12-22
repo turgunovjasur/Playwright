@@ -3,7 +3,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
-from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIError, BaseAPI
+from tests.test_visit.flow_visit.base_api import APIError, BaseAPI
 from utils.api_evidence import record_check
 from utils.report_safety import safe_text
 

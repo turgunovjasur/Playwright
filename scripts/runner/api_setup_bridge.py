@@ -1,4 +1,4 @@
-"""API setup natijasini tekshirib, regression uchun baseline tanlash.
+"""API setup natijasini tekshirib, modul uchun baseline tanlash.
 
 Faqat to'liq runner muvaffaqiyati tasdiqlangan baseline ko'chiriladi.
 Eski UI baseline zaxiralanadi; secret yoki sessiya ko'chirilmaydi.
@@ -112,7 +112,7 @@ def validate_api_baseline(root, env):
         raise ValueError(
             "API setup tasdiq fayli yo‘q. API runner faylini to‘liq qayta ishga tushiring: "
             "tests/api/setup/test_0_setup_runner.py. U muvaffaqiyatli tugagach "
-            "regression runnerni ishga tushiring. data_store.jsonning o‘zi yetarli emas."
+            "modul runnerni ishga tushiring. data_store.jsonning o‘zi yetarli emas."
         )
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     runner, expected = _expected_steps(root, env)

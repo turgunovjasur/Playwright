@@ -15,74 +15,22 @@ if not __package__:
 
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
-from scripts.runner.api_setup_bridge import select_api_baseline, validate_api_baseline
-from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.api_setup_bridge import validate_api_baseline
+from scripts.runner.environment import CREATED_COMPANY_PASSWORD, check_requiremants
 from scripts.validation.validate_page_navigation import validate_runner_navigation
 
 
-GROUP_REPORT_RUNNER_PATH = (
-    "tests/smoke/test_groups/test_report_grup/test_0_group_runner.py"
-)
-GROUP_VISIT_RUNNER_PATH = "tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py"
-GROUP_RUNNER_PATHS = (
-    GROUP_VISIT_RUNNER_PATH,
-    GROUP_REPORT_RUNNER_PATH,
-)
-FORMS_RUNNER_PATH = "tests/smoke/test_forms/test_0_forms_runner.py"
-
 TARGETS = {
-    "all": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            *GROUP_RUNNER_PATHS,
-            FORMS_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
     "api-setup": ("tests/api/setup/test_0_setup_runner.py", "--new-code"),
-    "setup": ("tests/smoke/test_setup/test_0_setup_runner.py", "--new-code"),
-    "regression-order-business": ("tests/regression/test_orders/test_promotions/runners/test_promotions_runner.py", ""),
-    "setup-smoke": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            GROUP_VISIT_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
-    "setup-report": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            GROUP_REPORT_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
-    "setup-visit": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            GROUP_VISIT_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
-    "setup-forms": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            FORMS_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
-    "company": ("tests/smoke/test_setup/test_0_setup_runner.py::test_00_company", "--new-code"),
-    "groups": (GROUP_RUNNER_PATHS, ""),
-    "group-visit": (GROUP_VISIT_RUNNER_PATH, ""),
-    "group-report": (GROUP_REPORT_RUNNER_PATH, ""),
-    "forms": (FORMS_RUNNER_PATH, ""),
+    "setup": ("tests/test_setup/test_0_setup_runner.py", "--new-code"),
+    "company": ("tests/test_setup/test_0_setup_runner.py::test_00_company", "--new-code"),
+    "visit": ("tests/test_visit/test_0_visit_runner.py", ""),
+    "reports": ("tests/test_reports/test_0_reports_runner.py", ""),
+    "forms": ("tests/test_forms/test_0_forms_runner.py", ""),
+    "action": ("tests/test_action", ""),
+    "suppliers": ("tests/test_suppliers", ""),
 }
-
-GROUP_ONLY_TARGETS = {
-    "groups",
-    "group-visit",
-    "group-report",
-    "forms",
-}
+BUSINESS_TARGETS = ("orders", "purchases")
 
 
 def env_flag(env, name):
@@ -114,7 +62,7 @@ def command_text(command):
 
 
 def run(command, env, dry_run=False):
-    print(command_text(command))
+    print(command_text(command), flush=True)
     if dry_run:
         return 0
     return subprocess.call(command, cwd=ROOT, env=env)
@@ -126,15 +74,7 @@ def parse_args():
     )
     parser.add_argument(
         "target",
-        nargs="?",
-        default="all",
-        help=(
-            "Default: all. CI uchun: setup-smoke yoki forms. Debug uchun: api-setup, setup, "
-            "setup-visit, setup-report, setup-forms, "
-            "company, groups, group-visit, group-report, "
-            "forms, regression-order-business yoki pytest target path. "
-            "Order va Purchase guruhlari uchun python tests/regression/run.py ishlating."
-        ),
+        help="Modul (" + ", ".join((*TARGETS, *BUSINESS_TARGETS)) + ") yoki pytest fayli va node ID.",
     )
     parser.add_argument("--url", help="Server URL; lokal .env bo'lsa COMPANY_URL ishlatiladi.")
     parser.add_argument("--company-code", help="Majburiy: 1 — yangi company yaratish; boshqa kod — mavjud company.")
@@ -156,14 +96,25 @@ def parse_args():
         help="Yangi toza Allure report boshlaydi; --clean-results eski alias sifatida ishlaydi.",
     )
     parser.add_argument("--show-trace", action="store_true", help="Oxirgi Playwright trace viewerini ochadi.")
-    parser.add_argument("--use-api-baseline", action="store_true", help="regression-order-business uchun API setup natijasini tanlaydi va avvalgisini zaxiralaydi.")
     parser.add_argument("--dry-run", action="store_true", help="Commandni ko'rsatadi, lekin ishga tushirmaydi.")
     return parser.parse_known_args()
 
 
 def main():
     args, pytest_extra = parse_args()
-    if validate_runner_navigation():
+    business = args.target in BUSINESS_TARGETS
+    if business:
+        command = [sys.executable, f"tests/test_{args.target}/run.py", *pytest_extra]
+        if args.dry_run or "--list-groups" in pytest_extra or any(
+            x == "--locate" or x.startswith("--locate=") for x in pytest_extra
+        ):
+            return run(command, os.environ.copy(), dry_run=args.dry_run)
+    elif args.target not in TARGETS:
+        file = Path(args.target.split("::", 1)[0])
+        if file.suffix != ".py" or not file.is_file():
+            print(f"Noma’lum modul yoki test fayli: {args.target}", file=sys.stderr)
+            return 2
+    if not business and validate_runner_navigation():
         return 2
     env = os.environ.copy()
     local_dotenv_exists = load_local_dotenv(env)
@@ -199,17 +150,8 @@ def main():
     env["COMPANY_URL"] = company_url_arg
     if args.clean_results:
         env["CLEAN_ALLURE_RESULTS"] = "1"
-    if args.target == "regression-order-business" and create_company:
-        print("regression-order-business uchun mavjud kompaniya kodi va muvaffaqiyatli API setup kerak.", file=sys.stderr)
-        return 2
-    if create_company and args.target in GROUP_ONLY_TARGETS:
-        print(
-            "COMPANY_CODE=1 group-only targetlar bilan ishlamaydi; all, setup yoki company ishlating",
-            file=sys.stderr,
-        )
-        return 2
-    if create_company and args.target == "setup-report":
-        print(f"{args.target} targeti faqat mavjud kompaniya kodi bilan ishlaydi", file=sys.stderr)
+    if create_company and (business or (args.target in TARGETS and not TARGETS[args.target][1])):
+        print("Bu modulga mavjud kompaniya kodi kerak", file=sys.stderr)
         return 2
     if args.target == "company" and not create_company:
         print("company target faqat COMPANY_CODE=1 bilan ishlaydi", file=sys.stderr)
@@ -255,20 +197,11 @@ def main():
     if create_company:
         env["COMPANY_PASSWORD"] = CREATED_COMPANY_PASSWORD
 
-    if args.use_api_baseline and args.target != "regression-order-business":
-        print("--use-api-baseline faqat regression-order-business uchun ishlatiladi.", file=sys.stderr)
-        return 2
-    if args.use_api_baseline and not args.dry_run:
-        try:
-            select_api_baseline(ROOT, env)
-        except (OSError, ValueError, KeyError, TypeError) as error:
-            print(f"API baseline tanlanmadi: {error}", file=sys.stderr)
-            return 2
+    if business:
+        return run(command, env)
 
-    targets, code_mode = TARGETS.get(args.target, (args.target, ""))
-    if isinstance(targets, str):
-        targets = (targets,)
-    pytest_command = [sys.executable, "-m", "pytest", *targets]
+    target, code_mode = TARGETS.get(args.target, (args.target, ""))
+    pytest_command = [sys.executable, "-m", "pytest", target]
     if args.target == "api-setup":
         pytest_command.extend(["-c", "tests/api/pytest.ini", "--junitxml=test-results/api/setup-runner.xml"])
         if not args.dry_run:

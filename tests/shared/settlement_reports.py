@@ -1,7 +1,7 @@
 """Saldo for the named customer after a posted transaction."""
 import allure
 
-from tests.regression.test_orders.helpers.navigation import OrderPage
+from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.report_exports import export_rows, records
 from utils.base_pages.auto_base_page import AutoBasePage
 

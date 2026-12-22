@@ -11,7 +11,7 @@ import allure
 import allure_commons
 from allure_commons.utils import md5
 
-from scripts.allure.allure_identity import forms_history_id, previous_regression_full_name
+from scripts.allure.allure_identity import forms_history_id, previous_module_full_name
 from scripts.allure.report_lifecycle import ALLURE_RESULTS_DIR, TRACE_DIR
 from tests.shared.progress import emit_progress_event
 from tests.shared.config import env_flag
@@ -34,7 +34,7 @@ class SmartupAllureIdentity:
 
     @allure_commons.hookimpl(tryfirst=True)
     def report_result(self, result):
-        previous = previous_regression_full_name(result.fullName)
+        previous = previous_module_full_name(result.fullName)
         if previous:
             result.testCaseId = md5(previous)
             if all(parameter.excluded for parameter in result.parameters):
@@ -495,7 +495,7 @@ def trace_reference_for_item(item):
         }
     if fixture_names.get("session_page") is not None:
         return {
-            "path": f"{TRACE_DIR}/smoke_trace.zip",
+            "path": f"{TRACE_DIR}/setup_trace.zip",
             "scope": "session",
         }
     return {}

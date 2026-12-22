@@ -309,10 +309,15 @@ def _group_name(item, runner_test):
     source = str(item.get("source") or item.get("location") or "").lower()
     combined = " ".join([full_name, name, source, runner_test.lower()])
 
-    if full_name.startswith("tests.test_action."):
-        return "Aksiyalar"
-    if full_name.startswith("tests.test_suppliers."):
-        return "Yetkazib beruvchilar"
+    module = full_name.split(".", 2)
+    if len(module) == 3 and module[0] == "tests":
+        group = {
+            "test_setup": "Setup", "test_visit": "Visit", "test_reports": "Reports",
+            "test_forms": "Forms", "test_orders": "Orders", "test_purchases": "Purchases",
+            "test_action": "Aksiyalar", "test_suppliers": "Yetkazib beruvchilar",
+        }.get(module[1])
+        if group:
+            return group
     if (
         "test_a2_admin_menu_forms" in combined
         or "test_a2_menu_identity_forms" in combined
@@ -342,7 +347,7 @@ def _group_name(item, runner_test):
 def _trace_locations(trace):
     locations = []
     pattern = re.compile(
-        r"(?P<path>tests[/\\](?:smoke|test_action|test_suppliers)[/\\][^:\n]+?\.py):"
+        r"(?P<path>tests[/\\](?:test_(?:setup|visit|reports|forms|action|suppliers|orders|purchases)|runners)[/\\][^:\n]+?\.py):"
         r"(?P<line>\d+)(?::\s+in\s+(?P<func>[A-Za-z_]\w*))?"
     )
     for line in trace.splitlines():

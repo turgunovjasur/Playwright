@@ -25,10 +25,10 @@ def record_phase(results_dir, phase, exit_code, *, problem=None):
     temporary.replace(path)
 
 
-def record_regression(results_dir, directory, run, exit_code):
+def record_module(results_dir, directory, run, exit_code):
     reasons = []
     if run["status"] == "interrupted":
-        reasons.append("Regressiya muddatidan oldin to‘xtadi")
+        reasons.append("Modul ijrosi muddatidan oldin to‘xtadi")
     if run.get("artifact_errors"):
         reasons.append("Run natijalarining bir qismini o‘qib bo‘lmadi")
     if (directory / "retry-error.json").is_file():
@@ -38,7 +38,7 @@ def record_regression(results_dir, directory, run, exit_code):
         missing = json.loads(outcome.read_text(encoding="utf-8")).get("not_run", [])
         if missing:
             reasons.append(f"Rejadagi {len(missing)} ta test bajarilmadi")
-    record_phase(results_dir, "Regression", exit_code, problem=". ".join(reasons))
+    record_phase(results_dir, run["suite"].title(), exit_code, problem=". ".join(reasons))
 
 
 if __name__ == "__main__":
@@ -47,6 +47,6 @@ if __name__ == "__main__":
     directory.mkdir(parents=True, exist_ok=True)
     if os.getenv("BROWSER_STATUS") == "failure":
         record_phase(directory, "Chromium", 1, problem="CI brauzerni o‘rnata olmadi")
-    for phase, key in (("API", "API_STATUS"), ("Regression", "REGRESSION_STATUS"), ("Pytest", "SUITE_STATUS")):
+    for phase, key in (("API", "API_STATUS"), (os.environ["TEST_TARGET"].title(), "MODULE_STATUS"), ("Pytest", "SUITE_STATUS")):
         if os.getenv(key) == "failure" and not (directory / f"smartup-{phase.lower()}-globals.json").exists():
             record_phase(directory, phase, 1, problem="CI bosqichi pytest yakuniy holatini yozmasdan to‘xtadi")

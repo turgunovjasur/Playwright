@@ -22,7 +22,7 @@ va alohida fayldagi bir xil test bir marta bajariladi.
 - [core](core/) ichida ichki va tashqi API klientlari, sessiyalar, muhit tekshiruvi va hisobot kodi bor.
   [core/request_templates.json](core/request_templates.json) setup so‘rovlari uchun shablonlarni saqlaydi.
 - [helpers](helpers/) test ma’lumotlarini tayyorlash, tekshirish, litsenziya va aksiya bilan ishlash uchun umumiy funksiyalarni saqlaydi.
-  Regression ham shu funksiyalardan foydalanadi.
+  Order va Purchase ham shu funksiyalardan foydalanadi.
 
 ## Testlarni tanlash
 
@@ -52,7 +52,7 @@ buyruqda ko‘rsating. Alohida ishga tushirilganda har biri Smartup natijalar pa
 ```
 
 Allure’da setup alohida ko‘rinadi. Qolgan 165 ta test avvalgidek `API Business`
-guruhiga kiradi. Regression uchun ishlatiladigan setup natijalari alohida saqlanadi.
+guruhiga kiradi. Order va Purchase uchun ishlatiladigan setup natijalari alohida saqlanadi.
 
 ## ERP litsenziyasini boshqarish
 
@@ -105,7 +105,7 @@ API natijalari:
 - `test-results/api/allure-results/`: har bir qadam va HTTP statuslari.
 - `test-results/api/setup-runner.xml`: IDE/direct pytest ham yozadigan JUnit natija.
 - `test-results/api/setup-success.json`: faqat to‘liq muvaffaqiyatli runnerdan keyin
-  yoziladigan regression tasdig‘i. Unda baseline va JUnit fayllarining hash qiymatlari bor.
+  yoziladigan API tayyorlovi tasdig‘i. Unda baseline va JUnit fayllarining hash qiymatlari bor.
   Xatoli, to‘xtatilgan yoki qisman setup yangi tasdiq yaratmaydi; yangi default
   baseline runi boshlanganda oldingi tasdiq bekor qilinadi. Collection bunga tegmaydi.
 - `--api-data-file /absolute/path/baseline.json`: alohida API baseline yo'li.
@@ -131,11 +131,11 @@ To‘liq runner yoki `NEW_CODE=1` bilan tanlangan qadam eski API baseline’ni h
 
 API setup `00–25` qadamlarini bajaradi. Mavjud kompaniyada `00 Company` tanlanmagani uchun 25 qadam bor.
 `25–29` aksiya yaratuvchi testlar API setupdan chiqarildi.
-[Beshta aksiya UI testi](../test_action/) alohida ishga tushiriladi. Smoke setup runneri ularni chaqirmaydi.
+[Beshta aksiya UI testi](../test_action/) alohida ishga tushiriladi. UI setup runneri ularni chaqirmaydi.
 
 | Oldingi qadam | Endi qayerga tegishli? |
 |---|---|
-| 25 — miqdor bo‘yicha 10% chegirma | `tests/regression/test_orders/setup_cases/quantity_discount.py`; promotions, payments va returns runnerlarida alohida tayyorlov |
+| 25 — miqdor bo‘yicha 10% chegirma | `tests/test_orders/setup_cases/quantity_discount.py`; promotions, payments va returns runnerlarida alohida tayyorlov |
 | 26 — miqdor bo‘yicha bonus | Shu eski aksiyaning IDsi ishlatilmagan. Order guruhlarining mavjud `preparations/bonus.py` tayyorlovi A10→B1 aksiyasini o‘zi yaratadi |
 | 27 — summa shartli chegirma | Hozir consumer biznes testi yo‘q. Kelajakdagi summa shartli aksiya flowiga tegishli; avtomatik yaratilmaydi |
 | 28 — summa shartli bonus | Hozir consumer biznes testi yo‘q. Kelajakdagi summa shartli bonus flowiga tegishli; avtomatik yaratilmaydi |
@@ -150,15 +150,15 @@ fayllari qayta yozilmaydi. Boshqa noma’lum yoki qisman qadamlar to‘plami qab
 Quyidagi eski live natijalar
 o‘sha paytdagi, aksiyalar ham setupda bo‘lgan versiyaga tegishli.
 
-## API setupdan keyin Order regression
+## API setupdan keyin Order
 
 API runnerni IDE’dan butun fayl sifatida pytest Run qilish ham tasdiq faylini
-avtomatik yozadi. So‘ng `tests/regression/run.py`ni ishga tushiring: u tasdiqlangan
+avtomatik yozadi. So‘ng `./run_tests.sh orders` yoki `./run_tests.sh purchases` buyrug‘ini tanlang. Modul tasdiqlangan
 API ma’lumotlarini o‘zi tanlaydi, qo‘lda copy qilish kerak emas. Yoki Orderning
 `test_promotions_runner.py` / `test_payments_runner.py` guruh runnerini tanlang.
 
 Bu ulanish standart `test-results/api/data_store.json` uchun. Custom
-`--api-data-file` bilan run regressionning default baseline tasdig‘ini yaratmaydi.
+`--api-data-file` bilan run standart API baseline tasdig‘ini yaratmaydi.
 Eski API runidan faqat data_store/Allure qolgan bo‘lsa, tasdiqni taxminan tiklamang:
 yangi to‘liq API setup kerak (`NEW_CODE=1`); yaratilgan oldingi data o‘chirilmaydi.
 
@@ -167,7 +167,7 @@ yangi to‘liq API setup kerak (`NEW_CODE=1`); yaratilgan oldingi data o‘chiri
 Mavjud company rejimida API setup group testlarga kerak bo'lgan user, filial,
 room, robot, klient, mahsulot, narx va ombor qoldig'ini yaratadi. ID va `code`
 har run uchun yangi bo'ladi; biznes preconditionlar UI setupdagi kabi.
-Visit uchun kerakli kalitlar API setupda bor. [Mijoz hisob-kitobi](../regression/test_orders/test_payments/runners/test_client_offset_runner.py) Order regressionda API setup ma’lumotlarini bevosita oladi.
+Visit uchun kerakli kalitlar API setupda bor. [Mijoz hisob-kitobi](../test_orders/test_payments/runners/test_client_offset_runner.py) Order modulida API setup ma’lumotlarini bevosita oladi.
 
 Hozir group testlar `test-results/data/data_store.json`ni o'qiydi. API natijasi
 avtomatik shu faylga ko'chirilmaydi. API runner to'liq muvaffaqiyatli tugagach,
@@ -179,15 +179,8 @@ cp test-results/api/data_store.json test-results/data/data_store.json
 ```
 
 Bu oldingi umumiy baseline'ni almashtiradi. API run failed yoki qisman bajarilgan
-bo'lsa ko'chirmang. Keyin group-only targetni ishga tushiring: grouplar
-`NEW_CODE` qiymatidan qat'i nazar umumiy baseline code'ni oladi, `.env`ni
-almashtirish shart emas (`setup-*` targeti UI setupni qayta bajaradi):
-
-```bash
-./.venv/bin/python scripts/run_tests.py groups
-# yoki faqat bitta group:
-./.venv/bin/python scripts/run_tests.py group-visit
-```
+bo'lsa ko'chirmang. Keyin `./run_tests.sh visit` orqali Visit modulini tanlang.
+UI tayyorlovini yangidan boshlash uchun `./run_tests.sh setup` ishlatiladi.
 
 API setup faqat tayyorlovchi UI qadamlar o'rnini bosadi. Group ichidagi UI
 sahifalari ishlamayotgan bo'lsa, API baseline o'sha UI xatosini tuzatmaydi.
@@ -281,7 +274,7 @@ qaytariladi. Yakunda barcha sanalar va qiymatlar qayta tekshiriladi. O‘zgarish
 test foydalanuvchisiga bog‘lab bo‘lmasa, test yozuvlarga tegmay xato beradi.
 Tiklash muvaffaqiyatli o‘tsa ham yangilashdagi xato hisobotda qoladi.
 
-Bir kompyuterda bir xil filialdan foydalanayotgan asosiy regression va API-53
+Bir kompyuterda bir xil filialdan foydalanayotgan Order yoki Purchase ijrosi va API-53
 bir vaqtda kurs bilan ishlamaydi. Boshqa kompyuterlarda shu filialni parallel
 ishlatmang. Filialda kurslar tarixini o‘qish, yangilash, tahrirlash va o‘chirish
 huquqlari kerak.

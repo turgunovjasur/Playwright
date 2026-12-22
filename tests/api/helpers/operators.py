@@ -1,4 +1,4 @@
-"""Staff, user identities and first login for setup and regression branches."""
+"""Staff, user identities and first login for setup and business test branches."""
 import allure
 
 from tests.api.core.client import require_fields

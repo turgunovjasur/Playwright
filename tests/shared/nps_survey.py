@@ -7,7 +7,7 @@ from utils.base_pages import UI_TIMEOUT_MS
 
 
 def handle_nps_survey(page: Page, *, action: Literal["submit_10", "close"]) -> None:
-    """Setup waits for the optional survey; regression closes it whenever it appears."""
+    """Setup waits for the optional survey; the business runner closes it whenever it appears."""
     survey = page.get_by_role("dialog").filter(
         has=page.get_by_role("heading", name="NPS Survey", exact=True)
     )

@@ -217,9 +217,7 @@ __marimo__/
 test-results/
 tests/test_action/data_store.json
 tests/test_action/data_store.json.tmp
-daily-smoke-test-results*
-smoke-test-results*
-forms-test-results*
+/*-test-results*
 playwright-report/
 allure-results/
 allure-report/

@@ -12,20 +12,46 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 
-FORMS_FULL_NAME = "tests.smoke.test_forms.test_0_forms_runner#test_form_case"
+FORMS_FULL_NAME = "tests.test_forms.test_0_forms_runner#test_form_case"
 
 
-def previous_regression_full_name(full_name):
+# These historical strings are Allure hash inputs only, never import paths.
+_FORMS_HISTORY_NAME = FORMS_FULL_NAME.replace("tests.", "tests.smoke.", 1)
+_PREVIOUS_PACKAGES = {
+    "tests.test_setup.": "tests.smoke.test_setup.",
+    "tests.test_visit.": "tests.smoke.test_groups.test_visit_grup.",
+    "tests.test_reports.": "tests.smoke.test_groups.test_report_grup.",
+}
+
+
+def current_module_node(node):
+    """Match saved manifests to the current folder layout without changing files."""
+    if isinstance(node, str) and node.startswith("tests/regression/test_"):
+        return node.replace("tests/regression/", "tests/", 1)
+    return node
+
+
+def previous_module_full_name(full_name):
+    if not full_name:
+        return None
     match = re.fullmatch(
-        r"(tests\.regression\.test_(?:orders|purchases))\.test_\w+\.runners\.(test_\w+_runner#test_\w+)",
-        full_name or "",
+        r"tests\.(test_(?:orders|purchases))\.test_\w+\.runners\.(test_\w+_runner#test_\w+)",
+        full_name,
     )
-    return f"{match[1]}.runners.{match[2]}" if match else None
+    if match:
+        return f"tests.regression.{match[1]}.runners.{match[2]}"
+    if full_name.startswith(("tests.test_orders.", "tests.test_purchases.")):
+        return full_name.replace("tests.", "tests.regression.", 1)
+    for prefix, historical in _PREVIOUS_PACKAGES.items():
+        if full_name.startswith(prefix):
+            suffix = full_name[len(prefix):].replace("test_0_reports_runner#", "test_0_group_runner#")
+            return historical + suffix
+    return None
 
 
 def forms_history_id(full_name, parameters):
     """Identify a navigation scenario, independently of its mutable test settings."""
-    if full_name != FORMS_FULL_NAME:
+    if full_name not in (FORMS_FULL_NAME, _FORMS_HISTORY_NAME):
         return None
     parameter = next((p for p in parameters if p.get("name") == "form_case"), None)
     if parameter is None:
@@ -39,7 +65,7 @@ def forms_history_id(full_name, parameters):
     # ordinals, readiness selectors and intermediate action waits are not identity.
     identity = {
         "version": 1,
-        "fullName": full_name,
+        "fullName": _FORMS_HISTORY_NAME,
         "navbar": case["navbar_tab"],
         "column": case.get("menu_column") or None,
         "menu": case["menu_item"],

@@ -10,7 +10,7 @@ COLUMNS = ("balance_id", "balance_number", "warehouse_name", "currency_name", "p
 
 def opening_balance(state, number, quantity, *, contract="init_balance_uzb", warehouse_id=None,
                     product_id=None, on_balance=None, card_code=None):
-    """Use a separate lot for each regression delivery, retaining the template's currency and cost."""
+    """Use a separate lot for each test delivery, retaining the template's currency and cost."""
     payload = state.payload(contract)
     payload["balance_number"] = number
     if warehouse_id is not None:
