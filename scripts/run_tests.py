@@ -17,7 +17,7 @@ from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from scripts.runner.api_setup_bridge import select_api_baseline, validate_api_baseline
 from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
-from scripts.validation.validate_page_navigation import main as validate_page_navigation
+from scripts.validation.validate_page_navigation import validate_runner_navigation
 
 
 GROUP_0_RUNNER_PATH = "tests/smoke/test_groups/test_a_grup/test_0_group_runner.py"
@@ -193,7 +193,7 @@ def parse_args():
 
 def main():
     args, pytest_extra = parse_args()
-    if validate_page_navigation([]):
+    if validate_runner_navigation():
         return 2
     env = os.environ.copy()
     local_dotenv_exists = load_local_dotenv(env)

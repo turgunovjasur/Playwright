@@ -17,7 +17,7 @@ from tempfile import TemporaryDirectory
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
 from dotenv import load_dotenv
-from scripts.validation.validate_page_navigation import main as validate_page_navigation
+from scripts.validation.validate_page_navigation import validate_runner_navigation
 from scripts.allure.report_lifecycle import generate_test_summary, _open_report
 from scripts.allure.allure_report_cli import AllureCliNotInstalled, generate_report as generate_allure_report
 from scripts.allure.allure_run_metadata import record_regression
@@ -174,7 +174,7 @@ def main(*, module_suite=None):
         parser.error("--maxfail manfiy bo‘lishi mumkin emas")
     if bool(args.order_id) != bool(args.resume_run and args.group == "bonus_limit"):
         parser.error("--order-id faqat bonus_limit resume uchun majburiy")
-    if validate_page_navigation([]):
+    if validate_runner_navigation():
         return 2
     load_dotenv(ROOT / ".env", override=True)
     runners = (selected[args.group],) if args.group else tuple(selected.values())

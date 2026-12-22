@@ -95,6 +95,7 @@ jobs:
         run: python -m telegram_bot.owner_notification started "$RUNNER_TEMP/owner-run.json"
 
       - name: Validate page navigation
+        id: navigation
         run: python scripts/validation/validate_page_navigation.py
 
       - name: Set up Node.js
@@ -190,6 +191,7 @@ jobs:
         id: api
         if: inputs.target == 'api-regression'
         env: &regression_env
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
           COMPANY_URL: ${{ env.TEST_SERVER_URL }}
@@ -209,6 +211,7 @@ jobs:
         id: suite
         if: inputs.target != 'api-regression'
         env:
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
           DEFER_ALLURE_REPORT: "1"
