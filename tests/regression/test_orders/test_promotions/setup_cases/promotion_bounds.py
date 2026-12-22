@@ -1,9 +1,12 @@
 """ORD-12..14 uchun guruhga tegishli ixtiyoriy aksiyalar."""
 from copy import deepcopy
+from datetime import datetime
+from decimal import Decimal
 
 import allure
 
 from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.currency import DATE_FORMAT, currency_rates
 from tests.api.helpers.promotion import (
     PROMOTION_TABLE, promotion_by_name, save_promotion, verify_promotion, verify_promotion_scope,
 )
@@ -27,6 +30,16 @@ def run_prepare_bounds(baseline, workflow, directory):
         ):
             suffix = stable_uuid(contract).hex[:12]
             payload = state.payload(contract)
+            if key == "discount":
+                # Smartup compares amount conditions in the branch's base currency.
+                with allure.step("300–500 USD chegaralarini amaldagi kurs bilan so‘mga aylantirish"):
+                    day = datetime.strptime(payload["start_date"], DATE_FORMAT).date()
+                    rates = currency_rates(api, baseline["currency_id"])
+                    effective = max((date for date in rates if date <= day), default=None)
+                    if effective is None or rates[effective] <= 0:
+                        raise AssertionError(f"{day} uchun musbat USD kursi topilmadi")
+                    rate = rates[effective]
+                    lower, upper = (format((Decimal(value) * rate).normalize(), "f") for value in (lower, upper))
             payload.update(name=f"Order {key}-{suffix}", code=f"rg-{key}-{suffix}",
                            forced="N", price_type_id=[str(baseline["price_type_id_usa"])])
             condition = payload["conditions"][0]

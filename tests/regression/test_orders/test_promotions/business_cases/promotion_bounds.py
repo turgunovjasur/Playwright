@@ -15,7 +15,6 @@ from tests.regression.test_orders.helpers.flows.order_status import cancel_order
 from tests.regression.test_orders.helpers.flows.settlement import change_order_status
 from tests.regression.test_orders.helpers.flows.stock import read_stock
 from tests.regression.test_orders.helpers.navigation import OrderPage
-from tests.smoke.test_life_cycle.flow_order.order_summary import summary_quantity_cell
 
 
 def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
@@ -40,14 +39,21 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
             toggle = card.get_by_role("switch")
             base.checkbox(locator=toggle, expect_checked=False)
             if bonus:
-                base.grid(case.bonus_product, "1", root=card)
+                reward = base.grid(case.bonus_product, root=card)
+                expect(reward.locator('[data-smt-col-key="value"]')).to_have_text(str(bonus))
             base.checkbox(locator=toggle, checked=True)
         else:
             expect(page.locator("article").filter(has=page.get_by_text(name, exact=True))).to_have_count(0)
         expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(int(bool(bonus or discount)))
         open_order_summary(page, expected_total=gross - discount)
         base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
-        expect(summary_quantity_cell(page, "Акция")).to_have_text(re.compile(rf"^Кол-во\s*:\s*{bonus}$"))
+        summary = page.locator("smt-table:visible").filter(has_text="Общее кол-во")
+        quantities = base.grid("Общее кол-во", root=summary)
+        headers = summary.locator(".smt-grid-header [data-smt-col-key]")
+        labels = [text.strip() for text in headers.all_text_contents()]
+        expect(base.grid_cell(quantities, labels.index("Акция"))).to_have_text(
+            re.compile(rf"^\s*Кол-во\s*:\s*{bonus}\s*$")
+        )
 
 
 def _check_saved(case, order, name, quantity, bonus, discount):
