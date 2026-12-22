@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 from urllib.request import urlopen
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REPORT_DIR = ROOT / "test-results" / "allure-report"
 HEARTBEAT_TIMEOUT_SECONDS = 120
 SERVER_STATUS_PATH = "/__allure_status"

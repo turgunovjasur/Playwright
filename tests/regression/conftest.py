@@ -204,8 +204,8 @@ def pytest_sessionfinish(session, exitstatus):
                 presentation = prepare_presentation(
                     combined_results(directory, retry_directory), directory / "allure-presentation-results",
                 )
-                from scripts.report_lifecycle import generate_test_summary
-                from scripts.allure_run_metadata import record_regression
+                from scripts.allure.report_lifecycle import generate_test_summary
+                from scripts.allure.allure_run_metadata import record_regression
                 record_regression(presentation, directory, run, int(session.exitstatus))
                 generate_test_summary(
                     REGRESSION_DIR.parents[1], dict(os.environ),

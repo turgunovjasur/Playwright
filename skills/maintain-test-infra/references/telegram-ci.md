@@ -15,7 +15,7 @@ Status: code-confirmed
 Verified: 2026-12-10
 Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 `.github/workflows/run-smartup-suite.yml`; `telegram_bot/telegram_progress.py`;
-`tests/smoke/progress.py`; `scripts/analyze_test_result.py`;
+`tests/smoke/progress.py`; `scripts/analysis/analyze_test_result.py`;
 `telegram_bot/scheduler.py`; `telegram_bot/telegram_ci_settings.py`; `telegram_bot/telegram_ci_config.json`
 
 - GitHub Actions testlarni bajaradi. Botdagi kunlik jadvalni
@@ -141,7 +141,7 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 ### Telegram final xabar UX talablari
 Status: code-confirmed
 Verified: 2026-08-18
-Source: user; `tests/smoke/progress.py`; `scripts/analyze_test_result.py`;
+Source: user; `tests/smoke/progress.py`; `scripts/analysis/analyze_test_result.py`;
 `telegram_bot/telegram_progress.py`
 - Xato sodir bo'lgan vaqt server loglaridan tegishli yozuvni topish uchun
   Telegram xabarida va failure artifactida aniq saqlanib ko'rsatilishi kerak.
@@ -155,7 +155,7 @@ Source: user; `tests/smoke/progress.py`; `scripts/analyze_test_result.py`;
 Status: code-confirmed
 Verified: 2026-08-18
 Source: user; `telegram_bot/telegram_progress.py`;
-`tests/smoke/smoke_reporting.py`; `scripts/analyze_test_result.py`
+`tests/smoke/smoke_reporting.py`; `scripts/analysis/analyze_test_result.py`
 - To'liq final xabar tartibi: title, server/suite, bo'sh qatordan keyin
   vaqt/davomiylik va Smoke uchun test data kodi, yana bo'sh qatordan keyin
   natija hisoblari, failed bo'lsa expandable tafsilotlar, oxirida run linki.
@@ -199,7 +199,7 @@ Source: user; `telegram_bot/telegram_progress.py`;
 ### Legacy `setup-forms` final coverage
 Status: code-confirmed
 Verified: 2026-08-04
-Source: GitHub Actions runs `30528649258`, `30878853396`; `scripts/analyze_test_result.py`; `telegram_bot/telegram_progress.py`
+Source: GitHub Actions runs `30528649258`, `30878853396`; `scripts/analysis/analyze_test_result.py`; `telegram_bot/telegram_progress.py`
 - Bu kesim eski birlashtirilgan `setup-forms` runlari va lokal compatibility
   targetiga tegishli. Joriy CI'da Smoke hamda Forms alohida final xabar oladi;
   Forms finali Setup metrikasini kutmaydi.

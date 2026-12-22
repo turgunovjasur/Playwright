@@ -96,7 +96,7 @@ Maydonni tozalash, qayta yozish va `press_tab` parametri [Masked Date/Amount Inp
 Tags: setup, company, authorization, env, data-store, collection
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `scripts/smoke_environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`
+Source: `scripts/runner/smoke_environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`
 - `.env`dagi `COMPANY_CODE=1` bo'lsa `test_00_company` collectionda qoladi;
   haqiqiy mavjud company kodi berilsa deselect qilinadi va Allure'da skipped
   test sifatida ko'rinmaydi. `COMPANY_CODE=0` configuration error.
@@ -285,7 +285,7 @@ Oldingi forma holatini tekshirish uchun tegishli dossierning `Screenshot Paths` 
 Tags: test-results, data-store, traces, allure, cleanup
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/conftest.py::code`; `utils/logger.py::write_failure_log`; `tests/shared/browser.py::browser_context`; `scripts/report_lifecycle.py`; `scripts/result_retention.py::prune_results`
+Source: `tests/conftest.py::code`; `utils/logger.py::write_failure_log`; `tests/shared/browser.py::browser_context`; `scripts/allure/report_lifecycle.py`; `scripts/maintenance/result_retention.py::prune_results`
 - UI baseline `test-results/data/data_store.json`da. Yangi setup eski baseline’ni saqlaydi, setupsiz consumer muhit mosligini tekshiradi.
 - `test-results/allure-results/` va `test-results/allure-report/` hisobot fayllari. Browser fixture trace ZIP’ni kontekst yopilayotganda yozadi. `test-results/logs/`da test logger fayllari bilan birga xatoning pytest bosqichi va longrepr yozilgan failure loglar ham bo‘ladi.
 - [Regression fayllarini saqlash va tozalash](../../maintain-test-infra/references/reporting.md#teardown-va-run-artefaktlari-boyicha-tasdiqlangan-kelishuv)

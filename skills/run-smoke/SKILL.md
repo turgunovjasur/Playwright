@@ -13,7 +13,7 @@ guruh, fayl yoki test chegarasini saqla. Lokal ijro uchun CI jadvalini o‘zgart
 
 Status: code-confirmed
 Verified: 2026-12-15
-Source: `.github/workflows/run-smartup-suite.yml`, `run_tests.sh`, `scripts/run_tests.py`, `tests/regression/run.py`, `tests/regression/helpers/group_runtime.py`, `scripts/api_setup_bridge.py`
+Source: `.github/workflows/run-smartup-suite.yml`, `run_tests.sh`, `scripts/run_tests.py`, `tests/regression/run.py`, `tests/regression/helpers/group_runtime.py`, `scripts/runner/api_setup_bridge.py`
 
 Repo ildizidan ishlang. Lokal `.env`dagi server va kompaniyani topshiriq bilan
 solishtiring. Mac’da quyidagi buyruq API setup muvaffaqiyatli tugagach
@@ -71,7 +71,7 @@ Source: `run_tests.sh`, `scripts/run_tests.py::TARGETS`, `tests/shared/config.py
 
 Status: code-confirmed
 Verified: 2026-12-15
-Source: `scripts/api_setup_bridge.py`, `tests/regression/helpers/retry/suite.py`, `tests/regression/helpers/runtime.py`, `utils/logger.py`
+Source: `scripts/runner/api_setup_bridge.py`, `tests/regression/helpers/retry/suite.py`, `tests/regression/helpers/runtime.py`, `utils/logger.py`
 
 - **API setup** uchun `test-results/api/` ichidagi `setup-runner.xml`,
   `setup-success.json` va `data_store.json`ni birgalikda tekshir. Faqat ma’lumot
@@ -93,8 +93,8 @@ Source: `scripts/api_setup_bridge.py`, `tests/regression/helpers/retry/suite.py`
 Mavjud UI Smoke natijalaridan hisobot yaratish va ochish
 
 ```bash
-./.venv/bin/python scripts/allure_report_cli.py generate test-results/allure-results --output test-results/allure-report --config allurerc.mjs
-./.venv/bin/python scripts/open_allure_report.py test-results/allure-report
+./.venv/bin/python scripts/allure/allure_report_cli.py generate test-results/allure-results --output test-results/allure-report --config allurerc.mjs
+./.venv/bin/python scripts/allure/open_allure_report.py test-results/allure-report
 ```
 
 [CI jadvali va Telegram](../maintain-test-infra/references/telegram-ci.md#current-architecture) ·

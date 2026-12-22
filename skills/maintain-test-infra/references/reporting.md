@@ -40,7 +40,7 @@ Yakuniy taqdimot `allure-presentation-results`da, hisoblash tartibi
 
 Status: code-confirmed
 Verified: 2026-11-11
-Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/regression/helpers/runtime.py`, `tests/regression/test_orders/helpers/reporting.py`, `tests/regression/test_orders/helpers/run_overview.py`, `scripts/result_retention.py`
+Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/regression/helpers/runtime.py`, `tests/regression/test_orders/helpers/reporting.py`, `tests/regression/test_orders/helpers/run_overview.py`, `scripts/maintenance/result_retention.py`
 
 - Trace ZIP sanitizatsiyasi — parol/tokenlarni maskalash va ZIP’ni qayta yozish — olib tashlangan. Boshqa log/metadata sanitizerlari qoladi. Saqlangan trace original Playwright ZIP; raw trace bo‘yicha foydalanuvchi qarori ushbu scope uchun amal qiladi.
 - Barcha testlar uchun status, vaqt, expected/actual hamda mavjud fixture/order/payment IDlari kabi ixcham natijalar saqlanadi.
@@ -63,7 +63,7 @@ Bu bo‘lim regression ijrosiga tegishli. Quyida Smoke va Forms uchun alohida ta
 
 Status: code-confirmed
 Verified: 2026-07-30
-Source: `tests/smoke/smoke_reporting.py`, `scripts/open_allure_report.py`
+Source: `tests/smoke/smoke_reporting.py`, `scripts/allure/open_allure_report.py`
 
 - Progress metadata marker, runner path, pytest item va Allure title'dan yig'iladi.
 - `started` va final event har test uchun faqat bir marta chiqariladi.
@@ -98,7 +98,7 @@ Source: user
 Status: code-confirmed
 Verified: 2026-08-26
 Source: `allurerc.mjs`; `tests/smoke/smoke_reporting.py`;
-`scripts/analyze_test_result.py`
+`scripts/analysis/analyze_test_result.py`
 
 - Awesome report default `Report` bo'limida ochiladi, light theme ishlatadi va
   step daraxtida faqat failed/broken kontekstni default yoyadi.
@@ -279,7 +279,7 @@ Source: `tests/smoke/test_forms/test_0_forms_runner.py`,
   ro'yxatidan quriladi; shu sabab hisoblar va forma tafsilotlari bir-biridan
   farq qilmasligi kerak.
 - Har top-level Forms testida bitta summary va bitta `form-monitor.json`
-  attachmenti bo'ladi. `scripts/analyze_test_result.py` shu yagona payloadni
+  attachmenti bo'ladi. `scripts/analysis/analyze_test_result.py` shu yagona payloadni
   suite coverage/count/failure xulosasiga aylantiradi.
 - Analyzer `test_forms_<raqam>_<slug>` nomini generic taniydi va yangi navbar
   labelini monitorning `Forms-XX — <Navbar>` suite nomidan oladi. Shu sabab
@@ -394,7 +394,7 @@ Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py`
 Status: live-ui-confirmed
 Verified: 2026-08-24
 Source: Chrome `http://127.0.0.1:<port>`; `test-results/logs/allure-report-server.log`;
-`scripts/open_allure_report.py`
+`scripts/allure/open_allure_report.py`
 
 - Allure 3 app bundle'i birinchi heartbeatdan oldin yuklansa, 12 soniyalik
   watchdog serverni yopib, qisman ochilgan report widgetlarida
@@ -425,10 +425,10 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
 
 - Status: code-confirmed
 - Verified: 2026-12-12
-- Source: `allurerc.mjs`, `scripts/allure_report_cli.py`,
-  `scripts/generate_allure.mjs`, `scripts/allure_run_metadata.py`, `scripts/pack_allure_report.py`,
-  `scripts/open_allure_report.py`, `.github/workflows/run-smartup-suite.yml`
-- `npm ci` repoda pinlangan Allure 3.34.1 va uning hisobot modullarini o‘rnatadi. CI Node.js 22 ishlatadi. Yakuniy hisobotni `scripts/allure_report_cli.py generate` orqali yig‘ing. U Node.js yordamida shu lokal modullarni chaqiradi.
+- Source: `allurerc.mjs`, `scripts/allure/allure_report_cli.py`,
+  `scripts/allure/generate_allure.mjs`, `scripts/allure/allure_run_metadata.py`, `scripts/allure/pack_allure_report.py`,
+  `scripts/allure/open_allure_report.py`, `.github/workflows/run-smartup-suite.yml`
+- `npm ci` repoda pinlangan Allure 3.34.1 va uning hisobot modullarini o‘rnatadi. CI Node.js 22 ishlatadi. Yakuniy hisobotni `scripts/allure/allure_report_cli.py generate` orqali yig‘ing. U Node.js yordamida shu lokal modullarni chaqiradi.
 - Lokal API va regressiya runnerlari yakuniy hisobotni yaratadi. Direct pytest uchun `OPEN_REPORT=1` uni ochadi. CI `DEFER_ALLURE_REPORT=1` bilan natijalarni bir marta birlashtiradi va sifat tekshiruvi yiqilganda ham hisobotni saqlaydi.
 - Yakuniy `index.html` sahifasidan Awesome, Dashboard, Classic va Allure 2 ko‘rinishlari ochiladi. CI tarqatadigan HTML ichida Awesome ochiladi. Boshqa ko‘rinishlar arxivi Global Attachments ichida.
 - Awesome’dagi Charts to‘liq standart grafiklar to‘plamini ko‘rsatadi. Timeline va Metrics API hamda Chromium testlarining qayd etilgan vaqtlaridan foydalanadi. Oldingi mos run bo‘lsa tarix va barqarorlik taqqoslanadi.
@@ -451,7 +451,7 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
 - Eski Allure 2 `allure-report/history → allure-results/history` copy qilinmaydi
   va avtomatik convert qilinmaydi; yangi JSONL history migratsiyadan keyingi
   birinchi generationdan boshlanadi.
-- `scripts/open_allure_report.py` state + lock + health-check bilan mavjud
+- `scripts/allure/open_allure_report.py` state + lock + health-check bilan mavjud
   healthy serverni qayta ishlatadi.
 - Stale state yangi server bilan almashtiriladi.
 - Report tab heartbeat yuboradi; `</body>` bo'lmagan HTMLda script oxiriga

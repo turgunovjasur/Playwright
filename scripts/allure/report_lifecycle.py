@@ -24,7 +24,7 @@ def generate_test_summary(root_dir, env, *, test_exit, command_text, started_at,
     """Explicit kataloglar berilsa summary boshqa run natijalariga tegmaydi."""
     root_dir = Path(root_dir)
     command = [
-        sys.executable, str(root_dir / "scripts" / "analyze_test_result.py"),
+        sys.executable, str(root_dir / "scripts" / "analysis" / "analyze_test_result.py"),
         "--exit-code", str(test_exit), "--command", command_text,
         "--started-at", str(started_at),
     ]
@@ -72,7 +72,7 @@ def show_trace(root_dir, env, *, dry_run=False, background=False):
 
 
 def _open_report(root_dir, report_dir, env, *, dry_run, background):
-    command = [sys.executable, str(root_dir / "scripts" / "open_allure_report.py"), str(report_dir)]
+    command = [sys.executable, str(root_dir / "scripts" / "allure" / "open_allure_report.py"), str(report_dir)]
     print(" ".join(command))
     if dry_run:
         return 0
