@@ -43,21 +43,11 @@ database yoki boshqa project volume/networklariga ulanmaydi.
 
 ## Kunlik scheduler
 
-Production scheduling authoritysi GitHub cron emas, shu
-`playwright-ci-bot` containeridir. Bot har kuni `Asia/Tashkent` vaqti bilan
-`06:00`da `daily-smoke.yml` workflowiga `suite=api-regression`, `server=smartup` dispatch
-yuboradi.
-
-Botdagi `/run` kabi, avval API setup bajariladi. U muvaffaqiyatli tugagach
-Order va Purchase regression boshlanadi. Active workflow mavjud bo‘lsa joriy slot skip qilinadi.
-Container `06:00` vaqtida ishlamagan bo‘lsa, o‘tkazib yuborilgan slot keyin
-qoplanmaydi.
-
-Scheduler faqat server `.env`ida yoqiladi:
-
-```dotenv
-HOURLY_SCHEDULE_ENABLED=1
-```
+[Bot sozlamalari](../telegram_ci_config.json)da `paused` yoqilgan va
+`schedule.module` belgilanmagan. Bot jarayoni so‘rov yubormay yakunlanadi.
+Jadval uchun pauza o‘chirilishi, bitta modul tanlanishi va serverda
+`HOURLY_SCHEDULE_ENABLED=1` bo‘lishi kerak. Bot `run-module.yml`ni
+Toshkent vaqti bilan 06:00 da chaqiradi. Faol ish bo‘lsa, shu vaqt o‘tkazib yuboriladi.
 
 `HOURLY_SCHEDULE_ENABLED` nomi mavjud server sozlamalariga moslik uchun
 saqlangan; u endi kunlik jadvalni yoqadi. JSON'dagi `schedule.hour=6` va
@@ -117,11 +107,11 @@ Compose konfiguratsiyasi containerga `0.25 CPU`, `128 MB` RAM, read-only root
 filesystem, `no-new-privileges`, dropped Linux capabilities va log rotation
 chegaralarini beradi.
 
-## API setup va Order va Purchase regression hisobotlari
+## Modul hisobotlari
 
-Botda `/run` → Online yoki Xtrade → run paroli. Bitta CI jobda
-`scripts/run_tests.py api-setup` tasdiqlagan baseline ustida
-`tests/regression/run.py` ishlaydi. Tayyor Allure Telegram tugmasida ochiladi.
+Bot yoqilganda `/run` → modul → Online yoki Xtrade → run paroli tartibi ishlaydi.
+`orders` va `purchases` uchun birinchi bosqich `api-setup`.
+Tanlangan modulning Allure hisobotini Telegram tugmasidan ochish mumkin.
 Brauzer uchun foydalanuvchi `qa`; viewer paroli deploy paytida botning run
 paroliga moslanadi. Run paroli o‘zgarsa viewer hashini ham yangilang.
 

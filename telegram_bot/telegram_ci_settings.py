@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import json
 import os
 
+from .constants import TARGET_LABELS
 from .environment import env_value
 from .models import BotConfig, DailyScheduleConfig
 
@@ -39,7 +40,8 @@ def load_daily_schedule_config(schedule):
         raise ConfigError("HOURLY_SCHEDULE_ENABLED must be boolean")
 
     return DailyScheduleConfig(
-        enabled=enabled,
+        enabled=enabled and schedule.get("module") is not None,
+        module=schedule.get("module"),
         hour=schedule["hour"],
         minute=schedule["minute"],
         timezone_name=schedule["timezone"],
@@ -77,6 +79,13 @@ def load_public_config():
         if not isinstance(config.get(section), dict):
             raise ConfigError(f"telegram_ci_config.json: {section} bo'limi kerak")
 
+    if type(config.get("paused")) is not bool:
+        raise ConfigError("telegram_ci_config.json: paused must be boolean")
+    module = config["schedule"].get("module")
+    if "module" not in config["schedule"] or (module is not None and (
+        not isinstance(module, str) or module not in TARGET_LABELS
+    )):
+        raise ConfigError("telegram_ci_config.json: schedule.module must be null or a supported module")
     github = config["github"]
     for key in ("repository", "workflow", "ref"):
         value = github.get(key)

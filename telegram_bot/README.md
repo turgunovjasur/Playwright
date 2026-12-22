@@ -26,7 +26,16 @@ Telegram bot, kunlik scheduler va CI xabarlariga tegishli kod shu papkada.
 | `run_telegram_ci_bot.bat` | Windows launcher |
 | `deploy/` | Dockerfile, Compose, dependency va server deploy yo'riqnomasi |
 
-Repo ildizidan botni ishga tushirish:
+## Ishga tushirish va jadval
+
+[Konfiguratsiyada](telegram_ci_config.json) `paused: true` bo‘lganda bot polling,
+dispatch va Telegram xabarlarini boshlamaydi. `schedule.module` hozir `null`.
+Jadval ishlashi uchun pauza olib tashlangan, modul tanlangan va
+`HOURLY_SCHEDULE_ENABLED=1` bo‘lishi kerak. Vaqt Toshkent bo‘yicha 06:00.
+
+Bot qayta yoqilgach `/run` orqali bitta modul, server va parol tanlanadi.
+[GitHub Actions](../.github/workflows/run-module.yml) ham shu modullarni qabul qiladi.
+Repo ildizidan ishga tushirish buyrug‘i quyidagicha.
 
 ```bash
 python -m telegram_bot.telegram_ci_bot

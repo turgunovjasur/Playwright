@@ -6,7 +6,7 @@ import html
 import re
 import time
 
-from .constants import MANUAL_SUITE, NIGHTLY_TARGETS, REGRESSION_PHASE, AI_CONFIDENCE_LABELS, MAX_MESSAGE_LENGTH, TASHKENT_TZ
+from .constants import BUSINESS_TARGETS, UI_TARGETS, TARGET_LABELS, AI_CONFIDENCE_LABELS, MAX_MESSAGE_LENGTH, TASHKENT_TZ
 from .formatting import (
     _clock_text,
     format_duration,
@@ -16,11 +16,11 @@ from .formatting import (
     truncate_message,
 )
 from .metrics import _count_line, _metric_count, _progress_line, _result_metrics, _result_names, phase_counts
-from .progress_details import _form_filial_label, failed_block, final_coverage_lines, forms_progress_lines
+from .progress_details import _form_filial_label, failed_block, forms_progress_lines
 
 
 def title_line(state):
-    name = f"{target_label(str(state.get('target') or 'all'))} CI"
+    name = f"{target_label(str(state.get('target') or 'Smartup'))} CI"
     result = str(state.get("result") or "").upper()
     if result == "PASSED":
         return f"✅ {name} — PASSED"
@@ -68,7 +68,7 @@ def _progress_time_lines(state):
 
 
 def _final_result_lines(state):
-    if state.get("target") == MANUAL_SUITE:
+    if state.get("target") in BUSINESS_TARGETS:
         lines = [str(state.get("summary") or "")]
         if not state.get("report_url"):
             lines.append("Allure hisoboti mavjud emas. CI bosqichlarini run havolasidan ko‘ring.")
@@ -164,7 +164,7 @@ def _progress_counts(passed, failed, skipped, total, noun="test"):
     return lines
 
 
-def _nightly_progress_lines(state, target):
+def _ui_progress_lines(state, target):
     finished = bool(state.get("result"))
     name = target_label(target)
     lines = [server_host(state.get("server"))]
@@ -196,10 +196,11 @@ def _nightly_progress_lines(state, target):
     return lines
 
 
-def _manual_progress_lines(state):
+def _module_progress_lines(state):
     phases = state["phases"]
     lines = []
-    for name, phase in phases.items():
+    for key, phase in phases.items():
+        name = TARGET_LABELS.get(key, key)
         if phase["outcome"] == "pending":
             if state.get("result"):
                 lines.append(f"⏭ {name} boshlanmadi")
@@ -212,8 +213,8 @@ def _manual_progress_lines(state):
             lines.append(f"⏹ {name} to‘xtatildi")
         else:
             lines.append(f"❌ {name} xato bilan tugadi")
-    if state.get("result") and set(phases) == {"API setup"}:
-        lines.append(f"⏭ {REGRESSION_PHASE} boshlanmadi")
+    if state.get("target") in BUSINESS_TARGETS and state.get("result") and set(phases) == {"API setup"}:
+        lines.append(f"⏭ {TARGET_LABELS[state['target']]} boshlanmadi")
     counts = phase_counts(phases.values())
     if counts["total"]:
         lines.extend(["", *_progress_counts(**counts)])
@@ -302,7 +303,7 @@ def render_html_message(
 
 def render_message(state):
     finished = bool(state.get("result"))
-    target = str(state.get("target") or "all").strip().lower()
+    target = str(state.get("target") or "Smartup").strip().lower()
     result = str(state.get("result") or "").upper()
     lines = [
         title_line(state),
@@ -311,14 +312,14 @@ def render_message(state):
         f"Suite: {target_suite_label(target)}",
     ]
 
-    manual_progress = target == MANUAL_SUITE and state.get("phases")
-    if target in NIGHTLY_TARGETS:
-        lines = _nightly_progress_lines(state, target)
-    elif manual_progress:
+    module_progress = bool(state.get("phases"))
+    if target in UI_TARGETS:
+        lines = _ui_progress_lines(state, target)
+    elif module_progress:
         lines = [server_host(str(state.get("server") or ""))]
         if finished and result != "PASSED":
             lines.append(title_line(state))
-        lines.extend(_manual_progress_lines(state))
+        lines.extend(_module_progress_lines(state))
         if finished and not state.get("report_url"):
             lines.extend(["", "Allure hisoboti mavjud emas. CI bosqichlarini run havolasidan ko‘ring."])
     elif finished:
@@ -327,11 +328,9 @@ def render_message(state):
         if run_code and run_code != "not found" and target != "forms":
             lines.append(f"Test data kodi: {run_code}")
         lines.extend(["", *_final_result_lines(state)])
-        if target == "setup-forms":
-            lines.extend(final_coverage_lines(state))
 
     expandables = []
-    if not finished and not manual_progress and target not in NIGHTLY_TARGETS:
+    if not finished and not module_progress and target not in UI_TARGETS:
         lines.extend(["", *_progress_time_lines(state), ""])
         forms_lines = forms_progress_lines(state)
         lines.extend(forms_lines or _generic_progress_lines(state))

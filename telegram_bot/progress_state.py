@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from .constants import NIGHTLY_TARGETS
+from .constants import UI_TARGETS
 from .formatting import _utc_now_text
 from .metrics import _metric_count
 from .paths import DATA_STORE_JSON, STATE_FILE
@@ -26,18 +26,11 @@ def save_state(state):
 
 
 def sync_run_code_from_data_store(state):
-    """Data-store'dagi joriy test kodini Smoke progress state'iga ko'chiradi."""
+    """Data-store'dagi joriy test kodini modul progress state'iga ko'chiradi."""
     target = str(state.get("target") or "").strip().lower()
     if target == "forms" or not DATA_STORE_JSON.exists():
         return
-    new_code_targets = {
-        "all",
-        "setup",
-        "setup-smoke",
-        "setup-report",
-        "setup-forms",
-        "company",
-    }
+    new_code_targets = {"setup"}
     test_started_epoch = state.get("test_started_epoch")
     if target in new_code_targets and isinstance(test_started_epoch, (int, float)):
         try:
@@ -113,13 +106,13 @@ def update_from_event(state, event):
         result["form"] = dict(form)
         result["form_total"] = _metric_count(event, "form_total")
     state.setdefault("results", []).append(result)
-    if state.get("target") in NIGHTLY_TARGETS and event_name == "deselected":
+    if state.get("target") in UI_TARGETS and event_name == "deselected":
         return
     if isinstance(form, dict) and form:
         state["current"] = ""
         state["current_group"] = ""
         state["current_form"] = {}
-    elif event_name in {"passed", "skipped"} or state.get("target") in NIGHTLY_TARGETS:
+    elif event_name in {"passed", "skipped"} or state.get("target") in UI_TARGETS:
         state["current"] = ""
         state["current_group"] = ""
     else:

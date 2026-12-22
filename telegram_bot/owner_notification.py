@@ -6,7 +6,8 @@ from pathlib import Path
 import sys
 
 from .bot_client import TelegramAPIError, TelegramClient
-from .constants import MANUAL_SUITE_LABEL
+from .constants import TARGET_LABELS
+from .environment import telegram_paused
 from .formatting import format_duration, now_tashkent
 from .github_api import parse_github_time
 from .reply_chat import decode_requester
@@ -26,7 +27,7 @@ def requester_label(client, sender_id, name):
     return "Telegram guruhidagi foydalanuvchi"
 
 
-def final_text(run, details_path, label, server):
+def final_text(run, details_path, label, server, module):
     outcomes = {
         "success": "✅ Muvaffaqiyatli",
         "failure": "❌ Xatolik bilan tugadi",
@@ -35,7 +36,7 @@ def final_text(run, details_path, label, server):
     }
     lines = [
         f"{outcomes.get(run['conclusion'], run['conclusion'])} · #{run['run_number']}",
-        f"{label} · {server} · {MANUAL_SUITE_LABEL}",
+        f"{label} · {server} · {module}",
     ]
     if details_path.is_file():
         details = json.loads(details_path.read_text())
@@ -52,6 +53,8 @@ def final_text(run, details_path, label, server):
 
 
 def main():
+    if telegram_paused():
+        return
     stage, context_path, *details = sys.argv[1:]
     context = json.loads(Path(context_path).read_text())
     owner = os.environ["TELEGRAM_CHAT_ID"].strip()
@@ -63,13 +66,14 @@ def main():
         return
     label = requester_label(client, sender_id, name)
     server = {"smartup": "Online", "app3": "Xtrade"}[context["server"]]
+    module = TARGET_LABELS[context["target"]]
     if stage == "started":
         url = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
         text = (f"🚀 {label} testlarni boshladi · #{os.environ['GITHUB_RUN_NUMBER']}\n"
-                f"{server} · {MANUAL_SUITE_LABEL} · {now_tashkent():%H:%M} UZT\n{url}")
+                f"{server} · {module} · {now_tashkent():%H:%M} UZT\n{url}")
     elif stage == "finished":
         run = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["workflow_run"]
-        text = final_text(run, Path(details[0]), label, server)
+        text = final_text(run, Path(details[0]), label, server, module)
     else:
         raise ValueError("Unknown owner notification stage")
     client.send_message(owner, text)

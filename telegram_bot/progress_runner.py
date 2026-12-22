@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 
-from .constants import EVENT_PREFIX, NIGHTLY_TARGETS, PROGRESS_EDIT_INTERVAL_SECONDS, REGRESSION_PHASE
+from .constants import EVENT_PREFIX, UI_TARGETS, PROGRESS_EDIT_INTERVAL_SECONDS, BUSINESS_TARGETS
 from .formatting import _utc_now_text, now_tashkent
 from .paths import ROOT
 from .progress_delivery import edit_progress
@@ -30,13 +30,14 @@ def run_phase(command, phase, state):
     def publish(path, *, boundary=False):
         if path.is_file():
             progress.update(json.loads(path.read_text(encoding="utf-8")))
-            if phase == "API setup" and REGRESSION_PHASE not in phases:
-                from tests.regression.groups import RUNNERS
-                from tests.regression.test_orders.helpers.reporting import group_test_numbers
+            module = state.get("target")
+            if phase == "API setup" and module in BUSINESS_TARGETS and module not in phases:
+                from tests.runners.groups import SUITES
+                from tests.test_orders.helpers.reporting import group_test_numbers
 
-                phases[REGRESSION_PHASE] = {
+                phases[module] = {
                     "outcome": "pending",
-                    "total": sum(len(group_test_numbers(group)) for group in RUNNERS),
+                    "total": sum(len(group_test_numbers(group)) for group in SUITES[module]),
                 }
         save_state(state)
         if time.time() >= float(state.get("telegram_backoff_until") or 0):
@@ -114,7 +115,7 @@ def command_run(args):
     assert process.stdout is not None
     for line in progress_lines(process.stdout):
         if not line:
-            if state.get("target") in NIGHTLY_TARGETS:
+            if state.get("target") in UI_TARGETS:
                 edit_progress(state)
             continue
         try:

@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# A hosted runner has a clean checkout and one regression run per workflow attempt.
+# A hosted runner has a clean checkout and one module run per workflow attempt.
 set -euo pipefail
 shopt -s nullglob
 runs=(test-results/runs/*/run.json)
 if (( ${#runs[@]} > 1 )); then
-  echo "Multiple regression runs in the same CI checkout" >&2
+  echo "Multiple module runs in the same CI checkout" >&2
   exit 1
 fi
 # The parent pytest hooks may have written to the default results path.
-# Build the published report exclusively from the two selected suites.
-dest=test-results/api-regression-allure-results
+# Build the published report exclusively from the prerequisite and selected module.
+dest=test-results/module-allure-results
 mkdir -p "$dest"
 if [[ -d test-results/api/allure-results ]]; then
   cp -a test-results/api/allure-results/. "$dest/"

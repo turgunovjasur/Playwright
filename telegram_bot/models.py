@@ -87,3 +87,4 @@ class DailyScheduleConfig:
     minute: int
     timezone_name: str
     server_key: str
+    module: str | None

@@ -6,13 +6,13 @@ from datetime import datetime
 import math
 import time
 
-from .constants import TASHKENT_TZ
+from .constants import TARGET_LABELS, TASHKENT_TZ
 
 
 def help_text():
     return (
-        "/run — serverni tanlang va run parolini yuboring. API setup muvaffaqiyatli "
-        "tugagach Order va Purchase regression testlari boshlanadi. Tayyor Allure hisobotini "
+        "/run — modul va serverni tanlang, keyin run parolini yuboring. "
+        "Orders va Purchases uchun avval API setup bajariladi. Tayyor Allure hisobotini "
         "yakuniy xabardagi tugma orqali oching.\n"
         "/status — oxirgi CI holati. /stop — parol bilan faol runlarni to‘xtatish."
     )
@@ -152,6 +152,13 @@ def status_text(telegram, github):
 
 def report_keyboard(url):
     return {"inline_keyboard": [[{"text": "Allure hisobotini ochish", "url": url}]]}
+
+
+def module_keyboard():
+    return {"inline_keyboard": [
+        [{"text": label, "callback_data": f"module:{key}"}]
+        for key, label in TARGET_LABELS.items()
+    ]}
 
 
 def server_keyboard(config, suite_key):

@@ -16,21 +16,22 @@ TELEGRAM_MAX_RETRY_WAIT_SECONDS = 10
 
 TASHKENT_TZ = timezone(timedelta(hours=5))
 
-NIGHTLY_TARGETS = {"setup-smoke", "group-report", "forms"}
-MANUAL_SUITE = "api-regression"
-REGRESSION_PHASE = "Order + Purchase regression"
-MANUAL_SUITE_LABEL = "API setup + Regression"
-
-WORKFLOW_JOB_SUITES = ("Smoke", "Report", "Forms", MANUAL_SUITE_LABEL)
-
-WORKFLOW_JOB_ORDER = {suite: index for index, suite in enumerate(WORKFLOW_JOB_SUITES)}
-
-DELIVERY_SUITE_ORDER = {
-    "Smoke": 0,
-    "Report": 1,
-    "Report Group": 1,
-    "Forms": 2,
+TARGET_LABELS = {
+    "api-setup": "API setup",
+    "setup": "UI setup",
+    "visit": "Visit",
+    "reports": "Reports",
+    "forms": "Forms",
+    "action": "Action",
+    "suppliers": "Suppliers",
+    "orders": "Orders",
+    "purchases": "Purchases",
 }
+
+BUSINESS_TARGETS = {"orders", "purchases"}
+UI_TARGETS = TARGET_LABELS.keys() - BUSINESS_TARGETS - {"api-setup"}
+WORKFLOW_JOB_ORDER = {label: index for index, label in enumerate(TARGET_LABELS.values())}
+DELIVERY_SUITE_ORDER = WORKFLOW_JOB_ORDER
 
 ACTIVE_WORKFLOW_RUN_STATUSES = (
     "queued",
@@ -51,42 +52,6 @@ PROGRESS_EDIT_INTERVAL_SECONDS = 10
 FINAL_DELIVERY_ATTEMPTS = TELEGRAM_REQUEST_ATTEMPTS
 
 FINAL_RETRY_WAIT_BUDGET_SECONDS = TELEGRAM_MAX_RETRY_WAIT_SECONDS
-
-TARGET_LABELS = {
-    MANUAL_SUITE: MANUAL_SUITE_LABEL,
-    "all": "All",
-    "setup": "Setup",
-    "setup-smoke": "Smoke",
-    "setup-report": "Setup + Report",
-    "setup-forms": "Setup + Forms",
-    "company": "Company",
-    "groups": "Groups",
-    "group-report": "Report Group",
-    "forms": "Forms",
-}
-
-TARGET_SUITE_LABELS = {
-    MANUAL_SUITE: MANUAL_SUITE_LABEL,
-    "all": "All",
-    "setup": "Setup",
-    "setup-smoke": "Smoke · Setup + Visit group",
-    "setup-report": "Setup + Report group",
-    "setup-forms": "Setup + Forms",
-    "company": "Company",
-    "groups": "Groups",
-    "group-report": "Report group",
-    "forms": "Forms",
-}
-
-GROUP_ORDER = [
-    "Setup",
-    "visit group",
-    "A2 Admin Forms group",
-    "Report group",
-    "Forms group",
-]
-
-STATUS_MARK = {"PASSED": "✅", "FAILED": "❌", "SKIPPED": "⏭"}
 
 AI_CONFIDENCE_LABELS = {
     "low": "past",

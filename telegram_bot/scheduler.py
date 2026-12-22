@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 import sys
 import time
 
-from .constants import MANUAL_SUITE
+from .constants import TARGET_LABELS
 from .models import RunRequest
 from .runs import find_busy_run
 
@@ -50,6 +50,8 @@ class DailyScheduler:
 
 
 def dispatch_daily_slot(github, active_store, dispatch_lock, config, slot):
+    if not config.enabled or config.module not in TARGET_LABELS:
+        return "disabled"
     with dispatch_lock:
         busy_run, _local_active = find_busy_run(github, active_store)
         if busy_run is not None:
@@ -57,7 +59,7 @@ def dispatch_daily_slot(github, active_store, dispatch_lock, config, slot):
             return "skipped-active"
 
         workflow_run = github.dispatch(
-            RunRequest(suite_key=MANUAL_SUITE, server_key=config.server_key)
+            RunRequest(suite_key=config.module, server_key=config.server_key)
         )
 
     print(

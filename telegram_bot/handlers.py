@@ -12,12 +12,13 @@ from .bot_delivery import edit_or_send_message, safe_delete_message, safe_delete
 from .bot_messages import (
     busy_run_text,
     help_text,
+    module_keyboard,
     server_keyboard,
     start_text,
     status_text,
     stop_result_text,
 )
-from .constants import ACTIVE_WORKFLOW_RUN_STATUSES, MANUAL_SUITE, MANUAL_SUITE_LABEL
+from .constants import ACTIVE_WORKFLOW_RUN_STATUSES, TARGET_LABELS
 from .models import PendingRun, PendingStop, RunRequest
 from .runs import find_busy_run, start_run
 
@@ -159,8 +160,7 @@ def show_run_start(
             active_store.add_status_message(workflow_run.run_id, chat_id, message_id)
         return
     telegram.send_message(
-        chat_id, f"{MANUAL_SUITE_LABEL} uchun serverni tanlang.",
-        reply_markup=server_keyboard(config, MANUAL_SUITE),
+        chat_id, "Test modulini tanlang.", reply_markup=module_keyboard(),
     )
 
 
@@ -349,13 +349,25 @@ def handle_callback(
             active_store.add_status_message(workflow_run.run_id, chat_id, active_message_id)
         return
 
+    if data.startswith("module:"):
+        key = data.removeprefix("module:")
+        if key not in TARGET_LABELS:
+            telegram.answer_callback(callback_id, "Noma’lum modul")
+            return
+        telegram.answer_callback(callback_id)
+        telegram.edit_message(
+            chat_id, message_id, f"{TARGET_LABELS[key]} uchun serverni tanlang.",
+            reply_markup=server_keyboard(config, key),
+        )
+        return
+
     if data.startswith("server:"):
         parts = data.split(":")
         if len(parts) != 3:
             telegram.answer_callback(callback_id, "Unknown server action")
             return
         _action, suite_key, server_key = parts
-        if suite_key != MANUAL_SUITE:
+        if suite_key not in TARGET_LABELS:
             telegram.answer_callback(callback_id, "Unknown suite")
             return
         if server_key not in config.allowed_server_keys or server_key not in config.servers:
@@ -375,7 +387,7 @@ def handle_callback(
             chat_id,
             message_id,
             (
-                f"🔒 {MANUAL_SUITE_LABEL} · {config.servers[server_key]}\n\n"
+                f"🔒 {TARGET_LABELS[suite_key]} · {config.servers[server_key]}\n\n"
                 "Testni run qilish uchun parolni yuboring:"
             ),
         )

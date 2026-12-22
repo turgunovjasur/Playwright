@@ -1,7 +1,7 @@
 {
   "github": {
     "repository": "turgunovjasur/Playwright",
-    "workflow": "daily-smoke.yml",
+    "workflow": "run-module.yml",
     "ref": "main"
   },
   "servers": {
@@ -12,6 +12,8 @@
     "hour": 6,
     "minute": 0,
     "timezone": "Asia/Tashkent",
-    "server": "smartup"
-  }
+    "server": "smartup",
+    "module": null
+  },
+  "paused": true
 }
