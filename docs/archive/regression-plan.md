@@ -1,5 +1,7 @@
 # Smartup Regression — amalga oshirish rejasi va holat jurnali
 
+> Arxivdagi qaydlarda `outputs/` deb atalgan lokal hisobotlar hozir `docs/reports/local/` ichida.
+
 > Ijro: ushbu sessiyada bosqichma-bosqich, `superpowers:executing-plans` va repo
 > `skills/project-guide/SKILL.md` qoidalari asosida. Bu foydalanuvchi so'ragan
 > ishchi reja; loyiha bilimlarining canonical manbasi `skills/` bo'lib qoladi.
@@ -48,7 +50,7 @@ Narx close flowi faqat mavjud base metodlaridan foydalanadi: ТМЦ narx formasi
 Takroriy heading/confirm locatorlari olib tashlangan. Import
 preview mahsulotni nom bo'yicha filtrlaydi, kod/nom/birlikni input qiymatidan
 solishtiradi; qator soni faqat mahsulot inputi bor qatorlar bo'yicha olinadi.
-Oldingi FAIL natijalari `reliz.md`da saqlangan; ular PASSga almashtirilmadi.
+Oldingi FAIL natijalari `docs/archive/reliz.md`da saqlangan; ular PASSga almashtirilmadi.
 
 **2026-09-22 — tasdiqlangan yangi product scope implementatsiya qilindi.**
 Oldingi 8 mahsulot/12 item matritsasi va cancel/edit/required caselari bekor
@@ -93,7 +95,7 @@ Oxirgi yangilanish: **2026-09-25 (Asia/Tashkent)**.
 | P07 | Boshlang'ich qoldiq: 3 usul × 2 hajm | PLANNED | NOT RUN | 6 ta asosiy case va forma validatsiyalari |
 | P08 | Qoldiq va orderga tayyorlik | PLANNED | NOT RUN | Aniq ombor/miqdor/narx; tayyor baseline |
 | P09 | Smoke saqlanganini va yangi regressionni tekshirish | PLANNED | NOT RUN | Static tekshiruv va ruxsatli real run dalillari |
-| P10 | Orderning batafsil regressioni | NEXT PHASE | NOT RUN | `reliz.md` case mappingi va yangi mahsulot variantlari |
+| P10 | Orderning batafsil regressioni | NEXT PHASE | NOT RUN | `docs/archive/reliz.md` case mappingi va yangi mahsulot variantlari |
 | P11 | Boshqa kirim yo'llari va mustaqil regression setup | FUTURE | NOT RUN | Quyidagi kelajak qamrovi |
 
 ## Holatni yangilash tartibi
@@ -108,7 +110,7 @@ Oxirgi yangilanish: **2026-09-25 (Asia/Tashkent)**.
    Yozilgan kodni yoki formaning ochilishini biznes case PASS deb belgilamaslik.
 5. `BLOCKED` bo'lsa aniq sabab va davom etish shartini yozish; biznes talabi
    noma'lum bo'lsa kuzatuvni taxminiy PASS/FAILga aylantirmaslik.
-6. `reliz.md` — case qadamlari va muhitlar bo'yicha natijalar; ushbu fayl —
+6. `docs/archive/reliz.md` — case qadamlari va muhitlar bo'yicha natijalar; ushbu fayl —
    implementatsiya taraqqiyoti. Ikkalasini case ID va test node ID orqali bog'lash.
 7. Oldingi run dalillarini saqlab, yangi tekshiruv vaqtini va muhitini alohida yozish.
 
@@ -151,7 +153,7 @@ Oxirgi yangilanish: **2026-09-25 (Asia/Tashkent)**.
 - [x] `dev1`ga qaytish. Yangi commit yaratilmagan, force-push ishlatilmagan.
 - [x] Tarixiy `origin/backup/main-before-dev1-20260723-278959a`ni `278959a`da
       saqlash; u faol rivojlantirish branchi emas, zaxira nusxa.
-- [x] Ushbu rejani root'dagi `regression-plan.md`ga saqlash.
+- [x] Ushbu rejani root'dagi `docs/archive/regression-plan.md`ga saqlash.
 
 ## P02. Umumiy infratuzilma
 
@@ -259,14 +261,14 @@ Inventar jadvali shu bo'limga har real tekshiruvdan so'ng qo'shiladi:
 
 | Imkoniyat ID | Forma / maydon / amal | Dalil | Precondition | Case ID | Kutilgan natija manbasi | Qamrov holati |
 |---|---|---|---|---|---|---|
-| INV-ACCESS | Test userining ERP users litsenziyasi va filialga kirishi | `outputs/regression-design-20260921/license-attached.png`, `user-access-restored.png` | Admin orqali mavjud litsenziyaga faqat kerakli userni biriktirish | P04 precondition | Real UI: biriktirilganlar 1→2; test useri dashboardga kirdi | RESTORED |
-| INV-PRODUCT-MAIN | ТМЦ yaratish: nom, alternativ nom, ishlab chiqaruvchi, to'plam, holat/tur, birlik, ikki daraja qadoq, kodlar, yetkazib beruvchi, og'irlik/hajm | `outputs/regression-design-20260921/product-create-inventory.json`, `product-create.png` | Mavjud filial va ТМЦ to'plami | P05 | Real UI maydonlari; tablar va saqlanish xulqi hali tekshirilmoqda | DISCOVERED / NOT RUN |
-| INV-PRODUCT-CHAR | Характеристики: Группа, Категория, Торговая марка | `outputs/regression-design-20260921/product-characteristics.json` | Lug'at qiymatlarini testcase preconditionida yaratish/tanlash | REG-PROD-CHAR | Uchta selector real UI'da bor; qiymat yaratish va saqlanish hali tekshirilmagan | DISCOVERED / NOT RUN |
-| INV-PRODUCT-PACK | Ikki daraja qadoq va ularning miqdori | `outputs/regression-design-20260921/product-box-options.json`, `product-pallet-options.json` | Birlik va qadoq lug'atlari | REG-PROD-PACK | Joriy UI: 1-daraja Блок/Коробка, 2-daraja Паллета; koeffitsiyent va downstream natija hali tekshirilmagan | DISCOVERED / NOT RUN |
-| INV-PRODUCT-BARCODE | Штрих-коды: qo'shish modali, majburiy kod, birlik soni, faol holat, ikki xil save | `outputs/regression-design-20260921/product-barcode-dialog.json` | Noyob test shtrix-kodlari | REG-PROD-BARCODE | Real modal; add/edit/delete/cancel va qayta ochish qamrovi kerak | DISCOVERED / NOT RUN |
-| INV-PRODUCT-FILE | Файлы: nom, izoh, upload, holat, save/save-and-close | `outputs/regression-design-20260921/product-file-dialog.json`, `product-files.json` | Testga tegishli fayl; ko'ringan accept ro'yxati png/jpg/jpeg | REG-PROD-FILE | Majburiy nom real UI'da bor; upload/saqlanish xulqi hali tekshirilmagan | DISCOVERED / NOT RUN |
-| INV-PRODUCT-VIEW | List actionlari va view: Изменить, Неактивный, Установить цены, История цен, Настройки продаж; viewda asosiy ma'lumot/xarakteristika/hujjatlar | `outputs/regression-design-20260921/product-view.json`, `product-user-list-actions.txt` | O'z mahsuloti yoki read-only mavjud mahsulot | REG-PROD-LIFECYCLE | Mavjud mahsulot bilan navigatsiya ko'rildi; mutatsiya qilinmadi | DISCOVERED / NOT RUN |
-| INV-PRODUCT-IMPORT | ТМЦ importi, fayl yuklash/saqlash, shablon, mapping, xatolar jadvali | `outputs/regression-design-20260921/product-import.json`, `product-import-settings.json`, `ТМЦ.xlsx` | Admin → Администрирование → Справочники → ТМЦ → Создать dropdown → Импорт | REG-PROD-IMPORT | Operatsion filialda admin va user uchun import yo'q; Администрирование'da bor. Mapping: boshlang'ich qator 2, 28 ustun; Название/Ед. изм. majburiy | DISCOVERED / NOT RUN |
+| INV-ACCESS | Test userining ERP users litsenziyasi va filialga kirishi | `docs/reports/local/regression-design-20260921/license-attached.png`, `user-access-restored.png` | Admin orqali mavjud litsenziyaga faqat kerakli userni biriktirish | P04 precondition | Real UI: biriktirilganlar 1→2; test useri dashboardga kirdi | RESTORED |
+| INV-PRODUCT-MAIN | ТМЦ yaratish: nom, alternativ nom, ishlab chiqaruvchi, to'plam, holat/tur, birlik, ikki daraja qadoq, kodlar, yetkazib beruvchi, og'irlik/hajm | `docs/reports/local/regression-design-20260921/product-create-inventory.json`, `product-create.png` | Mavjud filial va ТМЦ to'plami | P05 | Real UI maydonlari; tablar va saqlanish xulqi hali tekshirilmoqda | DISCOVERED / NOT RUN |
+| INV-PRODUCT-CHAR | Характеристики: Группа, Категория, Торговая марка | `docs/reports/local/regression-design-20260921/product-characteristics.json` | Lug'at qiymatlarini testcase preconditionida yaratish/tanlash | REG-PROD-CHAR | Uchta selector real UI'da bor; qiymat yaratish va saqlanish hali tekshirilmagan | DISCOVERED / NOT RUN |
+| INV-PRODUCT-PACK | Ikki daraja qadoq va ularning miqdori | `docs/reports/local/regression-design-20260921/product-box-options.json`, `product-pallet-options.json` | Birlik va qadoq lug'atlari | REG-PROD-PACK | Joriy UI: 1-daraja Блок/Коробка, 2-daraja Паллета; koeffitsiyent va downstream natija hali tekshirilmagan | DISCOVERED / NOT RUN |
+| INV-PRODUCT-BARCODE | Штрих-коды: qo'shish modali, majburiy kod, birlik soni, faol holat, ikki xil save | `docs/reports/local/regression-design-20260921/product-barcode-dialog.json` | Noyob test shtrix-kodlari | REG-PROD-BARCODE | Real modal; add/edit/delete/cancel va qayta ochish qamrovi kerak | DISCOVERED / NOT RUN |
+| INV-PRODUCT-FILE | Файлы: nom, izoh, upload, holat, save/save-and-close | `docs/reports/local/regression-design-20260921/product-file-dialog.json`, `product-files.json` | Testga tegishli fayl; ko'ringan accept ro'yxati png/jpg/jpeg | REG-PROD-FILE | Majburiy nom real UI'da bor; upload/saqlanish xulqi hali tekshirilmagan | DISCOVERED / NOT RUN |
+| INV-PRODUCT-VIEW | List actionlari va view: Изменить, Неактивный, Установить цены, История цен, Настройки продаж; viewda asosiy ma'lumot/xarakteristika/hujjatlar | `docs/reports/local/regression-design-20260921/product-view.json`, `product-user-list-actions.txt` | O'z mahsuloti yoki read-only mavjud mahsulot | REG-PROD-LIFECYCLE | Mavjud mahsulot bilan navigatsiya ko'rildi; mutatsiya qilinmadi | DISCOVERED / NOT RUN |
+| INV-PRODUCT-IMPORT | ТМЦ importi, fayl yuklash/saqlash, shablon, mapping, xatolar jadvali | `docs/reports/local/regression-design-20260921/product-import.json`, `product-import-settings.json`, `ТМЦ.xlsx` | Admin → Администрирование → Справочники → ТМЦ → Создать dropdown → Импорт | REG-PROD-IMPORT | Operatsion filialda admin va user uchun import yo'q; Администрирование'da bor. Mapping: boshlang'ich qator 2, 28 ustun; Название/Ед. изм. majburiy | DISCOVERED / NOT RUN |
 
 **Yakun mezoni:** aniqlangan har bir imkoniyat testga yoki aniq sababli istisnoga
 bog'langan; noma'lum biznes xulqi alohida ko'rsatilgan. Yakuniy case soni shunda aniqlanadi.
@@ -408,7 +410,7 @@ tekshirilgan; yakuniy qoldiqlar P07da belgilangan miqdorlarga mos.
 - [ ] Tayyorlik tekshiruvi orderni saqlamasdan tugasa buni aniq qayd etish;
       real order lifecycle qamrovi P10da bo'ladi.
 
-## P09. Tekshirish, dalil va reliz.md
+## P09. Tekshirish, dalil va docs/archive/reliz.md
 
 - [ ] Syntax/config/import ownership va `git diff --check` bilan static tekshiruv.
 - [ ] Foydalanuvchi `run qil` deganda o'zgargan infraga tegishli mavjud smoke
@@ -419,7 +421,7 @@ tekshirilgan; yakuniy qoldiqlar P07da belgilangan miqdorlarga mos.
 - [ ] Xtrade va smartup.online uchun muhit/build/sana bilan alohida natija;
       bir muhit PASSini ikkinchisiga ko'chirmaslik.
 - [ ] Har case uchun ID, precondition, aniq qadam, expected/actual, test node ID,
-      screenshot/trace va import faylini `reliz.md` bilan bog'lash.
+      screenshot/trace va import faylini `docs/archive/reliz.md` bilan bog'lash.
 - [ ] Skill/KB o'zgartirish alohida tasdiqlangan bo'lsa canonical owner orqali
       yozish va `./.venv/bin/python skills/scripts/validate_skills.py`ni bajarish.
 - [ ] Ushbu reja jadvali, checkboxlari, muammolar va keyingi qadamni yangilash.
@@ -430,7 +432,7 @@ Run bo'lmasa natija `IMPLEMENTED / NOT RUN`, “barchasi o'tdi” emas.
 
 ## P10. Keyingi bosqich — orderning batafsil regressioni
 
-- [ ] `reliz.md`dagi 88 case IDni mavjud autotestlar bilan solishtirib, alohida
+- [ ] `docs/archive/reliz.md`dagi 88 case IDni mavjud autotestlar bilan solishtirib, alohida
       test/parametrlarga mapping qilish; 88 qatorni 88 mustaqil pytest testi deb olmaslik.
 - [ ] Oddiy order, tahrir, list/Подбор/import, ko'p SKU va takroriy SKU.
 - [ ] Foiz/summa chegirmalari, qator/order kombinatsiyalari va barcha aksiya turlari.
@@ -479,12 +481,12 @@ boshlang'ich qoldiq bosqichidan keyin, preconditionlari bilan rejalashtiriladi:
 | 2026-09-21 | P03 | 21 wrapperli regression setup, alohida dependency hooklari, markerlar va regression-setup CLI targeti yozildi | Static tekshiruv o'tdi; existing smoke biznes fayllari o'zgarmadi; domain targetlar hali yo'q | P04, keyin P05–P08 |
 | 2026-09-21 | P02–P03 review | Mustaqil static reviewer A2 Forms batch final screenshot label farqini topdi; Forms markeriga qarab label tanlash tiklandi, form_total parametrli caselar bo'yicha saqlandi | Runtime tekshiruvsiz static fix; boshqa aniq defect topilmadi | Real run P09da |
 | 2026-09-21 | P04 access | Test useri loginida litsenziya/filial xabari chiqdi. User ruxsati bilan admin mavjud ERP users litsenziyasiga kerakli userni qo'shdi; oldingi user biriktirilgan holda qoldi | Yangi user loginidan keyin o'z filialidagi Trade dashboard ochildi; screenshotlar saqlandi. Pytest/collection bajarilmadi | ТМЦ tablari va import inventarini davom ettirish |
-| 2026-09-21 | P04 ТМЦ | Test userida create tablari, shtrix-kod/fayl modallari, ikki daraja qadoq variantlari va mavjud mahsulot view'i ko'rildi. Alohida admin kontekstida ТМЦ importi va mapping ochilib shablon yuklandi | JSON/screenshot/shablon dalillari `outputs/regression-design-20260921/`da. Mahsulot yaratilmagan, import bajarilmagan; bu biznes-case PASS emas | Importning filial/to'plam bog'lanishi va lug'at preconditionlari; keyin P05 kodi |
+| 2026-09-21 | P04 ТМЦ | Test userida create tablari, shtrix-kod/fayl modallari, ikki daraja qadoq variantlari va mavjud mahsulot view'i ko'rildi. Alohida admin kontekstida ТМЦ importi va mapping ochilib shablon yuklandi | JSON/screenshot/shablon dalillari `docs/reports/local/regression-design-20260921/`da. Mahsulot yaratilmagan, import bajarilmagan; bu biznes-case PASS emas | Importning filial/to'plam bog'lanishi va lug'at preconditionlari; keyin P05 kodi |
 | 2026-09-21 | P04/P05 davom | Import shablonidagi mavjud ID/qatorlar aniqlandi, to'plamga biriktirish oynasi topildi. Test userining litsenziyasi yana yo'qolgan; admin ro'yxatida boshqa test useri qolgani ko'rildi va kerakli user qayta biriktirildi | Boshqa user saqlandi; login qayta ishladi. O'chirish sababi taxmin qilinmadi; smoke attach setup barcha userlarni ajratishini alohida risk sifatida qayd etamiz | Litsenziya bilan ishlaydigan parallel setup runlardan saqlanish |
 | 2026-09-21 | P05 kod | 6 create varianti, mustaqil create-cancel, edit-save/cancel va 2 required validation yozildi; domain runner va 2 CLI target ulandi; baselinesiz/new-code domain va duplicate collector guard qo'shildi | Pyflakes o'tdi; pytest/collection bajarilmadi. To'liq P05 qamrovi emas | Import va qolgan ТМЦ imkoniyatlari |
 | 2026-09-21 | P05 import kodi | Ikki mahsulotli import va preview-cancel kodi, template/mapping guard, sector attach va user profilida qayta tekshirish qo'shildi. openpyxl/et_xmlfile dependencylari o'rnatildi | Real UI qadoq lug'atida `Коробка→кор`, `Блок→бл` tasdiqlandi; Excel shu qisqa nomlarni yozadi. Attach confirm ko'rildi va bekor qilindi; mavjud begona mahsulot biriktirilmadi | Static review; qolgan chuqur ТМЦ maydonlari va keyingi narx/kirim bosqichlari |
 | 2026-09-21 | P05 static tekshiruv va mapping | 22 Python fayli AST bilan tekshirildi, lokal importlar va 6 runner funksiyasining 12 item matritsasi tekshirildi; pyflakes va git diff --check o'tdi. reliz.mdga 12 NOT RUN item va node mapping yozildi | Pytest import/collection/business run bajarilmadi; yangi 8 mahsulot hali real tizimda yaratilmagan. Commit yo'q | P05: ishlab chiqaruvchi/yetkazib beruvchi, xarakteristika, shtrix-kod/fayl, status va negative import; keyin P06 narx |
-| 2026-09-22 | Main tuzatishlarini dev1ga olish | `git fetch origin`, `git switch dev1`, `git merge --no-commit --no-ff origin/main` bajarildi. Dev1dagi regression commit `ca48278` saqlandi; mainning `3885c0f` va `d9aa9e0` tuzatishlari birlashtirildi. README va runner avtomatik moslashdi | Konflikt yo'q; 52 Python fayli AST, regression/shared/runner pyflakes va staged diff check PASS. Regression/shared/smoke fayllari, pytest.ini, requirements.txt va reliz.md dev1 HEAD bilan aynan teng. Pytest/collection bajarilmadi; merge commit va push qilinmadi; outputs saqlandi | Dev1da P05 qolgan chuqur caselarini davom ettirish; merge foydalanuvchi commitga ruxsat berguncha ochiq qoladi |
+| 2026-09-22 | Main tuzatishlarini dev1ga olish | `git fetch origin`, `git switch dev1`, `git merge --no-commit --no-ff origin/main` bajarildi. Dev1dagi regression commit `ca48278` saqlandi; mainning `3885c0f` va `d9aa9e0` tuzatishlari birlashtirildi. README va runner avtomatik moslashdi | Konflikt yo'q; 52 Python fayli AST, regression/shared/runner pyflakes va staged diff check PASS. Regression/shared/smoke fayllari, pytest.ini, requirements.txt va docs/archive/reliz.md dev1 HEAD bilan aynan teng. Pytest/collection bajarilmadi; merge commit va push qilinmadi; outputs saqlandi | Dev1da P05 qolgan chuqur caselarini davom ettirish; merge foydalanuvchi commitga ruxsat berguncha ochiq qoladi |
 
 | 2026-09-22 | Merge commit | Foydalanuvchi dev1dagi o'zgarishlarni commit qilishni aniq so'radi; main tuzatishlari va reja yangilanishi merge commitga kiritiladi | Oldingi static tekshiruvlar PASS; ushbu qadamda biznes kodi o'zgarmadi. Test/collection run yo'q; push va outputs commit qamroviga kirmaydi | Dev1da P05 qolgan caselarini davom ettirish |
 

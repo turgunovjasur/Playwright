@@ -1,5 +1,5 @@
 # Smartup sifat nazorati
-2026-yil IV chorak – 2027-yil IV chorak · Arxivdagi dastlabki taklif. [Autotestlar uchun amaldagi yo‘l xaritasi](../skills/project-guide/references/autotest-roadmap.md)
+2026-yil IV chorak – 2027-yil IV chorak · Arxivdagi dastlabki taklif. [Autotestlar uchun amaldagi yo‘l xaritasi](../../skills/project-guide/references/autotest-roadmap.md)
 
 **Boshlagan joyimiz.** Savdo jarayonlaridagi xatolarni aniqlash uchun jamoa haqiqiy buyurtmalarni qo‘lda tekshirib, kutilgan natijalarni yozib chiqqan.
 

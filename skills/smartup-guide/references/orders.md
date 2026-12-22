@@ -199,7 +199,7 @@ Verified: 2026-07-21
 Source: live UI on `smartup.online` and `app3.greenwhite.uz/xtrade`; historical Group B implementation removed 2026-07-31
 - Navigation: `Главное -> Шаблоны накладных`; URL pattern `anor/mr/template_list`.
 - Mavjud admin login bilan `Шаблоны накладных` sahifasida `Накладная (заказ)` uchun `Test_invoice_report-{code}` nomli custom invoice report template yaratiladi.
-- Precondition: `data/test_invoice_report.xlsx` repo ichida mavjud bo'lishi kerak; shu Excel fayl template sifatida upload qilinadi.
+- Precondition: `docs/archive/test_invoice_report.xlsx` repo ichida mavjud bo'lishi kerak; shu Excel fayl template sifatida upload qilinadi.
 - Role: template `Админ` rolega attach qilinadi; attachdan oldin shu role uchun detach/no-op qadam bajarilishi mumkin.
 - Davomiy tekshiruv: role oynasi yopilgandan keyin admin profildan chiqiladi, `user-pw{code}@<company>` bilan login qilinadi; `Продажа > Заказы` / `order_list`da testcase yaratgan draft order row bosilganda yangi `Счёт-фактуры` buttoni chiqadi. Shu button bosilganda `Test_invoice_report-{code}` optioni ko'rinishi tekshiriladi.
 - **е/ё (MUHIM locator nuancei, 2026-06-21):** Order-row buttoni `Счёт-фактуры` deb **`ё`** (U+0451) bilan yoziladi, B-03 report nomlari (`Счет-фактура с НДС`) esa oddiy `е` bilan. `re.IGNORECASE` `е`/`ё` ni tenglashtirmaydi — button regex `r"Сч[её]т-?фактуры"` bo'lishi shart. `r"Счет-?фактуры"` (faqat `е`) button ko'rinib turib ham topa olmay 120s timeout beradi.

@@ -226,7 +226,7 @@ region katalogi bo'shatilgan; legal-person guruhlari esa joriy form modelidan
 olinadi. Companyga tegishli currency, role va measure IDlari query orqali topiladi.
 
 Dastlabki manba:
-`outputs/online-regression-20261018/canonical-traces/preserved-setup-session-trace.zip`
+`docs/reports/local/online-regression-20261018/canonical-traces/preserved-setup-session-trace.zip`
 ichidagi `trace.network`; `source_request_index` nolga asoslangan snapshot indeksi.
 Bu trace runtime dependency emas. Testlar arxivga murojaat qilmaydi.
 
@@ -262,7 +262,7 @@ Ikkala group runidagi 12 test natijasi bir xil. Yagona failure:
 Har ikki tracedagi `cislink_template+add:price_types` javobi HTTP 200,
 `{"count":0,"data":[]}`. Setupga tegishli 12 ta baseline maydoni group runidan
 keyin saqlangan. Run tafsilotlari:
-`outputs/setup-api-groups-20261019-1210/verification.md`.
+`docs/reports/local/setup-api-groups-20261019-1210/verification.md`.
 
 
 ## USD kursi

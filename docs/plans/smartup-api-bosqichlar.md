@@ -1,10 +1,12 @@
 # Smartup Online · API sinovlari va keyingi ishlar
 
+> Eski sinovlardan saqlanmagan natijalarning dastlabki fayl yo‘llari matn shaklida berilgan.
+
 17.12.2026 · Toshkent vaqti · `autotest` kompaniyasi · [API bo‘yicha asosiy reja](smartup-api-biznes-reja.md)
 
 ## 17-dekabr · Yangi Allure hisoboti bilan qayta sinov
 
-**150/150 birinchi urinishda o‘tdi.** Smartup Online · `filial-pw194572` · 15:55–16:42 · 46 daqiqa 44 soniya. 0 ta xato, 0 ta skip, 0 ta qayta urinish. Faqat [150 ta faol test](../test-results/local/smartup-allure.dKCJI22X/active.txt) bajarildi. Avval ajratilgan 14 ta holat, UI va to‘liq regressiya ishga tushirilmadi.
+**150/150 birinchi urinishda o‘tdi.** Smartup Online · `filial-pw194572` · 15:55–16:42 · 46 daqiqa 44 soniya. 0 ta xato, 0 ta skip, 0 ta qayta urinish. Faqat 150 ta faol test (`test-results/local/smartup-allure.dKCJI22X/active.txt`) bajarildi. Avval ajratilgan 14 ta holat, UI va to‘liq regressiya ishga tushirilmadi.
 
 | API Business ichidagi bo‘lim | O‘tdi |
 |---|---:|
@@ -14,11 +16,11 @@
 
 - [x] Metod testlariga qisqa nom, modul, metod va hujjat havolasi qo‘shildi. Biznes jarayonlarida avvalgi API raqamlari saqlandi.
 - [x] 150 ta natijada «Kutilgan / Haqiqiy» jadvali tekshirildi. Tashqi API uchun 1 122 ta so‘rov va shuncha javob saqlandi. 7 ta HTTP 400 test shartiga mos keldi. HTTP 429 kuzatilmadi.
-- [x] [API-03](../tests/api/business/test_03_sale_with_two_payments.py) · №314702134 buyurtmada 28 000 so‘m qarz 10 000 va 18 000 so‘mlik to‘lovlar bilan yopildi. [API-30](../tests/api/business/test_30_price_history.py) · №314707943 va №314707989 summalari 14 000 va 15 000 so‘m, tavsiya narxi 8 000 so‘m. Bu safar ikkala test birinchi urinishda o‘tdi.
+- [x] [API-03](../../tests/api/business/test_03_sale_with_two_payments.py) · №314702134 buyurtmada 28 000 so‘m qarz 10 000 va 18 000 so‘mlik to‘lovlar bilan yopildi. [API-30](../../tests/api/business/test_30_price_history.py) · №314707943 va №314707989 summalari 14 000 va 15 000 so‘m, tavsiya narxi 8 000 so‘m. Bu safar ikkala test birinchi urinishda o‘tdi.
 - [x] Bir martalik tayyorlov kirimida jami miqdor valyuta bo‘yicha eksportdan, erkin miqdor V2 dan olindi. API-02 va klassik eksportning o‘z tekshiruvlari saqlandi. Oxirgi `balance$export` javobida kunlik 500 so‘rovdan 43 tasi qolgan edi.
-- [x] API-25 davomida litsenziya B dan A ga qaytdi. Sinov oxirida dastlabki QA egasiga qaytarilgani [yangi sessiyada tasdiqlandi](../test-results/local/smartup-allure.dKCJI22X/events.log).
+- [x] API-25 davomida litsenziya B dan A ga qaytdi. Sinov oxirida dastlabki QA egasiga qaytarilgani yangi sessiyada tasdiqlandi (`test-results/local/smartup-allure.dKCJI22X/events.log`).
 
-[Allure HTML](../test-results/local/smartup-allure.dKCJI22X/Smartup-API-150.html) · [CSV](../test-results/local/smartup-allure.dKCJI22X/Smartup-API-150.csv) · [JUnit](../test-results/local/smartup-allure.dKCJI22X/run/result.xml) · [Pytest jurnali](../test-results/local/smartup-allure.dKCJI22X/run/pytest.log)
+Allure HTML (`test-results/local/smartup-allure.dKCJI22X/Smartup-API-150.html`) · CSV (`test-results/local/smartup-allure.dKCJI22X/Smartup-API-150.csv`) · JUnit (`test-results/local/smartup-allure.dKCJI22X/run/result.xml`) · Pytest jurnali (`test-results/local/smartup-allure.dKCJI22X/run/pytest.log`)
 
 ## 17-dekabr · Dastlabki 150 ta faol API testi
 
@@ -30,16 +32,16 @@
 | Biznes ssenariylari | 30 | 29 | 30 |
 | **Jami** | **150** | **149** | **150** |
 
-- [x] [Birinchi sinov](../test-results/local/smartup-active.5fRxJbYr/run/result.xml) 47 daqiqa 20 soniya davom etdi. API-30 ning 4-qadamida 7812284-tovar uchun sotuv narxi allaqachon 7 000 so‘m edi. Test shu qiymatni ko‘rib, hali bo‘sh kelgan tavsiya narxini songa aylantirishda to‘xtadi. Tovarni qayta yozmasdan yana o‘qiganda tavsiya narxi 8 000 so‘m chiqdi.
-- [x] [API-30 tekshiruvi](../tests/api/business/test_30_price_history.py) endi sotuv va tavsiya narxlari birga mos kelishini kutadi. Faqat eksport ko‘pi bilan uch marta o‘qiladi. Ikkala qiymat ham majburiy.
-- [x] [API-30 qayta sinovi](../test-results/local/smartup-active.5fRxJbYr/retry1/result.xml) 52,93 soniyada o‘tdi. 7812293-tovarning sotuv narxi 7 000 dan 7 500 so‘mga o‘zgardi. №314689840 buyurtma 14 000 so‘mligicha qoldi, №314689882 buyurtma 15 000 so‘m bo‘ldi. Tavsiya narxi 8 000 so‘mligicha qoldi.
-- [x] Har ikki sinovdan keyin ERP litsenziyasi dastlabki QA egasiga qaytgani yangi sessiyada [tekshirildi](../test-results/local/smartup-active.5fRxJbYr/events.log).
+- [x] Birinchi sinov (`test-results/local/smartup-active.5fRxJbYr/run/result.xml`) 47 daqiqa 20 soniya davom etdi. API-30 ning 4-qadamida 7812284-tovar uchun sotuv narxi allaqachon 7 000 so‘m edi. Test shu qiymatni ko‘rib, hali bo‘sh kelgan tavsiya narxini songa aylantirishda to‘xtadi. Tovarni qayta yozmasdan yana o‘qiganda tavsiya narxi 8 000 so‘m chiqdi.
+- [x] [API-30 tekshiruvi](../../tests/api/business/test_30_price_history.py) endi sotuv va tavsiya narxlari birga mos kelishini kutadi. Faqat eksport ko‘pi bilan uch marta o‘qiladi. Ikkala qiymat ham majburiy.
+- [x] API-30 qayta sinovi (`test-results/local/smartup-active.5fRxJbYr/retry1/result.xml`) 52,93 soniyada o‘tdi. 7812293-tovarning sotuv narxi 7 000 dan 7 500 so‘mga o‘zgardi. №314689840 buyurtma 14 000 so‘mligicha qoldi, №314689882 buyurtma 15 000 so‘m bo‘ldi. Tavsiya narxi 8 000 so‘mligicha qoldi.
+- [x] Har ikki sinovdan keyin ERP litsenziyasi dastlabki QA egasiga qaytgani yangi sessiyada tekshirildi (`test-results/local/smartup-active.5fRxJbYr/events.log`).
 
-[150 ta test natijasi (CSV)](../test-results/local/smartup-active.5fRxJbYr/results.csv) · [Bo‘limlar bo‘yicha natija](../test-results/local/smartup-active.5fRxJbYr/counts.md) · [Allure](../test-results/local/smartup-active.5fRxJbYr/report/index.html)
+150 ta test natijasi (CSV) (`test-results/local/smartup-active.5fRxJbYr/results.csv`) · Bo‘limlar bo‘yicha natija (`test-results/local/smartup-active.5fRxJbYr/counts.md`) · Allure (`test-results/local/smartup-active.5fRxJbYr/report/index.html`)
 
 ## Smartup API · vaqtincha o‘tkazib yuboriladigan testlar
 
-**164 ta testdan 10 tasi vaqtincha to‘xtatilgan, yana 4 tasi maxsus QA ma’lumotlariga bog‘liq.** Bu [14 ta test](../test-results/local/smartup-active.5fRxJbYr/excluded.txt) yuqoridagi 150 ta faol testga kiritilmadi.
+**164 ta testdan 10 tasi vaqtincha to‘xtatilgan, yana 4 tasi maxsus QA ma’lumotlariga bog‘liq.** Bu 14 ta test (`test-results/local/smartup-active.5fRxJbYr/excluded.txt`) yuqoridagi 150 ta faol testga kiritilmadi.
 
 | Testlar | Jami | Vaqtincha skip | QA shartiga bog‘liq | Bajarildi |
 |---|---:|---:|---:|---:|
@@ -47,9 +49,9 @@
 | Biznes ssenariylari | 32 | 2 | 0 | 30 |
 | **Smartup API** | **164** | **10** | **4** | **150** |
 
-O‘sha sinovda valyuta kursi alohida `EXT-01` edi. Hozir [API-53](../tests/api/business/test_53_currency_refresh.py) biznes runneriga kiradi. Allure’dagi API Business guruhida 33 ta biznes va 132 ta metod testi bor.
+O‘sha sinovda valyuta kursi alohida `EXT-01` edi. Hozir [API-53](../../tests/api/business/test_53_currency_refresh.py) biznes runneriga kiradi. Allure’dagi API Business guruhida 33 ta biznes va 132 ta metod testi bor.
 
-- [x] [Vaqtinchalik skip sabablari](../tests/api/core/pending.py) har bir belgilangan testda ko‘rinadi. Avval o‘tgan testlarga belgi qo‘yilmadi. API-40 faol.
+- [x] [Vaqtinchalik skip sabablari](../../tests/api/core/pending.py) har bir belgilangan testda ko‘rinadi. Avval o‘tgan testlarga belgi qo‘yilmadi. API-40 faol.
 - [ ] **5 ta server tuzatishi.** [Tashriflar #7184](https://github.com/greenwhite/smartup5x_trade/pull/7184), [yangi mijoz guruhi #12410](https://github.com/greenwhite/smartup5x_anor/pull/12410), [shtat kodi #12411](https://github.com/greenwhite/smartup5x_anor/pull/12411), [yo‘q buyurtmaga markirovka #12412](https://github.com/greenwhite/smartup5x_anor/pull/12412) va [API-37 #12413](https://github.com/greenwhite/smartup5x_anor/pull/12413) bo‘yicha tuzatishlar QA serveriga chiqqach tegishli testni qayta tekshirish.
 - [ ] **5 ta HTTP 403.** V3 buyurtma eksporti ochilgach API-14 va ID bo‘yicha V3 eksportini tekshirish. Markirovka huquqlari berilgach kodlar eksportining ikki holati va noma’lum qutini ajratish testini tekshirish.
 - [ ] **4 ta shartli skip.** Arca kassasi bo‘lsa uni furgonga bog‘lash va ajratish, markirovka yoqilib QA kodlari tayyor bo‘lsa buyurtmaga kod biriktirish va qutini ajratish ishlaydi. Bu testlarning avvalgi shartlari saqlandi.
@@ -59,11 +61,11 @@ O‘sha sinovda valyuta kursi alohida `EXT-01` edi. Hozir [API-53](../tests/api/
 <a id="qa-api40-marking"></a>
 ## 17-dekabr · API-40 va mavjud bo‘lmagan buyurtma
 
-**Smartup Online’da ikki test qayta bajarildi. API-40 o‘tdi. Markirovka testi HTTP 500 bilan yiqildi.** [JUnit](../test-results/local/api40-marking.OBDcCbhY/run/result.xml) · [pytest logi](../test-results/local/api40-marking.OBDcCbhY/run/pytest.log) · 90,53 soniya.
+**Smartup Online’da ikki test qayta bajarildi. API-40 o‘tdi. Markirovka testi HTTP 500 bilan yiqildi.** JUnit (`test-results/local/api40-marking.OBDcCbhY/run/result.xml`) · pytest logi (`test-results/local/api40-marking.OBDcCbhY/run/pytest.log`) · 90,53 soniya.
 
-- [x] [API-40](../tests/api/business/test_40_update_return_reason.py) · 23866-sabab yangilandi. 314626164-sotuvdan bir dona qaytarildi. Qaytarim 314626524. Qoldiq 6 → 7 dona, qarz 28 000 → 21 000 so‘m.
+- [x] [API-40](../../tests/api/business/test_40_update_return_reason.py) · 23866-sabab yangilandi. 314626164-sotuvdan bir dona qaytarildi. Qaytarim 314626524. Qoldiq 6 → 7 dona, qarz 28 000 → 21 000 so‘m.
 - [x] 9-qadam tuzatildi. [API hujjatiga](https://api.greenwhite.uz/#/references/return-reason-export) ko‘ra noma’lum kod bilan ID yuborilsa shu ID ishlatiladi. 23866 topildi. ID berilmaganda qaytgan 154 ta sababning ID lari filtrsiz so‘rov bilan to‘liq mos keldi. Avval test xato qilib bo‘sh ro‘yxat kutgan.
-- [x] [Markirovka testi](../tests/api/methods/orders/test_49_order_attach_marking_codes_unknown_line.py) yangilandi. [Hujjatga](https://api.greenwhite.uz/#/documents-sale/order-attach-marking-codes) ko‘ra topilmagan buyurtmada `errors[0].code` tushib qolishi mumkin. Agar qaytsa, `-1` bo‘lishi shart. Muvaffaqiyatli qatorlar bo‘sh bo‘lishi va bitta xatoda buyurtma topilmagani ko‘rsatilishi kerak.
+- [x] [Markirovka testi](../../tests/api/methods/orders/test_49_order_attach_marking_codes_unknown_line.py) yangilandi. [Hujjatga](https://api.greenwhite.uz/#/documents-sale/order-attach-marking-codes) ko‘ra topilmagan buyurtmada `errors[0].code` tushib qolishi mumkin. Agar qaytsa, `-1` bo‘lishi shart. Muvaffaqiyatli qatorlar bo‘sh bo‘lishi va bitta xatoda buyurtma topilmagani ko‘rsatilishi kerak.
 - [ ] Server tuzatishi o‘rnatilgach markirovkani qayta tekshirish. `deal_id=-1`, `product_unit_id=-1` so‘roviga yana `HTTP 500 · Gmap:code not found` keldi. Server javobining tuzilishini tekshirishgacha yetib bormadi.
 - [x] `filial-pw194572` · Admin 23041927. ERP litsenziyasi avvalgi egasi 23042616 ga qaytgani tekshirildi. UI va to‘liq regression ishga tushirilmadi.
 
@@ -111,13 +113,13 @@ Filial `filial-pw194572` · ID `23041924`. Har ikkala tekshiruv ham bir xil tasd
 | 06 · Yo‘q buyurtma uchun markirovka kodlarini so‘rash | HTTP 403 | HTTP 403 | Forma yopiq. Bo‘sh ro‘yxat qaytishini tekshirib bo‘lmadi. |
 | 10 · Furgonga noma’lum Arca kassasini ulash | O‘tdi | O‘tdi | Smartup amalni rad etdi. Furgonga kassa bog‘lanmadi. |
 
-**06 bo‘yicha ochiq ish.** [Test](../tests/api/methods/orders/test_45_marking_code_export_unknown_order.py) buyurtma ID si sifatida `-1` yuboradi. Server «Нет доступа к форме Коды маркировки в заказе» deb javob berdi. [Admin tekshiruvi](#qa-retest) to‘rtta QA filialida `mm` litsenziyasi yo‘qligini ko‘rsatdi.
+**06 bo‘yicha ochiq ish.** [Test](../../tests/api/methods/orders/test_45_marking_code_export_unknown_order.py) buyurtma ID si sifatida `-1` yuboradi. Server «Нет доступа к форме Коды маркировки в заказе» deb javob berdi. [Admin tekshiruvi](#qa-retest) to‘rtta QA filialida `mm` litsenziyasi yo‘qligini ko‘rsatdi.
 
 - [ ] Ruxsat ochilgach `test_marking_code_export_unknown_order`ni takrorlash. HTTP 200, `count=0` va `data=[]` bo‘lsa yopish.
 
 ### Nega avval bitta xatodan keyin boshqa testlar ham bajarilmagan?
 
-16-dekabrdagi birinchi ishga tushirishda API-14 yiqilgach, pytest sozlamasi API-15–25 ni tashlab ketgan. Keyin ular alohida ishga tushirilgan. [Sozlama](../tests/api/conftest.py) tuzatildi. Smartup API testlari xatodan keyin davom etadi. Foydalanuvchi bergan `-x` yoki `--maxfail` va API setupdagi haqiqiy bog‘liqliklar saqlandi.
+16-dekabrdagi birinchi ishga tushirishda API-14 yiqilgach, pytest sozlamasi API-15–25 ni tashlab ketgan. Keyin ular alohida ishga tushirilgan. [Sozlama](../../tests/api/conftest.py) tuzatildi. Smartup API testlari xatodan keyin davom etadi. Foydalanuvchi bergan `-x` yoki `--maxfail` va API setupdagi haqiqiy bog‘liqliklar saqlandi.
 
 **Jonli dalil.** 06 birinchi bo‘lib yiqildi. Keyingi to‘rt test bajarildi va o‘tdi. O‘tkazib yuborilgan testlar soni 0. Ikki urinish bitta natija sifatida sanaldi.
 
@@ -125,7 +127,7 @@ Filial `filial-pw194572` · ID `23041924`. Har ikkala tekshiruv ham bir xil tasd
 
 ### API setup bank hisobini qanday ochadi?
 
-[Setupning 01-qadami](../tests/api/setup/test_01_legal_person.py) A filial uchun yuridik shaxsni yaratish paytida so‘m hisobini ham ochadi. [Hisob tekshiruvi](../tests/api/helpers/bank_account.py) MFO `00001` va valyuta `860` bo‘yicha ID larni Smartup’dan oladi. [API-18 va uchta bank testi](../tests/api/business/test_18_update_bank_expense.py) aynan shu egaga tegishli faol QA hisobini tekshiradi. Mavjud hisoblar, asosiy hisob tanlovi va B filialiga tegilmaydi.
+[Setupning 01-qadami](../../tests/api/setup/test_01_legal_person.py) A filial uchun yuridik shaxsni yaratish paytida so‘m hisobini ham ochadi. [Hisob tekshiruvi](../../tests/api/helpers/bank_account.py) MFO `00001` va valyuta `860` bo‘yicha ID larni Smartup’dan oladi. [API-18 va uchta bank testi](../../tests/api/business/test_18_update_bank_expense.py) aynan shu egaga tegishli faol QA hisobini tekshiradi. Mavjud hisoblar, asosiy hisob tanlovi va B filialiga tegilmaydi.
 
 - [x] Alohida QA ma’lumotlari bilan faqat 01 va 02-qadamlar bajarildi. Smartup’da `filial-pw430371` (ID `23042723`) va bitta sinov hisobi (ID `425743`) qoldi. Har bir yangi sessiyada aynan shu hisob topildi.
 - [x] Avvalgi `filial-pw194572` filialida ikkita hisob orasidan oldingi QA hisobi `425739` tanlandi. Tasdiqlangan asosiy setup fayli almashtirilmadi.
@@ -143,7 +145,7 @@ Filial `filial-pw194572` · ID `23041924`. Har ikkala tekshiruv ham bir xil tasd
 
 Birinchi so‘rov 19:02:09 da yuborilgan. Oxirgi muvaffaqiyatli so‘rov 19:20:15 da, birinchi 429 olgan so‘rov esa 19:20:18 da boshlangan. Dastlabki 156 so‘rov o‘tgan. Keyingi 23 so‘rovda server qisqa vaqtda juda ko‘p so‘rov kelganini yozgan. Oxirgi 429 soat 20:43:53 da kuzatilgan. Birinchi 429 dan keyin boshqa metodlarga 87 ta so‘rov muvaffaqiyatli borgan.
 
-**So‘rovlar nega ko‘p edi?** [Xarid va kirim tayyorlovi](../tests/api/business/test_02_split_purchase_receipts.py) avval bitta kirim uchun qoldiqni uch marta o‘qigan. Endi tayyorlovda har bir kirimdan keyin jami va erkin qoldiq tekshiriladi. API-02 da xariddan avval va keyin nol qoldiqni tekshirish ham saqlandi.
+**So‘rovlar nega ko‘p edi?** [Xarid va kirim tayyorlovi](../../tests/api/business/test_02_split_purchase_receipts.py) avval bitta kirim uchun qoldiqni uch marta o‘qigan. Endi tayyorlovda har bir kirimdan keyin jami va erkin qoldiq tekshiriladi. API-02 da xariddan avval va keyin nol qoldiqni tekshirish ham saqlandi.
 
 **17-dekabrdagi limit.** `balance$export` uchun server kuniga 500 ta so‘rov ko‘rsatdi. Hisoblagich kompaniya, metod manzili va serverdagi kun bo‘yicha yuritiladi. 16-dekabrda 429 chiqqan paytdagi hisoblagich va `Retry-After` saqlanmagan. O‘sha kuni aynan qaysi cheklov ishga tushganini tasdiqlab bo‘lmaydi.
 
@@ -152,7 +154,7 @@ Birinchi so‘rov 19:02:09 da yuborilgan. Oxirgi muvaffaqiyatli so‘rov 19:20:1
 
 - [x] Tayyorlovda to‘xtagan 8 ta metod testi — `test_branch_movement_export`, `test_branch_movement_import`, `test_inventory_balance_export`, `test_movement_export`, `test_movement_import_zero_quantity`, `test_movement_import_complete`, `test_supplier_return_export`, `test_supplier_return_import`.
 - [x] Testning o‘zida to‘xtagan 8 ta metod testi — `test_input_import_partial`, `test_input_import_invalid_status`, `test_purchase_import_no_input`, `test_stocktaking_export`, `test_stocktaking_import_ambiguous_quantity`, `test_stocktaking_import_shortage`, `test_writeoff_export`, `test_writeoff_import`.
-- [x] Biznes ssenariylari — API-15, API-16, API-20, API-21, API-22, API-24 va API-25. [7 tasi o‘tdi](../test-results/local/api-34-1712.p9bzxiBv/flows/result.xml).
+- [x] Biznes ssenariylari — API-15, API-16, API-20, API-21, API-22, API-24 va API-25. 7 tasi o‘tdi (`test-results/local/api-34-1712.p9bzxiBv/flows/result.xml`).
 
 </details>
 
@@ -178,7 +180,7 @@ Birinchi so‘rov 19:02:09 da yuborilgan. Oxirgi muvaffaqiyatli so‘rov 19:20:1
 | **Jami** | **552** | **512** | **23** | **9** | **8** |
 
 - [x] Avvalgi jami bilan solishtirish. 552 ta test saqlandi. 23 ta HTTP 429 holati JUnit yozuvlari bilan mos.
-- [x] [Allure hisoboti](../scripts/allure/generate_allure.mjs), CSV, `run-summary.json` va `group-summary.md` uchun bir xil guruhlash qo‘shildi. Avvalgi ishga tushirish usullari va valyuta testining alohida muhiti saqlandi.
+- [x] [Allure hisoboti](../../scripts/allure/generate_allure.mjs), CSV, `run-summary.json` va `group-summary.md` uchun bir xil guruhlash qo‘shildi. Avvalgi ishga tushirish usullari va valyuta testining alohida muhiti saqlandi.
 - [x] 16-dekabr arxividan hisobot qayta yaratildi. SCN-046 va SCN-047 dagi 13 ta testning Allure fayllari saqlanmagan. Ularning JUnit XML fayllari ishlatildi. To‘rtta guruhda 552 ta natija, guruhsiz 0 ta. 32 ta muvaffaqiyatsiz natija sababli Allure yakuniy tekshiruvi 4 kodi bilan tugadi. Bu arxiv natijasi.
 
 ### Alohida ishga tushirilgan testlarni bitta hisobotga yig‘ish
@@ -197,13 +199,13 @@ Natija `combined-report/index.html` va `combined-report/group-summary.md` faylla
 
 ## 3-bosqich · Mustaqillik, tezlik va natijaning ishonchliligi
 
-- [x] [API-14–25 bir jarayonda](../test-results/local/api-34-1712.p9bzxiBv/flows/result.xml). API-14 ga HTTP 403 qaytdi. Keyingi 11 ta test bajarildi va o‘tdi. O‘tkazib yuborilgan test yo‘q.
-- [x] [Ombor tanlash va tayyorlash](../tests/api/business/test_19_change_warehouse_rooms.py) A va B filiallari uchun umumiy. Yetishmagan ombor faqat `autotest` kompaniyasida yaratiladi. Import, eksport, faol holat va ish zonasiga bog‘lanish tekshiriladi.
+- [x] API-14–25 bir jarayonda (`test-results/local/api-34-1712.p9bzxiBv/flows/result.xml`). API-14 ga HTTP 403 qaytdi. Keyingi 11 ta test bajarildi va o‘tdi. O‘tkazib yuborilgan test yo‘q.
+- [x] [Ombor tanlash va tayyorlash](../../tests/api/business/test_19_change_warehouse_rooms.py) A va B filiallari uchun umumiy. Yetishmagan ombor faqat `autotest` kompaniyasida yaratiladi. Import, eksport, faol holat va ish zonasiga bog‘lanish tekshiriladi.
 - [x] Yangi API setupdan keyin A filialida ikki kodli ombor va musbat qoldiqni jonli tasdiqlash. Setupning 22-qadamidan keyin faqat kodsiz asosiy ombor bor edi. API-01 ikkita alohida ombor yaratdi. Asosiy ombor tahrirlanmadi.
 - [x] API-01 da band qoldiq ikkala ombor uchun bitta javobdan olinadi. API-02 da oxirgi kirimdan so‘ng o‘qilgan haqiqiy jami va erkin qoldiq qayta ishlatiladi. Kod bo‘yicha klassik qoldiq eksporti ikki marta, V2 bir marta kamroq chaqiriladi. API-01 ga ish zonasi uchun bitta ichki so‘rov qo‘shildi.
-- [x] HTTP 429 chiqqanda [API klienti](../tests/api/core/public_client.py) metod, vaqt va mavjud bo‘lsa `Retry-After` qiymatini Allure’ga yozadi. Xato saqlanadi, so‘rov avtomatik takrorlanmaydi.
+- [x] HTTP 429 chiqqanda [API klienti](../../tests/api/core/public_client.py) metod, vaqt va mavjud bo‘lsa `Retry-After` qiymatini Allure’ga yozadi. Xato saqlanadi, so‘rov avtomatik takrorlanmaydi.
 - [x] Avval 429 olgan 23 ta test ketma-ket bajarildi. 7 ta biznes va 16 ta metod testi o‘tdi. 429 kuzatilmadi, limitni o‘lchash uchun qo‘shimcha yuk berilmadi.
-- [x] [04-band](../test-results/local/api-34-1712.p9bzxiBv/line/result.xml) bo‘yicha 314583612 buyurtmaning noto‘g‘ri qatoriga kod biriktirilmadi. Eksportda holat, mahsulot qatori va summa saqlandi. Kod yozilmadi. Sinov oxirida buyurtma bekor qilindi. Smartup texnik `ORA-01403: no data found` javobini berdi. Amaldagi tekshiruv bu javobni qabul qiladi.
+- [x] 04-band (`test-results/local/api-34-1712.p9bzxiBv/line/result.xml`) bo‘yicha 314583612 buyurtmaning noto‘g‘ri qatoriga kod biriktirilmadi. Eksportda holat, mahsulot qatori va summa saqlandi. Kod yozilmadi. Sinov oxirida buyurtma bekor qilindi. Smartup texnik `ORA-01403: no data found` javobini berdi. Amaldagi tekshiruv bu javobni qabul qiladi.
 - [ ] Dasturchi 04-bandda mavjud buyurtmaning yo‘q qatori uchun qanday xabar qaytishini tasdiqlagach xabar matnini qat’iy tekshirish.
 - [x] Tovar yaratish va ikki ombor orasida ko‘chirishga tayyorgarlik biznes ssenariysi va metod testlari uchun umumiy qilindi. Xarid statusi kodi vaqtincha berilganda tiklangach ID, nom, holat, tartib, rang va kodlar qayta tekshiriladi.
 - [x] Yangi kod Smartup Online’da tekshirildi. Quyida davomiylik, so‘rovlar va saqlangan QA hujjatlari keltirilgan.
@@ -216,10 +218,10 @@ Yangi filial `filial-pw576249` (23042782), Admin 23042783, ish zonasi 254263. Si
 
 | Tekshiruv | Natija | Dalil |
 |---|---|---|
-| [API setup](../test-results/local/api-34-1712.p9bzxiBv/fresh01/result.xml) | 24 ta o‘tdi, 1 ta o‘tkazib yuborildi | Mavjud ERP o‘rni ishlatildi. Yangi litsenziya sotib olinmadi. QA bank hisobi 425744. |
-| [API-01 va API-02](../test-results/local/api-34-1712.p9bzxiBv/stock1/result.xml) | Ikkalasi o‘tdi | Omborlar 141120 va 141121. Nazorat hujjati 120923. 141119 va 141120 omborlarida 100 donadan. Xarid 2751522, kirimlar 2581258 va 2581260. 6 + 4 = 10 dona. |
-| [Bank metodlari](../test-results/local/api-34-1712.p9bzxiBv/bank1/result.xml) | 3 tadan 3 tasi o‘tdi | Bank ko‘chirmasini eksport qilish, kirim va noto‘g‘ri summani rad etish. |
-| [API-01 takrori](../test-results/local/api-34-1712.p9bzxiBv/stock2/result.xml) | O‘tdi | 141120 va 141121 qayta ishlatildi. Yangi ombor yoki qoldiq yaratilmadi. Klassik eksport 5 marta, V2 bir marta chaqirildi. API-02 da mos ravishda 4 va 4 marta. |
+| API setup (`test-results/local/api-34-1712.p9bzxiBv/fresh01/result.xml`) | 24 ta o‘tdi, 1 ta o‘tkazib yuborildi | Mavjud ERP o‘rni ishlatildi. Yangi litsenziya sotib olinmadi. QA bank hisobi 425744. |
+| API-01 va API-02 (`test-results/local/api-34-1712.p9bzxiBv/stock1/result.xml`) | Ikkalasi o‘tdi | Omborlar 141120 va 141121. Nazorat hujjati 120923. 141119 va 141120 omborlarida 100 donadan. Xarid 2751522, kirimlar 2581258 va 2581260. 6 + 4 = 10 dona. |
+| Bank metodlari (`test-results/local/api-34-1712.p9bzxiBv/bank1/result.xml`) | 3 tadan 3 tasi o‘tdi | Bank ko‘chirmasini eksport qilish, kirim va noto‘g‘ri summani rad etish. |
+| API-01 takrori (`test-results/local/api-34-1712.p9bzxiBv/stock2/result.xml`) | O‘tdi | 141120 va 141121 qayta ishlatildi. Yangi ombor yoki qoldiq yaratilmadi. Klassik eksport 5 marta, V2 bir marta chaqirildi. API-02 da mos ravishda 4 va 4 marta. |
 | API-14 | HTTP 403 | 314577790 va 314577791 buyurtmalari klassik eksport va V2 da to‘g‘ri. 8-qadamda `POST /b/trade/api/v3/tdeal/order$export` ga «Нет доступа к форме Заказы(v3)» qaytdi. V3 da 8 va 9-qadamlarni tasdiqlash uchun kompaniya formasi va eksport huquqi kerak. |
 | API-15–19 | 5 tasi o‘tdi | 314577948 buyurtmada 4 dona band qoldi. Yetkazib beruvchiga qaytarimlar 417128, 417131. Kassa hujjatlari 110018722 va 110018724. Bank va omborning ish zonalari tekshirildi. |
 | API-20–23 | 4 tasi o‘tdi | Ko‘chirish 4279220, chiqim 622904, sanoq 454452, transport xarajati 257937. Ikki omborda jami 10 dona saqlandi. Chiqim tahriridan keyin tegishli tovar 7 dona qoldi. |
@@ -227,11 +229,11 @@ Yangi filial `filial-pw576249` (23042782), Admin 23042783, ish zonasi 254263. Si
 
 **3-bosqich natijasi.** 34 xil tekshiruvdan 33 tasi o‘tdi, 1 tasi HTTP 403. Setup alohida hisoblandi. API-01 takrori bilan 35 ta ishga tushirish 22 daqiqa 4 soniya davom etdi. JUnit vaqtlari yig‘indisiga setupning 2 daqiqa 52 soniyasi kirmaydi. Allure’da 504 ta tashqi POST qadami qayd etildi. Shundan 122 tasi klassik qoldiq eksporti, 108 tasi V2. ERP o‘rni avvalgi 23042616 foydalanuvchiga qaytgani 10:02:12 da serverdan tasdiqlandi.
 
-16 ta metod uchun mahalliy JUnit natijalari [1–4](../test-results/local/api-34-1712.p9bzxiBv/methods1/result.xml), [5–8](../test-results/local/api-34-1712.p9bzxiBv/methods2/result.xml), [9–12](../test-results/local/api-34-1712.p9bzxiBv/methods3/result.xml), [13–16](../test-results/local/api-34-1712.p9bzxiBv/methods4/result.xml). [Lokal ishga tushirish jurnali](../test-results/local/api-34-1712.p9bzxiBv/events.log). Hujjatlar sinov filialida qoldi. Natija fayllari Git orqali tarqatilmaydi.
+16 ta metod uchun mahalliy JUnit natijalari 1–4 (`test-results/local/api-34-1712.p9bzxiBv/methods1/result.xml`), 5–8 (`test-results/local/api-34-1712.p9bzxiBv/methods2/result.xml`), 9–12 (`test-results/local/api-34-1712.p9bzxiBv/methods3/result.xml`), 13–16 (`test-results/local/api-34-1712.p9bzxiBv/methods4/result.xml`). Lokal ishga tushirish jurnali (`test-results/local/api-34-1712.p9bzxiBv/events.log`). Hujjatlar sinov filialida qoldi. Natija fayllari Git orqali tarqatilmaydi.
 
 ## 4-bosqich · Rejadagi 27 ta biznes ssenariysi
 
-[27 ta holatning har biri bo‘yicha mavjud kod va qolgan tekshiruv](smartup-api-26-52-qamrov.md). 7 ta jarayon birinchi navbatda, 8 tasida mavjud sinovdan foydalanish mumkin, 12 tasida maxsus ma’lumot yoki sozlama zarur. Birinchi 7 ta ssenariy bo‘yicha natijalar quyida.
+[27 ta holatning har biri bo‘yicha mavjud kod va qolgan tekshiruv](../reports/smartup-api-26-52-qamrov.md). 7 ta jarayon birinchi navbatda, 8 tasida mavjud sinovdan foydalanish mumkin, 12 tasida maxsus ma’lumot yoki sozlama zarur. Birinchi 7 ta ssenariy bo‘yicha natijalar quyida.
 
 - [x] Pul va buyurtmaga ta’siri yuqori jarayonlarni ajratish. Birinchi uchta ish — API-30 narx tarixi, API-37 shartnoma va API-40 qaytarish sababi.
 - [x] API-26–33 dan qolgan tovar, qadoq, narx va aksiya holatlarini saralash.
@@ -245,15 +247,15 @@ Yangi filial `filial-pw576249` (23042782), Admin 23042783, ish zonasi 254263. Si
 
 ### Dastlabki 7 ta ssenariy
 
-Dastlab 7 ta yangi testdan 5 tasi o‘tdi. [API-40 qayta tekshirilgach](#qa-api40-marking) 6 tasi o‘tdi. Har biri alohida pytest jarayonida bajarildi. Ssenariylar umumiy tasdiqlangan filialdan foydalanadi va o‘z hujjatlarini o‘zi tayyorlaydi. [Ishga tushirish fayli](../tests/api/business/test_00_runner.py). 17.12.2026 · filial-pw576249 · Admin 23042783.
+Dastlab 7 ta yangi testdan 5 tasi o‘tdi. [API-40 qayta tekshirilgach](#qa-api40-marking) 6 tasi o‘tdi. Har biri alohida pytest jarayonida bajarildi. Ssenariylar umumiy tasdiqlangan filialdan foydalanadi va o‘z hujjatlarini o‘zi tayyorlaydi. [Ishga tushirish fayli](../../tests/api/business/test_00_runner.py). 17.12.2026 · filial-pw576249 · Admin 23042783.
 
-- [x] API-30 · Narx tarixi · [O‘tdi](../test-results/local/api-34-1712.p9bzxiBv/api30r2/result.xml). 314584684 arxivda 14 000, 314584701 da 15 000 so‘m. Tavsiya narxi 8 000. Ikkinchi narx o‘chirildi. Karta kodisiz narx A02-24-188 bilan rad etildi. Birinchi urinishda 7811641 tovar eksportida eski narx chiqdi, alohida o‘qishda 7 500 tasdiqlandi. Endi faqat eksport uch martagacha o‘qiladi.
-- [ ] API-37 · Ikki shartnoma · [HTTP 500](../test-results/local/api-34-1712.p9bzxiBv/api37r2/result.xml). 314585582 buyurtmasida ikkinchi shartnoma 10304301, muddati 17.03.2027. 7-qadamda birinchi shartnomaning sonli contract_id=10304299 va ikkinchisining external_id=EQA015876ec7f1fB qiymatlari birga yuborildi. Smartup tushunarli rad javobi o‘rniga PL/SQL son formatiga o‘tkazish xatosini ikki urinishda ham qaytardi. Har ikki shartnoma saqlanib qoldi.
-- [x] API-40 · [Dastlabki 401](../test-results/local/api-34-1712.p9bzxiBv/api40r3/result.xml) API serverida yangi sessiya ochish bilan hal qilindi. [9-qadam ham o‘tdi](#qa-api40-marking).
-- [x] API-28 · Qadoq va shtrix-kod · [O‘tdi](../test-results/local/api-34-1712.p9bzxiBv/api28r2/result.xml). 7811657 tovarida qadoq 8 → 12. Bitta 2905781006044 kodi qoldi. Boshqa tovar kartasi o‘zgarmadi. V2 miqdori 12, 314588459 buyurtmada 84 000 so‘m, qoldiq 0. Birinchi urinishda guruh filtri 13 qator qaytardi. Qayta o‘qishda yagona guruh talab qilinadi.
-- [x] API-31 · Tovar bilan xizmat · [O‘tdi](../test-results/local/api-34-1712.p9bzxiBv/api31r1/result.xml). Xizmat 7811659 yangi nom bilan faol qoldi. №314589125 buyurtmada 7 000 so‘mlik tovar va 3 000 so‘mlik xizmat. Jami 10 000 so‘m. Tovar qoldig‘i 10 → 9 dona.
-- [x] API-35 · Mijoz manzili va ish zonalari · [O‘tdi](../test-results/local/api-34-1712.p9bzxiBv/api35r1/result.xml). 23043112 da manzil QA 1 → QA 2, zona 254265 olib tashlandi, 254263 qoldi. Koordinata 41.31,69.28 va nazorat mijozi 23043113 o‘zgarmadi. №314590728 egasi mos. Noma’lum zona rad etildi.
-- [x] API-41 · Marshrut tarkibi · [O‘tdi](../test-results/local/api-34-1712.p9bzxiBv/api41r1/result.xml). 288599 marshrutidan №314591353 chiqarildi, №314591389 bir marta qoldi. Summalar 7 000 va 14 000 so‘m. Birinchi buyurtma kartasida QA576249 furgoni saqlanib qoldi. Alohida talab tasdiqlanmagani uchun bu kuzatuv xato sifatida sanalmadi.
+- [x] API-30 · Narx tarixi · O‘tdi (`test-results/local/api-34-1712.p9bzxiBv/api30r2/result.xml`). 314584684 arxivda 14 000, 314584701 da 15 000 so‘m. Tavsiya narxi 8 000. Ikkinchi narx o‘chirildi. Karta kodisiz narx A02-24-188 bilan rad etildi. Birinchi urinishda 7811641 tovar eksportida eski narx chiqdi, alohida o‘qishda 7 500 tasdiqlandi. Endi faqat eksport uch martagacha o‘qiladi.
+- [ ] API-37 · Ikki shartnoma · HTTP 500 (`test-results/local/api-34-1712.p9bzxiBv/api37r2/result.xml`). 314585582 buyurtmasida ikkinchi shartnoma 10304301, muddati 17.03.2027. 7-qadamda birinchi shartnomaning sonli contract_id=10304299 va ikkinchisining external_id=EQA015876ec7f1fB qiymatlari birga yuborildi. Smartup tushunarli rad javobi o‘rniga PL/SQL son formatiga o‘tkazish xatosini ikki urinishda ham qaytardi. Har ikki shartnoma saqlanib qoldi.
+- [x] API-40 · Dastlabki 401 (`test-results/local/api-34-1712.p9bzxiBv/api40r3/result.xml`) API serverida yangi sessiya ochish bilan hal qilindi. [9-qadam ham o‘tdi](#qa-api40-marking).
+- [x] API-28 · Qadoq va shtrix-kod · O‘tdi (`test-results/local/api-34-1712.p9bzxiBv/api28r2/result.xml`). 7811657 tovarida qadoq 8 → 12. Bitta 2905781006044 kodi qoldi. Boshqa tovar kartasi o‘zgarmadi. V2 miqdori 12, 314588459 buyurtmada 84 000 so‘m, qoldiq 0. Birinchi urinishda guruh filtri 13 qator qaytardi. Qayta o‘qishda yagona guruh talab qilinadi.
+- [x] API-31 · Tovar bilan xizmat · O‘tdi (`test-results/local/api-34-1712.p9bzxiBv/api31r1/result.xml`). Xizmat 7811659 yangi nom bilan faol qoldi. №314589125 buyurtmada 7 000 so‘mlik tovar va 3 000 so‘mlik xizmat. Jami 10 000 so‘m. Tovar qoldig‘i 10 → 9 dona.
+- [x] API-35 · Mijoz manzili va ish zonalari · O‘tdi (`test-results/local/api-34-1712.p9bzxiBv/api35r1/result.xml`). 23043112 da manzil QA 1 → QA 2, zona 254265 olib tashlandi, 254263 qoldi. Koordinata 41.31,69.28 va nazorat mijozi 23043113 o‘zgarmadi. №314590728 egasi mos. Noma’lum zona rad etildi.
+- [x] API-41 · Marshrut tarkibi · O‘tdi (`test-results/local/api-34-1712.p9bzxiBv/api41r1/result.xml`). 288599 marshrutidan №314591353 chiqarildi, №314591389 bir marta qoldi. Summalar 7 000 va 14 000 so‘m. Birinchi buyurtma kartasida QA576249 furgoni saqlanib qoldi. Alohida talab tasdiqlanmagani uchun bu kuzatuv xato sifatida sanalmadi.
 
 Oxirgi 7 ta urinishning JUnit vaqti 8 daqiqa 14 soniya. Dastlabki urinishlar bilan 12 ta ishga tushirish 11 daqiqa 6 soniya. Oxirgi tekshiruvdan so‘ng 10:29:11 da yagona ERP litsenziyasi sinovdan oldingi 23042616 foydalanuvchiga qaytdi. 10:31:14 da serverdan yana tekshirildi. Asosiy filial-pw194572 uchun saqlangan API setup tasdiqdan o‘tdi. QA buyurtmalari va hujjatlari tekshirish uchun filialda qoldi.
 
@@ -277,7 +279,7 @@ Tasdiqlangan Smartup Online API setup va shu filialga biriktirilgan litsenziyali
 
 Smartup Online · `autotest` · `filial-pw194572` · filial 23041924 · Admin roli · foydalanuvchi 23041927.
 
-[28 ta test ro‘yxati](../test-results/local/qa-admin-1712.NAqDm1/cases.csv) · [Admin tekshiruvi](../test-results/local/qa-admin-1712.NAqDm1/admin.json) · [16 ta metod limiti](../test-results/local/qa-admin-1712.NAqDm1/limits.csv) · [Birinchi guruh](../test-results/local/qa-admin-1712.NAqDm1/access/result.xml) · [Eksport va metodlar](../test-results/local/qa-admin-1712.NAqDm1/methods/result.xml) · [Shartnomalarni solishtirish](../test-results/local/qa-admin-1712.NAqDm1/compare/result.xml)
+28 ta test ro‘yxati (`test-results/local/qa-admin-1712.NAqDm1/cases.csv`) · Admin tekshiruvi (`test-results/local/qa-admin-1712.NAqDm1/admin.json`) · 16 ta metod limiti (`test-results/local/qa-admin-1712.NAqDm1/limits.csv`) · Birinchi guruh (`test-results/local/qa-admin-1712.NAqDm1/access/result.xml`) · Eksport va metodlar (`test-results/local/qa-admin-1712.NAqDm1/methods/result.xml`) · Shartnomalarni solishtirish (`test-results/local/qa-admin-1712.NAqDm1/compare/result.xml`)
 
 ### Admin orqali tekshirilgan uchta ruxsat
 
@@ -311,14 +313,14 @@ Beshta holat uchun server kodida tuzatish tayyorlandi. [API-40 testidagi xato tu
 1. Bitta mijozga ikki shartnoma saqlang. Tashqi ID lar harf va raqamlardan iborat bo‘lsin. Oxirgi sinovda 10304474 va 10304475 shartnomalari, 314618547 buyurtmasi yaratildi.
 2. Ikkinchi shartnomaning to‘liq ma’lumotlarini `POST /b/anor/mxsx/mkf/contract$import` ga qayta yuboring. Faqat `contract_id` ni birinchi hujjatdan oling. Sinovda `contract_id=10304474` va `external_id=EQA9c07c723df09B` birga yuborildi.
 3. HTTP 500 va matnni songa aylantirish xatosi takrorlandi. Qayta eksportda ikki shartnomaning ID lari va muddatlari o‘zgarmadi.
-4. [Yangi nazorat testi](../tests/api/methods/partners/test_62_contract_import_numeric_conflict.py) shu amalni sonli tashqi ID lar bilan bajaradi. 10304470 va 10304471 shartnomalarida server to‘g‘ri HTTP 400 va `A02-24-044` qaytardi. [Kodda](https://github.com/greenwhite/smartup5x_anor/blob/ad61e694a5f65386074dd726bda2965f85a06805/main/oracle/ui/anor/mxsx/mkf/contract/contract.pkb#L374) saqlangan tashqi ID uchun sonli o‘zgaruvchi ajratilgan. [Qiymatni o‘qish](https://github.com/greenwhite/smartup5x_anor/blob/ad61e694a5f65386074dd726bda2965f85a06805/main/oracle/ui/anor/mxsx/mkf/contract/contract.pkb#L465-L479) ID larni solishtirishdan oldin bajariladi.
+4. [Yangi nazorat testi](../../tests/api/methods/partners/test_62_contract_import_numeric_conflict.py) shu amalni sonli tashqi ID lar bilan bajaradi. 10304470 va 10304471 shartnomalarida server to‘g‘ri HTTP 400 va `A02-24-044` qaytardi. [Kodda](https://github.com/greenwhite/smartup5x_anor/blob/ad61e694a5f65386074dd726bda2965f85a06805/main/oracle/ui/anor/mxsx/mkf/contract/contract.pkb#L374) saqlangan tashqi ID uchun sonli o‘zgaruvchi ajratilgan. [Qiymatni o‘qish](https://github.com/greenwhite/smartup5x_anor/blob/ad61e694a5f65386074dd726bda2965f85a06805/main/oracle/ui/anor/mxsx/mkf/contract/contract.pkb#L465-L479) ID larni solishtirishdan oldin bajariladi.
 
 ### API-40 ni takrorlash
 
 1. [API serverida](https://app-api.smartup.online) yangi sessiya oching. Yuqoridagi filial va Admin profilini tanlang. Ushbu metod uchun Basic Auth ga HTTP 403 qaytadi. Avtotest API serveriga alohida kiradi.
 2. `POST /b/anor/mxsx/mdeal/return_reason$export` ga `{"code":"RQA6c2fc34dc5e1"}` yuboring. Bitta sabab qaytadi, ID 23865. Shu sabab bilan 314617623 sotuvdan bir dona qaytarildi. Qaytarim 314617685, qoldiq 6 → 7 dona, qarz 28 000 → 21 000 so‘m.
 3. Xuddi shu sessiyada `{"code":"XQA6c2fc34dc5e1"}` yuboring. Sinovda 153 ta sabab qaytdi. Birortasining kodi so‘ralgan kodga teng emas.
-4. Filtrsiz `{}` yuboring. [Ikkala ro‘yxatdagi ID lar bir xil](../test-results/local/qa-admin-1712.NAqDm1/return-reason-filter.json). Keyinroq sabablar soni o‘zgarishi mumkin. [Serverda](https://github.com/greenwhite/smartup5x_anor/blob/ad61e694a5f65386074dd726bda2965f85a06805/main/oracle/ui/anor/mxsx/mdeal/return_reason/return_reason.pkb#L196-L217) kod topilmasa ID bo‘sh qoladi va so‘rov barcha sabablarni tanlaydi. Avtotest endi ikkala ro‘yxatning barcha ID larini solishtiradi.
+4. Filtrsiz `{}` yuboring. Ikkala ro‘yxatdagi ID lar bir xil (`test-results/local/qa-admin-1712.NAqDm1/return-reason-filter.json`). Keyinroq sabablar soni o‘zgarishi mumkin. [Serverda](https://github.com/greenwhite/smartup5x_anor/blob/ad61e694a5f65386074dd726bda2965f85a06805/main/oracle/ui/anor/mxsx/mdeal/return_reason/return_reason.pkb#L196-L217) kod topilmasa ID bo‘sh qoladi va so‘rov barcha sabablarni tanlaydi. Avtotest endi ikkala ro‘yxatning barcha ID larini solishtiradi.
 5. Noma’lum kodga haqiqiy `return_reason_id` qo‘shing. Faqat shu sabab qaytishi kerak.
 
 ### Limit va tayyorlangan ma’lumotlar

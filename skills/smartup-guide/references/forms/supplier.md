@@ -4,7 +4,7 @@
 
 Status: live-ui-confirmed
 Verified: 2026-09-28
-Source: Xtrade live UI; `outputs/a2-migration-01a0e663/supplier-20260928.md`
+Source: Xtrade live UI; `docs/reports/a2-migration-01a0e663/supplier-20260928.md`
 
 - Menu: `Склад → Справочники → Поставщики`; list URL `/a2/anor/mkw/supplier_list`.
 - Logical group: list, `supplier+add`, `supplier+edit`, `supplier_view`,
@@ -22,7 +22,7 @@ saqlangan screenshot yoki Playwright trace mavjud deb da'vo qilinmaydi.
 
 Status: live-ui-confirmed
 Verified: 2026-09-28
-Source: Xtrade live DOM; `outputs/a2-migration-01a0e663/supplier-20260928.md`
+Source: Xtrade live DOM; `docs/reports/a2-migration-01a0e663/supplier-20260928.md`
 
 - Name: `smt-control` label `Название`, ichidagi `smt-data-select` textbox.
 - Add'da status, НДС, Акциз switchlari; VAT yoqilganda `НДС (%)` textbox.
@@ -54,7 +54,7 @@ Source: `tests/smoke/test_suppliers/test_01_supplier_purchase_tab.py`
 
 Status: live-ui-confirmed
 Verified: 2026-09-28
-Source: Xtrade live UI; `outputs/a2-migration-01a0e663/supplier-20260928.md`
+Source: Xtrade live UI; `docs/reports/a2-migration-01a0e663/supplier-20260928.md`
 
 - Name majburiy; dastlab Save disabled. Yuridik/jismoniy shaxsni tanlash yoki
   dropdown `Добавить` orqali prerequisite yaratish mumkin.
@@ -79,7 +79,7 @@ Source: Xtrade live UI; `outputs/a2-migration-01a0e663/supplier-20260928.md`
 ### Purchase tab error
 Status: live-ui-confirmed
 Verified: 2026-09-28
-Source: Xtrade live UI; `outputs/a2-migration-01a0e663/supplier-20260928.md`
+Source: Xtrade live UI; `docs/reports/a2-migration-01a0e663/supplier-20260928.md`
 
 - Supplier view → `Закупки` → `Ошибка` dialogi:
   `URL: anor/mkw/supplier_view:purchase`.

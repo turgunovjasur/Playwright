@@ -1,5 +1,7 @@
 # Smartup QA ish rejasi
 
+> `docs/plans/local/` va `docs/reports/local/` ichidagi manbalar faqat ishchi kompyuterda saqlanadi.
+
 **15-dekabr 2026 · Smartup Online.** 2-bosqichda 3 guruhning oxirgi ijrolari 27/27 o‘tdi. 3-bosqichda 6 yangi guruh yozildi va alohida ishga tushirildi. 5 guruh o‘tdi. SCN-047 da 2 ta summa mos kelmadi. To‘liq regressiya qayta ishga tushirilmadi.
 
 [Holat](#holat) · [Barqarorlik](#barqarorlik) · [Yangi oltitalik](#keyingi) · [Choraklar](#choraklar) · [Ssenariylar va kod](#xarita) · [Eski rejalar](#tarix) · [Meros](#meros)
@@ -20,12 +22,12 @@ Tekshirilgan `dev` — `a68737ed`. Regression ijrosi — `20261215T065446Z-6898e
 
 - [x] **Xarid → ombor → sotuv → to‘lov → qaytarish.** SCN-029 da 10 dona kirim, 4 dona sotuv, 28 000 so‘m qarzning yopilishi va 1 dona qaytarish tekshirildi. Yakunda 7 dona qoldiq va 7 000 so‘m avans. [Biznes tekshiruvi](tests/regression/test_orders/business_cases/purchase_to_return.py)
 - [x] **Filiallararo jo‘natma.** API tayyorlovining 25-qadami B filialini va operatorini tayyorlaydi. SCN-041 tovarni B katalogiga bog‘laydi, litsenziyani A → B → A tartibida o‘tkazadi. №820642 jo‘natmasidan keyin A da 6, B da 4, yo‘lda 0 dona. [Filial](tests/api/setup/test_25_interorg_receiver.py) · [Litsenziya](tests/api/helpers/license.py) · [Jo‘natma](tests/regression/test_orders/test_stock/business_cases/interorg_transfer.py)
-- [x] **Kunlik tekshiruv va reliz.** API tayyorlovi, Order va Purchase bir oqimda. 14-dekabrdagi ikkita CI ijrosida ham 318 qadam o‘tgan. 15-dekabr relizidagi lokal natija yuqorida. [CI jurnali](docs/daily-scrum.md) · [GitHub Actions](.github/workflows/run-smartup-suite.yml)
+- [x] **Kunlik tekshiruv va reliz.** API tayyorlovi, Order va Purchase bir oqimda. 14-dekabrdagi ikkita CI ijrosida ham 318 qadam o‘tgan. 15-dekabr relizidagi lokal natija yuqorida. [CI jurnali](docs/reports/local/daily-scrum.md) · [GitHub Actions](.github/workflows/run-smartup-suite.yml)
 - [x] **1-bosqich.** Eski rejalardagi vazifalar, joriy testlar va bajarilgan ishlar shu hujjatda jamlandi. Ssenariy kodi yoki Allure raqami bo‘yicha pastdagi xaritadan testga o‘tish mumkin.
 
 ### Eski «Заказы» uchun yakunlangan oltita holat
 
-Olti holat beshta guruhda bajariladi. SCN-042 ikkita mustaqil natijani tekshiradi. [Dastlabki reja va rasmlar](docs/eski-order-avtotest-rejasi.md)
+Olti holat beshta guruhda bajariladi. SCN-042 ikkita mustaqil natijani tekshiradi. [Dastlabki reja va rasmlar](docs/plans/local/eski-order-avtotest-rejasi.md)
 
 - [x] **N01 · SCN-009.** Chegirma usuli foiz → summa → foizga qaytganda qiymat bo‘sh. Qayta ochilganda chegirma 0, jami 14 000 so‘m.
 - [x] **MIG-05 · SCN-042.** 5 dona 6 donaga o‘zgartirilgach, dastlabki va joriy miqdor alohida saqlanadi.
@@ -54,14 +56,14 @@ Smartup Online · 15-dekabr · `--order-retries 0 --maxfail 1`. Natijalar ijro v
 - [x] **SCN-038** · `20261215T104519Z-f3c8af18` da 6 tayyorlov o‘tdi. Tovar qoldig‘i so‘rovi `inventory_view:balances` 401 qaytargan, test qayta kirgach bu jadvalni yangilay olmadi. Mahsulot IDsi mos kelganda tiklash qo‘shildi. `20261215T105055Z-f5078c33` da 6 tayyorlov va 1 biznes testi o‘tdi. №314229787 uchun 10 − 4 + 1 = 7 dona, saldo −21 000 so‘m. Oxirgi ijroda sessiya uzilmadi.
 - [ ] **401 paytidagi tiklash.** 401 takrorlanmasa, tiklash yo‘li sinovdan o‘tgan deb belgilanmaydi. [Sessiya](tests/regression/helpers/session_recovery/controller.py) · [Buyurtmani o‘qish](tests/regression/helpers/session_recovery/reads.py) · [Excel](tests/shared/report_exports.py)
 - [ ] **To‘liq oqim.** Rejalashtirilgan regressiyada uchala qadamni qayta tekshirish. Alohida vazifalar uchun faqat tegishli guruhlar ishga tushiriladi.
-- [ ] **Tezlik.** 15-dekabr Allure hisobotida eng uzoq muvaffaqiyatli qadamlar oddiy to‘lov (220 s), xariddan qaytarishgacha (201 s) va statuslar (140 s). Kutish, tablar va ombor tayyorlovini bir xil qadamlar bo‘yicha solishtirish. Natijada vaqt va takroriy urinishlar sonini birga qayd etish. [Tezlik rejasi](docs/regressiyani-tezlashtirish-rejasi.md) · [Tablar piloti](docs/regressiyada-tablar-rejasi.md) · [UI kutishlari](docs/ui-kutish-rejasi.md)
+- [ ] **Tezlik.** 15-dekabr Allure hisobotida eng uzoq muvaffaqiyatli qadamlar oddiy to‘lov (220 s), xariddan qaytarishgacha (201 s) va statuslar (140 s). Kutish, tablar va ombor tayyorlovini bir xil qadamlar bo‘yicha solishtirish. Natijada vaqt va takroriy urinishlar sonini birga qayd etish. [Tezlik rejasi](docs/plans/regressiyani-tezlashtirish-rejasi.md) · [Tablar piloti](docs/plans/regressiyada-tablar-rejasi.md) · [UI kutishlari](docs/plans/ui-kutish-rejasi.md)
 
 <a id="keyingi"></a>
 ## 3. Yangi oltita biznes holati
 
 **6/6 ssenariy yozildi va ishga tushirildi. 5/6 o‘tdi.** 21 ta tayyorlovdan 21 tasi, 12 ta biznes tekshiruvidan 10 tasi o‘tdi. Jami 31/33. Har bir guruhning oxirgi ijrosi bir marta sanaldi. Ochiq belgi tekshiruvdagi tafovutni bildiradi.
 
-Smartup Online · autotest · eski «Продажа → Заказы» · «Админ». Asosiy filial `filial-pw378418`. Ikki oynali sinovlarda bitta login ishlatildi. Har bir guruh alohida, avtomatik qayta urinishsiz bajarildi. [Ssenariylar manbasi](docs/Order-avtotest-katalogi.md#flows)
+Smartup Online · autotest · eski «Продажа → Заказы» · «Админ». Asosiy filial `filial-pw378418`. Ikki oynali sinovlarda bitta login ishlatildi. Har bir guruh alohida, avtomatik qayta urinishsiz bajarildi. [Ssenariylar manbasi](docs/plans/local/Order-avtotest-katalogi.md#flows)
 
 - [x] **P0 · F05 — avans yetmaydi.** [SCN-046 · S4-F6](tests/regression/test_orders/test_payments/runners/test_short_advance_runner.py) · `20261215T105525Z-cacaf618` · 4 tayyorlov va 5 biznes testi o‘tdi. 20 500 so‘mdan №314230459 uchun 7 000, №314230714 uchun 13 500 ajratildi. Kartalar va to‘lov tarixi qayta ochildi. Qarzlar 0 va 500, erkin va band avans 0, saldo −500 so‘m.
 - [ ] **P0 · B08 — xizmat ustamasi.** [SCN-047 · S4-F7](tests/regression/test_orders/test_payments/runners/test_service_markup_runner.py) · `20261215T112935Z-a330c3ee` · 2/4 o‘tdi, 2 ta tafovut. №314240258 · 1 000 + 20% = 1 200, QQS 128,57. Xizmat qatorida 1 200, yakunlashda ustama 20 va jami 1 020 (180 kam). Saqlangan karta 1 200, 4010 debeti 892,86 + 200 + 128,57 = 1 221,43 (21,43 ortiq). Codex ichida №314234408 va №314239475 da ham tasdiqlandi. `QA-Order-MIG-0412`da bitta «Админ» rolli QA operatori o‘z hujjatini yaratadi va arxivlaydi. Ikkala tekshiruvni birga ko‘rish uchun faqat shu guruhda `--maxfail 0` ishlatildi.
@@ -86,7 +88,7 @@ Smartup Online · autotest · eski «Продажа → Заказы» · «Ад
 <a id="choraklar"></a>
 ## 4. Choraklar bo‘yicha reja
 
-Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotest-roadmap.md) va [batafsil rejadan](docs/smartup-qa-batafsil-roadmap.pdf) olindi. [Dastlabki taklif](docs/smartup-autotest-roadmap.md) arxivda saqlanadi.
+Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotest-roadmap.md) va [batafsil rejadan](docs/plans/smartup-qa-batafsil-roadmap.pdf) olindi. [Dastlabki taklif](docs/plans/smartup-autotest-roadmap.md) arxivda saqlanadi.
 
 ### 2026-yil IV chorak – 2027-yil mart
 
@@ -181,7 +183,7 @@ Order va Purchase birga 50 guruh, 351 qadam. Bu koddagi testlar soni. 318 tasi a
 
 ### Noyabrdagi 13 ta jarayon
 
-[Eski hisobotlar rejasida](docs/pozitiv-ssenariylar-va-hisobotlar.md) S1–S13 jarayon raqami edi. Hozirgi Allure’da S raqami bo‘limni bildiradi. Masalan, eski S13 hozir SCN-041, Allure’da S6-F5. Quyida har bir jarayon uchun mos sinovlar berilgan. Ayrim jarayonlar bir nechta hisobotni talab qiladi.
+[Eski hisobotlar rejasida](docs/plans/local/pozitiv-ssenariylar-va-hisobotlar.md) S1–S13 jarayon raqami edi. Hozirgi Allure’da S raqami bo‘limni bildiradi. Masalan, eski S13 hozir SCN-041, Allure’da S6-F5. Quyida har bir jarayon uchun mos sinovlar berilgan. Ayrim jarayonlar bir nechta hisobotni talab qiladi.
 
 | Eski band | Amaldagi tekshiruv | Qamrov |
 |---|---|---|
@@ -201,17 +203,17 @@ Order va Purchase birga 50 guruh, 351 qadam. Bu koddagi testlar soni. 318 tasi a
 
 ### Eski rejadan saqlangan vazifalar
 
-- [x] [Sentabrdagi P00–P03 va P09–P11](regression-plan.md) doirasida hozir [umumiy runner](tests/regression/run.py), mustaqil API tayyorlovi va hisobotlar ishlaydi. Xarid, ortiqcha sanoq, qaytarish, ichki va filiallararo kirimlar yuqoridagi S2, S9, S11–S13 da bor.
+- [x] [Sentabrdagi P00–P03 va P09–P11](docs/archive/regression-plan.md) doirasida hozir [umumiy runner](tests/regression/run.py), mustaqil API tayyorlovi va hisobotlar ishlaydi. Xarid, ortiqcha sanoq, qaytarish, ichki va filiallararo kirimlar yuqoridagi S2, S9, S11–S13 da bor.
 - [ ] **P04–P06.** [Eski mahsulot runneri](tests/regression/legacy/products/runners/test_0_products_runner.py) bo‘yicha karta, Excel orqali bir nechta mahsulot va ikki xil narxlash natijalarini qayta tasdiqlash. 318 qadamlik hisobot bu alohida runnerga tegishli emas.
 - [ ] **P07–P08.** Boshlang‘ich qoldiqni oddiy jadval, «Подбор» va import orqali bittadan hamda bir nechta tovar bilan kiritish. Har birida ombor, miqdor va narxni solishtirish.
-- [ ] **P10.** [Sentabrdagi 88 holat](reliz.md), [Order katalogi](docs/Order-avtotest-katalogi.md) va [ORD ro‘yxati](skills/write-test/references/order-test-coverage.md)dagi qo‘lda sinovlarni bir xil boshlang‘ich shart, amal va natija bo‘yicha solishtirish. 244 ta UI holati, 46 ta aksiya, 149 ta Beta bandi va 16 ta migratsiya bandi orasida takrorlar bor. Testga mosligi tasdiqlanmagan bandlar ochiq qoladi.
+- [ ] **P10.** [Sentabrdagi 88 holat](docs/archive/reliz.md), [Order katalogi](docs/plans/local/Order-avtotest-katalogi.md) va [ORD ro‘yxati](skills/write-test/references/order-test-coverage.md)dagi qo‘lda sinovlarni bir xil boshlang‘ich shart, amal va natija bo‘yicha solishtirish. 244 ta UI holati, 46 ta aksiya, 149 ta Beta bandi va 16 ta migratsiya bandi orasida takrorlar bor. Testga mosligi tasdiqlanmagan bandlar ochiq qoladi.
 - [ ] **Alohida smoke.** [TTN va statuslar](tests/smoke/test_life_cycle/test_order.py) uchun alohida smoke ijrosi dalilini qo‘shish. SCN-001 statuslarni regressionda tekshiradi.
-- [ ] **Migratsiya.** [MIG-01–16](docs/Order-avtotest-katalogi.md#migration) tarixiy taqqoslash uchun saqlangan. MIG-05 va almashuvning eski «Заказы»dagi qismi SCN-042 va SCN-045 da bor. MIG-06 uchun SCN-037, MIG-07 uchun SCN-007/038, MIG-16 uchun SCN-020 yaqin misollar. NEW’dagi filtr, ustun va ommaviy amallar alohida tasdiq talab qiladi. MIG-15 dagi ommaviy TTN eski «Заказы»da SCN-051 bilan tekshirildi. Tavsiyalar bilan bog‘liq MIG-01, 02 va 11 hozirgi oltitalikdan tashqarida. MIG-03, 04 va 08–10 uchun NEW’da to‘liq avtotest dalili ochiq.
+- [ ] **Migratsiya.** [MIG-01–16](docs/plans/local/Order-avtotest-katalogi.md#migration) tarixiy taqqoslash uchun saqlangan. MIG-05 va almashuvning eski «Заказы»dagi qismi SCN-042 va SCN-045 da bor. MIG-06 uchun SCN-037, MIG-07 uchun SCN-007/038, MIG-16 uchun SCN-020 yaqin misollar. NEW’dagi filtr, ustun va ommaviy amallar alohida tasdiq talab qiladi. MIG-15 dagi ommaviy TTN eski «Заказы»da SCN-051 bilan tekshirildi. Tavsiyalar bilan bog‘liq MIG-01, 02 va 11 hozirgi oltitalikdan tashqarida. MIG-03, 04 va 08–10 uchun NEW’da to‘liq avtotest dalili ochiq.
 
 <a id="meros"></a>
 ## 7. Meros
 
-[13-dekabr jurnali](docs/daily-scrum.md) va [Meros versiyasi](https://github.com/turgunovjasur/Playwright/tree/meros-2026-12-13) bo‘yicha qayta sinovlar bilan 317/318 qadam o‘tgan. Meros natijasi Online hisobidan alohida yuritiladi.
+[13-dekabr jurnali](docs/reports/local/daily-scrum.md) va [Meros versiyasi](https://github.com/turgunovjasur/Playwright/tree/meros-2026-12-13) bo‘yicha qayta sinovlar bilan 317/318 qadam o‘tgan. Meros natijasi Online hisobidan alohida yuritiladi.
 
 - [x] Yetkazib beruvchiga to‘lov va filiallararo qabul qayta tekshirildi.
 - [ ] **SCN-043-T05.** «Импорт по датам» menyusi Merosda bo‘lishi kerakligini aniqlash. Talabga ko‘ra shu amalni qayta tekshirish yoki muhit farqini qayd etish.
@@ -221,4 +223,4 @@ Order va Purchase birga 50 guruh, 351 qadam. Bu koddagi testlar soni. 318 tasi a
 
 1. Yangi holatga manba IDsi, boshlang‘ich shart, amal va kutilgan natijani yozing. Mavjud guruh qisman qoplasa, aynan qaysi natija yetishmayotganini belgilang.
 2. Kod qo‘shilgach guruh va test havolasini kiriting. Sinov o‘tganida muhit, sana va ijro IDsi bilan bandni yoping. Takroriy urinishni alohida sanang.
-3. Relizda yakuniy natijalarni test IDsi bo‘yicha bir martadan hisoblang. Guruhlar, tayyorlovlar va biznes qadamlari sonini yangilang. Kundalik tafsilotlar [Daily Scrum](docs/daily-scrum.md)da saqlanadi.
+3. Relizda yakuniy natijalarni test IDsi bo‘yicha bir martadan hisoblang. Guruhlar, tayyorlovlar va biznes qadamlari sonini yangilang. Kundalik tafsilotlar [Daily Scrum](docs/reports/local/daily-scrum.md)da saqlanadi.
