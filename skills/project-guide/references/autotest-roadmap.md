@@ -2,7 +2,7 @@
 
 Status: user-reported
 Verified: 2026-11-23
-Source: foydalanuvchi batafsil roadmapni autotestlar uchun asos qilib belgiladi. [Batafsil reja (PDF)](../../../docs/smartup-qa-batafsil-roadmap.pdf) · [Tahrirlanadigan nusxa (Word)](../../../docs/smartup-qa-batafsil-roadmap.docx)
+Source: foydalanuvchi batafsil roadmapni autotestlar uchun asos qilib belgiladi. [Batafsil reja (PDF)](../../../docs/plans/smartup-qa-batafsil-roadmap.pdf) · [Tahrirlanadigan nusxa (Word)](../../../docs/plans/smartup-qa-batafsil-roadmap.docx)
 
 [Joriy holat va navbatdagi ishlar](../../../ROADMAP.md)ni amaldagi
 [regression guruhlari](../../../tests/regression/groups.py) bilan solishtir.

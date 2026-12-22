@@ -209,7 +209,11 @@ __marimo__/
 # Test run outputs
 /output/
 /outputs/
+/tmp/
 /docs/eski-order-run-*/
+# Local QA notes, reports and screenshots stay on this machine.
+/docs/plans/local/
+/docs/reports/local/
 test-results/
 tests/regression/test_products/data_store.json
 tests/regression/test_products/data_store.json.tmp

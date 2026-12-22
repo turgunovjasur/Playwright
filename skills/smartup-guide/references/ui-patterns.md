@@ -481,7 +481,7 @@ Source: user; `utils/base_pages/base_page.py`; `tests/smoke/test_setup/test_13_p
 Tags: order, locator, error
 Status: trace-confirmed
 Verified: 2026-11-16
-Source: `outputs/online-regression-20261018/canonical-traces/tests_smoke_test_groups_test_a_grup_test_0_group_runner.zip` (`trace.trace`, `after@call@12560`, `after@call@12812`); `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_final_page`; `utils/base_pages/base_page.py::BasePage.click`
+Source: `docs/reports/local/online-regression-20261018/canonical-traces/tests_smoke_test_groups_test_a_grup_test_0_group_runner.zip` (`trace.trace`, `after@call@12560`, `after@call@12812`); `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_final_page`; `utils/base_pages/base_page.py::BasePage.click`
 - Arxivlangan Group-0 trace’da `#anor279-button-next_step` oldingi qadamda `Далее`, oxirgi qadamda `Сохранить` bo‘lgan. Oxirgi button ichida `fa-save` ikonka bor. Snapshot accessibility tree’dagi yakuniy nomni o‘lchamagan.
 - `flow_order_final_page(save=True)` oxirgi qadamda `base.click(name="Сохранить")`dan foydalanadi. Click helperida button default role va `exact=False`. Keyin `Сохранить?` confirmi hamda `Заказы` headingi va `order_list` route’i tekshiriladi.
 
