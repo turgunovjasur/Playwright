@@ -101,7 +101,7 @@
 
 ### Ishlatiladigan flow va test fayllari
 - Flowlar: `tests/smoke/test_life_cycle/flow_order/flow_order_add.py` (main/product/final), `flow_order_list.py` (list/add/find_row/view/edit/status).
-- Order yaratish/o‘zgartirish regression case’i: `tests/regression/legacy/orders/cases/test_01_create_edit_order.py`.
+- SCN-053 guruhida `tests/regression/test_orders/test_editing/runners/test_draft_actions_runner.py::test_02_edit_metadata` qoralamani yaratish va tahrirlash uchun `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`ni chaqiradi.
 - Group-0 base order:
   - `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py`
   - `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`

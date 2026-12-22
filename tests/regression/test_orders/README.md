@@ -1,24 +1,62 @@
 # Joriy Order testlari
 
-[Order runneri](run.py) butun Order moduli, biznes guruhi yoki bitta SCNni ishga tushiradi. Har bir SCN runnerida avval shu ssenariyning setup testlari, keyin biznes testlari turadi.
+[Order runneri](run.py) butun Order moduli, biznes guruhi yoki bitta SCNni ishga tushiradi. Agar guruhga tayyorlov kerak bo‘lsa, runner avval shu qadamlarni, keyin biznes testlarini bajaradi.
 
 | Allure guruhi | Papka | SCN |
 |---|---|---|
-| Order + aksiya | [test_promotions/](test_promotions/) | SCN-002, SCN-004, SCN-012, SCN-017, SCN-028 |
+| Order + aksiya | [test_promotions/](test_promotions/) | SCN-002, SCN-004, SCN-012, SCN-017, SCN-028, SCN-055 |
 | Order + limit | [test_limits/](test_limits/) | SCN-006, SCN-010 |
 | Order + chegirma | [test_discounts/](test_discounts/) | SCN-009, SCN-021, SCN-022, SCN-026 |
-| Order + to‘lov va qarz | [test_payments/](test_payments/) | SCN-003, SCN-008, SCN-013, SCN-014, SCN-018 |
+| Order + to‘lov va qarz | [test_payments/](test_payments/) | SCN-003, SCN-008, SCN-013, SCN-014, SCN-018, SCN-046, SCN-047, SCN-057 |
 | Order + statuslar | [test_statuses/](test_statuses/) | SCN-001, SCN-019, SCN-025 |
-| Order + ombor va rezerv | [test_stock/](test_stock/) | SCN-005, SCN-011 |
+| Order + ombor va rezerv | [test_stock/](test_stock/) | SCN-005, SCN-011, SCN-039, SCN-040, SCN-041, SCN-048 |
 | Order + narx | [test_prices/](test_prices/) | SCN-016, SCN-020 |
-| Order + tahrirlash va tarix | [test_editing/](test_editing/) | SCN-023, SCN-024 |
-| Order + qaytarish | [test_returns/](test_returns/) | SCN-007 |
-| Order + eksport | [test_export/](test_export/) | SCN-027 |
+| Order + tahrirlash va tarix | [test_editing/](test_editing/) | SCN-023, SCN-024, SCN-042, SCN-045, SCN-049, SCN-051, SCN-053 |
+| Order + qaytarish | [test_returns/](test_returns/) | SCN-007, SCN-038, SCN-044, SCN-058 |
+| Order + savdo arizasi | [test_requests/](test_requests/) | SCN-037, SCN-050 |
+| Order + import va tanlash | [test_imports/](test_imports/) | SCN-043, SCN-054 |
+| Order + eksport va yukxat | [test_export/](test_export/) | SCN-027, SCN-056 |
 | Xariddan qaytarishgacha | [Order runneri](runners/test_purchase_to_return_runner.py) | SCN-029 |
+| Mahsulotlar va narxlar | [test_products/](test_products/) | SCN-052 |
 
 Masalan, aksiya guruhini `python tests/regression/test_orders/run.py --category promotions` tanlaydi. `--group S2-F4` yoki `--group SCN-017` Excel va bonus ssenariysini bajaradi. Allure uni **S2 · Order + aksiya → S2-F4 · Excel importidan keyin bonus aksiyasi** ostida ko‘rsatadi.
 
 [Har bir SCN uchun runner va testlar soni](runners/README.md)
+
+<a id="migratsiya"></a>
+## Ko‘chirilgan 18 ta ssenariy
+
+[Order guruhlari ro‘yxatida](groups.py) SCN-005 va SCN-019 kengaytirildi.
+Qolgan 16 ta ssenariy SCN-052–058 guruhlariga qo‘shildi. [Umumiy runner](../run.py)
+ularni to‘liq regressionda ham, `--suite orders` tanlanganda ham bajaradi.
+Bitta guruhni tanlash uchun SCN yoki Allure kodidan foydalaning, masalan
+`--group SCN-053` yoki `--group S8-F7`.
+
+| Avvalgi kod | Runner · Allure | Ssenariylar | Tekshiruv |
+|---|---|---:|---|
+| ORD-10 | [SCN-005](test_stock/runners/test_stock_runner.py) · S6-F1 | 1 | Bekor qilish va qoralamaga tiklashda 2 dona rezerv va 14 000 so‘mlik ochiq summani tekshirish. |
+| ORD-11 | [SCN-019](test_statuses/runners/test_archive_restore_runner.py) · S5-F2 | 1 | Arxivdagi 3 750 so‘mlik qarz, tiklash, bekor qilish va takroriy harakat yo‘qligi. |
+| TMZ-01, TMZ-02 | [SCN-052](test_products/runners/test_product_catalog_runner.py) · S19-F1 | 2 | Bitta mahsulot yaratish, beshtasini Excel orqali yuklash, UZS va USD narxlarini qayta ochib tekshirish. |
+| ORD-01–03 | [SCN-053](test_editing/runners/test_draft_actions_runner.py) · S8-F7 | 3 | USD qoralamasini tahrirlash, nusxalash, tahrirni bekor qilish, bo‘sh buyurtma, nol miqdor va to‘lov turisiz status o‘tishlari. |
+| ORD-05–07, ORD-08a, ORD-08b | [SCN-054](test_imports/runners/test_goods_import_runner.py) · S11-F2 | 5 | Mahsulotni qayta tanlash, to‘g‘ri, xato va takroriy Excel qatorlari, faqat birinchi qatorni yuklash. |
+| ORD-12–14 | [SCN-055](test_promotions/runners/test_promotion_bounds_runner.py) · S2-F6 | 3 | 3–5 dona uchun bonus, 300–500 USD uchun chegirma va har uch donaga takroriy bonus. |
+| ORD-17 | [SCN-056](test_export/runners/test_invoice_four_runner.py) · S12-F2 | 1 | 4-sonli yukxatdagi TTN, mahsulot, miqdor, narx va jami summani buyurtma bilan solishtirish. |
+| ORD-15 | [SCN-057](test_payments/runners/test_payment_reversal_runner.py) · S4-F8 | 1 | Mijoz bilan hisob-kitobni va kassa kirimini bekor qilib, balansni tekshirish. |
+| ORD-16 | [SCN-058](test_returns/runners/test_return_reversal_runner.py) · S9-F4 | 1 | Qaytarishni ikki marta arxivlash va qoralamaga tiklash. |
+
+ORD-08 dagi ikkita import usuli alohida hisoblanadi. ORD-11 bitta ssenariy bo‘lib,
+yettita ketma-ket biznes qadamidan iborat. Shu sababli 9 ta runnerda jami 34 ta
+tayyorlov va 24 ta biznes qadami bor. `@pytest.mark.order_requires(...)` har bir
+qadam boshlanishidan avval qaysi testlar o‘tishi kerakligini belgilaydi.
+
+Masalan, SCN-053 mahsulot, narx, qoldiq va mijozni tayyorlaydi. Uchala biznes
+testi qoldiq va mijoz tayyor bo‘lgach mustaqil bajariladi. Ulardan biri
+[ORD-03](test_editing/business_cases/draft_actions.py) bo‘lib, to‘lov turisiz
+buyurtma «Новый» va «В обработке» holatlariga o‘tishini tekshiradi.
+«В ожидании», «Отгружен», «Доставлен» va «Архив» uchun `A02-16-047` xatosi
+kutiladi. Test yakunida buyurtma qoralamaga qaytariladi.
+
+## Kod tuzilishi
 
 | Papka/fayl | Vazifasi |
 |---|---|

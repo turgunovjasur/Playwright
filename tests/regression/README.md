@@ -20,8 +20,7 @@ regression/
 │   ├── verification/             ← mexanizmni tekshiruvchi alohida runner
 │   └── conftest.py               ← Order fixturelari va retry/dependency hooklari
 ├── test_purchases/run.py         ← faqat Purchase
-├── helpers/                      ← umumiy runtime, retry, readiness, sessiya
-└── legacy/                       ← ESKI suite; asosiy suite tarkibiga kirmaydi
+└── helpers/                      ← umumiy runtime, retry, readiness, sessiya
 ```
 
 ## Men nimani ochaman?
@@ -38,7 +37,7 @@ regression/
 | Retry qarorini ko‘rish | [immediate.py](helpers/retry/immediate.py) |
 | Guruhlar kodi va tartibi, qadamlar bog‘liqligi | [Guruhlar](test_orders/groups.py) · [Bog‘liqlik tekshiruvi](test_orders/helpers/ordering.py) |
 | Allure ko‘rinishini boshqarish | [reporting.py](test_orders/helpers/reporting.py), [run_overview.py](test_orders/helpers/run_overview.py) |
-| Oldingi regression suite | [legacy/](legacy/README.md) |
+| Ko‘chirilgan 18 ta ssenariyni topish | [Ssenariy va runnerlar jadvali](test_orders/README.md#migratsiya) |
 
 ## Runner, test va helper farqi
 
@@ -86,9 +85,10 @@ Buyruqlar repo ildizidan bajariladi. Bu qo‘llanma; faylni o‘qish testni bosh
 ./.venv/bin/python tests/regression/run.py --group SCN-001
 ```
 
-Butun `tests/regression/` papkasini birga Run qilmang: ichida joriy suite, eski
-suite va verification bor. Ular bitta target emas. API baseline avval tayyor
-bo‘lishi kerak; `run.py` uni yashirincha yaratmaydi.
+Runner uchun shu server va kompaniyaga mos muvaffaqiyatli API tayyorlovi kerak.
+Yangi ma’lumotlar kerak bo‘lsa, avval `./run_tests.sh api-setup`ni bajaring.
+`run.py` ishga tushadigan guruhlarni [ro‘yxatdan](groups.py) oladi. Butun papkani
+pytest orqali tanlash alohida SCN-015 tekshiruvini ham qo‘shib yuboradi.
 
 ### SCN-041 · A filialidan B filialiga 4 dona jo‘natish
 

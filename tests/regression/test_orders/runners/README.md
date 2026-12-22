@@ -13,9 +13,9 @@ Bitta guruhni SCN kodi bilan tanlash mumkin, masalan `./.venv/bin/python tests/r
 | SCN-006 | [test_bonus_limit_runner.py](../test_limits/runners/test_bonus_limit_runner.py) | 13 |
 | SCN-007 | [test_returns_runner.py](../test_returns/runners/test_returns_runner.py) | 14 |
 | SCN-008 | [test_multi_payments_runner.py](../test_payments/runners/test_multi_payments_runner.py) | 10 |
-| SCN-009 | [test_manual_discounts_runner.py](../test_discounts/runners/test_manual_discounts_runner.py) | 10 |
+| SCN-009 | [test_manual_discounts_runner.py](../test_discounts/runners/test_manual_discounts_runner.py) | 11 |
 | SCN-010 | [test_product_limit_runner.py](../test_limits/runners/test_product_limit_runner.py) | 8 |
-| SCN-011 | [test_two_warehouses_runner.py](../test_stock/runners/test_two_warehouses_runner.py) | 10 |
+| SCN-011 | [test_two_warehouses_runner.py](../test_stock/runners/test_two_warehouses_runner.py) | 11 |
 | SCN-012 | [test_mixed_promotions_runner.py](../test_promotions/runners/test_mixed_promotions_runner.py) | 8 |
 | SCN-013 | [test_auto_offset_runner.py](../test_payments/runners/test_auto_offset_runner.py) | 6 |
 | SCN-014 | [test_prepayment_first_runner.py](../test_payments/runners/test_prepayment_first_runner.py) | 7 |
@@ -33,8 +33,31 @@ Bitta guruhni SCN kodi bilan tanlash mumkin, masalan `./.venv/bin/python tests/r
 | SCN-027 | [test_order_xml_runner.py](../test_export/runners/test_order_xml_runner.py) | 8 |
 | SCN-028 | [test_bonus_recalculation_runner.py](../test_promotions/runners/test_bonus_recalculation_runner.py) | 13 |
 | SCN-029 | [test_purchase_to_return_runner.py](test_purchase_to_return_runner.py) | 7 |
+| SCN-041 | [test_interorg_transfer_runner.py](../test_stock/runners/test_interorg_transfer_runner.py) | 6 |
+| SCN-038 | [test_unpaid_return_runner.py](../test_returns/runners/test_unpaid_return_runner.py) | 7 |
+| SCN-039 | [test_stock_transfer_runner.py](../test_stock/runners/test_stock_transfer_runner.py) | 8 |
+| SCN-040 | [test_stocktaking_runner.py](../test_stock/runners/test_stocktaking_runner.py) | 6 |
+| SCN-037 | [test_order_request_runner.py](../test_requests/runners/test_order_request_runner.py) | 5 |
+| SCN-042 | [test_original_quantity_runner.py](../test_editing/runners/test_original_quantity_runner.py) | 6 |
+| SCN-043 | [test_order_date_import_runner.py](../test_imports/runners/test_order_date_import_runner.py) | 5 |
+| SCN-044 | [test_partial_refusal_runner.py](../test_returns/runners/test_partial_refusal_runner.py) | 6 |
+| SCN-045 | [test_exchange_warehouse_runner.py](../test_editing/runners/test_exchange_warehouse_runner.py) | 1 |
+| SCN-046 | [test_short_advance_runner.py](../test_payments/runners/test_short_advance_runner.py) | 9 |
+| SCN-047 | [test_service_markup_runner.py](../test_payments/runners/test_service_markup_runner.py) | 4 |
+| SCN-048 | [test_last_unit_runner.py](../test_stock/runners/test_last_unit_runner.py) | 5 |
+| SCN-049 | [test_repeat_save_runner.py](../test_editing/runners/test_repeat_save_runner.py) | 5 |
+| SCN-050 | [test_partial_request_runner.py](../test_requests/runners/test_partial_request_runner.py) | 5 |
+| SCN-051 | [test_bulk_ttn_runner.py](../test_editing/runners/test_bulk_ttn_runner.py) | 5 |
+| SCN-052 | [test_product_catalog_runner.py](../test_products/runners/test_product_catalog_runner.py) | 2 |
+| SCN-053 | [test_draft_actions_runner.py](../test_editing/runners/test_draft_actions_runner.py) | 7 |
+| SCN-054 | [test_goods_import_runner.py](../test_imports/runners/test_goods_import_runner.py) | 9 |
+| SCN-055 | [test_promotion_bounds_runner.py](../test_promotions/runners/test_promotion_bounds_runner.py) | 8 |
+| SCN-056 | [test_invoice_four_runner.py](../test_export/runners/test_invoice_four_runner.py) | 5 |
+| SCN-057 | [test_payment_reversal_runner.py](../test_payments/runners/test_payment_reversal_runner.py) | 5 |
+| SCN-058 | [test_return_reversal_runner.py](../test_returns/runners/test_return_reversal_runner.py) | 7 |
 
-Asosiy suite 28 ta guruhdagi 238 ta tayyorlov va biznes qadamini bajaradi.
+Order modulida 50 ta guruh bo‘yicha jami 366 ta tayyorlov va biznes qadami bor.
+[Ko‘chirilgan 18 ta ssenariy](../README.md#migratsiya) shu guruhlarning to‘qqiztasiga kiradi.
 SCN-015 nazoratli uzilishlar uchun alohida verification runneriga ajratilgan.
 
 ## Order biznes qadamlari

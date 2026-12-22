@@ -12,8 +12,8 @@ guruh, fayl yoki test chegarasini saqla. Lokal ijro uchun CI jadvalini o‘zgart
 ## API setup va regression
 
 Status: code-confirmed
-Verified: 2026-12-15
-Source: `.github/workflows/run-smartup-suite.yml`, `run_tests.sh`, `scripts/run_tests.py`, `tests/regression/run.py`, `tests/regression/helpers/group_runtime.py`, `scripts/runner/api_setup_bridge.py`
+Verified: 2026-12-22
+Source: `.github/workflows/run-smartup-suite.yml`, `run_tests.sh`, `scripts/run_tests.py`, `tests/regression/run.py`, `tests/regression/test_orders/groups.py`, `tests/regression/helpers/group_runtime.py`, `scripts/runner/api_setup_bridge.py`
 
 Repo ildizidan ishlang. Lokal `.env`dagi server va kompaniyani topshiriq bilan
 solishtiring. Mac’da quyidagi buyruq API setup muvaffaqiyatli tugagach
@@ -25,7 +25,8 @@ Order va Purchase guruhlarini ishga tushiradi.
 
 Boshqa platformada `caffeinate -i`ni olib tashlang. Wrapper o‘rniga virtual
 muhitdagi `python scripts/run_tests.py api-setup`ni ishlatish mumkin.
-`./run_tests.sh regression` eski `tests/regression/legacy/` runnerini chaqiradi.
+Tayyor API ma’lumotlari bilan `./.venv/bin/python tests/regression/run.py`ni ishlating.
+[Ko‘chirilgan 18 ta ssenariy](../../tests/regression/test_orders/README.md#migratsiya) Order tarkibida bajariladi.
 `./run_tests.sh all` UI Smoke oqimini tanlaydi.
 
 Faqat regression so‘ralsa, tayyor API ma’lumotlari shu server va kompaniyaga

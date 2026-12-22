@@ -22,8 +22,8 @@ Qidiruv kalitlari: order, order-add, order-list, order-view, product, payment-ty
 ### Order Navigation
 Tags: order, navigation
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`; `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_main_page`; `tests/smoke/test_life_cycle/flow_order/order_regression.py::open_saved_order`
+Verified: 2026-12-22
+Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`; `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_main_page`; `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`
 - Qayerda: `Продажа > Заказы`.
 - URLlar:
   - list: `*/order_list`
@@ -123,11 +123,11 @@ Eski Group A’dagi limit summalari va validatsiya matni [contract reference](co
 ### Contract + Payment Type Order Case
 To‘lov turining auto-fill va manual almashtirish case’i [contract reference](contracts.md#contract--payment-type)da.
 
-### Order Edit Save As New
+### SCN-053 · USD qoralamasini tahrirlash
 Tags: order, edit, status
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/regression/legacy/orders/cases/test_01_create_edit_order.py::run_create_edit_order`
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
 
 - ORD-01 o‘z draft orderini yaratadi, saqlangan ID orqali editni ochadi,
   miqdor, TTN va izohni almashtiradi. Qayta ochishda shu ID, uch dona va
@@ -163,12 +163,10 @@ Source: `tests/regression/test_orders/test_stock/business_cases/cancel_reserve.p
 ### Order ID
 Tags: order, view, data-store
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/order_regression.py::open_saved_order`; `tests/regression/legacy/orders/cases/test_01_create_edit_order.py`
-- Qayerda: order view.
-- Locator: `ИД заказа` label textidan yaqin view value olinadi; yangi testlarda raw XPath yozilmaydi.
-- Data: group testcase IDni o'z create→view→edit oqimi ichida ishlatadi; sibling
-  testcase consumeri uchun `data_store.json`ga uzatmaydi.
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`; `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
+- `open_saved` buyurtmani `deal_id` orqali ochadi. `form_view` orqali `ИД заказа`,
+  TTN, mijoz va statusni tekshiradi. ORD-01 tahrirdan keyin ham shu IDni kutadi.
 
 ### Order viewda buyurtma sanasi vaqtni ko'rsatmaydi
 Tags: order, add, view, date
@@ -184,13 +182,12 @@ Source: `test-results/traces/tests_smoke_test_groups_test_0_grup_test_create_bas
 ### Order List Накладные Reports
 Tags: order, invoice, report, locator
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/regression/legacy/orders/cases/test_17_invoice_consistency.py::run_invoice_consistency`
+Verified: 2026-12-22
+Source: `tests/regression/test_orders/test_export/business_cases/invoice_four.py::run_invoice_four`
 
-- ORD-17 o‘zi yaratgan orderning saqlangan miqdor va summasini o‘qiydi,
-  `Накладная № 4 (2012)` HTML reportini ochadi va mahsulot hamda yakuniy
-  summani solishtiradi. Eski B-group’dagi popup/download variantlari —
-  [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).
+- SCN-056 (ORD-17) buyurtmani ID bo‘yicha tanlaydi va `Накладная № 4 (2012)`
+  HTML hisobotini ochadi. TTN, mahsulot, miqdor, narx va jami summani tekshiradi.
+  Eski B-group’dagi popup/download variantlari [arxivda](history.md#order-va-contract-testlarining-eski-qamrovi) saqlangan.
 
 ### Custom Invoice Report Template
 Tags: order, invoice, report-template, admin

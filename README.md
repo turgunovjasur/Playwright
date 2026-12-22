@@ -321,10 +321,7 @@ Asosiy kirish fayli [scripts/run_tests.py](scripts/run_tests.py). Yordamchi skri
 | `--dry-run` | Testni ishga tushirmaydi, faqat pytest commandni ko'rsatadi. |
 | `all` | Default target. Setup + Group-0 + Visit + Report + Forms runner ishlaydi. |
 | `setup` | Faqat setup runner ishlaydi. |
-| `regression-setup` | Regression uchun bazaviy setup: mavjud smoke run_* funksiyalari; mahsulot/kirim/aksiya kirmaydi. |
-| `regression` | Asosiy regression runner: setup → hozir ulangan barcha regression domainlari (hozir ТМЦ). |
-| `regression-products` | Mavjud setup bilan 3 manual TMZ testi + 3 mahsulotli bitta Excel import testi; karta va UZS/USD narxlash. |
-| `setup-regression-products` | Regression bazaviy setup, keyin ТМЦ runneri; yangi muhit uchun. |
+| `api-setup` | Order va Purchase regression uchun kompaniya va boshlang‘ich ma’lumotlarni API orqali tayyorlaydi. |
 | `setup-group-0` | Setup, keyin Group-0 runnerni bitta sessiyada ishlatadi. |
 | `setup-smoke` | CI Smoke targeti: Setup, Group-0 va Visit runnerlarni bitta sessiyada ishlatadi. |
 | `setup-visit` | Setup, keyin Visit runnerni bitta sessiyada ishlatadi. |
@@ -617,119 +614,34 @@ Group runnerlar — har bir case alohida pytest/Allure test. User grouplarida gr
 
 ## Smoke va regression uchun umumiy infratuzilma
 
-**Joriy Order suite:** `tests/regression/run.py`.
-Runner, setup, biznes testi va helperlarni topish uchun
-[Regression yo‘lko‘rsatkichini](tests/regression/README.md) oching.
-Quyidagi `regression`, `regression-products`, `regression-orders` CLI targetlari
-alohida eski suite uchun saqlangan; ularning kodi `tests/regression/legacy/`da.
+`./run_tests.sh all` UI Smoke oqimini ishga tushiradi. [Regression runneri](tests/regression/run.py)
+avval Order, keyin Purchase guruhlarini bajaradi. [Order guruhlari](tests/regression/test_orders/README.md#migratsiya)
+ichiga mahsulot kartasi, Excel importi va buyurtmalar bo‘yicha 18 ta ssenariy ham kiradi.
 
-`tests/conftest.py` umumiy browser, context, page, loginli group page, `code`
-va logger fixture'larini, CLI sozlamalarini hamda report lifecycle hooklarini
-beradi. Fixture'larni import qilish kerak emas — pytest ularni test argumenti
-orqali beradi.
+Agar shu server va kompaniya uchun tasdiqlangan API ma’lumotlari bo‘lmasa, avval
+`./run_tests.sh api-setup`ni bajaring. Muvaffaqiyatli tayyorlovdan so‘ng runner
+`test-results/api/` ichidagi `setup-runner.xml`, `setup-success.json` va
+`data_store.json` fayllarini tekshiradi.
 
-`tests/shared/` ichida konfiguratsiya, browser lifecycle, authorization,
-progress va diagnostika implementatsiyasi turadi. `tests/smoke/conftest.py`
-faqat smoke setup/group dependency qoidalari va Forms metadata'sini boshqaradi.
-Eski smoke helper import manzillari compatibility eksportlari orqali saqlangan;
-yangi umumiy consumerlar `tests.shared`dan foydalanadi.
+```sh
+# To‘liq regression
+./.venv/bin/python tests/regression/run.py
 
-Smoke va regression setup ma'lumotlari uchun bitta `test-results/data/data_store.json`
-hamda mavjud natija papkalaridan foydalanadi. TMZ natijalari test yonidagi
-`tests/regression/legacy/products/cases/data_store.json`ga yoziladi. Runlar ketma-ket bajariladi. Yangi setup yozgan
-kalitlar yangilanadi, qolgan eski kalitlar avtomatik yangi baseline hisoblanmaydi.
-Joriy ishlar [ROADMAP.md](ROADMAP.md)da, oldingi [regression rejasi](docs/archive/regression-plan.md) arxivda saqlanadi.
+# Faqat Order guruhlari
+./.venv/bin/python tests/regression/run.py --suite orders
 
-Regression bazaviy setup targeti:
-
-```bash
-python scripts/run_tests.py regression-setup
+# Faqat mahsulot kartasi, beshta mahsulot importi va UZS/USD narxlari
+./.venv/bin/python tests/regression/run.py --group SCN-052
 ```
 
-Lokal `.env` bo'lsa URL, company va `NEW_CODE` shu fayldan olinadi. Yangi setup
-uchun `NEW_CODE=1` kerak. Ushbu target 21 ta alohida setup wrapperiga ega;
-mavjud company rejimida Company itemi deselect qilinadi. Litsenziya qadamlari
-mavjud smoke'dagi server/config shartlarini saqlaydi. Mahsulotlar, narxlash
-caselari, kirim va order regressioni hali bu target tarkibiga kirmaydi.
-`all` targetining mavjud smoke tarkibi o'zgarmagan.
+[Regression qo‘llanmasida](tests/regression/README.md) boshqa guruhlarni tanlash,
+testlarning bog‘liqliklari va hisobotlarni o‘qish yo‘llari berilgan.
 
-Eski suite’ning asosiy runneri — `tests/regression/legacy/runners/test_0_regression_runner.py`.
-Oddiy pytest fayli: `Test01Setup`dan keyin `Test02Products` bajariladi.
-U alohida runnerlardagi test funksiyalari, parametrlar va markerlarni qayta
-ishlatadi. Har case alohida pytest/Allure natijasi bo'lib qoladi.
-
-```bash
-python -m pytest tests/regression/legacy/runners/test_0_regression_runner.py
-# Shu asosiy runner tarkibi umumiy CLI orqali ham ishlaydi:
-python scripts/run_tests.py regression
-```
-
-Ikkalasi bir xil run uchun alternativ buyruqlar; ketma-ket ikkalasini bajarish
-shart emas. PyCharm'da `test_0_regression_runner.py`ni repo `.venv`
-interpreterida pytest bilan Run qilish mumkin. Alohida qismlar saqlanadi:
-
-- Setup: `tests/regression/legacy/setup/runners/test_0_setup_runner.py`.
-- Mahsulotlar: `tests/regression/legacy/products/runners/test_0_products_runner.py`.
-
-ТМЦ uchun alohida targetlar:
-
-```bash
-python scripts/run_tests.py regression-products
-python scripts/run_tests.py setup-regression-products
-```
-
-`regression-products` mavjud company bilan oldingi core setupni ishlatadi;
-`NEW_CODE` qiymatini almashtirish talab qilinmaydi. `regression` va
-`setup-regression-products` yangi core setup + mahsulot runnerini
-bitta pytest sessiyasida bajaradi; lokal `.env` bo'lsa `NEW_CODE=1` shu faylda
-beriladi. Domain-only run mos code/filial baseline bo'lmasa
-browser ochishdan oldin bloklanadi. Runner va uning standalone leaflarini
-birga tanlash ham bloklanadi; CLI target faqat runnerni tanlaydi.
-Asosiy runner bilan alohida setup/products runnerlarini birga tanlash ham
-bloklanadi. Asosiy fayldagi node IDlar `Test01Setup::...` va
-`Test02Products::...` bilan ajraladi; alohida runnerlarning node IDlari saqlanadi.
-
-ТМЦ runnerida **2 ta testcase, 6 ta mahsulot** bor:
-
-- TMZ-1: bitta yaratish testi; kod/nom search, view va ТМЦ listidan UZS/USD narxlash.
-- TMZ-2, TMZ-3, TMZ-4, TMZ-5, TMZ-6: bitta 5 qatorli Excel import testi; to'plamga biriktirish, karta tekshiruvi va Цены listidan UZS/USD narxlash.
-
-Barcha product qadamlari test fayllarida:
-`test_01_create_product.py`da bitta manual test,
-`test_02_import_products.py`da bitta import testi. Data, Excel tayyorlash,
-UI va tekshiruvlar shu fayllardagi `run_product_full` va `run_import_product`
-funksiyalarida, alohida product flow/helper papkasi yo'q. Product runner smoke
-runner kabi `@allure.title` + `def test_*` wrapperlaridan shu `run_*`larni
-chaqiradi. Standalone test wrapperlari ham bor. Asosiy va product runnerlarda
-`test_01_tmz_1` va `test_02_import_tmz` bor. Base metodlari va umumiy fixturelar qayta ishlatiladi.
-
-Barchasi `шт / Количество` (dona), `Товар`, birinchi ko'ringan ТМЦ to'plami va
-`tmz-N-{code}` kodidan foydalanadi. Netto/brutto/hajm butun sonlar. Narxlar:
-TMZ-1…6 uchun 5000/10000/15000/20000/25000/30000 UZS va 5/10/15/20/25/30 USD.
-Har bir saqlangan narx qayta ochib tekshiriladi. View'da ko'rsatilmagan
-birlik/to'plam Изменить formasida o'zgartirishsiz o'qiladi.
-
-Import adminning alohida contextida bajariladi. Excel `openpyxl` bilan run
-vaqtida yaratiladi; shablondagi mavjud mahsulot/IDlar ko'chirilmaydi. Schema
-yoki mapping farq qilsa importdan oldin xato chiqadi. Fayl
-`test-results/downloads/regression-tmz-{code}/TMZ-2-3-4-5-6.xlsx`da va Allure'da qoladi.
-
-Natijalar `regression_tmz_1` … `regression_tmz_6` kalitlarida test yonidagi
-`tests/regression/legacy/products/cases/data_store.json`ga yoziladi. Har record
-code/server/company bilan bog'langan. Karta va narxlar
-tekshirilgandan so'ng `card_verified=True`, `price_verified=True`,
-`stock_verified=False`: kirim/qoldiq va order hali yozilmagan.
-
-Asosiy runner hozir setup + shu product testlarini birlashtiradi. Barcha
-checklistlar [regression-plan.md](docs/archive/regression-plan.md) va [reliz.md](docs/archive/reliz.md)da.
-**2026-09-22 local product run: 4 FAIL.** TMZ-1/2/3 karta va narxlari saqlanib,
-yakuniy close locatorida xato bo'lgan; import preview input qiymatini matn deb
-qidirgan. Ikkala locator tuzatildi, lekin tuzatishdan keyingi run bajarilmagan.
-Shu koddagi TMZ-1/2/3 mavjud: full product retest uchun yangi setup/code bilan
-asosiy regression runneridan foydalaning; kod yo'qligi tekshiruvi saqlanadi.
-
-Smoke va regression setupni bir pytest sessiyasida tanlash bloklanadi: ular
-bir xil session code bilan bir xil obyektlarni ikki marta yaratmasligi kerak.
+`tests/conftest.py` brauzer, sahifa, login, `code` va logger fixture’larini,
+CLI parametrlarini va hisobot hooklarini boshqaradi. Umumiy konfiguratsiya,
+avtorizatsiya va diagnostika kodi `tests/shared/` ichida.
+`tests/smoke/conftest.py` Smoke guruhlari va Forms ma’lumotlarini,
+`tests/regression/conftest.py` regression sessiyasi va qadam dalillarini boshqaradi.
 
 ## <a id="test-natijalari"></a>Test natijalari strukturasi
 

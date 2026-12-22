@@ -204,7 +204,7 @@ Order va Purchase birga 50 guruh, 351 qadam. Bu koddagi testlar soni. 318 tasi a
 ### Eski rejadan saqlangan vazifalar
 
 - [x] [Sentabrdagi P00–P03 va P09–P11](docs/archive/regression-plan.md) doirasida hozir [umumiy runner](tests/regression/run.py), mustaqil API tayyorlovi va hisobotlar ishlaydi. Xarid, ortiqcha sanoq, qaytarish, ichki va filiallararo kirimlar yuqoridagi S2, S9, S11–S13 da bor.
-- [ ] **P04–P06.** [Eski mahsulot runneri](tests/regression/legacy/products/runners/test_0_products_runner.py) bo‘yicha karta, Excel orqali bir nechta mahsulot va ikki xil narxlash natijalarini qayta tasdiqlash. 318 qadamlik hisobot bu alohida runnerga tegishli emas.
+- [x] **P04–P06.** [SCN-052](tests/regression/test_orders/test_products/runners/test_product_catalog_runner.py) 2026-yil 22-dekabrda bitta mahsulot kartasi, Excel orqali beshta mahsulot importi va UZS hamda USD narxlarini qayta ochib tekshirdi.
 - [ ] **P07–P08.** Boshlang‘ich qoldiqni oddiy jadval, «Подбор» va import orqali bittadan hamda bir nechta tovar bilan kiritish. Har birida ombor, miqdor va narxni solishtirish.
 - [ ] **P10.** [Sentabrdagi 88 holat](docs/archive/reliz.md), [Order katalogi](docs/plans/local/Order-avtotest-katalogi.md) va [ORD ro‘yxati](skills/write-test/references/order-test-coverage.md)dagi qo‘lda sinovlarni bir xil boshlang‘ich shart, amal va natija bo‘yicha solishtirish. 244 ta UI holati, 46 ta aksiya, 149 ta Beta bandi va 16 ta migratsiya bandi orasida takrorlar bor. Testga mosligi tasdiqlanmagan bandlar ochiq qoladi.
 - [ ] **Alohida smoke.** [TTN va statuslar](tests/smoke/test_life_cycle/test_order.py) uchun alohida smoke ijrosi dalilini qo‘shish. SCN-001 statuslarni regressionda tekshiradi.
