@@ -34,7 +34,8 @@ def run_return_reversal(case):
         verify_balances(case, debt=amount, prepayment=0, debts={source: amount})
         archived = read_stock(case, WAREHOUSE)
         returned = dict(archived, physical=archived["physical"] + 1, available=archived["available"] + 1)
-    reference = "R" + case.reference[1:]
+    # Qaytarish formasida TTN ko‘pi bilan 10 belgidan iborat.
+    reference = "R" + case.reference[-9:]
     with allure.step("2 - To‘liq qaytarishda miqdor avtomatik to‘ldiriladi va tahrirlanmaydi"):
         open_return_from_order(page, order_id=source, client=case.client, warehouse=WAREHOUSE, partial=False)
         base.click(name="Далее →", exact=True)
