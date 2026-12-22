@@ -1,26 +1,26 @@
-# Smoke Reporting va Allure
+# UI Reporting va Allure
 
 ## Mundarija
 
 - [Teardown va run artefaktlari bo‘yicha tasdiqlangan kelishuv](#teardown-va-run-artefaktlari-boyicha-tasdiqlangan-kelishuv)
 - [Current architecture](#current-architecture)
-- [API setup va regressiyada test nomlari](#api-setup-va-regressiyada-test-nomlari)
+- [API setup va modullarda test nomlari](#api-setup-va-modullarda-test-nomlari)
 - [User-facing execution phase contract](#user-facing-execution-phase-contract)
 - [Forms central monitoring](#forms-central-monitoring)
 - [Failure artifacts](#failure-artifacts)
 - [Local Allure lifecycle](#local-allure-lifecycle)
 - [Verification](#verification)
 
-## API setup va regressiyada test nomlari
+## API setup va modullarda test nomlari
 
 Status: user-reported
 Verified: 2026-12-12
-Source: user, [API setup nomlari](../../../tests/api/core/setup_reporting.py), [regressiya hisoboti](../../../tests/regression/test_orders/helpers/reporting.py)
+Source: user, [API setup nomlari](../../../tests/api/core/setup_reporting.py), [modul hisoboti](../../../tests/test_orders/helpers/reporting.py)
 
 - Test nomi `kod · tushunarli nom` shaklida yoziladi. Masalan, `API-02 · Filial yaratish va yuridik shaxsga bog‘lash` va `S1-F1-T01 · Alohida mahsulot tayyorlash`.
 - API setup runneri va alohida qadam bir xil `@api_setup_case` dekoratoridan foydalanadi. Order va Purchase testining sarlavhasi va turi `@order_report_case` yoki umumiy tayyorlov dekoratorida beriladi.
-- Regressiyada bo‘lim `S1`, uning flow’lari `S1-F1`, `S1-F2` kabi doimiy kod oladi. Yangi flow’ga bo‘sh kod bering. Katalog tartibi o‘zgarganda mavjud kodlar saqlanadi. Test kodi flow kodi va runnerdagi tartib raqamidan tuziladi.
-- Jonli va yakuniy hisobotda har bir test bitta yo‘lda ko‘rinadi. Masalan, `S1 · Order + chegirma → S1-F1 · Tayyor va qo‘lda chegirma → S1-F1 · Setup → S1-F1-T01 · Alohida mahsulot tayyorlash`. Dekorator va runner bir xil [guruhlar katalogidan](../../../tests/regression/groups.py) foydalanadi. `--locate S1-F1-T01` test fayli va funksiyasini ko‘rsatadi. Avvalgi SCN kodi teg va runnerda qidirish uchun saqlanadi.
+- Order va Purchase’da bo‘lim `S1`, uning flow’lari `S1-F1`, `S1-F2` kabi doimiy kod oladi. Yangi flow’ga bo‘sh kod bering. Katalog tartibi o‘zgarganda mavjud kodlar saqlanadi. Test kodi flow kodi va runnerdagi tartib raqamidan tuziladi.
+- Jonli va yakuniy hisobotda har bir test bitta yo‘lda ko‘rinadi. Masalan, `S1 · Order + chegirma → S1-F1 · Tayyor va qo‘lda chegirma → S1-F1 · Setup → S1-F1-T01 · Alohida mahsulot tayyorlash`. Dekorator va runner bir xil [guruhlar katalogidan](../../../tests/runners/groups.py) foydalanadi. `--locate S1-F1-T01` test fayli va funksiyasini ko‘rsatadi. Avvalgi SCN kodi teg va runnerda qidirish uchun saqlanadi.
 - API setup yo‘li `API → API · Setup → API · Muhitni tayyorlash`. Har bir natijada bittadan `epic`, `feature` va `story` bo‘ladi.
 - Qayta urinishlarda asl `fullName` va `historyId` saqlanadi. ↻ belgisi ikkinchi urinishda test tanasi bajarilganda ko‘rsatiladi.
 
@@ -28,19 +28,19 @@ Source: user, [API setup nomlari](../../../tests/api/core/setup_reporting.py), [
 
 Status: code-confirmed
 Verified: 2026-12-15
-Source: `tests/regression/run.py`, `tests/regression/helpers/retry/suite.py`, `tests/regression/helpers/retry/immediate.py`
+Source: `tests/runners/module_cli.py`, `tests/runners/helpers/retry/suite.py`, `tests/runners/helpers/retry/immediate.py`
 
 Joriy runner qayta urinishni shu ijro ichida bajaradi. `retry_mode=immediate`
 bo‘lsa urinishlar bitta run ichida saqlanadi. Faqat `retry_mode=suite` va
 `retry_run` mavjud bo‘lgan ijroda qo‘shimcha run katalogini ham tekshiring.
 Yakuniy taqdimot `allure-presentation-results`da, hisoblash tartibi
-[natijani tekshirish](../../run-smoke/SKILL.md#natijani-tekshirish) bo‘limida.
+[natijani tekshirish](../../run-tests/SKILL.md#natijani-tekshirish) bo‘limida.
 
 ## Teardown va run artefaktlari bo‘yicha tasdiqlangan kelishuv
 
 Status: code-confirmed
 Verified: 2026-11-11
-Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/regression/helpers/runtime.py`, `tests/regression/test_orders/helpers/reporting.py`, `tests/regression/test_orders/helpers/run_overview.py`, `scripts/maintenance/result_retention.py`
+Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/runners/helpers/runtime.py`, `tests/test_orders/helpers/reporting.py`, `tests/test_orders/helpers/run_overview.py`, `scripts/maintenance/result_retention.py`
 
 - Trace ZIP sanitizatsiyasi — parol/tokenlarni maskalash va ZIP’ni qayta yozish — olib tashlangan. Boshqa log/metadata sanitizerlari qoladi. Saqlangan trace original Playwright ZIP; raw trace bo‘yicha foydalanuvchi qarori ushbu scope uchun amal qiladi.
 - Barcha testlar uchun status, vaqt, expected/actual hamda mavjud fixture/order/payment IDlari kabi ixcham natijalar saqlanadi.
@@ -49,7 +49,7 @@ Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/regression/helpers/
 - Har Order runining natija, presentation, report va summary yo‘llari alohida. Full runner natijalarni global Allure store bilan aralashtirmaydi. Standalone Order yakunda aynan sessiya natijalarining alohida nusxasini oladi.
 - Retention: odatiy yangi run uchun joriy + eng yangi 3 eski run. Eskirgan tanilgan run papkalari JSON, trace, screenshot va Allure bilan to‘liq o‘chiriladi. Faol runlar va resume/retry uchun zarur manbalar shu 3 slot ichida himoyalanadi; zarur manbalar sig‘masa hech narsani o‘chirmasdan startup xato beradi. Bu holatda bog‘liq eski manba yangi mustaqil run o‘rnini egallashi mumkin. Symlink, noma’lum papka va legacy shared output ushbu run retention doirasiga kirmaydi.
 - API setup fayllari va serverdagi biznes yozuvlari Order hisobotlarini tozalash doirasidan tashqarida.
-- [Allure nomlari va tuzilishi](#api-setup-va-regressiyada-test-nomlari)ga amal qiling.
+- [Allure nomlari va tuzilishi](#api-setup-va-modullarda-test-nomlari)ga amal qiling.
   PASS uchun qisqa natija va bajarilgan qadamlar, FAILED uchun xato qadami,
   kutilgan va haqiqiy qiymatlar hamda mavjud skrinshot va trace saqlanadi.
   Tasdiqlanmagan sababni yozmang.
@@ -57,13 +57,17 @@ Source: user tasdiqlagan teardown + Allure kelishuvi; `tests/regression/helpers/
 - Codex IAB’da native Allure Description blob-iframe bo‘sh ko‘ringan; aniq renderer sababi tasdiqlanmagan. Standart Description saqlanadi, har testga to‘g‘ridan-to‘g‘ri ochiladigan `Qisqa QA natijasi` text/plain ilovasi ham qo‘shilgan. Ushbu matnning IAB’da ko‘rinishi amalda tekshirilgan.
 - Umumiy ko‘rsatkichlar: total/PASS/FAILED/INTERRUPTED/NOT_RUN/SKIP, Setup/Biznes sonlari, boshlanish, davomiylik va qayd etilgan stop sababi. `run-overview.json` hisobning machine-readable nusxasi.
 
-Bu bo‘lim regression ijrosiga tegishli. Quyida Smoke va Forms uchun alohida tartib berilgan.
+Bu bo‘lim Order va Purchase ijrosiga tegishli. Quyida UI va Forms uchun alohida tartib berilgan.
 
 ## Current architecture
 
 Status: code-confirmed
 Verified: 2026-07-30
-Source: `tests/smoke/smoke_reporting.py`, `scripts/allure/open_allure_report.py`
+Source: `tests/runners/ui_reporting.py`, `tests/shared/reporting.py`, `scripts/allure/allure_identity.py`, `allurerc.mjs`
+
+- Allure guruhini `tests.test_<modul>` paketidan oladi. Ko‘chirilgan testlar uchun
+  oldingi paket nomlari faqat tarixiy ID va saqlangan manifestlarni solishtirishda ishlatiladi.
+  Yangi test havolalarida joriy modul yo‘lini ko‘rsating.
 
 - Progress metadata marker, runner path, pytest item va Allure title'dan yig'iladi.
 - `started` va final event har test uchun faqat bir marta chiqariladi.
@@ -97,7 +101,7 @@ Source: user
 
 Status: code-confirmed
 Verified: 2026-08-26
-Source: `allurerc.mjs`; `tests/smoke/smoke_reporting.py`;
+Source: `allurerc.mjs`; `tests/runners/ui_reporting.py`;
 `scripts/analysis/analyze_test_result.py`
 
 - Awesome report default `Report` bo'limida ochiladi, light theme ishlatadi va
@@ -121,7 +125,7 @@ Source: `allurerc.mjs`; `tests/smoke/smoke_reporting.py`;
 ### Allure phase ownershipi
 Status: code-confirmed
 Verified: 2026-08-24
-Source: `tests/smoke/conftest.py`; installed `allure-pytest==2.15.3`
+Source: `tests/conftest.py`, `tests/runners/ui_plugin.py`; installed `allure-pytest==2.15.3`
 
 - Pytest fixture `yield`igacha bajarilgan `allure.step`lar `Execution -> Set up`,
   test funksiyasi ichidagilar `Test body`, `yield`dan keyingi fixture ishlari
@@ -183,21 +187,21 @@ Execution
 
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_forms/monitoring/monitor.py`,
-`tests/smoke/test_forms/monitoring/checks/url.py`,
-`tests/smoke/test_forms/monitoring/checks/loader.py`,
-`tests/smoke/test_forms/monitoring/checks/application_error.py`,
-`tests/smoke/test_forms/monitoring/checks/content_ready.py`,
-`tests/smoke/test_forms/monitoring/checks/title.py`,
-`tests/smoke/test_forms/monitoring/navigation.py`,
-`tests/smoke/test_forms/monitoring/reporting.py`,
-`tests/smoke/test_forms/monitoring/checks/core.py`,
-`tests/smoke/test_forms/monitoring/diagnostics/core.py`,
-`tests/smoke/test_forms/monitoring/diagnostics/failed_requests.py`,
-`tests/smoke/test_forms/inventory/skipped_forms.py`,
+Source: `tests/test_forms/monitoring/monitor.py`,
+`tests/test_forms/monitoring/checks/url.py`,
+`tests/test_forms/monitoring/checks/loader.py`,
+`tests/test_forms/monitoring/checks/application_error.py`,
+`tests/test_forms/monitoring/checks/content_ready.py`,
+`tests/test_forms/monitoring/checks/title.py`,
+`tests/test_forms/monitoring/navigation.py`,
+`tests/test_forms/monitoring/reporting.py`,
+`tests/test_forms/monitoring/checks/core.py`,
+`tests/test_forms/monitoring/diagnostics/core.py`,
+`tests/test_forms/monitoring/diagnostics/failed_requests.py`,
+`tests/test_forms/inventory/skipped_forms.py`,
 `utils/screenshot_masking.py`
 
-- `tests/smoke/test_forms/test_0_forms_runner.py` beshta navbar bo‘limini
+- `tests/test_forms/test_0_forms_runner.py` beshta navbar bo‘limini
   `FormMonitor` bilan tekshiradi. Forms-01 (`Главное`), Forms-02 (`Продажа`),
   Forms-03 (`Склад`), Forms-04 (`Финансы`) va Forms-05 (`Справочники`) ichida
   har bir forma alohida pytest/Allure natijasini oladi. A2 formalar ham o‘z
@@ -207,11 +211,11 @@ Source: `tests/smoke/test_forms/monitoring/monitor.py`,
 
 Status: code-confirmed
 Verified: 2026-08-14
-Source: `tests/smoke/test_forms/test_0_forms_runner.py`,
-`tests/smoke/test_forms/monitoring/recovery.py`,
-`tests/smoke/test_forms/inventory/`
+Source: `tests/test_forms/test_0_forms_runner.py`,
+`tests/test_forms/monitoring/recovery.py`,
+`tests/test_forms/inventory/`
 
-- `test_0_forms_runner.py` asosiy smoke/CI runner bo'lib, markaziy inventorydagi
+- `test_0_forms_runner.py` asosiy UI/CI runner bo'lib, markaziy inventorydagi
   har bir active forma va intentional skipni bittadan parametrized pytest/Allure
   itemga aylantiradi. Forma definitionlari runnerda takrorlanmaydi; inventory
   yagona ma'lumot manbasi bo'lib qoladi. Allure total soni navbarlar sonini emas,
@@ -377,7 +381,7 @@ Source: `tests/smoke/test_forms/test_0_forms_runner.py`,
 
 Status: code-confirmed
 Verified: 2026-08-24
-Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py`
+Source: `tests/test_reports/flow_report/report_helpers.py`
 
 - Hash-route integration reporti `page.goto(..., wait_until="commit")` bilan
   ochiladi; global browser `load` eventi biznes readiness signali emas.
@@ -406,7 +410,7 @@ Source: Chrome `http://127.0.0.1:<port>`; `test-results/logs/allure-report-serve
 ### Ketma-ket lokal run natijalarini jamlash talabi
 Status: code-confirmed
 Verified: 2026-08-24
-Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
+Source: user; `scripts/run_tests.py`; `tests/runners/ui_reporting.py`;
 `.github/workflows/run-smartup-suite.yml`
 
 - Setup, Visit va boshqa lokal targetlar alohida-alohida ketma-ket run
@@ -427,7 +431,7 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
   `scripts/allure/generate_allure.mjs`, `scripts/allure/allure_run_metadata.py`, `scripts/allure/pack_allure_report.py`,
   `scripts/allure/open_allure_report.py`, `.github/workflows/run-smartup-suite.yml`
 - `npm ci` repoda pinlangan Allure 3.34.1 va uning hisobot modullarini o‘rnatadi. CI Node.js 22 ishlatadi. Yakuniy hisobotni `scripts/allure/allure_report_cli.py generate` orqali yig‘ing. U Node.js yordamida shu lokal modullarni chaqiradi.
-- Lokal API va regressiya runnerlari yakuniy hisobotni yaratadi. Direct pytest uchun `OPEN_REPORT=1` uni ochadi. CI `DEFER_ALLURE_REPORT=1` bilan natijalarni bir marta birlashtiradi va sifat tekshiruvi yiqilganda ham hisobotni saqlaydi.
+- Lokal API, Order va Purchase runnerlari yakuniy hisobotni yaratadi. Direct pytest uchun `OPEN_REPORT=1` uni ochadi. CI `DEFER_ALLURE_REPORT=1` bilan natijalarni bir marta birlashtiradi va sifat tekshiruvi yiqilganda ham hisobotni saqlaydi.
 - Yakuniy `index.html` sahifasidan Awesome, Dashboard, Classic va Allure 2 ko‘rinishlari ochiladi. CI tarqatadigan HTML ichida Awesome ochiladi. Boshqa ko‘rinishlar arxivi Global Attachments ichida.
 - Awesome’dagi Charts to‘liq standart grafiklar to‘plamini ko‘rsatadi. Timeline va Metrics API hamda Chromium testlarining qayd etilgan vaqtlaridan foydalanadi. Oldingi mos run bo‘lsa tarix va barqarorlik taqqoslanadi.
 - Quality Gates kamida bitta yakuniy test natijasi bo‘lishini va muvaffaqiyatsiz testlar soni nol bo‘lishini tekshiradi. Qayta urinish bitta testning yakuniy natijasiga kiradi. Ruxsat etilgan skip sifat mezonidan o‘tadi.
@@ -435,7 +439,7 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
 - Allure 3 config primary daraxtni `epic → feature → story`, report nomini
   `Smartup test hisoboti`, tilni `en`, light theme va multi-file outputni
   explicit belgilaydi.
-- Har executable smoke test title va hierarchy label manbasiga ega. Group
+- Har executable UI test title va hierarchy label manbasiga ega. Group
   runner wrapper title'lari standalone leaf title'lari bilan bir xil;
   parametrized Forms itemlari feature/story marklarini `pytest.param`ga qo'yadi,
   shuning uchun test body boshlanmasdan skip bo'lsa ham hierarchy saqlanadi.
@@ -445,7 +449,7 @@ Source: user; `scripts/run_tests.py`; `tests/smoke/smoke_reporting.py`;
 - History default `test-results/allure-history/history.jsonl`, append yoqilgan
   va 50 entry bilan cheklangan. CI cache `server_key + target` prefixi bilan
   izolyatsiyalanadi; har run unique cache key saqlaydi.
-- Lokal regressiya tarixni har bir run papkasida saqlaydi. U oldingi runlardan serveri va rejalashtirilgan testlari mos keladigan eng yangi tarixni oladi.
+- Order va Purchase runnerlari tarixni har bir run papkasida saqlaydi. U oldingi runlardan serveri va rejalashtirilgan testlari mos keladigan eng yangi tarixni oladi.
 - Eski Allure 2 `allure-report/history → allure-results/history` copy qilinmaydi
   va avtomatik convert qilinmaydi; yangi JSONL history migratsiyadan keyingi
   birinchi generationdan boshlanadi.

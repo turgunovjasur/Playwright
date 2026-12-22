@@ -24,8 +24,8 @@ N/A
 Tags: warehouse, setup, view, id, data-store
 Status: live-ui-confirmed
 Verified: 2026-08-27
-Source: live UI; `tests/smoke/test_setup/test_22_warehouse.py`;
-`tests/smoke/test_setup/test_0_setup_runner.py`
+Source: live UI; `tests/test_setup/test_22_warehouse.py`;
+`tests/test_setup/test_0_setup_runner.py`
 
 - `run_warehouse(page)` omborlar ro'yxatini ochadi, `Основной склад`
   view formasiga o'tadi va view URLdagi `warehouse_id`ni musbat integer sifatida

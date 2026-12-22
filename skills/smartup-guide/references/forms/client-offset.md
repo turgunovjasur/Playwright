@@ -81,10 +81,10 @@ Source: live UI
 
 Status: live-ui-confirmed
 Verified: 2026-12-22
-Source: SCN-059 Chromium ijrosi `20261222T111328Z-2275c147`, `suite-outcome.json` va `test_04_client_offset` kuzatuvlari, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_archive_order`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_client_offset`
+Source: SCN-059 Chromium ijrosi `20261222T111328Z-2275c147`, `suite-outcome.json` va `test_04_client_offset` kuzatuvlari, `tests/test_orders/test_payments/business_cases/client_offset.py::run_archive_order`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_client_offset`
 
-- [SCN-059](../order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) arxivlangan buyurtma qarzini ID bo‘yicha tekshiradi. A2 jadvalida shu mijozning so‘mdagi qatorini `base.grid(..., checkbox="row")` bilan belgilaydi va `Взаиморасчет 1` tugmasini bosadi. [Yuborishdan oldingi tekshiruv](../../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py) `person_ids` va `currency_ids` ichida faqat kutilgan bittadan ID bo‘lsa, so‘rovni o‘zgartirmasdan bir marta o‘tkazadi.
-- [Hisob-kitob funksiyalari](../../../../tests/regression/test_orders/helpers/flows/settlement.py) saldo, qarzlar va buyurtmaga tegishli tarix yozuvini o‘qiydi.
+- [SCN-059](../order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) arxivlangan buyurtma qarzini ID bo‘yicha tekshiradi. A2 jadvalida shu mijozning so‘mdagi qatorini `base.grid(..., checkbox="row")` bilan belgilaydi va `Взаиморасчет 1` tugmasini bosadi. [Yuborishdan oldingi tekshiruv](../../../../tests/test_orders/test_payments/business_cases/client_offset.py) `person_ids` va `currency_ids` ichida faqat kutilgan bittadan ID bo‘lsa, so‘rovni o‘zgartirmasdan bir marta o‘tkazadi.
+- [Hisob-kitob funksiyalari](../../../../tests/test_orders/helpers/flows/settlement.py) saldo, qarzlar va buyurtmaga tegishli tarix yozuvini o‘qiydi.
 
 ## Business Rules
 

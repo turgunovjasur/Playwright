@@ -55,16 +55,16 @@ Source: GitHub Actions runs `30413648152`, `30531780519`; artifacts
 Tags: login, auth, session, overlay, recovery, regression
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/shared/authorization.py:30`; `tests/smoke/test_setup/test_12_change_password.py:42`
-- Shared login helperi e’lon widgeti uchun handler o‘rnatadi. Parol almashtirish smoke case’i confirmdan so‘ng user bilan fresh login qilib dashboard routeni tasdiqlaydi. Eski session keepalive tarixi [history.md](../history.md)da.
+Source: `tests/shared/authorization.py:30`; `tests/test_setup/test_12_change_password.py:42`
+- Shared login helperi e’lon widgeti uchun handler o‘rnatadi. Parol almashtirish UI case’i confirmdan so‘ng user bilan fresh login qilib dashboard routeni tasdiqlaydi. Eski session keepalive tarixi [history.md](../history.md)da.
 
 ### HTTP 401 failure diagnostikasi
 Tags: login, auth, license, 401, diagnostics, allure, telegram
 Status: code-confirmed
 Verified: 2026-07-30
-Source: `tests/shared/reporting.py`, `tests/smoke/conftest.py`,
+Source: `tests/shared/reporting.py`, `tests/runners/ui_plugin.py`,
 `scripts/analysis/analyze_test_result.py`, `telegram_bot/telegram_progress.py`
-- Har smoke page faqat Smartup bilan bir origin'dagi birinchi HTTP `401`ni
+- Har UI page faqat Smartup bilan bir origin'dagi birinchi HTTP `401`ni
   test kesimida saqlaydi; keyingi test boshlanishidan oldin holat tozalanadi.
 - Failure xabari request method + querysiz path, HTTP status, faqat xavfsiz
   tanilgan server xabari va UI holatini (`session_lock`, `login_redirect`
@@ -89,7 +89,7 @@ Source: `tests/shared/authorization.py:45`
 
 ## Flow And Tests
 
-`tests/shared/authorization.py` ichidagi `authorization`, `login` va `dashboard` smoke flowlariga xizmat qiladi. `tests/smoke/test_setup/test_12_change_password.py` majburiy parol almashgach shu login oqimini takrorlaydi.
+`tests/shared/authorization.py` ichidagi `authorization`, `login` va `dashboard` UI flowlariga xizmat qiladi. `tests/test_setup/test_12_change_password.py` majburiy parol almashgach shu login oqimini takrorlaydi.
 
 ## Business Rules
 

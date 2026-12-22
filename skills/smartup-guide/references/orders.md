@@ -23,7 +23,7 @@ Qidiruv kalitlari: order, order-add, order-list, order-view, product, payment-ty
 Tags: order, navigation
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+Source: `tests/test_orders/helpers/flows/order.py::open_new_order`, `tests/test_orders/helpers/flows/mixed_units.py::open_saved`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - Qayerda: `Продажа > Заказы`.
 - URLlar:
   - list: `*/order_list`
@@ -48,12 +48,12 @@ Source: user — 2026-11-27, ombor harakati va real foydalanuvchilarning xaridda
 Tags: order, flow
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py`, `tests/regression/test_orders/helpers/flows/settlement.py`, `tests/shared/navigation.py::open_form_from_list`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+Source: `tests/test_orders/helpers/flows/order.py`, `tests/test_orders/helpers/flows/settlement.py`, `tests/shared/navigation.py::open_form_from_list`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 
 - [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)dagi buyurtma va to‘lov bir mijozga tegishli. To‘rtta test holatni guruhning `workflow_order` obyekti orqali uzatadi.
-- [Order regression](../../../tests/regression/test_orders/helpers/flows/order.py)da `open_new_order(page)` ro‘yxatga o‘tadi va [open_form_from_list](../../../tests/shared/navigation.py) orqali formani ochadi. Mijozni `select_order_client`, mahsulotni `select_order_product` tanlaydi.
+- [Order](../../../tests/test_orders/helpers/flows/order.py)da `open_new_order(page)` ro‘yxatga o‘tadi va [open_form_from_list](../../../tests/shared/navigation.py) orqali formani ochadi. Mijozni `select_order_client`, mahsulotni `select_order_product` tanlaydi.
 - `save_order_by_reference` buyurtmani saqlab, TTN bo‘yicha topadi. `reopen_order_goods` tahrirlash uchun mahsulotlar bosqichini ochadi.
-- [settlement.py](../../../tests/regression/test_orders/helpers/flows/settlement.py)dagi `search_order_by_id` joriy ro‘yxatda ID bo‘yicha qidiradi. `change_order_status` statusni o‘zgartirib, saqlangan qiymatni kartada tekshiradi.
+- [settlement.py](../../../tests/test_orders/helpers/flows/settlement.py)dagi `search_order_by_id` joriy ro‘yxatda ID bo‘yicha qidiradi. `change_order_status` statusni o‘zgartirib, saqlangan qiymatni kartada tekshiradi.
 
 ### Order Settlement Scenario Coverage
 Tags: order, settlement, coverage, test-plan
@@ -71,7 +71,7 @@ Source: user
 Tags: order, flow, group, base-page, refactor
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, [flow ajratish mezonlari](../../write-test/references/project-rules.md#flow-admission-gate)
+Source: `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, [flow ajratish mezonlari](../../write-test/references/project-rules.md#flow-admission-gate)
 
 - [Umumiy amallar](#mavjud-order-flowlar) navigatsiya va takroriy UI qadamlarini bajaradi. Mahsulot, miqdor, to‘lov turi, kutilgan summa va statusni ssenariyning o‘zi belgilaydi.
 - SCN-059 avtomatik to‘lgan maydonlarni va yakuniy summani tekshiradi. SCN-043 importdan keyin har bir buyurtmaning IDsi, sanalari, miqdori va summasini tekshiradi.
@@ -81,7 +81,7 @@ Source: `tests/regression/test_orders/test_payments/business_cases/client_offset
 Tags: order, setup
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/test_19_product_usa.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+Source: `tests/test_setup/test_18_product.py`; `tests/test_setup/test_19_product_usa.py`; `tests/test_setup/test_23_init_balance.py`; `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - Client: `natural_client-pw{code}`
 - Room: `room-pw{code}`
 - Robot: `robot-pw{code}`
@@ -113,7 +113,7 @@ To‘lov turining auto-fill va manual almashtirish case’i [contract reference]
 Tags: order, edit, status
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
+Source: `tests/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
 
 - ORD-01 o‘z draft orderini yaratadi, saqlangan ID orqali editni ochadi,
   miqdor, TTN va izohni almashtiradi. Qayta ochishda shu ID, uch dona va
@@ -127,7 +127,7 @@ Konsignatsiya kartasi va uning fieldlari [order-add dossierida](forms/order-add.
 Tags: order, order-list, view, locator
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/shared/navigation.py`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`
+Source: `tests/shared/navigation.py`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`
 
 - SCN-059 va SCN-043 [ORDER_VIEW_BUTTON_NAME](../../../tests/shared/navigation.py) orqali `Просмотр` va `Просмотреть` nomlarini qabul qiladi.
 - SCN-059 saqlangan buyurtmani TTN bo‘yicha topib, IDni tekshiradi. SCN-043 da mijozning ikkita qatori bor. Test kerakli qatorni summa bo‘yicha ajratadi, sanani tekshiradi va tugmani shu qator yonidagi amallar panelidan qidiradi. Ochilgan kartadagi ID importdagi IDga mos kelishi kerak.
@@ -139,10 +139,10 @@ B-group tarixiy case’i ikki sana bo‘yicha ajratilgan summalarni tekshirgan. 
 Tags: order, product, balance, booking, setup
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/regression/test_orders/test_stock/business_cases/cancel_reserve.py::run_cancel_reserve`; `tests/smoke/test_setup/test_23_init_balance.py::run_init_balance`
+Source: `tests/test_orders/test_stock/business_cases/cancel_reserve.py::run_cancel_reserve`; `tests/test_setup/test_23_init_balance.py::run_init_balance`
 
 - Diagnostikada shu mahsulot va ombor uchun mavjud hamda bronlangan miqdorni
-  tekshir. Stock regression case yangi order miqdorini baseline bilan
+  tekshir. Stock testi yangi order miqdorini baseline bilan
   solishtiradi va aynan o‘zi yaratgan order bekor qilingach zaxirani qayta o‘qiydi.
 - Setup oqimida UZS va USD mahsulotlariga kirim beruvchi testcase — `test_23_init_balance`.
   Mahsulot ko‘rinmayotganining aniq sababini qoldiq va order dalili bilan ajrat.
@@ -151,7 +151,7 @@ Source: `tests/regression/test_orders/test_stock/business_cases/cancel_reserve.p
 Tags: order, view, data-store
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/mixed_units.py::open_saved`; `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
+Source: `tests/test_orders/helpers/flows/mixed_units.py::open_saved`; `tests/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
 - `open_saved` buyurtmani `deal_id` orqali ochadi. `form_view` orqali `ИД заказа`,
   TTN, mijoz va statusni tekshiradi. ORD-01 tahrirdan keyin ham shu IDni kutadi.
 
@@ -170,7 +170,7 @@ Source: 2026-07-31 dagi buyurtma yaratish va kartani ochish arxiv trace’i (Git
 Tags: order, invoice, report, locator
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_export/business_cases/invoice_four.py::run_invoice_four`
+Source: `tests/test_orders/test_export/business_cases/invoice_four.py::run_invoice_four`
 
 - SCN-056 (ORD-17) buyurtmani ID bo‘yicha tanlaydi va `Накладная № 4 (2012)`
   HTML hisobotini ochadi. TTN, mahsulot, miqdor, narx va jami summani tekshiradi.

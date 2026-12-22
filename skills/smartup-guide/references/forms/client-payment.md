@@ -55,7 +55,7 @@ Source: live UI
 
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_post_payment`, `tests/regression/test_orders/helpers/flows/settlement.py::fill_cashin`
+Source: `tests/test_orders/test_payments/business_cases/client_offset.py::run_post_payment`, `tests/test_orders/helpers/flows/settlement.py::fill_cashin`
 
 - [SCN-059](../order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) kirim formasida balans −7 000 so‘m ekanini tekshiradi. `auto_offset=None` rejimida `Провести взаимозачёт` belgisi o‘zgartirilmasdan o‘chiqligi tekshiriladi. To‘lov o‘tkazilgach, qarz va avans 7 000 so‘mdan qoladi.
 
@@ -89,7 +89,7 @@ Source: Codex browser, A2 `trade/tcs/cashin+add`; saqlanmagan formada checkbox O
 ## Known Issues
 
 - `Сохранить` va `Провести` ikkalasi mavjud. Balansga ta'sir qiladigan
-  smoke scenario draft-save bilan tugamasin; post natijasini downstream
+  UI scenario draft-save bilan tugamasin; post natijasini downstream
   settlement summalari orqali tekshirsin.
 - Bir nechta `b-input` bir xil `Поиск...` placeholderiga ega; locatorni
   label yoki aniq `b-input` scope'i bilan toraytirish kerak.

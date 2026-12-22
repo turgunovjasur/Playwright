@@ -82,7 +82,7 @@ Status: code-confirmed
 Verified: 2026-12-22
 Source: `tests/test_action/test_01_quantity_discount.py::test_quantity_discount`, `tests/test_action/flow_action/flow_action.py`, `tests/conftest.py::code`
 
-- [Aksiyalar](../../../../tests/test_action/) papkasidagi beshta UI testi Smoke va regression oqimlaridan alohida ishlaydi. Ular miqdor va summa bo‘yicha chegirma, bonus hamda siklik bonus yaratishni tekshiradi.
+- [Aksiyalar](../../../../tests/test_action/) papkasidagi beshta UI testi `action` orqali alohida ishlaydi. Ular miqdor va summa bo‘yicha chegirma, bonus hamda siklik bonus yaratishni tekshiradi.
 - Testlar tayyor muhitdagi `code` orqali foydalanuvchi profiliga kiradi va `filial-pw<code>`ni tanlaydi.
 - Har bir test aksiyani nomi bilan qidiradi, topilmasa yaratadi. So‘ng ro‘yxatdagi ID, amal qilish sanalari va faol holatini tekshiradi. Forma amallari [flow_action.py](../../../../tests/test_action/flow_action/flow_action.py)da.
 

@@ -23,7 +23,7 @@ Alohida dossierlar: [cislink.md](cislink.md), [integration-three.md](integration
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py:16`; `tests/smoke/test_groups/test_report_grup/test_01_cislink.py:31`; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py:71`
+Source: `tests/test_reports/flow_report/report_helpers.py:16`; `tests/test_reports/test_01_cislink.py:31`; `tests/test_reports/test_06_integration_two.py:71`
 - `open_report()` `base.open_route("trade/rep/integration/<report>")`ni chaqiradi. Report-02–05 birinchi operatsion filialga, Report-06 `Администрирование`ga o‘tadi. [CisLink](cislink.md) setup saqlagan filial nomini ishlatadi.
 - Template va lokal download nomlari uchun run-local UUID suffix ishlatiladi.
 
@@ -32,7 +32,7 @@ Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py:
 ### Download tekshiruvi
 Status: code-confirmed
 Verified: 2026-08-24
-Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py`
+Source: `tests/test_reports/flow_report/report_helpers.py`
 - `generate_and_verify_download()` accessible button nomi bilan actionni bosadi, download failure yo'qligini, filename prefiksini va non-zero fayl hajmini tekshiradi.
 - Filename aniq prefiksi noma'lum outputlarda helper kutilgan suffixni (`.xlsx`/`.xml`) tekshiradi; timeoutda URL, Biruni alert va full-page screenshot Allurega biriktiriladi.
 - Downloadlar `test-results/downloads/` ostiga saqlanadi.
@@ -42,7 +42,7 @@ Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py`
 ### Main va template contract
 Status: live-ui-confirmed
 Verified: 2026-08-20
-Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_03_saleswork.py`
+Source: live Chromium UI; `tests/test_reports/test_03_saleswork.py`
 - Main tugmalar: `Экспорт`, `Сформировать(MQ)`, `Шаблоны`, `Закрыть`; period defaulti joriy oy boshi–bugun.
 - Main `Шаблон` b-inputi tanlangan template nomini ko'rsatadi.
 - 2026-08-20 legacy kuzatuvida list route `saleswork_template_list`, create route `saleswork_template+add`; list create actioni `Создать` deb nomlangan.
@@ -55,7 +55,7 @@ Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_03_sale
 ### Main va settings contract
 Status: live-ui-confirmed
 Verified: 2026-08-20
-Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_04_optimum.py`
+Source: live Chromium UI; `tests/test_reports/test_04_optimum.py`
 - Main tugmalar: `Сформировать`, `Сформировать(MQ)`, `Настройки`, `Закрыть`.
 - Period defaulti joriy oy boshi–bugun; UI `Выбранный период не должен превышать 3 месяца` cheklovini ko'rsatadi.
 - Live main formada `Все филиалы` checkboxi yo'q; oldingi all-filials/sticky-overlay taxmini joriy kontrakt emas.
@@ -68,7 +68,7 @@ Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_04_opti
 ### Main, settings va template contract
 Status: live-ui-confirmed
 Verified: 2026-08-20
-Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_05_spot.py`
+Source: live Chromium UI; `tests/test_reports/test_05_spot.py`
 - Heading `Spot2D(<dynamic-id>)`; tugmalar `Сформировать`, `Настройки`, `Шаблоны`.
 - `Последние 45 дней` default checked, custom period unchecked, `Дата окончания периода` default kechagi sana.
 - Settingsda `Разделить по дням (файл receive)` va `Дублировать Код клиента ERP (ID#ID)` default unchecked; VAT default `Системный ввод НДС(%)`; `Сброс настроек` actioni mavjud. Test destructive resetni bosmaydi.
@@ -82,7 +82,7 @@ Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_05_spot
 ### Settings contract
 Status: live-ui-confirmed
 Verified: 2026-08-20
-Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py`
+Source: live Chromium UI; `tests/test_reports/test_06_integration_two.py`
 - Heading `Интеграция с системой монолит`; tugmalar `Генерировать`, `Настройки`, `Закрыть`.
 - Required settings: `User`, `URL`, `Тип цены`, `Ед. измерения (количество)`, `Ед. измерения (блок)`, `Характеристика ТМЦ`; `ИД компании` ham ko'rinadi.
 - `Тип цены` setup `code` bilan qidirilmaydi;
@@ -94,7 +94,7 @@ Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_06_inte
 ### Oltita exchange mode
 Status: live-ui-confirmed
 Verified: 2026-08-20
-Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py`
+Source: live Chromium UI; `tests/test_reports/test_06_integration_two.py`
 - `Импорт заказа` va `Экспорт статусов` period maydonlarini ko'rsatmaydi.
 - `Экспорт заказа`, `Экспорт остатков`, `Экспорт приходов`, `Экспорт внутренних перемещений` `Начало периода` va `Конец периода` maydonlarini ko'rsatadi; ikkalasi default bugungi sana.
 - `Экспорт приходов` qo'shimcha `Исключение по организациям (только для экспорта приходов)` maydonini ko'rsatadi.
@@ -104,7 +104,7 @@ Source: live Chromium UI; `tests/smoke/test_groups/test_report_grup/test_06_inte
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py:80`; `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py:53`
+Source: `tests/test_reports/test_06_integration_two.py:80`; `tests/test_reports/flow_report/report_helpers.py:53`
 - Report-06 konfiguratsiyadagi `User` va HTTP(S) `URL` qiymatini tekshiradi. `INTEGRATION_TWO_XML_URL` berilgan bo‘lsa endpoint maydoniga shu qiymat kiritiladi. Olti mode, jumladan `Экспорт заказа`, yuklangan XML bilan tekshiriladi; download helperi uni parse qiladi va HTML rootni rad etadi.
 - `INTEGRATION_TWO_DEMO=1` bo‘lsa Monolith GET/POST proxy javoblari lokal mockdan keladi. Bu rejim tashqi endpoint natijasini tekshirmaydi.
 
@@ -118,7 +118,7 @@ Eski deploymentda user `Экспорт заказа` uchun Biruni error modalini
 
 ## Known Locators
 
-Report-06 mode’ni nomlangan radio orqali tanlaydi. SalesWork va Spot testlarida A2 template drawerlarining headinglari page scope’da tekshiriladi. [SalesWork](../../../../tests/smoke/test_groups/test_report_grup/test_03_saleswork.py), [Spot](../../../../tests/smoke/test_groups/test_report_grup/test_05_spot.py).
+Report-06 mode’ni nomlangan radio orqali tanlaydi. SalesWork va Spot testlarida A2 template drawerlarining headinglari page scope’da tekshiriladi. [SalesWork](../../../../tests/test_reports/test_03_saleswork.py), [Spot](../../../../tests/test_reports/test_05_spot.py).
 
 ## Business Rules
 

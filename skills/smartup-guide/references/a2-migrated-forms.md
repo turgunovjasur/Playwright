@@ -115,7 +115,7 @@ Ular URL'da **`a2`** prefiksi bilan ajraladi; filial va navigatsiya yo'llari
 - Explicit menu-track testning yangi oqimida `page.go_back()` ishlatilmaydi:
   forma ochilgach joriy sahifadagi navbar orqali keyingi forma ochiladi.
 - Visit consumerlari uchun helper:
-  `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_navigate.py::navigate_to_a2(page, tab, path, *, name)`.
+  `tests/test_visit/flow_visit/flow_navigate.py::navigate_to_a2(page, tab, path, *, name)`.
   U `AutoBasePage.navigate_to(tab=..., name=...)` bilan navigatsiya qiladi,
   route va shell title'dan chiqishni kutadi.
   Legacy flyoutda `h3.menu-heading` alohida ochilmaydi.
@@ -132,7 +132,7 @@ Ular URL'da **`a2`** prefiksi bilan ajraladi; filial va navigatsiya yo'llari
 Tags: a2, inventory, filial, navigation
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_forms/inventory/`, `tests/smoke/test_forms/test_0_forms_runner.py`
+Source: `tests/test_forms/inventory/`, `tests/test_forms/test_0_forms_runner.py`
 
 Quyida avvalgi A2 ro‘yxatidan joriy navbar inventarlarida ham uchraydigan
 yo‘llar berilgan. `shell` va skip holatini har bir forma ta’rifidan va
@@ -205,9 +205,9 @@ Eski sinovdagi qolgan yo‘llar va reja [tarixiy qaydda](history.md#alohida-a2-f
 Tags: a2, forms-runner, menu-track, navigation, code
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_forms/test_0_forms_runner.py`, `tests/smoke/test_forms/monitoring/navigation.py`, `tests/smoke/test_forms/monitoring/suite_runner.py`
+Source: `tests/test_forms/test_0_forms_runner.py`, `tests/test_forms/monitoring/navigation.py`, `tests/test_forms/monitoring/suite_runner.py`
 
-- `forms` va `setup-forms` uchun `test_0_forms_runner.py` har bir menyu yo‘lini
+- `forms` uchun `test_0_forms_runner.py` har bir menyu yo‘lini
   `inventory/`dan oladi. `build_form_params` har bir faol va ataylab
   o‘tkazib yuboriladigan holatni alohida pytest/Allure natijasiga ajratadi.
 - `forms_session` admin orqali kiradi. `run_single_form` kerakli filialni
@@ -220,7 +220,7 @@ Source: `tests/smoke/test_forms/test_0_forms_runner.py`, `tests/smoke/test_forms
 Tags: a2, filial, project, menu, ci, locator, regression
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_forms/monitoring/navigation.py::first_operational_filial`; `utils/base_pages/base_page.py::switch_filial`; `utils/base_pages/angular_base_page.py::switch_filial`
+Source: `tests/test_forms/monitoring/navigation.py::first_operational_filial`; `utils/base_pages/base_page.py::switch_filial`; `utils/base_pages/angular_base_page.py::switch_filial`
 
 - `first_operational_filial` tanlovni `AutoBasePage.switch_filial(first_filial=True)`ga
   topshiradi va UI tekshiruvidan so‘ng kontekstga yozilgan filial nomini oladi.

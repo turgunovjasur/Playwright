@@ -1,4 +1,4 @@
-# Smoke Runner Setup Chain
+# Test modullari va UI tayyorlovi
 
 ## Mundarija
 
@@ -6,32 +6,32 @@
 - [Runner qoidasi](#runner-qoidasi)
 - [Known infrastructure risks](#known-infrastructure-risks)
 - [Telegram failure diagnostikasi](#telegram-failure-diagnostikasi)
-- [Smoke credentiallari](#smoke-credentiallari-majburiy)
+- [UI credentiallari](#ui-credentiallari-majburiy)
 - [Entity naming](#entity-naming)
 - [Testlar tartibi va vazifasi](#testlar-tartibi-va-vazifasi)
 
 ## Qidiruv Kalitlari
 
-Qidiruv so‘zlari: smoke, setup, runner, dependency, data-store, license, balance, tmc, room, user
+Qidiruv so‘zlari: UI, setup, runner, dependency, data-store, license, balance, tmc, room, user
 
 ### Runner Qoidasi
-Tags: smoke, setup, dependency, data-store
+Tags: UI, setup, dependency, data-store
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/smoke/conftest.py`, `tests/smoke/test_forms/test_0_forms_runner.py`
+Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/runners/ui_plugin.py`, `tests/test_forms/test_0_forms_runner.py`
 
-Bu sahifa UI Smoke uchun. [API setup va regression](../../run-smoke/SKILL.md#api-setup-va-regression)
-alohida ishlaydi. Bot menyusi, jadval va GitHub dispatchlari
-[Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)da.
+`scripts/run_tests.py` har safar bitta modul yoki test faylini qabul qiladi.
+[API setup va modullar](../../run-tests/SKILL.md#api-setup-va-modullar) hamda
+[Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+bo‘yicha alohida ko‘rsatmalarga qarang.
 
-| Lokal target | Tanlangan runnerlar |
+| Lokal buyruq argumenti | Vazifa |
 |---|---|
-| `all` | Bitta pytest sessiyasida Setup → Visit → Report → Forms |
-| `setup` | UI setup |
-| `setup-smoke` | Setup → Visit |
-| `groups` | Visit → Report |
-| `group-visit`, `group-report`, `forms` | Faqat tanlangan runner |
-| `setup-visit`, `setup-report`, `setup-forms` | Setup va tanlangan runner |
+| `setup` yoki `company` | UI tayyorlovi yoki kompaniya yaratish qadami |
+| `visit`, `reports`, `forms` | Tanlangan UI runneri |
+| `action`, `suppliers` | Tanlangan test papkasi |
+| `api-setup` | API ma’lumotlari va tasdiq fayli |
+| `orders`, `purchases` | Tegishli modulning ro‘yxatga olingan guruhlari |
 
 - Har setup wrapper alohida pytest va Allure natijasi beradi. Ichki `allure.step`lar shu natijaga kiradi.
 - `user_setup` qadamlari umumiy `session_page`da bajariladi. Oddiy xato keyingi
@@ -43,7 +43,7 @@ alohida ishlaydi. Bot menyusi, jadval va GitHub dispatchlari
   [Forms](../../write-test/references/navbar-form-suite.md#forms-runner) ikkalasidan foydalanadi.
 - Har guruh alohida context oladi. [Login va fixturelar](testing-debug.md#admin-only-runnerda-ortiqcha-code-dependency)
   hamda [saqlangan UI kodi](testing-debug.md#code-fixture)ni tekshiring.
-  `groups` va alohida guruhlar mavjud kompaniyani talab qiladi. `group-visit` uchun mos setup ma’lumoti kerak. [Report](testing-debug.md#report-group)
+  Alohida UI guruhlari mavjud kompaniyani talab qiladi. `visit`, `action` va `suppliers` uchun mos setup ma’lumoti kerak. [Report](testing-debug.md#report-group)
   va admin Forms uchun `code` shart emas.
 - [Kompaniya rejimi](testing-debug.md#company-mode-va-birinchi-authorization)
   setupdagi birinchi qadam tanlanishini belgilaydi. Litsenziya siyosatini
@@ -58,7 +58,7 @@ alohida ishlaydi. Bot menyusi, jadval va GitHub dispatchlari
 Tags: pytest, maxfail, group, collection, independence
 Status: code-confirmed
 Verified: 2026-08-14
-Source: `pytest.ini`; `tests/smoke/conftest.py`
+Source: `pytest.ini`; `tests/runners/ui_plugin.py`
 
 - `pytest.ini` default `--maxfail=0` ishlatadi. User musbat `--maxfail=N`
   bersa, N ta failure'dan keyin pytest keyingi mustaqil runnerlarni ham
@@ -67,41 +67,39 @@ Source: `pytest.ini`; `tests/smoke/conftest.py`
   ishladi degani emas; maxfail urilganini alohida ko'rsat.
 
 ### Telegram failure diagnostikasi
-Tags: smoke, telegram, failure, playwright, locator, summary
+Tags: UI, telegram, failure, playwright, locator, summary
 Status: code-confirmed
 Verified: 2026-11-16
 Source: `telegram_bot/progress_details.py::_failed_entry_lines`; `scripts/analysis/analyze_test_result.py::_element_state`
-- Smoke xatosida Telegram bloki test nomi, bosqich, xato turi, sabab va vaqtni mavjud qiymatlardan yig‘adi. Forms uchun forma nomi, foydalanuvchi bosgan yo‘l va filial ham ko‘rsatiladi.
+- UI xatosida Telegram bloki test nomi, bosqich, xato turi, sabab va vaqtni mavjud qiymatlardan yig‘adi. Forms uchun forma nomi, foydalanuvchi bosgan yo‘l va filial ham ko‘rsatiladi.
 - Playwright log tahlili ko‘rinmayotgan, o‘chirilgan, beqaror, click’i bloklangan, bir nechta moslik va topilmagan elementlarni farqlaydi. Masalan, `element is not visible` signali `hidden` bo‘ladi.
 
 ### Visit group runner
-Tags: smoke, visit, mobile, runner, setup
+Tags: UI, visit, mobile, runner, setup
 Status: code-confirmed
 Verified: 2026-08-28
-Source: `scripts/run_tests.py`, `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`
-- `setup-visit` yangi setup baseline va Visit runnerni bitta pytest sessiyasida
-  bajaradi; `.env NEW_CODE=1` uchun canonical Visit verification targeti shu.
-- `group-visit` setupsiz faqat Visit runnerini tanlaydi. Group-only targetlar wrapper orqali mavjud company konfiguratsiyasi bilan ishga tushadi.
+Source: `scripts/run_tests.py`, `tests/test_visit/test_0_visit_runner.py`
+- `visit` mahalliy muhitda tayyor ma’lumotni o‘qiydi. Yangi ma’lumot kerak bo‘lsa, oldin `setup`ni alohida bajaring.
 - Visit runnerdagi minimal va orderli visit caselari `independent=True`; bittasi
   failed bo'lsa ikkinchisi cascade-skip qilinmaydi.
 
-### Smoke Credentiallari Majburiy
+### UI Credentiallari Majburiy
 Tags: setup, runner, credential
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `scripts/runner/smoke_environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::authorization`; `tests/smoke/test_setup/test_00_company.py::run_company`
+Source: `scripts/runner/environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::authorization`; `tests/test_setup/test_00_company.py::run_company`
 - Har ikki rejimga `COMPANY_URL`, `COMPANY_CODE` va `USER_PASSWORD` kerak. Mavjud companyda admin paroli `COMPANY_PASSWORD` orqali beriladi. `COMPANY_CODE=1` rejimida `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD` talab qilinadi. Konfiguratsiya yangi kompaniya admini uchun `COMPANY_PASSWORD` qiymatini `CREATED_COMPANY_PASSWORD`dan o‘rnatadi.
 - Company server kodi `autotest{code}`. Admin login `admin@<company_code>` shaklida quriladi.
 
 ### Buyurtma va mijoz hisob-kitobi
 
-Buyurtmani yaratish, arxivlash, kirim va avans bilan qarzni yopish [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) orqali Order regressionda bajariladi. UI Smoke mijozga tegishli buyurtma yoki to‘lov yaratish uchun bu guruhni chaqirmaydi.
+Buyurtmani yaratish, arxivlash, kirim va avans bilan qarzni yopish [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) orqali Order modulida bajariladi. UI mijozga tegishli buyurtma yoki to‘lov yaratish uchun bu guruhni chaqirmaydi.
 
 ### Entity Naming
-Tags: smoke, entity, naming
+Tags: UI, entity, naming
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_0_setup_runner.py` import qiladigan leaf’lar. Har bir satr tegishli `run_*` manbasiga ega setup qadamiga havola beradi.
+Source: `tests/test_setup/test_0_setup_runner.py` import qiladigan leaf’lar. Har bir satr tegishli `run_*` manbasiga ega setup qadamiga havola beradi.
 
 Tegishli setup qadami nomlash, saqlanadigan ID va kutilgan UI qiymatlarini birga beradi.
 
@@ -127,8 +125,8 @@ Tegishli setup qadami nomlash, saqlanadigan ID va kutilgan UI qiymatlarini birga
 Tags: company, setup, head, data-store
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_00_company.py::run_company`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/test_setup/flow_setup/flow_license.py`; `scripts/runner/smoke_environment.py`
-- Fayl: `tests/smoke/test_setup/test_00_company.py`.
+Source: `tests/test_setup/test_00_company.py::run_company`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/test_setup/flow_setup/flow_license.py`; `scripts/runner/environment.py`
+- Fayl: `tests/test_setup/test_00_company.py`.
 - Ishga tushirish: faqat `COMPANY_CODE=1` bo'lganda suitega qo'shiladi.
 - Guard: mavjud company kodi berilsa deselect qilinadi; Allure'da skipped bo'lib ko'rinmaydi.
 - Login: majburiy `HEAD_ADMIN_EMAIL` / `HEAD_ADMIN_PASSWORD`.
@@ -144,8 +142,8 @@ Source: `tests/smoke/test_setup/test_00_company.py::run_company`; `tests/conftes
 Tags: legal-person, setup, authorization, owner, director, data-store
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`; `tests/shared/authorization.py::dashboard`; `tests/shared/authorization.py::current_company_code`
-- Fayl: `tests/smoke/test_setup/test_01_legal_person.py`.
+Source: `tests/test_setup/test_01_legal_person.py::run_legal_person`; `tests/shared/authorization.py::dashboard`; `tests/shared/authorization.py::current_company_code`
+- Fayl: `tests/test_setup/test_01_legal_person.py`.
 - Birinchi qadam: admin sifatida login qilib `dashboard` URLini kutadi.
   Create rejimida suffix `test_00_company` saqlagan `company_code`, existing
   rejimida `COMPANY_CODE`; parol har ikki rejimda `COMPANY_PASSWORD`.
@@ -158,8 +156,8 @@ Source: `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`; `tes
 Tags: filial, organization, legal-person
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_02_filial.py::run_filial`
-- Fayl: `tests/smoke/test_setup/test_02_filial.py`.
+Source: `tests/test_setup/test_02_filial.py::run_filial`
+- Fayl: `tests/test_setup/test_02_filial.py`.
 - Navigation: `Главное` -> `Организации`.
 - `filial-pw{code}` tashkilot yaratiladi, valyuta `Узбекский сум` va
   `c_l_p_pw{code}` yuridik shaxs bilan ulanadi.
@@ -170,8 +168,8 @@ Source: `tests/smoke/test_setup/test_02_filial.py::run_filial`
 Tags: room, filial, work-zone
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_03_room.py::run_room`
-- Fayl: `tests/smoke/test_setup/test_03_room.py`.
+Source: `tests/test_setup/test_03_room.py::run_room`
+- Fayl: `tests/test_setup/test_03_room.py`.
 - Precondition: `base.switch_filial(name=f"filial-pw{code}")`.
 - Navigation: `Справочники` -> `Рабочие зоны`.
 - Nima yaratadi: `c_rm_pw{code}` / `room-pw{code}` ish zonasi.
@@ -182,8 +180,8 @@ Source: `tests/smoke/test_setup/test_03_room.py::run_room`
 Tags: robot, staff, room
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_04_robot.py::run_robot`
-- Fayl: `tests/smoke/test_setup/test_04_robot.py`.
+Source: `tests/test_setup/test_04_robot.py::run_robot`
+- Fayl: `tests/test_setup/test_04_robot.py`.
 - Navigation: `Справочники` -> `Штат`.
 - Nima yaratadi: `c_rb_pw{code}` / `robot-pw{code}` xodim.
 - Bog'lanish: `Админ` tanlanadi va `room-pw{code}` ish zonasi ulanadi.
@@ -193,8 +191,8 @@ Source: `tests/smoke/test_setup/test_04_robot.py::run_robot`
 Tags: natural-person, employee
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_05_natural_person.py::run_natural_person`; `tests/smoke/test_setup/flow_setup/flow_natural_person.py::create_natural_person`
-- Fayl: `tests/smoke/test_setup/test_05_natural_person.py`.
+Source: `tests/test_setup/test_05_natural_person.py::run_natural_person`; `tests/test_setup/flow_setup/flow_natural_person.py::create_natural_person`
+- Fayl: `tests/test_setup/test_05_natural_person.py`.
 - Standalone wrapper `filial-pw{code}` filialiga o‘tadi. Runnerda bu filialni Room qadami avval tanlaydi.
 - Navigation: `Справочники` -> `Физические лица`.
 - Nima yaratadi: xodim uchun `c_n_p_pw{code}` code va `natural_person-pw{code}` ko'rinadigan nomli jismoniy shaxs.
@@ -202,14 +200,14 @@ Source: `tests/smoke/test_setup/test_05_natural_person.py::run_natural_person`; 
 - Data store: view URLdagi `person_id` `user_person_id` kaliti bilan saqlanadi;
   bu keyingi testda userga bog'lanadigan person IDsi.
 - Arxitektura: reusable create/view oqimlari
-  `tests/smoke/test_setup/flow_setup/flow_natural_person.py`da turadi.
+  `tests/test_setup/flow_setup/flow_natural_person.py`da turadi.
 
 ### 06 User
 Tags: user, robot, natural-person
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_06_user.py::run_user`
-- Fayl: `tests/smoke/test_setup/test_06_user.py`.
+Source: `tests/test_setup/test_06_user.py::run_user`
+- Fayl: `tests/test_setup/test_06_user.py`.
 - Navigation: `Главное` -> `Пользователи`.
 - Nima yaratadi: `user-pw{code}@<active_company_code>` loginli user.
 - Bog'lanish: `robot-pw{code}` va `natural_person-pw{code}` ulanadi; parol `USER_PASSWORD`dan olinadi.
@@ -221,8 +219,8 @@ Source: `tests/smoke/test_setup/test_06_user.py::run_user`
 Tags: user, permissions, forms
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_07_user_attach_form.py::run_user_attach_form`
-- Fayl: `tests/smoke/test_setup/test_07_user_attach_form.py`.
+Source: `tests/test_setup/test_07_user_attach_form.py::run_user_attach_form`
+- Fayl: `tests/test_setup/test_07_user_attach_form.py`.
 - Nima qiladi: user view ichida `Формы` sahifasini ochib `Формы`, `Отчеты`, `Накладные`, `Внешние системы` tablaridagi mavjud elementlarni userga ulaydi.
 - User view aniq login va shu natural person birga chiqqan qatordan ochiladi. Ro‘yxat qayta chizilib action yopilsa, o‘sha sahifada bir marta yana tanlaydi.
 - `Накладные` uchun page size 500, qolgan uch tab uchun 1000. Har tabda helper `grid(checkbox="all")`, `Прикрепить`, confirm va `grid(state="empty")`ni ketma-ket bajaradi. Boshlang‘ich grid bo‘shligini tekshiradigan branch yo‘q.
@@ -232,8 +230,8 @@ Source: `tests/smoke/test_setup/test_07_user_attach_form.py::run_user_attach_for
 Tags: role, permissions
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_08_role.py::run_role`
-- Fayl: `tests/smoke/test_setup/test_08_role.py`.
+Source: `tests/test_setup/test_08_role.py::run_role`
+- Fayl: `tests/test_setup/test_08_role.py`.
 - Navigation: `Пользователи` sahifasidan `Роли`.
 - `Админ` roli editida `ROLE_PERMISSIONS`dagi har bir permission labelini yoqadi. Yordamchi widgetlarni `hide_ui` orqali yashiradi. Saqlagach `UI_TIMEOUT_MS` bilan ro‘yxatga o‘tishni kutadi, editni qayta ochib permissionlarni tekshiradi.
 
@@ -241,8 +239,8 @@ Source: `tests/smoke/test_setup/test_08_role.py::run_role`
 Tags: role, forms, permissions
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_09_role_attach_form.py::run_role_attach_form`
-- Fayl: `tests/smoke/test_setup/test_09_role_attach_form.py`.
+Source: `tests/test_setup/test_09_role_attach_form.py::run_role_attach_form`
+- Fayl: `tests/test_setup/test_09_role_attach_form.py`.
 - Nima qiladi: `Админ` rol viewidagi `Формы` bo'limida `Доступ ко всем формам` -> `Разрешить` qiladi.
 - Confirm atrofida ruxsat beruvchi POST javobi kutiladi. Javob muvaffaqiyatli tugab loader yo‘qolgach, `Доступные` ro‘yxati bo‘shligi tekshiriladi.
 
@@ -250,8 +248,8 @@ Source: `tests/smoke/test_setup/test_09_role_attach_form.py::run_role_attach_for
 Tags: license, admin, balance
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_10_buy_license.py::run_buy_license`; `tests/smoke/test_setup/flow_setup/flow_license.py::skip_license_purchase_if_needed`
-- Fayl: `tests/smoke/test_setup/test_10_buy_license.py`.
+Source: `tests/test_setup/test_10_buy_license.py::run_buy_license`; `tests/test_setup/flow_setup/flow_license.py::skip_license_purchase_if_needed`
+- Fayl: `tests/test_setup/test_10_buy_license.py`.
 - Server sharti: `smartup.online`da license purchase ishlamagani uchun pytest
   skip; `app3.../xtrade`da unconditional skip yo'q.
 - `--disable-license-policy` bo'lsa bu qadam real license flowga kirmaydi va Allure/logga skip sababini yozib davom etadi.
@@ -267,8 +265,8 @@ Source: `tests/smoke/test_setup/test_10_buy_license.py::run_buy_license`; `tests
 Tags: license, user
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_11_attach_license.py::run_attach_license`; `tests/smoke/test_setup/flow_setup/flow_license.py::skip_license_flow_if_needed`
-- Fayl: `tests/smoke/test_setup/test_11_attach_license.py`.
+Source: `tests/test_setup/test_11_attach_license.py::run_attach_license`; `tests/test_setup/flow_setup/flow_license.py::skip_license_flow_if_needed`
+- Fayl: `tests/test_setup/test_11_attach_license.py`.
 - Attach uchun Online server guardi yo‘q. Xtrade A2 va boshqa route’larda license hujjatini tanlash turlicha.
 - `--disable-license-policy` bo'lsa bu qadam real attach flowga kirmaydi va Allure/logga skip sababini yozib davom etadi.
 - Xtrade A2’da `ui_purchased_license`dagi code joriy setup kodi bilan mos bo‘lishi va `created_on`ga aniq bitta qator to‘g‘ri kelishi shart. Test yangi license biriktirmalari bo‘shligini tekshiradi, userni biriktiradi va `Прикрепленные`da shu user va loginni tasdiqlaydi.
@@ -278,8 +276,8 @@ Source: `tests/smoke/test_setup/test_11_attach_license.py::run_attach_license`; 
 Tags: user, password
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_12_change_password.py::run_change_password`
-- Fayl: `tests/smoke/test_setup/test_12_change_password.py`.
+Source: `tests/test_setup/test_12_change_password.py::run_change_password`
+- Fayl: `tests/test_setup/test_12_change_password.py`.
 - Nima qiladi: yangi `user-pw{code}@<active_company_code>` login bilan kiradi; majburiy password change alert chiqishini kutadi.
 - Amaliyot: current/new/rewrite password maydonlariga `USER_PASSWORD` qiymati kiritilib `Подтвердить` va confirm `да` bosiladi.
 
@@ -287,8 +285,8 @@ Source: `tests/smoke/test_setup/test_12_change_password.py::run_change_password`
 Tags: price-type, room, nps
 Status: code-confirmed
 Verified: 2026-12-12
-Source: `tests/smoke/test_setup/test_13_price_type_uzb.py::run_price_type_uzb`, `tests/shared/nps_survey.py::handle_nps_survey`
-- Fayl: `tests/smoke/test_setup/test_13_price_type_uzb.py`.
+Source: `tests/test_setup/test_13_price_type_uzb.py::run_price_type_uzb`, `tests/shared/nps_survey.py::handle_nps_survey`
+- Fayl: `tests/test_setup/test_13_price_type_uzb.py`.
 - `Справочники` → `Цены` sahifasida UZB narx turini yaratadi. UZS va USD setupdagi [NPS Survey qadami](forms/price-type.md#nps-survey-modali) umumiy helperdan foydalanadi.
 - Kodi `c_p_t_uzb_pw{code}`. `room-pw{code}` ish zonasi va `Узбекский сум` valyutasi ulanadi, `Цена продажи` tanlangani tekshiriladi.
 - Tekshiruv: `Price Type UZB-pw{code}` searchdan keyin ro'yxatda ko'rinadi.
@@ -299,8 +297,8 @@ Source: `tests/smoke/test_setup/test_13_price_type_uzb.py::run_price_type_uzb`, 
 Tags: price-type, room, usd
 Status: code-confirmed
 Verified: 2026-08-03
-Source: `tests/smoke/test_setup/test_14_price_type_usa.py`; `tests/smoke/test_setup/test_0_setup_runner.py`
-- Fayl: `tests/smoke/test_setup/test_14_price_type_usa.py`.
+Source: `tests/test_setup/test_14_price_type_usa.py`; `tests/test_setup/test_0_setup_runner.py`
+- Fayl: `tests/test_setup/test_14_price_type_usa.py`.
 - Nima qiladi: `Справочники` -> `Цены` sahifasida USA price type yaratadi.
 - Bog'lanish: `room-pw{code}` ish zonasi va `Доллар США` valyutasi tanlanadi.
 - Tekshiruv: `Price Type USA-pw{code}` searchdan keyin ro'yxatda ko'rinadi.
@@ -311,8 +309,8 @@ Source: `tests/smoke/test_setup/test_14_price_type_usa.py`; `tests/smoke/test_se
 Tags: currency, usd, rate
 Status: code-confirmed
 Verified: 2026-08-03
-Source: `tests/smoke/test_setup/test_15_currency.py`; `tests/smoke/test_setup/test_0_setup_runner.py`
-- Fayl: `tests/smoke/test_setup/test_15_currency.py`.
+Source: `tests/test_setup/test_15_currency.py`; `tests/test_setup/test_0_setup_runner.py`
+- Fayl: `tests/test_setup/test_15_currency.py`.
 - Nima qiladi: USD view formasida Markaziy bank kursini yangilaydi va bugungi manual kursni saqlaydi.
 - Tekshiruv: bugungi sana va saqlangan kurs `Курсы` gridida ko'rinadi.
 - Data store: USD view URLdagi `currency_id` saqlanadi.
@@ -321,8 +319,8 @@ Source: `tests/smoke/test_setup/test_15_currency.py`; `tests/smoke/test_setup/te
 Tags: payment-type, room-attachment
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_16_payment_type.py::run_payment_type`
-- Fayl: `tests/smoke/test_setup/test_16_payment_type.py`.
+Source: `tests/test_setup/test_16_payment_type.py::run_payment_type`
+- Fayl: `tests/test_setup/test_16_payment_type.py`.
 - Nima qiladi: `Цены` -> `Типы оплат` ichida `Прикрепление` orqali barcha 4 payment typeni tizimga ulaydi.
 - Data store: grid settingdagi `ИД` ustuni orqali `Наличные деньги` IDsi olinib
   `payment_type_id` kaliti bilan saqlanadi.
@@ -332,8 +330,8 @@ Source: `tests/smoke/test_setup/test_16_payment_type.py::run_payment_type`
 Tags: tmc, sector, room
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_17_sector.py::run_sector`
-- Fayl: `tests/smoke/test_setup/test_17_sector.py`.
+Source: `tests/test_setup/test_17_sector.py::run_sector`
+- Fayl: `tests/test_setup/test_17_sector.py`.
 - Nima yaratadi: `Наборы ТМЦ` ichida `c_s_pw{code}` / `sector-pw{code}` TMC to'plami.
 - Bog'lanish: `room-pw{code}` tanlanadi.
 
@@ -341,8 +339,8 @@ Source: `tests/smoke/test_setup/test_17_sector.py::run_sector`
 Tags: tmc, product, price
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_18_product.py::run_product`; `tests/smoke/test_setup/flow_setup/flow_product.py::create_product_with_price`; `tests/smoke/test_setup/test_0_setup_runner.py::test_18_product_uzs`
-- Fayl: `tests/smoke/test_setup/test_18_product.py`.
+Source: `tests/test_setup/test_18_product.py::run_product`; `tests/test_setup/flow_setup/flow_product.py::create_product_with_price`; `tests/test_setup/test_0_setup_runner.py::test_18_product_uzs`
+- Fayl: `tests/test_setup/test_18_product.py`.
 - Nima yaratadi: `ТМЦ` ichida `c_p_pw{code}` / `product-pw{code}` mahsuloti.
 - Bog'lanish: measure `шт`, product type `Товар`, sahifada `sector-pw{code}` ko'rinishi precondition sifatida tekshiriladi.
 - Qo'shimcha: `run_product` `Price Type UZB-pw{code}` bo'yicha `7000` narx
@@ -352,9 +350,9 @@ Source: `tests/smoke/test_setup/test_18_product.py::run_product`; `tests/smoke/t
 Tags: tmc, product, price, usd
 Status: code-confirmed
 Verified: 2026-08-27
-Source: `tests/smoke/test_setup/test_19_product_usa.py`;
-`tests/smoke/test_setup/test_0_setup_runner.py`
-- Fayl: `tests/smoke/test_setup/test_19_product_usa.py`.
+Source: `tests/test_setup/test_19_product_usa.py`;
+`tests/test_setup/test_0_setup_runner.py`
+- Fayl: `tests/test_setup/test_19_product_usa.py`.
 - Nima yaratadi: `ТМЦ` ichida `c_p_usa_pw{code}` / `product-usa-pw{code}`
   mahsuloti.
 - Qo'shimcha: `run_product_usa` `Price Type USA-pw{code}` bo'yicha `1` narx
@@ -364,8 +362,8 @@ Source: `tests/smoke/test_setup/test_19_product_usa.py`;
 Tags: natural-person, client
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_20_natural_person_for_client_1.py::run_natural_person_for_client_1`; `tests/smoke/test_setup/flow_setup/flow_natural_person.py::create_natural_person`
-- Fayl: `tests/smoke/test_setup/test_20_natural_person_for_client_1.py`.
+Source: `tests/test_setup/test_20_natural_person_for_client_1.py::run_natural_person_for_client_1`; `tests/test_setup/flow_setup/flow_natural_person.py::create_natural_person`
+- Fayl: `tests/test_setup/test_20_natural_person_for_client_1.py`.
 - Nima yaratadi: `c_n_c_pw{code}` code va `natural_client-pw{code}` ko'rinadigan nomli jismoniy shaxs, `Клиент` belgisi yoqiladi.
 - Tekshiruv: avval `Физические лица` list va `Просмотр` viewda nom/status
   tekshiriladi, keyin `Клиенты` ro'yxatida ko'rinadi.
@@ -376,8 +374,8 @@ Source: `tests/smoke/test_setup/test_20_natural_person_for_client_1.py::run_natu
 Tags: room, payment-type, warehouse, cashbox, client
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_21_room_attachment.py::run_room_attachment`
-- Fayl: `tests/smoke/test_setup/test_21_room_attachment.py`.
+Source: `tests/test_setup/test_21_room_attachment.py::run_room_attachment`
+- Fayl: `tests/test_setup/test_21_room_attachment.py`.
 - Nima qiladi: yangi user sifatida kirib `room-pw{code}` ish zonasi `Прикрепление` sahifasiga kiradi.
 - Bog'lanishlar: 4 payment type, 1 warehouse, 1 cashbox va `natural_client-pw{code}` client ish zonasiga ulanadi.
 - Tekshiruv: `Прикрепленные` tablarida 4 to‘lov turi, asosiy ombor, asosiy kassa va client tekshiriladi. `Акция` narx turi avvaldan biriktirilmagan bo‘lsa, katalogdan olinib roomga ulanadi.
@@ -387,8 +385,8 @@ Source: `tests/smoke/test_setup/test_21_room_attachment.py::run_room_attachment`
 Tags: warehouse, view, id, data-store
 Status: code-confirmed
 Verified: 2026-08-27
-Source: `tests/smoke/test_setup/test_22_warehouse.py`; `tests/smoke/test_setup/test_0_setup_runner.py`
-- Fayl: `tests/smoke/test_setup/test_22_warehouse.py`.
+Source: `tests/test_setup/test_22_warehouse.py`; `tests/test_setup/test_0_setup_runner.py`
+- Fayl: `tests/test_setup/test_22_warehouse.py`.
 - Nima qiladi: `Склад` -> `Склады` ro'yxatidan `Основной склад` view formasini
   ochib nom/statusni tekshiradi.
 - Data store: view URLdagi `warehouse_id` musbat integer sifatida tekshirilib
@@ -399,8 +397,8 @@ Source: `tests/smoke/test_setup/test_22_warehouse.py`; `tests/smoke/test_setup/t
 Tags: inventory, init-balance, product
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_23_init_balance.py::run_init_balance`
-- Fayl: `tests/smoke/test_setup/test_23_init_balance.py`.
+Source: `tests/test_setup/test_23_init_balance.py::run_init_balance`
+- Fayl: `tests/test_setup/test_23_init_balance.py`.
 - Nima qiladi: standalone wrapper `authorization(page, who="user", code=code)`
   bilan kiradi; yagona `run_init_balance` `Склад` ->
   `Ввод начальных остатков ТМЦ` sahifasida ikkita boshlang'ich qoldiq hujjati yaratadi.
@@ -413,14 +411,14 @@ Source: `tests/smoke/test_setup/test_23_init_balance.py::run_init_balance`
 Tags: inventory, balance, product
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_24_balance.py::run_balance`
-- Fayl: `tests/smoke/test_setup/test_24_balance.py`.
+Source: `tests/test_setup/test_24_balance.py::run_balance`
+- Fayl: `tests/test_setup/test_24_balance.py`.
 - Navigation: `Склад` -> `Остатки ТМЦ`.
 - Tekshiruv: qoldiq sahifasida `c_p_pw{code}` va `c_p_usa_pw{code}` ko'rinadi.
 
 ### Price Type USA va Currency alohida setup case
-Tags: smoke, setup, price-type, currency, collection
+Tags: UI, setup, price-type, currency, collection
 Status: code-confirmed
 Verified: 2026-08-03
-Source: user; `tests/smoke/test_setup/test_0_setup_runner.py`
+Source: user; `tests/test_setup/test_0_setup_runner.py`
 - Qoida: `run_price_type_usa(...)` va `run_currency(...)` UZB price type wrapperi ichida yashirilmaydi; ular o'z Allure title'i va pytest wrapperiga ega mustaqil setup case sifatida collect qilinadi.

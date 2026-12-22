@@ -1,6 +1,6 @@
 ---
 name: write-test
-description: Use when Smartup Playwright yoki pytest uchun API setup, Order va Purchase regression, Smoke, Forms testlarini yozish, moslash yoki Selenium testini migratsiya qilish so‘ralsa.
+description: Use when Smartup Playwright yoki pytest uchun API setup, Order va Purchase, UI, Forms testlarini yozish, moslash yoki Selenium testini migratsiya qilish so‘ralsa.
 ---
 
 # Smartup testini yozish
@@ -9,7 +9,7 @@ description: Use when Smartup Playwright yoki pytest uchun API setup, Order va P
 
 Bu skill testcase behaviori, test artifacti va unit-test scope'ini egallaydi.
 Bir nechta testda takrorlanadigan UI choreography `new-flow`ga topshiriladi;
-test execution va run summary `run-smoke` ownerligida qoladi.
+test execution va run summary `run-tests` ownerligida qoladi.
 
 ## Avval o'qish
 
@@ -38,10 +38,10 @@ Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidas
    - Selenium/codegen → `Selenium migratsiya source fayli`;
    - yangi navbar Forms suite → avval
      [references/navbar-form-suite.md](references/navbar-form-suite.md), so'ng
-     `Form-opening smoke suite arxitekturasi`;
+     `Form-opening UI suite arxitekturasi`;
    - forma uchun funksional avtotest (validatsiya, lookup, Save/Cancel,
-     qayta ochish yoki import) → `references/form-regression.md`;
-   - Order regression scope yoki yangi Order testcase →
+     qayta ochish yoki import) → `references/form-tests.md`;
+   - Order scope yoki yangi Order testcase →
      [references/order-test-coverage.md](references/order-test-coverage.md);
    - har qanday kod/test o'zgarishi → `Unit test qo'shmaslik va run qilmaslik`;
    - group test → `Group testcase mustaqilligi, flow chegarasi va
@@ -51,14 +51,14 @@ Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidas
 
 ## Majburiy invariantlar
 
-- Smoke leaf uchun `run_<name>` va mustaqil `test_<name>` shablonini ishlat.
-  [Mustaqil Smoke testlari](references/project-rules.md#group-testcase-mustaqilligi)
+- UI leaf uchun `run_<name>` va mustaqil `test_<name>` shablonini ishlat.
+  [Mustaqil UI testlari](references/project-rules.md#group-testcase-mustaqilligi)
   boshqa test yaratgan holatga suyanmaydi.
-- Regressionda [Order](../../tests/regression/test_orders/groups.py) yoki
-  [Purchase](../../tests/regression/test_purchases/groups.py) registrini tanla.
+- Biznes testlari uchun [Order](../../tests/test_orders/groups.py) yoki
+  [Purchase](../../tests/test_purchases/groups.py) registrini tanla.
   Guruhlar bir-biridan mustaqil. Bitta guruh ichidagi qadamlar
   [aniq e’lon qilingan bog‘liqliklar](references/order-test-coverage.md#yangi-order-biznes-oqimini-suitega-qoshish)
-  orqali ishlaydi. [Runner va biznes funksiyalari](../../tests/regression/README.md)ni ajrat.
+  orqali ishlaydi. [Runner va biznes funksiyalari](../../tests/runners/README.md)ni ajrat.
 - Flow testcase'ni yashirmaydi: faqat ko'p test uchun majburiy yoki aynan bir
   xil takrorlanadigan UI choreography flowga chiqariladi. Scenario tayyorlash,
   biznes validation va expected resultlar `run_*` ichida qoladi.
@@ -69,8 +69,8 @@ Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidas
 - Shell shartlari va yetishmayotgan base-page API uchun
   [AutoBasePage tasdiq qoidasi](../project-guide/SKILL.md#autobasepage-va-base-page-api-tasdigi)ga amal qil.
 - Har testda `pytestmark`, o‘qiladigan Allure nomi, raqamlangan docstring qadamlar
-  va mos `allure.step`lar bo‘lsin. API setup va regressiya uchun
-  [Allure nomlash qoidasiga](../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari) amal qiling.
+  va mos `allure.step`lar bo‘lsin. API setup, Order va Purchase uchun
+  [Allure nomlash qoidasiga](../maintain-test-infra/references/reporting.md#api-setup-va-modullarda-test-nomlari) amal qiling.
 - Har bir yangi page/form/modal ochilishi alohida `with allure.step(...)`
   chegarasida bo'lsin: transition actioni va undan keyingi
   `base.expect_page(heading=...)` bir step ichida turadi; bitta step ichida
@@ -87,12 +87,12 @@ Source: foydalanuvchi — biznes testini tanlash va setupni tezlashtirish qoidas
 
 ## Ish tartibi
 
-1. API setup, regression, UI Smoke, Forms yoki mustaqil test turini aniqlash.
+1. API setup, Order, Purchase, UI setup, Forms yoki mustaqil test turini aniqlash.
 2. Test data, shared setup baseline va testcase ichidagi preconditionlarni
    belgilash; sibling testcase dependency yaratmaslik.
 3. Mos dossier va mavjud koddan navigation, locator va page-objectni tanlash.
 4. `run_*` + `test_*` yoki runner wrapperni yozish.
 5. Kerak bo'lsa runner target/path mappinglarini yangilash.
-6. Tekshirishda `run-smoke` skillidagi user-reported execution qoidasiga amal qilish.
+6. Tekshirishda `run-tests` skillidagi user-reported execution qoidasiga amal qilish.
 7. Yangi Smartup faktini va ownerini bildir. Dossier/reference tahriri ham
    tasdiqlangan bo‘lsa [learn](../learn/SKILL.md) orqali yoz.

@@ -10,7 +10,7 @@ Test: `$ARGUMENTS`
 ## Skill Chegarasi
 
 Bu skill mavjud failure artifactidan root cause topishni egallaydi. Testni
-ishga tushirish yoki run summary — `run-smoke`; runner/CI/reporting subsystemi
+ishga tushirish yoki run summary — `run-tests`; runner/CI/reporting subsystemi
 muammosi — `maintain-test-infra`; failure bo'lmagan static review —
 `review-test`. Faqat diagnostika so'ralgan bo'lsa kodni o'zgartirma.
 
@@ -18,8 +18,8 @@ muammosi — `maintain-test-infra`; failure bo'lmagan static review —
 
 ### 1. Xato dalilini topish
 
-[Oqimga mos natija faylini](../run-smoke/SKILL.md#natijani-tekshirish) tanla.
-Regressionda aynan shu ijro va testning birinchi muvaffaqiyatsiz urinishini
+[Oqimga mos natija faylini](../run-tests/SKILL.md#natijani-tekshirish) tanla.
+Order va Purchase uchun aynan shu ijro va testning birinchi muvaffaqiyatsiz urinishini
 och. `blocked_by` bo‘lsa, avval to‘sqinlik qilgan qadamga qayt.
 Qayta urinish natijasini dastlabki xato bilan solishtir.
 
@@ -32,7 +32,7 @@ Qayta urinish natijasini dastlabki xato bilan solishtir.
 | `ElementNotFound` | Element yo'q | Page state tekshir, flow tartibini ko'r |
 | `AssertionError` | Qiymat mos kelmayapti | Kutilgan vs haqiqiy qiymatni solishtir |
 | `AssertionError: ... buzilgan JSON` (`JSONDecodeError` cause) | `data_store.json` buzilgan | Backup qil; qayta yaratish runi faqat aniq so'ralganda |
-| `pytest.exit` (`code` fixture) | UI baseline to‘liq emas yoki boshqa muhitga tegishli | Xabardagi sababni va joriy server/company mosligini tekshir. Baseline tayyorlash uchun run ruxsati `run-smoke` bo‘yicha olinadi. |
+| `pytest.exit` (`code` fixture) | UI baseline to‘liq emas yoki boshqa muhitga tegishli | Xabardagi sababni va joriy server/company mosligini tekshir. Baseline tayyorlash uchun run ruxsati `run-tests` bo‘yicha olinadi. |
 
 ### 3. Smartup kontekstini o'qi
 

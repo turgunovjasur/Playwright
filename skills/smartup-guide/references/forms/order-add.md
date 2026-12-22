@@ -66,7 +66,7 @@
   - Option matni **kombinatsiyalangan**: `"product-pw{code}  Основной склад  Price Type ...  7 000"` —
     product nomi **alohida text node emas**. Shuning uchun `page.get_by_text(product)` page-wide bo'lib bir nechta
     elementga tushadi va dropdown ochilishini kutmaydi → flaky.
-  - A2 regressionda `select_order_product` mahsulotni `Название` orqali qidiradi va variantni narx turi hamda ombor bo‘yicha tanlaydi.
+  - A2 buyurtma testlarida `select_order_product` mahsulotni `Название` orqali qidiradi va variantni narx turi hamda ombor bo‘yicha tanlaydi.
 
 ## Step 3 — Final page
 - Payment type b-input: `d.payment_type_name`, label "Тип оплаты" → `b_input("Тип оплаты", value=...)` (label orqali, id'da typo bor).
@@ -101,11 +101,11 @@
 ### Ishlatiladigan flow va test fayllari
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py::open_new_order`, `tests/regression/test_orders/helpers/flows/order.py::select_order_product`, `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+Source: `tests/test_orders/helpers/flows/order.py::open_new_order`, `tests/test_orders/helpers/flows/order.py::select_order_product`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 
-- [Order regression](../orders.md#mavjud-order-flowlar) yaratish formasini `open_new_order` orqali ochadi. [open_form_from_list](../../../../tests/shared/navigation.py) tugmani bosadi va yangi sahifani tekshiradi.
-- SCN-053 guruhida `tests/regression/test_orders/test_editing/runners/test_draft_actions_runner.py::test_02_edit_metadata` qoralamani yaratish va tahrirlash uchun `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`ni chaqiradi.
-- [SCN-059](../../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py)da sana, vakil, mijoz, narx, miqdor, boshlang‘ich `Новый` statusi va kartadagi qiymatlar tekshiriladi.
+- [Order](../orders.md#mavjud-order-flowlar) yaratish formasini `open_new_order` orqali ochadi. [open_form_from_list](../../../../tests/shared/navigation.py) tugmani bosadi va yangi sahifani tekshiradi.
+- SCN-053 guruhida `tests/test_orders/test_editing/runners/test_draft_actions_runner.py::test_02_edit_metadata` qoralamani yaratish va tahrirlash uchun `tests/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`ni chaqiradi.
+- [SCN-059](../../../../tests/test_orders/test_payments/business_cases/client_offset.py)da sana, vakil, mijoz, narx, miqdor, boshlang‘ich `Новый` statusi va kartadagi qiymatlar tekshiriladi.
 
 ## Known Issues
 

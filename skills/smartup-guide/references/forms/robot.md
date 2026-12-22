@@ -1,6 +1,6 @@
 # Штат (Robot) — yaratish
 
-Robot = **Штат** (xodim/sotuvchi). Smoke testda "Админ" rolli, room-pw{code} biriktirilgan xodim yaratiladi.
+Robot = **Штат** (xodim/sotuvchi). UI testda "Админ" rolli, room-pw{code} biriktirilgan xodim yaratiladi.
 
 ## Quick Lookup
 
@@ -24,7 +24,7 @@ Robot = **Штат** (xodim/sotuvchi). Smoke testda "Админ" rolli, room-pw{
 | 3 | Роли (rol, multi-select) | `multiselect(label="Роли", value="Админ")` | `Админ` |
 | 4 | Рабочие зоны (multi-select) | `multiselect(label="Рабочие зоны", value=room_name)` | `room-pw{code}` |
 
-`Пользователь` (name=persons) va `Руководитель` (name=robot_manager) — single-select b-input'lar, smoke'da to'ldirilmaydi.
+`Пользователь` (name=persons) va `Руководитель` (name=robot_manager) — single-select b-input'lar, UI'da to'ldirilmaydi.
 
 ## Multi-select b-input ("N Выбранных") — `multiselect`
 
@@ -63,7 +63,7 @@ Natija ro'yxatda (`grid(robot_name, robot_code)`):
 Tags: robot, view, id, data-store
 Status: live-ui-confirmed
 Verified: 2026-08-27
-Source: live UI; `tests/smoke/test_setup/test_04_robot.py`
+Source: live UI; `tests/test_setup/test_04_robot.py`
 
 - Robot view URL patterni `anor/mrf/robot_view?robot_id=<id>`; summary ham
   `robot-pw{code} (<id>)` ko'rinishida IDni ko'rsatadi.
@@ -81,7 +81,7 @@ Source: live UI; `tests/smoke/test_setup/test_04_robot.py`
 
 ### Test
 
-- `tests/smoke/test_setup/test_04_robot.py` → `test_robot` → `authorization(who='admin')` →
+- `tests/test_setup/test_04_robot.py` → `test_robot` → `authorization(who='admin')` →
   `switch_filial(filial-pw{code})` → `run_robot(page, code)`
 
 ## Screenshot Paths

@@ -30,7 +30,7 @@ Qidiruv kalitlari: contract, contract-view, view-form, locator, screenshot, orde
 
 ### Open Flow
 
-Legacy listda contract qatorini tanlab `Просмотр` orqali view ochilgan. Hozirgi Forms list case’i `tests/smoke/test_forms/inventory/finansy.py`da. [Konsignatsiya testi](../contracts.md#orderda-contract-tanlash) buyurtmada mavjud shartnomani nomi bo‘yicha tanlaydi.
+Legacy listda contract qatorini tanlab `Просмотр` orqali view ochilgan. Hozirgi Forms list case’i `tests/test_forms/inventory/finansy.py`da. [Konsignatsiya testi](../contracts.md#orderda-contract-tanlash) buyurtmada mavjud shartnomani nomi bo‘yicha tanlaydi.
 
 ## Known Locators
 

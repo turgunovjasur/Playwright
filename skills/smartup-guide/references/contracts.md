@@ -8,7 +8,7 @@ Qidiruv kalitlari: contract, contract-add, contract-list, contract-view, limit, 
 Tags: contract, navigation
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_forms/inventory/finansy.py:109`; [Contract view arxivi](forms/contract-view.md#screenshot-paths)
+Source: `tests/test_forms/inventory/finansy.py:109`; [Contract view arxivi](forms/contract-view.md#screenshot-paths)
 - `Финансы → Справочники → Договоры` list yo‘li inventarda
   `anor/mkf/contract_list` deb berilgan. Arxivdagi view manzili va readonly
   maydonlar [contract-view dossierida](forms/contract-view.md).
@@ -20,10 +20,10 @@ Eski Group A contract yaratish uchun kod, raqam, mijoz, valyuta va summani to‘
 Tags: contract, order, b-input
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_payments/setup_cases/consignment_contract.py::run_prepare_consignment_project_contract`, `tests/regression/test_orders/test_payments/business_cases/consignment_dates.py::_create_order`
+Source: `tests/test_orders/test_payments/setup_cases/consignment_contract.py::run_prepare_consignment_project_contract`, `tests/test_orders/test_payments/business_cases/consignment_dates.py::_create_order`
 
 - Konsignatsiya uchun tayyorlov shartnoma nomini `case.workflow["consignment_contract"]`da, IDni esa alohida saqlaydi.
-- [Buyurtma yaratishda](../../../tests/regression/test_orders/test_payments/business_cases/consignment_dates.py) mijoz va loyiha tanlangach, `base.b_input(label="Договор", value=case.workflow["consignment_contract"], clear=True)` shartnomani nomi bo‘yicha tanlaydi.
+- [Buyurtma yaratishda](../../../tests/test_orders/test_payments/business_cases/consignment_dates.py) mijoz va loyiha tanlangach, `base.b_input(label="Договор", value=case.workflow["consignment_contract"], clear=True)` shartnomani nomi bo‘yicha tanlaydi.
 
 ### Contract Sum Limit
 Limitdan oshgan va limit ichida qolgan order uchun tekshirilgan tarixiy testcase hamda kutilgan xato matni — [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).

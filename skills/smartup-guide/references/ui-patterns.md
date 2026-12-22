@@ -42,7 +42,7 @@ Source: `utils/base_pages/auto_base_page.py`; `utils/base_pages/base_page.py`; `
 Tags: locator, angular
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `utils/base_pages/auto_base_page.py`; `utils/base_pages/base_page.py::BasePage.input`; `tests/smoke/test_setup/test_02_filial.py::run_filial`
+Source: `utils/base_pages/auto_base_page.py`; `utils/base_pages/base_page.py::BasePage.input`; `tests/test_setup/test_02_filial.py::run_filial`
 - Migratsiyaga mos consumer `AutoBasePage`dan foydalanadi. Label bilan topiladigan maydonda `base.input(label="Код", value=...)` yoki `base.b_input(label=..., value=...)` ishlatiladi. Legacy `input` bitta qidiruv usulini oladi: `label`, `ng_model`, `placeholder` yoki `locator`.
 - Avval mavjud semantic helper va form dossierini tekshir. Bevosita DOM talab qiladigan selector target shell’ga bog‘liq. [Page-object tanlash](#page-object-tanlash) va [test yozish qoidalari](../../write-test/SKILL.md)
 
@@ -93,7 +93,7 @@ Source: `test-results/traces/tests_smoke_test_groups_test_report_grup_test_0_gro
 Tags: locator, order-view, label, xpath
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py::save_order_by_reference`, `utils/base_pages/base_page.py::BasePage.form_view`, `utils/helper_utils.py::label_pattern`
+Source: `tests/test_orders/helpers/flows/order.py::save_order_by_reference`, `utils/base_pages/base_page.py::BasePage.form_view`, `utils/helper_utils.py::label_pattern`
 
 - [Buyurtmani ko‘rish tugmasi](orders.md#order-list-view-tugmasi) bosilgach, SCN-059 karta sarlavhasini va `order_view` manzilini tekshiradi.
 - `save_order_by_reference` TTN bo‘yicha topilgan IDni `base.form_view(label="ИД заказа", expect_value=str(saved["deal_id"]), return_value=True)` yordamida solishtiradi. Legacy helper aniq label matniga mos `label` yonidagi `.form-view`, tarjima `t` yonidagi qiymat yoki ketma-ket `span` juftligini qidiradi.
@@ -132,7 +132,7 @@ Source: user; `utils/base_pages/base_page.py`; `utils/base_pages/angular_base_pa
 #### Mavjud tanlov bilan `select_first`
 Status: trace-confirmed
 Verified: 2026-08-24
-Source: user correction; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py`; `test-results/traces/tests_smoke_test_groups_test_report_grup_test_06_integration_two.py__test_report_integration_two.zip`
+Source: user correction; `tests/test_reports/test_06_integration_two.py`; `test-results/traces/tests_smoke_test_groups_test_report_grup_test_06_integration_two.py__test_report_integration_two.zip`
 - `b-input`da oldindan tanlangan qiymat turgan bo'lsa, qidiruvsiz boshqa birinchi optionni tanlash uchun `clear=True, select_first=True` birga beriladi; `clear=True` mavjud tanlovni olib tashlab dropdown optionlarini ochadi.
 
 ### b-input Server-Search (report group)
@@ -163,7 +163,7 @@ Source: `utils/base_pages/base_page.py::BasePage.ui_select`
 Tags: b-input, multiselect, helper, selected-chip
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `utils/base_pages/base_page.py::BasePage.multiselect`; `tests/smoke/test_setup/flow_setup/flow_product.py::create_product_with_price`
+Source: `utils/base_pages/base_page.py::BasePage.multiselect`; `tests/test_setup/flow_setup/flow_product.py::create_product_with_price`
 - `BasePage.multiselect` parametrlari `BasePage.b_input` uslubida: `label`/`name` fieldni topadi, `value` tanlaydi, `expect_value` faqat selected chipni tekshiradi, `return_value=True` tanlangan chip matnlarini list qilib qaytaradi, `clear=True` barcha chiplarni tozalaydi.
 - Testda auto-selected qiymatni tekshirish uchun locatorni olib alohida `base.text(..., root=field)` yozilmaydi; `base.multiselect(label="Наборы ТМЦ", expect_value=sector_name)` ishlatiladi.
 - `value` va `expect_value` bitta string yoki bir nechta qiymat uchun list/tuple qabul qiladi. `label` va `name` birga berilmaydi.
@@ -181,7 +181,7 @@ Source: `utils/base_pages/base_page.py::BasePage.input`; `utils/base_pages/angul
 Tags: biruni, confirm, modal
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `utils/base_pages/base_page.py::BasePage.confirm_biruni`, `tests/regression/test_orders/helpers/flows/settlement.py::change_order_status`
+Source: `utils/base_pages/base_page.py::BasePage.confirm_biruni`, `tests/test_orders/helpers/flows/settlement.py::change_order_status`
 - Legacy `confirm_biruni(expected_text=None, button_name="да")` ko‘rinadigan modal candidate’lardan kerakli tugmasi borini tanlaydi. Matn berilgan bo‘lsa uni va modalning opacity qiymati `1`ga yetganini tekshiradi. Tugmani shu modal ichida bosib, modal yashirilishini kutadi.
 - `change_order_status` statusni o‘zgartirganda `Изменить статус на {target}?` matnini kutadi. A2/CDK dialoglari uchun [modal helper ownershipi](#legacy-va-a2-modal-helper-ownershipi)ga qarang.
 
@@ -213,8 +213,8 @@ Tags: biruni, error, modal
 Status: live-ui-confirmed
 Verified: 2026-08-06
 Source: user; live UI `*/anor/mr/product/inventory+add`;
-`tests/smoke/test_forms/monitoring/checks/application_error.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`
+`tests/test_forms/monitoring/checks/application_error.py`;
+`tests/test_forms/monitoring/monitor.py`
 - Legacy formadagi odatiy blocking backend/business xato modali
   `#biruniAlert.modal.fade.show[role="dialog"]`. Ko'rinadigan strukturasi:
   `Ошибка` headingi, `.text-danger` xato matni, `button.close` va textli
@@ -237,7 +237,7 @@ Source: user; live UI `*/anor/mr/product/inventory+add`;
   tekshiradi. Generic `[role="alert"]:visible` warning yoki axborot ham bo'lishi
   mumkinligi uchun hard signal emas. Aniq signal target sahifada ko'rinsa
   natija `OPENED_WITH_DEFECT / APPLICATION_ERROR` bo'ladi. Faqat formani
-  ochadigan smoke test save-time modalni o'zi hosil qilmaydi; modal formani
+  ochadigan UI test save-time modalni o'zi hosil qilmaydi; modal formani
   ochishda paydo bo'lsa yoki case tegishli actionni bajarsa aniqlanadi.
 - Modal yopilmasa menu/list clicklari intercept bo'lishi mumkin. Save/transition
   debugda kutilgan list/view ochilmasa joriy heading va URL bilan birga ikkala
@@ -247,8 +247,8 @@ Source: user; live UI `*/anor/mr/product/inventory+add`;
 Tags: biruni, error, javascript, forms-monitor, test-policy
 Status: user-reported
 Verified: 2026-08-06
-Source: user; `tests/smoke/test_forms/monitoring/checks/core.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`
+Source: user; `tests/test_forms/monitoring/checks/core.py`;
+`tests/test_forms/monitoring/monitor.py`
 - Qayerda: Smartup formalarida foydalanuvchi ko'rgan funksional/application
   xatolari.
 - Kuzatuv: foydalanuvchi hozirgacha barcha turdagi real Smartup xatolarini
@@ -256,7 +256,7 @@ Source: user; `tests/smoke/test_forms/monitoring/checks/core.py`;
   holatini kuzatmagan. 2026-08-05 dagi 147-forma baseline runida ham tabiiy JS
   exception `0` bo'lgan.
 - Chegara: sun'iy `throw` probe'i JS detector ishlashini isbotlaydi, ammo
-  Smartup mahsulotida bunday tabiiy xato mavjudligini yoki Forms smoke uchun
+  Smartup mahsulotida bunday tabiiy xato mavjudligini yoki Forms UI uchun
   `javascript` hard check zarurligini isbotlamaydi. Bu kuzatuv tasdiqlanmasdan
   universal UI haqiqati deb olinmaydi.
 - 2026-08-06 user qarori va joriy kod contracti: FormMonitor'da `javascript`
@@ -270,8 +270,8 @@ Tags: locator, alert, timeout, is_visible, wait_for, forms-monitor
 Status: code-confirmed
 Verified: 2026-08-06
 Source: Playwright API docstring; real Chromium tekshiruvi;
-`tests/smoke/test_forms/monitoring/checks/application_error.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`
+`tests/test_forms/monitoring/checks/application_error.py`;
+`tests/test_forms/monitoring/monitor.py`
 - Qoida: `locator.is_visible(timeout=...)` — **o'lik parametr**. O'rnatilgan
   Playwright dokumentatsiyasi: *"Deprecated: This option is ignored.
   `locator.is_visible()` does not wait."* Ya'ni `is_visible` doim lahzalik
@@ -313,8 +313,8 @@ Tags: loader, aria-busy, a2, dashboard, forms-monitor, false-fail
 Status: live-ui-confirmed
 Verified: 2026-08-06
 Source: 2026-08-05dagi tarixiy Forms-03 Allure artifact; real Chrome audit — A2 dashboard va Plugin Marketplace;
-`tests/smoke/test_forms/monitoring/checks/loader.py`; `tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/monitoring/navigation.py`; `utils/base_pages/angular_base_page.py`
+`tests/test_forms/monitoring/checks/loader.py`; `tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/monitoring/navigation.py`; `utils/base_pages/angular_base_page.py`
 - `check_loader` URL gate'dan darhol keyin ko'rinadigan
   `.block-ui-overlay` yoki `.smt-skeleton` yo'qolishini default `60_000 ms`
   kutadi. Ular timeout oxirida qolib ketsa forma
@@ -337,7 +337,7 @@ Tags: a2, angular, pageerror, js-error, forms-monitor, listener
 Status: trace-confirmed
 Verified: 2026-08-05
 Source: real Chromium probe — legacy va A2 formalarida 4 kanal;
-`tests/smoke/test_forms/monitoring/monitor.py`
+`tests/test_forms/monitoring/monitor.py`
 - Qoida: **A2 (`/a2/...`) sahifalarida `page.on("pageerror")` ishlamaydi.**
   Ilova global `error` eventida `preventDefault()` chaqiradi, shuning uchun
   Chrome xatoni "handled" deb hisoblaydi va Playwright'ga uncaught exception
@@ -380,7 +380,7 @@ Source: real Chromium probe — legacy va A2 formalarida 4 kanal;
 Tags: list, grid, search, column
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `utils/base_pages/base_page.py::BasePage.grid_setting`; `utils/base_pages/angular_base_page.py::AngularBasePage.grid_setting`; `tests/smoke/test_setup/test_16_payment_type.py::run_payment_type`; `tests/smoke/test_groups/test_visit_grup/test_01_mobile_visit.py`; `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`
+Source: `utils/base_pages/base_page.py::BasePage.grid_setting`; `utils/base_pages/angular_base_page.py::AngularBasePage.grid_setting`; `tests/test_setup/test_16_payment_type.py::run_payment_type`; `tests/test_visit/test_01_mobile_visit.py`; `tests/test_setup/test_01_legal_person.py::run_legal_person`
 - `grid_setting(menu_name=..., field_name=..., search_name=...)` ustunni yoqadi va saqlangach uning indeksini qaytaradi. `search_name` berilsa qidiruv sozlamasida ham shu nomdagi fieldni yoqadi.
 - Payment Type’da `ИД` ikkala parametrga beriladi. Visit listda test `field_name="ИД"` bilan cheklanadi. Katta listda Legal Person kabi testlar gridni tekshirishdan oldin `grid_controller(search=...)` orqali yaratilgan entity kodini qidiradi.
 
@@ -408,7 +408,7 @@ Source: live UI; `https://kernel.greenwhite.uz/anor/mkr/price_type_list`;
 Tags: list, add, edit, view, grid, loader
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`; `tests/smoke/test_setup/test_04_robot.py::run_robot`; `utils/base_pages/auto_base_page.py`
+Source: `tests/test_setup/test_01_legal_person.py::run_legal_person`; `tests/test_setup/test_04_robot.py::run_robot`; `utils/base_pages/auto_base_page.py`
 - Legal Person va Robot testlarida list → `Создать` → maydonlarni to‘ldirish → `Сохранить` → listdagi qator → `Просмотреть` → view qiymatlarini tekshirish → `Закрыть` oqimi ishlatiladi. Har sahifa almashganda test kutilgan heading va route’ni `expect_page`ga beradi.
 - Migratsiyaga mos testlar shu amallarni `AutoBasePage` orqali bajaradi. List qatorlari va loader signallarini tanlangan legacy/A2 implementation aniqlaydi.
 
@@ -426,7 +426,7 @@ Source: `skills/smartup-guide/scripts/validate_knowledge_base.py::check_screensh
 Tags: locator, form, helper, setup
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `utils/base_pages/base_page.py::BasePage._field_locator_by_label`; `utils/base_pages/base_page.py::BasePage.input`; `utils/base_pages/base_page.py::BasePage.checkbox`; `utils/base_pages/base_page.py::BasePage.radio`; `utils/base_pages/base_page.py::BasePage.grid`; `utils/base_pages/auto_base_page.py`; `tests/smoke/test_setup/test_21_room_attachment.py::run_room_attachment`
+Source: `utils/base_pages/base_page.py::BasePage._field_locator_by_label`; `utils/base_pages/base_page.py::BasePage.input`; `utils/base_pages/base_page.py::BasePage.checkbox`; `utils/base_pages/base_page.py::BasePage.radio`; `utils/base_pages/base_page.py::BasePage.grid`; `utils/base_pages/auto_base_page.py`; `tests/test_setup/test_21_room_attachment.py::run_room_attachment`
 - Legacy helperlar `BasePage`da, A2 helperlar `AngularBasePage`da. Migratsiyaga mos testda `AutoBasePage` har bir amalda shell’ga mos implementationni tanlaydi. Navigatsiya, filial, click, modal va form field uchun mavjud primitive ishlatiladi. [Page-object tanlash](#page-object-tanlash)
 - Legacy `input` locatorni `label`, `ng_model`, `placeholder` yoki berilgan `locator`dan oladi. `value` yozadi, `expect_value` bilan tekshiradi, `return_value=True` satr qaytaradi. `press_tab`, `index` va `root` bilan toraytirish mumkin. Display qiymat uchun [form_view](#view-qiymatini-label-bilan-olish) ishlatiladi.
 - Label resolver checkbox/radio uchun avval `ancestor-or-self::label`dagi mos inputni, u bo‘lmasa labeldan keyingi inputni tekshiradi. Boshqa fieldda eng yaqin tegishli form/column containerdagi target yoki labeldan keyingi fieldni qidiradi. Oddiy input strategiyasi yashirin, checkbox/radio va `focusser-*` inputlarni chetlab o‘tadi. Grid sarlavhasi orqali qidiruvda headerga mos ustun aniqlanadi.
@@ -454,7 +454,7 @@ Source: user; `utils/base_pages/base_page.py::BasePage.click`
 Tags: save, transition, helper, loader
 Status: code-confirmed
 Verified: 2026-07-31
-Source: user; `utils/base_pages/base_page.py`; `tests/smoke/test_setup/test_13_price_type_uzb.py`
+Source: user; `utils/base_pages/base_page.py`; `tests/test_setup/test_13_price_type_uzb.py`
 - Qayerda: legacy AngularJS/Biruni add/edit formadan list yoki viewga saqlab
   o'tish.
 - Qoida: birlashtirilgan save+heading helperi ishlatilmaydi. Test
@@ -470,11 +470,11 @@ Tags: order, locator, error
 Status: trace-confirmed
 Verified: 2026-11-16
 Source: 2026-10-18 dagi buyurtma yaratish arxiv trace’i (Git `54f4718a`, ushbu bo‘lim) (`trace.trace`, `after@call@12560`, `after@call@12812`)
-- Arxivlangan Smoke trace’ida `#anor279-button-next_step` oldingi qadamda `Далее`, oxirgi qadamda `Сохранить` bo‘lgan. Oxirgi button ichida `fa-save` ikonka bor. Snapshot accessibility tree’dagi yakuniy nomni o‘lchamagan.
+- Arxivlangan UI trace’ida `#anor279-button-next_step` oldingi qadamda `Далее`, oxirgi qadamda `Сохранить` bo‘lgan. Oxirgi button ichida `fa-save` ikonka bor. Snapshot accessibility tree’dagi yakuniy nomni o‘lchamagan.
 
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/helpers/flows/order.py::save_order_by_reference`, `utils/base_pages/base_page.py::BasePage.click`
+Source: `tests/test_orders/helpers/flows/order.py::save_order_by_reference`, `utils/base_pages/base_page.py::BasePage.click`
 
 - `save_order_by_reference` yakuniy qadamda `base.click(name="Сохранить", exact=True)`ni chaqiradi. Keyin `Сохранить?` tasdig‘i, `Заказы` sarlavhasi va `order_list` manzili tekshiriladi.
 

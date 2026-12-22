@@ -28,7 +28,7 @@ Order wizardga Excel fayldan TMC pozitsiyalarini import qilish formasi.
 ## Flow And Tests
 
 - Reusable flow: N/A.
-- 2026-07-31 holatida `tests/smoke/` ichida `order_import` uchun alohida
+- 2026-07-31 holatida `tests/` ichida `order_import` uchun alohida
   avtomatlashtirilgan test topilmadi.
 
 ## Business Rules

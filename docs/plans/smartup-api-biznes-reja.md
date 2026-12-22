@@ -586,10 +586,10 @@ Avvalgi aralash sinovda **39/97** ta alohida amal tekshirildi. Avvalgi 24 ta ama
 
 | Qaysi sinovlar uchun | Mavjud tayanch | Yangi tekshiruv |
 |---|---|---|
-| API-13–18 | [Buyurtma va qaytarim](../../tests/regression/test_orders/business_cases/purchase_to_return.py), [to‘lovlar](../../tests/api/business/test_08_targeted_payment.py), SCN-029, 031, 038 | Hamkor yuborgan qaytarim, bank va kassa yozuvlari bilan webdagi mijoz hisobini solishtirish |
-| API-19–25 | [Kirim](../../tests/api/business/test_02_split_purchase_receipts.py), [ombor qoldig‘i](../../tests/api/business/test_01_inventory_balance.py), [xarid guruhlari](../../tests/regression/test_purchases/groups.py), SCN-034, 039–041 | Tashqi hujjatning ikkala omborga, tannarxga va qabul qiluvchi filialga ta’siri |
-| API-26–41 | [Sotuv tayyorlovi](../../tests/api/business/test_03_sale_with_two_payments.py), [savdo guruhlari](../../tests/regression/test_orders/groups.py), SCN-012, 016, 020, 023 | Importdan keyingi karta, narx tarixi, shartnoma va tanlovlar. Webda bajarilgan bir xil sotuvni boshidan takrorlash shart emas |
-| API-42–47 | [Tashrif tayyorlovi](../../tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py) | Tashrif ma’lumotlarining eksportlarda to‘liqligi va seriyali uskuna tarixi |
+| API-13–18 | [Buyurtma va qaytarim](../../tests/test_orders/business_cases/purchase_to_return.py), [to‘lovlar](../../tests/api/business/test_08_targeted_payment.py), SCN-029, 031, 038 | Hamkor yuborgan qaytarim, bank va kassa yozuvlari bilan webdagi mijoz hisobini solishtirish |
+| API-19–25 | [Kirim](../../tests/api/business/test_02_split_purchase_receipts.py), [ombor qoldig‘i](../../tests/api/business/test_01_inventory_balance.py), [xarid guruhlari](../../tests/test_purchases/groups.py), SCN-034, 039–041 | Tashqi hujjatning ikkala omborga, tannarxga va qabul qiluvchi filialga ta’siri |
+| API-26–41 | [Sotuv tayyorlovi](../../tests/api/business/test_03_sale_with_two_payments.py), [savdo guruhlari](../../tests/test_orders/groups.py), SCN-012, 016, 020, 023 | Importdan keyingi karta, narx tarixi, shartnoma va tanlovlar. Webda bajarilgan bir xil sotuvni boshidan takrorlash shart emas |
+| API-42–47 | [Tashrif tayyorlovi](../../tests/test_visit/test_0_visit_runner.py) | Tashrif ma’lumotlarining eksportlarda to‘liqligi va seriyali uskuna tarixi |
 | API-48–52 | [Tashqi API ulanishi](../../tests/api/core/public_client.py) va tegishli sinov moduli | Provayderga ulanish, qaytarib bo‘lmaydigan amal yoki dublikat xavfi bo‘yicha alohida nazorat |
 
 ### 8.4. Bosqichlar va tekshirish qadamlari

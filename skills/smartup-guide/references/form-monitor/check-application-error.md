@@ -2,11 +2,11 @@
 
 Status: code-confirmed
 Verified: 2026-08-11
-Source: user; `tests/smoke/test_forms/monitoring/checks/application_error.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/monitoring/checks/core.py`;
-`tests/smoke/test_forms/monitoring/reporting.py`;
-`tests/smoke/test_forms/monitoring/diagnostics/core.py`
+Source: user; `tests/test_forms/monitoring/checks/application_error.py`;
+`tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/monitoring/checks/core.py`;
+`tests/test_forms/monitoring/reporting.py`;
+`tests/test_forms/monitoring/diagnostics/core.py`
 Contract approval: approved by user
 Implementation: implemented
 

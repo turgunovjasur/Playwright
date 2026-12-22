@@ -5,7 +5,7 @@ Verified: 2026-07-31
 Source: Smartup live UI; repository flow/testlari;
 `skills/smartup-guide/references/forms/` dossierlari
 
-Bu reference Order regression risklari va stable `ORD-*` testcase IDlari uchun
+Bu reference Order risklari va stable `ORD-*` testcase IDlari uchun
 canonical backlog. Undagi testcase expected resultlari avtomatik current product
 truth emas: implementatsiyadan oldin tegishli form dossieri va joriy kod/UI
 bilan qayta tasdiqlanadi. Actual automation coverage source of truth'i joriy
@@ -45,14 +45,14 @@ tekshirilishi kerak bo'lgan test case sifatida berilgan.
 
 Status: code-confirmed
 Verified: 2026-12-15
-Source: [Guruhlar](../../../tests/regression/test_orders/groups.py), [runner tartibi](../../../tests/regression/test_orders/helpers/ordering.py) va [SCN-041 deklaratsiyalari](../../../tests/regression/test_orders/test_stock/runners/test_interorg_transfer_runner.py).
+Source: [Guruhlar](../../../tests/test_orders/groups.py), [runner tartibi](../../../tests/test_orders/helpers/ordering.py) va [SCN-041 deklaratsiyalari](../../../tests/test_orders/test_stock/runners/test_interorg_transfer_runner.py).
 
-Yangi oqimni [Order registri](../../../tests/regression/test_orders/groups.py)dagi
+Yangi oqimni [Order registri](../../../tests/test_orders/groups.py)dagi
 `FLOW_CATALOG` va tegishli `CATEGORIES` bo‘limiga kiriting. `GROUP_FEATURES`
 katalogdan hisoblanadi. `runner_path()` ko‘rsatgan joyga runner qo‘ying,
 `pytest.mark.order_group`da katalog kalitini ishlating.
 `VERIFICATION_RUNNERS`ga ajratilgan `recovery` (SCN-015) umumiy ijroga kirmaydi.
-[Allure nomlash qoidasi](../../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari)ga amal qiling.
+[Allure nomlash qoidasi](../../maintain-test-infra/references/reporting.md#api-setup-va-modullarda-test-nomlari)ga amal qiling.
 Har test yonida `@order_report_case(sarlavha, kind=..., purpose=..., expected=...)`
 orqali test turi, maqsadi va kutilgan natijani belgilang. `kind` uchun
 `Tayyorlov` yoki `Biznes testi` qiymatini ishlating. Standart katalog, narx va qoldiq
@@ -66,7 +66,7 @@ Settlement case’larining kodi va live ijro holatini [ssenariylar registrida](.
 
 ## Priority modeli
 
-- **P0** — har build/deployda ishlaydigan smoke; order yaratish yoki asosiy
+- **P0** — har build/deployda ishlaydigan UI; order yaratish yoki asosiy
   hisob-kitob buzilsa release blocker.
 - **P1** — to'liq regression; feature, permission, validation va persistence.
 - **P2** — extended/edge; katta data, parallelizm, compatibility va UX.
@@ -405,7 +405,7 @@ P0 — 33 ta, P1 — 144 ta, P2 — 13 ta; jami **190 ta testcase**.
 
 Status: code-confirmed
 Verified: 2026-12-15
-Source: [Order guruhlari](../../../tests/regression/test_orders/groups.py), [runnerlar](../../../tests/regression/test_orders/), [Smoke targetlari](../../../scripts/run_tests.py).
+Source: [Order guruhlari](../../../tests/test_orders/groups.py), [runnerlar](../../../tests/test_orders/), [UI targetlari](../../../scripts/run_tests.py).
 
 `ORD-*` biznes talabini, `SCN-*` esa ijro guruhini belgilaydi. Quyidagilar
 qidirishni boshlash uchun misollar. Har bir talabning kutilgan natijasini
@@ -415,7 +415,7 @@ runner va u chaqiradigan biznes tekshiruvi bilan solishtiring.
 |---|---|
 | Status, arxiv, bekor qilish | SCN-001, SCN-019 va [qarz bo‘yicha tekshiruvlar](../../smartup-guide/references/order-settlement-scenarios.md#order-yopish-va-settlement-ssenariylari) |
 | Chegirma, aksiya va bonus | SCN-009, SCN-012, SCN-022, SCN-028 |
-| Excel va import | [SCN-017](../../../tests/regression/test_orders/test_promotions/runners/test_excel_import_promotion_runner.py) savatga importdan keyin bonusni, [SCN-043](../../../tests/regression/test_orders/test_imports/runners/test_order_date_import_runner.py) ro‘yxatdan importda ikkita yetkazish sanasini tekshiradi. |
+| Excel va import | [SCN-017](../../../tests/test_orders/test_promotions/runners/test_excel_import_promotion_runner.py) savatga importdan keyin bonusni, [SCN-043](../../../tests/test_orders/test_imports/runners/test_order_date_import_runner.py) ro‘yxatdan importda ikkita yetkazish sanasini tekshiradi. |
 | Qator tarixi, miqdor, QQS, almashuv | SCN-024, SCN-042, SCN-045 |
 | Ariza, qaytarish, qisman rad etish | SCN-037, SCN-007, SCN-038, SCN-044 |
 | Ombor, filiallararo ko‘chirish, to‘lov | SCN-005, SCN-041 va [hisob-kitoblar](../../smartup-guide/references/order-settlement-scenarios.md) |
@@ -423,7 +423,7 @@ runner va u chaqiradigan biznes tekshiruvi bilan solishtiring.
 ### Yangi testdan oldin
 
 1. `ORD-*`, UI yorlig‘i, biznes natijasi, `@order_report_case` va
-   `@allure.title` orqali `tests/regression/` hamda `tests/smoke/`dan qidiring.
+   `@allure.title` orqali `tests/`dan qidiring.
    Runnerga ulanganini ham tekshiring. Faqat qiymat farq qilsa parametrlarni ko‘rib chiqing.
 2. Yetishmagan shartni yozing. Masalan, `Проект` tanlangandan so‘ng tahrirda
    saqlanishi, `Договор` boshqa mijozga tegishli bo‘lganda rad etilishi yoki
@@ -434,4 +434,4 @@ runner va u chaqiradigan biznes tekshiruvi bilan solishtiring.
 4. Saqlangan buyurtmani ID bo‘yicha ro‘yxatdan topib qayta oching. Jadval yoki
    vidjet sozlamasi o‘zgarsa, dastlabki qiymatni tiklang.
 5. Qamrovni qayd etishda katalog IDsi, guruh, test yo‘li, tekshirilgan shart va
-   ijro dalilini ajrating. [Ishga tushirish tartibi](../../run-smoke/SKILL.md)ga amal qiling.
+   ijro dalilini ajrating. [Ishga tushirish tartibi](../../run-tests/SKILL.md)ga amal qiling.

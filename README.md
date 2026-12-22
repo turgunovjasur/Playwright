@@ -1,8 +1,8 @@
-# Playwright Smoke Tests — Smartup ERP
+# Smartup ERP testlari
 
 [Joriy ish rejasi, bajarilgan ssenariylar va keyingi vazifalar](ROADMAP.md)
 
-Playwright + pytest asosida yozilgan smoke test suite. Allure hisoboti va trace yozish o'rnatilgan.
+Playwright va pytest testlari modul bo‘yicha ajratilgan. Har bir modulni alohida ishga tushirish, Allure hisobotini ko‘rish va xatoni trace orqali tahlil qilish mumkin.
 
 Yangi autotestlar [Smartup QA bo‘limining yo‘l xaritasi](skills/project-guide/references/autotest-roadmap.md) asosida rejalashtiriladi. [Batafsil reja (PDF)](docs/plans/smartup-qa-batafsil-roadmap.pdf) · [Word nusxasi](docs/plans/smartup-qa-batafsil-roadmap.docx)
 
@@ -10,7 +10,7 @@ Yangi autotestlar [Smartup QA bo‘limining yo‘l xaritasi](skills/project-guid
 
 | Papka | Nima saqlanadi |
 |---|---|
-| [docs/plans/](docs/plans/) | API, UI va regression rejalari, yo‘l xaritalari |
+| [docs/plans/](docs/plans/) | API, UI va biznes test rejalari, yo‘l xaritalari |
 | [docs/reports/](docs/reports/) | API qamrovi va A2 migratsiyasi hisobotlari |
 | [docs/archive/](docs/archive/) | Oldingi regression rejasi, reliz jurnali va eski Excel shabloni |
 | `test-results/` | Runnerlar yaratadigan API setup maʼlumotlari, Allure natijalari, tarix va trace fayllari |
@@ -22,40 +22,14 @@ Saqlangan PDF hisobotlar `docs/reports/local/pdf/` ichida. Eski jurnallardagi ay
 
 ## Mundarija
 
-- [Tezkor boshlash](#tezkor-boshlash)
-  - [Loyihani klon qilish](#loyihani-klon-qilish)
-  - [Tizim talablarini tekshirish](#tizim-talablarini-tekshirish)
-  - [Virtual muhit yaratish va aktivlashtirish](#virtual-muhit)
-  - [Python paketlarini o'rnatish](#python-paketlari)
-  - [Chromium brauzerini o'rnatish](#chromium)
-  - [Test credentiallarini tayyorlash](#test-credentiallari)
-  - [Testlarni ishga tushirish va hisobotni ochish](#testlarni-ishga-tushirish)
-- [Talablar](#talablar)
-- [O'rnatish](#ornatish)
-- [Testlarni Run Qilish](#testlarni-run-qilish)
-  - [Buyruqlar nima qiladi](#buyruqlar-nima-qiladi)
-  - [Asosiy run yo'llari](#asosiy-run-yollari)
-  - [Qo'shimcha buyruqlar](#qoshimcha-buyruqlar)
-  - [Targetlar](#targetlar)
-  - [Pytest Orqali Debug](#pytest-orqali-debug)
+- [O‘rnatish](#tezkor-boshlash)
+- [Modul tanlash](#targetlar)
 - [Test qamrovi](#test-qamrovi)
-  - [Setup runner](#setup-runner)
-  - [Group runnerlar](#group-runnerlar)
-  - [Alohida UI testlari](#alohida-ui-testlari)
-- [Test natijalari strukturasi](#test-natijalari)
+- [Order va Purchase guruhlari](tests/runners/README.md)
+- [Test natijalari](#test-natijalari)
 - [Allure hisoboti](#allure-hisoboti)
-  - [Yaratish va ochish](#allure-yaratish-ochish)
-  - [Faqat serve qilish](#allure-serve)
 - [Trace Viewer](#trace-viewer)
-  - [Eng oxirgi traceni ochish](#eng-oxirgi-trace)
-  - [Muayyan test traceni ochish](#muayyan-trace)
-  - [Trace viewer imkoniyatlari](#trace-imkoniyatlari)
 - [Codegen](#codegen)
-  - [Ishga tushirish](#codegen-ishga-tushirish)
-  - [Foydalanish tartibi](#codegen-foydalanish)
-- [Foydali buyruqlar](#foydali-buyruqlar)
-
----
 
 ## <a id="tezkor-boshlash"></a>🚀 Tezkor boshlash — gitdan klon qilgandan hisobot olgungacha
 
@@ -165,129 +139,52 @@ Yangi company yaratganda:
 
 Bu avval head profilga kiradi, keyin company code ni `autotest<test_code>` ko'rinishida test ichida yaratadi. Yangi company admin paroli test ichidagi default qiymat.
 
-### <a id="testlarni-ishga-tushirish"></a>7. Testlarni ishga tushirish va hisobotni ochish
+### <a id="testlarni-ishga-tushirish"></a>7. Modulni ishga tushirish
 
-Barcha tizimda bir xil (cross-platform Python runner):
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --open-report
-```
-
-macOS / Linuxda qisqa wrapper ham bor:
+Repo ildizidan `./run_tests.sh <modul>` yoki `python scripts/run_tests.py <modul>` ishlating.
+Modul nomi majburiy. Masalan, menyudagi formalarni tekshirish uchun quyidagi buyruqni bajaring.
 
 ```bash
-./run_tests.sh --url <server_url> --company-code <company_code> --company-password <company_password> --open-report
+./run_tests.sh forms --open-report
 ```
 
-Bu bitta buyruq: oldingi lokal raw natijalarni saqlaydi → smoke testlarni
-o'tkazadi → yangi natijalarni oldingilar bilan birga Allure hisobotida
-ko'rsatadi → brauzerda ochadi.
-`--open-report` o'rniga shell env yoki repo `.env` ichida `OPEN_REPORT=1` ham ishlatish mumkin.
+## <a id="targetlar"></a>Modullar
 
-Butunlay yangi toza Allure report boshlash kerak bo'lsa user-facing
-`--new-report` beriladi. Eski `--clean-results` aliasi backward compatibility
-uchun saqlanadi. Direct pytest uchun ekvivalenti `CLEAN_ALLURE_RESULTS=1`:
+| Buyruq argumenti | Testlar | Ishga tushirish sharti |
+|---|---|---|
+| `api-setup` | [API tayyorlovi](tests/api/README.md) | Order va Purchase uchun ma’lumot va tasdiq faylini yaratadi |
+| `setup` | [UI tayyorlovi](tests/test_setup/test_0_setup_runner.py) | Yangi yoki mavjud kompaniya |
+| `company` | UI tayyorlovining kompaniya yaratish qadami | `COMPANY_CODE=1` |
+| `visit` | [Mobil tashriflar](tests/test_visit/test_0_visit_runner.py) | Shu server va kompaniyaga mos tayyor ma’lumot |
+| `reports` | [Integratsiya hisobotlari](tests/test_reports/test_0_reports_runner.py) | Mavjud kompaniya va admin |
+| `forms` | [Formalar](tests/test_forms/test_0_forms_runner.py) | Mavjud kompaniya va admin |
+| `action` | [Aksiya](tests/test_action/) | UI tayyorlovi |
+| `suppliers` | [Yetkazib beruvchilar](tests/test_suppliers/) | UI tayyorlovi |
+| `orders` | [Buyurtmalar](tests/test_orders/run.py) | Tasdiqlangan API tayyorlovi |
+| `purchases` | [Xaridlar](tests/test_purchases/run.py) | Tasdiqlangan API tayyorlovi |
+
+Mahalliy ishga tushirishda ma’lumotlar avvaldan tayyor bo‘lsa, faqat kerakli modulni tanlang.
+Order va Purchase o‘z `run.py` fayliga ega. Ikkalasida ham `--list-groups`,
+`--group`, `--category` va `--locate` parametrlari mavjud.
+[SCN-059](tests/test_orders/test_payments/runners/test_client_offset_runner.py)
+buyurtma yaratish, arxivlash, kirim va mijoz qarzini avans bilan yopishni tekshiradi.
 
 ```bash
-python scripts/run_tests.py setup --url <server_url> --company-code <company_code> --company-password <company_password> --new-report --open-report
+./run_tests.sh orders --group SCN-059
+./run_tests.sh purchases --category receipts
+./run_tests.sh orders --locate S1-F1-T07
 ```
 
-Bir xil test keyin qayta run qilinsa Allure 3 eng yangi natijani asosiy status
-sifatida ko'rsatadi, avvalgi natijani esa retry ichida saqlaydi.
+UI testining fayli yoki `fayl.py::test_nomi` ham tanlanishi mumkin. Bog‘liq biznes
+qadamlarini tegishli guruh orqali bajaring. `--dry-run` buyruqni ko‘rsatadi.
+UI hisobotini yangidan boshlash uchun `--new-report`, oxirgi trace uchun
+`--show-trace` ishlating. Mahalliy `.env` sozlamalari ustun turadi.
+AI xulosasini `AI_ANALYSIS=1` va `GEMINI_API_KEY` orqali yoqish mumkin.
 
-Yangi company yaratish kerak bo'lsa shu command ishlatiladi:
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password> --open-report
-```
-
-Test tugagach tizim xulosasi har doim yoziladi: `test-results/system-summary.md` va
-`test-results/system-summary.json`. Bu AI emas; Allure JSON va tracebackdan
-failed test, ichki Allure step, kod joyi va error turini chiqaradi.
-Runner va direct pytest analizatorga run boshlanish vaqtini uzatadi; summary
-natijalarni shu vaqt bo'yicha filtrlaydi. Allure report uchun oldingi raw
-natijalarni saqlash tartibi davom etadi.
-
-Testning yakuniy progress holati cleanup tugagach chiqariladi: istalgan faza
-yiqilsa `FAILED`, xato bo'lmay skip bo'lsa `SKIPPED`, qolgan holatda `PASSED`.
-Trace saqlashdagi xato contextni yopishni to'xtatmaydi. Qo'shimcha diagnostika
-yoki log yozilmasa, `[REPORTING]` xabari chiqadi va asl test natijasi saqlanadi.
-
-AI xulosa uchun `AI_ANALYSIS=1` va Gemini API key kerak. Kalitni lokal `.env`
-yoki secret store orqali bering; repo va logga yozmang:
-
-```bash
-export GEMINI_API_KEY="<gemini_api_key>"
-export AI_ANALYSIS=1
-export AI_MAX_CASES=5
-export GEMINI_MODEL=gemini-2.5-flash-lite
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --open-report
-```
-
-`AI_ANALYSIS=0` (default) AI'ni o'chiradi; `1` faqat failed run uchun yoqadi.
-`AI_MAX_CASES=5` har analyzer/suite runidagi dastlabki beshta failed/broken
-testni tanlaydi. Har tanlangan testga ko'pi bilan ikki AI so'rovi yuboriladi;
-qolganlari limit sabab tahlil qilinmagani bilan Allure va summaryda saqlanadi.
-Kalit bo'sh bo'lsa API chaqirilmaydi. AI tahlil yoqilganida qo'shimcha
-`test-results/ai-summary.md` va `test-results/ai-summary.json` yoziladi.
-Deterministic System Summary har doim tashqi Markdown/JSON artefakt bo'lib
-qoladi va Allure test totaliga alohida pseudo-test qo'shmaydi. AI izohi har
-failed testning Allure attachmentida ko'rinadi.
-
-CI boshqaruvi: GitHub repository **Settings → Secrets and variables → Actions →
-Variables** ichida `AI_ANALYSIS=1`, `AI_MAX_CASES=5`,
-`GEMINI_MODEL=gemini-2.5-flash-lite` qo'ying. `GEMINI_API_KEY` esa **Secrets**da qoladi.
-AI'ni o'chirish uchun faqat `AI_ANALYSIS=0` qiling; testlar va system summary
-ishlashda davom etadi. Variables berilmasa workflow defaultlari `0`, `5` va
-`gemini-2.5-flash-lite`. Sozlama keyingi joblarda olinadi; boshlangan analyzerga
-ta'sir qilmaydi. Smoke, Report va Forms alohida job: limit har biriga alohida.
-Noto'g'ri `AI_ANALYSIS` yoki AI yoqilgan failed run uchun musbat butun son
-bo'lmagan `AI_MAX_CASES` AI configuration error beradi; API chaqirilmaydi,
-yozilgan system summary va testning asl natijasi saqlanadi.
-
-Telegram CI botning maxfiy bo'lmagan sozlamalari
-[`telegram_bot/telegram_ci_config.json`](telegram_bot/telegram_ci_config.json)da:
-GitHub repository/workflow/branch, serverlar va soatlik jadval tafsilotlari.
-Bot, `/stop` CLI va CI server tanlovi shu fayldan o'qiydi. `.env`da bot tokenlari,
-run paroli va `HOURLY_SCHEDULE_ENABLED` qoladi; eski GitHub/jadval environment
-qiymatlari bot uchun ishlatilmaydi. Batafsil deploy va JSON yangilash tartibi
-[`telegram_bot/deploy/README.md`](telegram_bot/deploy/README.md)da.
-Telegram kodi, Windows launcher va deploy fayllari
-[`telegram_bot/`](telegram_bot/README.md) papkasida jamlangan.
-
-✅ Tayyor — hisobot brauzerda ochiladi. Report tabini yopsangiz, lokal server ham avtomatik to'xtaydi.
-Keyinroq hisobotni qayta ochish uchun: `python scripts/allure/open_allure_report.py`.
-
----
-
-## <a id="talablar"></a>Talablar
-
-- Python 3.11+
-- Node.js va npm (`npm ci` project-local Allure 3 CLI'ni o'rnatadi)
-
----
-
-## <a id="ornatish"></a>O'rnatish
-
-```bash
-python -m pip install -r requirements.txt
-npm ci
-python -m playwright install chromium
-```
-
----
-
-## <a id="testlarni-run-qilish"></a>Testlarni Run Qilish
-
-Asosiy runner shu:
-
-```bash
-python scripts/run_tests.py [target] --url <server_url> [company mode] [options]
-```
-
-Bu buyruq macOS, Linux va Windowsda ishlaydi. Repo rootida `.env` mavjud
-bo'lsa runner mode va credentiallarni undan oladi; `.env` bo'lmasa CLI flaglari
-ishlatiladi.
+[GitHub Actions](.github/workflows/run-module.yml) har chaqiruvda bitta modulni tanlaydi.
+Toza CI muhitida `orders` yoki `purchases` uchun avval `api-setup`, `visit`,
+`action` yoki `suppliers` uchun `setup` bajariladi. Kompaniya yaratish qadami
+lokal tanlanadi. [Telegram bot](telegram_bot/README.md) hozir pauzada.
 
 ### Skriptlarni qayerdan topish mumkin?
 
@@ -301,250 +198,9 @@ Asosiy kirish fayli [scripts/run_tests.py](scripts/run_tests.py). Yordamchi skri
 | [validation/](scripts/validation/) | Sahifalar orasidagi o‘tishlar va sahifa obyektlarini kod bo‘yicha tekshirish |
 | [maintenance/](scripts/maintenance/) | Eski natijalarni tozalash va mavjud litsenziyani boshqarish |
 
-### <a id="buyruqlar-nima-qiladi"></a>Buyruqlar nima qiladi
-
-| Buyruq/flag | Nima qiladi |
-|-------------|-------------|
-| `--url <server_url>` | Test ishlaydigan Smartup server URL. Har doim kerak. |
-| `--company-code <code>` | `1` — yangi kompaniya yaratadi; boshqa kod — mavjud kompaniya. |
-| `--company-password <password>` | Mavjud company admin paroli. |
-| `--head-email <email>` | Yangi company yaratish uchun head profil login emaili. |
-| `--head-password <password>` | Yangi company yaratish uchun head profil paroli. |
-| `--disable-license-policy` | Yangi companyda license policy ni off qiladi. |
-| `--open-report` / `OPEN_REPORT=1` | Testdan keyin Allure reportni generate qilib ochadi. `OPEN_REPORT=1` shell env yoki repo `.env` ichida berilishi mumkin. |
-| `--new-report` / `--clean-results` / `CLEAN_ALLURE_RESULTS=1` | Oldingi raw natijalarni o'chirib, yangi toza Allure report zanjirini boshlaydi. `--clean-results` eski alias; default lokal run oldingi natijalarni saqlaydi. |
-| `--headless` | Browserni ko'rsatmasdan ishlatadi. |
-| `--show-trace` / `SHOW_TRACE=1` | Testdan keyin oxirgi Playwright trace viewerini ochadi. `SHOW_TRACE=1` shell env yoki repo `.env` ichida berilishi mumkin. |
-| `AI_ANALYSIS` | `1` — failed run uchun AI yoqiladi; `0` — o'chadi (default). |
-| `AI_MAX_CASES` | Har suite/analyzer runidagi AI'ga yuboriladigan failed testlar limiti; musbat butun son, default `5`. |
-| `GEMINI_MODEL` | Gemini model ID; default `gemini-2.5-flash-lite`. |
-| `GEMINI_API_KEY` | AI yoqilganda API chaqiruvi uchun kalit; bo'sh bo'lsa chaqirilmaydi. |
-| `--dry-run` | Testni ishga tushirmaydi, faqat pytest commandni ko'rsatadi. |
-| `all` | Default target. Setup + Visit + Report + Forms runner ishlaydi. |
-| `setup` | Faqat setup runner ishlaydi. |
-| `api-setup` | Order va Purchase regression uchun kompaniya va boshlang‘ich ma’lumotlarni API orqali tayyorlaydi. |
-| `setup-smoke` | CI Smoke targeti: Setup va Visit runnerlarni bitta sessiyada ishlatadi. |
-| `setup-visit` | Setup, keyin Visit runnerni bitta sessiyada ishlatadi. |
-| `setup-report` | Lokal target: Setup, keyin Report runner ishlaydi. |
-| `setup-forms` | Lokal compatibility target: Setup, keyin barcha form-opening testlar ishlaydi. |
-| `company` | Faqat yangi company yaratish testi ishlaydi. |
-| `groups` | Setupni ishlatmasdan Visit va Report runnerlarni ishlatadi. |
-| `group-visit` | Faqat Visit group ishlaydi. |
-| `group-report` | Faqat Report group ishlaydi. |
-| `forms` | Setupni ishlatmasdan faqat Forms runner ishlaydi. |
-
-### <a id="asosiy-run-yollari"></a>Asosiy run yo'llari
-
-#### Mavjud company bilan full smoke
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: mavjud companyga `admin@<company_code>` login va
-`<company_password>` parol bilan kiradi, setup, Visit, Report hamda Forms
-runnerlarini ishlatadi.
-
-#### Yangi company yaratib full smoke
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password>
-```
-
-Nima qiladi: head profilga kiradi, `autotest<test_code>` code bilan yangi company yaratadi, admin loginni `admin@autotest<test_code>` qilib ishlatadi, keyin full smoke testlarni shu companyda davom ettiradi.
-
-#### Faqat yangi company yaratish
-
-```bash
-python scripts/run_tests.py company --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password>
-```
-
-Nima qiladi: faqat `00 - Company` testini ishlatadi va company code ni `test-results/data/data_store.json` ga saqlaydi.
-
-#### Faqat setup runner
-
-```bash
-python scripts/run_tests.py setup --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: faqat user setup zanjirini ishlatadi.
-
-#### Barcha grouplar, setupdan tashqari
-
-```bash
-python scripts/run_tests.py groups --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: saqlangan setup data bilan Visit va Report runnerlarini ishlatadi.
-
-#### CI Smoke uchun Setup va Visit
-
-```bash
-python scripts/run_tests.py setup-smoke --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Setup va Visit bitta pytest sessiyasida yangi kod bilan ishlaydi. Setup muvaffaqiyatsiz tugasa, Visit o‘tkazib yuboriladi.
-
-#### Faqat Report group
-
-```bash
-python scripts/run_tests.py group-report --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: saqlangan setup data bilan Report group testlarini ishlatadi (CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two). Report testlar bir-biriga bog'liq emas — biri yiqilsa qolganlari davom etadi.
-
-### <a id="qoshimcha-buyruqlar"></a>Qo'shimcha buyruqlar
-
-#### Allure reportni testdan keyin ochish
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --open-report
-```
-
-Nima qiladi: test tugagandan keyin Allure reportni generate qilib ochadi.
-
-#### Gemini AI xulosa bilan run qilish
-
-```bash
-export GEMINI_API_KEY="<gemini_api_key>"
-export AI_ANALYSIS=1
-export AI_MAX_CASES=5
-export GEMINI_MODEL=gemini-2.5-flash-lite
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --open-report
-```
-
-Nima qiladi: tizim xulosasi har doim yoziladi. `AI_ANALYSIS=1` va
-`GEMINI_API_KEY` berilsa failed run uchun `AI_MAX_CASES` chegarasida Gemini
-qo'shimcha qisqa AI xulosa yozadi va
-`test-results/ai-summary.md/json` saqlanadi. AI pass/fail, failed step yoki kod
-joyini hal qilmaydi; bu faktlarni tizim o'zi chiqaradi.
-
-#### Browserni ko'rsatmasdan ishlatish
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --headless
-```
-
-Nima qiladi: Chromium headless rejimda ishlaydi.
-
-#### Oxirgi trace ni ochish
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --show-trace
-```
-
-Nima qiladi: testdan keyin oxirgi Playwright trace viewerini ochadi.
-
-#### Commandni faqat ko'rish
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password> --dry-run
-```
-
-Nima qiladi: pytest commandni chiqaradi, lekin testlarni ishga tushirmaydi.
-
-#### Yangi company yaratib license policy ni o'chirish
-
-```bash
-python scripts/run_tests.py --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password> --disable-license-policy
-```
-
-Nima qiladi: yangi company yaratadi, company Security tabida `Политика лицензирования` ni off qiladi, license sotib olish va ulash qadamlari skip bo'ladi.
-
-#### macOS/Linux wrapper
-
-```bash
-./run_tests.sh --url <server_url> --company-code <company_code> --company-password <company_password>
-```
-
-Nima qiladi: `python scripts/run_tests.py ...` ni qisqa wrapper orqali ishlatadi.
-
-### <a id="targetlar"></a>Targetlar
-
-Default target `all`, ya'ni full suite.
-
-| Target | Buyruq namunasi | Nima ishlaydi |
-|--------|------------------|---------------|
-| `all` | `python scripts/run_tests.py --url <url> --company-code <code> --company-password <pass>` | Setup + Visit + Report + Forms runner |
-| `setup` | `python scripts/run_tests.py setup --url <url> --company-code <code> --company-password <pass>` | Faqat user setup |
-| `setup-smoke` | `python scripts/run_tests.py setup-smoke --url <url> --company-code <code> --company-password <pass>` | CI Smoke — User setup + Visit |
-| `setup-visit` | `python scripts/run_tests.py setup-visit --url <url> --company-code <code> --company-password <pass>` | User setup + Visit |
-| `setup-report` | `python scripts/run_tests.py setup-report --url <url> --company-code <code> --company-password <pass>` | User setup + Report group; lokal target |
-| `setup-forms` | `python scripts/run_tests.py setup-forms --url <url> --company-code <code> --company-password <pass>` | User setup + barcha form-opening testlar; lokal compatibility target |
-| `company` | `python scripts/run_tests.py company --url <url> --company-code 1 --head-email <email> --head-password <pass>` | Faqat company yaratish testi |
-| `groups` | `python scripts/run_tests.py groups --url <url> --company-code <code> --company-password <pass>` | Setupdan tashqari Visit + Report |
-| `group-visit` | `python scripts/run_tests.py group-visit --url <url> --company-code <code> --company-password <pass>` | Faqat Visit group |
-| `group-report` | `python scripts/run_tests.py group-report --url <url> --company-code <code> --company-password <pass>` | Faqat Report group |
-| `forms` | `python scripts/run_tests.py forms --url <url> --company-code <code> --company-password <pass>` | Faqat Forms runner |
-
-`--company-code 1` `all`, `setup`, `setup-smoke`, `setup-visit`, `setup-forms` va `company`
-targetlari bilan ishlatiladi. `groups`, `forms` va alohida group targetlari
-uchun avval mavjud company va setup data kerak.
-
-CI Smoke uchun `setup-smoke`, mustaqil Report job uchun `group-report`, Forms
-uchun `forms` targetini alohida mavjud kompaniya kodi berilgan run sifatida ishlatadi;
-serverga mos company code/password GitHub Secrets'dan olinadi. User yaratish va
-login uchun repository Secrets'da `USER_PASSWORD` ham sozlangan bo'lishi kerak;
-workflow uni test processiga environment orqali uzatadi. GitHub cron har
-soatda Online Smoke va Report'ni mustaqil boshlaydi; Online Forms Smoke
-tugagach, uning natijasidan qat'i nazar ishlaydi. Telegram bot manual menyusi
-Smoke va Forms targetlarini taklif qiladi; Reportni GitHub Actions UI'dan
-alohida manual dispatch qilish mumkin.
-
-`NEW_CODE` faqat tanlangan setup testlariga ta'sir qiladi: `NEW_CODE=1` yangi
-6 xonali code yaratadi, `NEW_CODE=0` saqlangan code'ni ishlatadi. Setup tanlanmagan
-group, Forms, regression case va boshqa testlar `.env`da `NEW_CODE=1` qolgan
-bo'lsa ham `test-results/data/data_store.json`dagi code'ni oladi. Setup + group
-bitta run'da bajarilsa, shu setup yaratgan bitta code ishlatiladi. `-k`, `-m`
-yoki node ID tanlovi bilan setup chiqarib tashlansa ham saqlangan code olinadi.
-Baseline'da code yo'q bo'lsa, yangi code yaratilmasdan aniq xato beriladi.
-
-Company tanlovi faqat `COMPANY_CODE` bilan boshqariladi:
-
-- `1` — kompaniya yaratish testi ishlaydi; yaratilgan `company_code` JSONga
-  saqlanadi va qolgan testlarda ishlatiladi.
-- Mavjud kompaniya kodi — yaratish testi tashlab ketiladi va qolgan testlar
-  shu kompaniyada ishlaydi.
-
-`0` orqali eski kompaniyani JSONdan tanlash rejimi yo'q. Alohida group run
-uchun yaratilgan kompaniyaning haqiqiy kodini bering; code avtomatik baseline'dan olinadi.
-
-### <a id="pytest-orqali-debug"></a>Pytest Orqali Debug
-
-Asosiy run uchun `scripts/run_tests.py` ishlatish tavsiya qilinadi. Debug uchun to'g'ridan-to'g'ri pytest yuritish mumkin:
-
-```bash
-./.venv/bin/pytest \
-  tests/smoke/test_setup/test_0_setup_runner.py \
-  tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py \
-  tests/smoke/test_groups/test_report_grup/test_0_group_runner.py \
-  --new-code --url <server_url> --company-code <company_code> --company-password <company_password> -v
-```
-
-Yangi company bilan:
-
-```bash
-./.venv/bin/pytest \
-  tests/smoke/test_setup/test_0_setup_runner.py \
-  tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py \
-  tests/smoke/test_groups/test_report_grup/test_0_group_runner.py \
-  --new-code --url <server_url> --company-code 1 --head-email <head_email> --head-password <head_password> -v
-```
-
----
-
-> **Muhim:** User setup testlari bir-biriga bog'liq — har biri oldingi test yaratgan ma'lumotdan foydalanadi.
-> Full smoke uchun `python scripts/run_tests.py all` ishlating: runner Setup → Visit → Report → Forms fayllarini shu tartibda pytestga beradi. Suite uchun `run_tests.py` targetidan, yakka testni debug qilish uchun pytestga aniq fayl yoki `fayl::test_nomi` berishdan foydalaning. Oddiy `pytest` yoki papka runida runner va alohida testlar endi avtomatik ajratilmaydi; ikkalasi ham collect qilinishi mumkin. `COMPANY_CODE != 1` bo'lsa company yaratish testi ro'yxatdan chiqariladi.
-
----
-
 ## <a id="test-qamrovi"></a>Test qamrovi
 
-`scripts/run_tests.py` — full run uchun Setup, Visit, Report va Forms runner
-fayllarini ketma-ket pytest targetlari sifatida beradi. Alohida outer
-`test_all_runner.py` ishlatilmaydi.
-
-`tests/smoke/test_setup/test_0_setup_runner.py` — user setup testlari **bitta browser sessiyasida** ketma-ket ishlaydi.
+`tests/test_setup/test_0_setup_runner.py` — user setup testlari **bitta browser sessiyasida** ketma-ket ishlaydi.
 
 Visit va Report runnerlarining har biri alohida brauzer sessiyasida ishlaydi. Har bir tekshiruv pytest va Allure’da alohida test hisoblanadi.
 
@@ -580,8 +236,8 @@ Visit va Report runnerlarining har biri alohida brauzer sessiyasida ishlaydi. Ha
 
 | Group | Runner buyrug'i | Nima tekshiriladi |
 |-------|-----------------|-------------------|
-| Visit | `group-visit` | Mobil tashrif va buyurtma bilan tashrif |
-| Report | `group-report` | CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two — har biri mustaqil |
+| Visit | `visit` | Mobil tashrif va buyurtma bilan tashrif |
+| Report | `reports` | CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two — har biri mustaqil |
 
 > **Eslatma:** Report group testlari `independent=True` — biri yiqilsa
 > qolganlari davom etadi.
@@ -590,7 +246,6 @@ Visit va Report runnerlarining har biri alohida brauzer sessiyasida ishlaydi. Ha
 
 [Beshta aksiya testi](tests/test_action/) chegirma va bonus aksiyalarini yaratish va saqlashni,
 [supplier testi](tests/test_suppliers/) esa yetkazib beruvchi kartasidagi `Закупки` tabini tekshiradi.
-Smoke va regression runnerlari bu testlarni ishga tushirmaydi.
 
 Tanlangan server va kompaniya uchun setup ma’lumotlari tayyor bo‘lgach, kerakli papkani alohida ishga tushiring.
 
@@ -601,43 +256,24 @@ Tanlangan server va kompaniya uchun setup ma’lumotlari tayyor bo‘lgach, kera
 
 ---
 
-## Smoke va regression uchun umumiy infratuzilma
+## Umumiy infratuzilma
 
-[SCN-059](tests/regression/test_orders/test_payments/runners/test_client_offset_runner.py) Order regressionda buyurtma yaratish, arxivlash, kirim va mijoz qarzini avans bilan yopishni tekshiradi. Tayyor API setup bilan faqat shu guruh uchun `./.venv/bin/python tests/regression/run.py --group SCN-059` buyrug‘ini ishlating.
-
-`./run_tests.sh all` UI Smoke oqimini ishga tushiradi. [Regression runneri](tests/regression/run.py)
-avval Order, keyin Purchase guruhlarini bajaradi. [Order guruhlari](tests/regression/test_orders/README.md#migratsiya)
-ichiga mahsulot kartasi, Excel importi va buyurtmalar bo‘yicha 18 ta ssenariy ham kiradi.
-
-Agar shu server va kompaniya uchun tasdiqlangan API ma’lumotlari bo‘lmasa, avval
-`./run_tests.sh api-setup`ni bajaring. Muvaffaqiyatli tayyorlovdan so‘ng runner
-`test-results/api/` ichidagi `setup-runner.xml`, `setup-success.json` va
-`data_store.json` fayllarini tekshiradi.
-
-```sh
-# To‘liq regression
-./.venv/bin/python tests/regression/run.py
-
-# Faqat Order guruhlari
-./.venv/bin/python tests/regression/run.py --suite orders
-
-# Faqat mahsulot kartasi, beshta mahsulot importi va UZS/USD narxlari
-./.venv/bin/python tests/regression/run.py --group SCN-052
-```
-
-[Regression qo‘llanmasida](tests/regression/README.md) boshqa guruhlarni tanlash,
-testlarning bog‘liqliklari va hisobotlarni o‘qish yo‘llari berilgan.
-
-`tests/conftest.py` brauzer, sahifa, login, `code` va logger fixture’larini,
-CLI parametrlarini va hisobot hooklarini boshqaradi. Umumiy konfiguratsiya,
-avtorizatsiya va diagnostika kodi `tests/shared/` ichida.
-`tests/smoke/conftest.py` Smoke guruhlari va Forms ma’lumotlarini,
-`tests/regression/conftest.py` regression sessiyasi va qadam dalillarini boshqaradi.
+[tests/conftest.py](tests/conftest.py) umumiy fixture va hisobotlarni boshqaradi.
+[tests/shared/](tests/shared/) brauzer, login va diagnostika funksiyalarini saqlaydi.
+[UI plagini](tests/runners/ui_plugin.py) setup va UI guruhlarining tartibini kuzatadi.
+[Order va Purchase plagini](tests/runners/module_plugin.py) biznes guruhlarining
+dalillarini saqlaydi. [Runnerlar qo‘llanmasi](tests/runners/README.md) guruhlar,
+bog‘liqliklar va qayta urinish tartibini tushuntiradi.
 
 ## <a id="test-natijalari"></a>Test natijalari strukturasi
 
 ```
 test-results/
+├── api/                     # API tayyorlovi, tasdiq fayli, JUnit va Allure
+├── runs/<run_id>/           # Orders yoki Purchases natijalari
+│   ├── run.json
+│   ├── suite-outcome.json   # odatiy modul ijrosi
+│   └── allure-presentation-results/
 ├── allure-results/          # pytest tomonidan yoziladigan xom natijalar
 │   ├── environment.properties
 │   └── executor.json
@@ -648,7 +284,7 @@ test-results/
 │   └── data_store.json
 ├── playwright/              # pytest-playwright output papkasi
 ├── traces/                  # Playwright trace fayllari (.zip)
-│   ├── smoke_trace.zip      # session_page ishlatgan testlar (to'liq sessiya)
+│   ├── setup_trace.zip      # session_page ishlatgan testlar (to'liq sessiya)
 │   └── *.zip                # group/page fixture ishlatgan testlar uchun alohida
 ├── logs/                    # Muvaffaqiyatsiz testlar uchun log fayllar
 │   └── *.log
@@ -703,7 +339,7 @@ playwright show-trace $(ls -t test-results/traces/*.zip | head -1)
 ls test-results/traces/
 
 # Kerakli traceni ochish
-playwright show-trace test-results/traces/smoke_trace.zip
+playwright show-trace test-results/traces/setup_trace.zip
 ```
 
 ### <a id="trace-imkoniyatlari"></a>Trace viewer imkoniyatlari
@@ -745,14 +381,14 @@ playwright codegen <server_url>/login.html
 
 ```bash
 # Testlarni headless rejimda ishlatish
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --headless
+python scripts/run_tests.py forms --url <server_url> --company-code <company_code> --company-password <company_password> --headless
 
 # Faqat muvaffaqiyatsiz testlarni qayta ishlatish
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --lf
+python scripts/run_tests.py forms --url <server_url> --company-code <company_code> --company-password <company_password> --lf
 
 # Xato bo'lganda darhol to'xtatish
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> -x
+python scripts/run_tests.py forms --url <server_url> --company-code <company_code> --company-password <company_password> -x
 
 # Verbose + to'liq xato traceback
-python scripts/run_tests.py --url <server_url> --company-code <company_code> --company-password <company_password> --tb=long
+python scripts/run_tests.py forms --url <server_url> --company-code <company_code> --company-password <company_password> --tb=long
 ```

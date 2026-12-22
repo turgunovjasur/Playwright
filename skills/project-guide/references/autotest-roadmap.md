@@ -5,7 +5,7 @@ Verified: 2026-11-23
 Source: foydalanuvchi batafsil roadmapni autotestlar uchun asos qilib belgiladi. [Batafsil reja (PDF)](../../../docs/plans/smartup-qa-batafsil-roadmap.pdf) · [Tahrirlanadigan nusxa (Word)](../../../docs/plans/smartup-qa-batafsil-roadmap.docx)
 
 [Joriy holat va navbatdagi ishlar](../../../ROADMAP.md)ni amaldagi
-[regression guruhlari](../../../tests/regression/groups.py) bilan solishtir.
+[modul guruhlari](../../../tests/runners/groups.py) bilan solishtir.
 Quyidagi choraklar rejalashtirilgan natijalarni bildiradi.
 Keyingi testni tanlashda mavjud testlar orasidan shu natijani tekshiradigan
 ssenariyni qidir. Qamrov qisman mavjud bo‘lsa, qolgan biznes holatini rejalashtir.

@@ -26,11 +26,11 @@ formasi.
 
 ## Flow And Tests
 
-- Order regressionda `tests/regression/test_orders/helpers/flows/settlement.py::search_order_by_id`
+- Order modulida `tests/test_orders/helpers/flows/settlement.py::search_order_by_id`
   buyurtma IDsi bo‘yicha qidiradi. `tests/shared/grid_columns.py::grid_columns` yetishmagan
   `ИД заказа` ustunini yoqadi. `tests/shared/list_search.py::search_list_by_field`
   so‘rovdagi filtrni tekshiradi va kerak bo‘lsa ID orqali qidirishni yoqadi.
-- SCN-053 da `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_order_validation`
+- SCN-053 da `tests/test_orders/test_editing/business_cases/draft_actions.py::run_order_validation`
   topilgan qatordagi IDni saqlangan buyurtma IDsi bilan solishtiradi.
 - Widget settings uchun alohida avtomatlashtirilgan test 2026-07-31 holatida
   topilmadi.
@@ -77,7 +77,7 @@ Source: live UI
 Tags: order, grid-setting, helper, locator, base-page
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `utils/base_pages/base_page.py::BasePage.grid_setting`, `utils/base_pages/angular_base_page.py::AngularBasePage.grid_setting`, `tests/regression/test_orders/helpers/flows/settlement.py::search_order_by_id`
+Source: `utils/base_pages/base_page.py::BasePage.grid_setting`, `utils/base_pages/angular_base_page.py::AngularBasePage.grid_setting`, `tests/test_orders/helpers/flows/settlement.py::search_order_by_id`
 
 - `base.grid_setting(menu_name=..., field_name=..., search_name=None)` form-specific
   `#deal_id` locatorisiz `Дополнительные поля`dan ustun qo'shadi va ixtiyoriy

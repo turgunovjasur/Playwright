@@ -16,12 +16,12 @@ Source: `scripts/analysis/analyze_test_result.py`, `scripts/run_tests.py`
   `test-results/system-summary.md/json`ga yoziladi.
 - U failed test, ichki Allure step, source, error turi va dalilga asoslangan
   qisqa sababni jamlaydi.
-- Smoke page'da HTTP 401 ushlangan bo'lsa, Allure `auth-diagnostic`
+- UI page'da HTTP 401 ushlangan bo'lsa, Allure `auth-diagnostic`
   attachmentini o'qib, `LicenseSessionUnauthorized` yoki
   `AuthSessionUnauthorized`ni locator timeoutidan ustun diagnostika qiladi;
   method, querysiz path, status, xavfsiz tanilgan server xabari va UI holatini
   system summary hamda Telegramga uzatadi.
-- `setup-forms` runida Allure `form-monitor.json` attachmentidan umumiy
+- `forms` runida Allure `form-monitor.json` attachmentidan umumiy
   `form_coverage`, navbar bo‘yicha natijalar va barcha
   muammoli formalarni chiqaradi. Attachment mavjud bo'lmagan eski natijalarda
   numbered Allure steplari fallback sifatida ishlatiladi.

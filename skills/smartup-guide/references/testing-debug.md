@@ -4,7 +4,7 @@
 
 - [Playwright runtime](#bitta-pytest-sessiyasida-yagona-sync-playwright-runtime)
 - [Code fixture](#code-fixture)
-- [Setup va guruhlar](smoke-runner.md#runner-qoidasi)
+- [Setup va guruhlar](module-runners.md#runner-qoidasi)
 - [Company mode](#company-mode-va-birinchi-authorization)
 - [Report group](#report-group)
 - [Runner va debug helper qoidalari](#runner-va-debug-helper-qoidalari)
@@ -13,7 +13,7 @@
 
 ## Qidiruv Kalitlari
 
-Qidiruv so‘zlari: debug, data-store, setup, screenshot, dependency, smoke
+Qidiruv so‘zlari: debug, data-store, setup, screenshot, dependency, UI
 
 ### Browser va page-object uchun UI timeout
 Tags: timeout, playwright, base-page, conftest, debug
@@ -32,7 +32,7 @@ Source: `utils/base_pages/__init__.py`; `tests/shared/browser.py`; `utils/base_p
 Tags: report, navigation, playwright, timeout, open-report
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py::open_report`; `utils/base_pages/base_page.py`; `utils/base_pages/angular_base_page.py`
+Source: `tests/test_reports/flow_report/report_helpers.py::open_report`; `utils/base_pages/base_page.py`; `utils/base_pages/angular_base_page.py`
 - `open_report(base, route, heading=None, timeout=UI_TIMEOUT_MS)` report yo‘li,
   heading va timeoutni `base.open_route()`ga uzatadi. Yo‘lni page-object quradi. Legacy shellda authenticated
   session tokeni bo'lmasa aniq xato beradi.
@@ -55,13 +55,13 @@ Verified: 2026-11-16
 Source: `tests/conftest.py::code`; `utils/data_store.py::write_data_file`
 - `code` session-scoped. Yakuniy collectionda `code`ga bog‘liq UI setup item tanlangan va `NEW_CODE=1` bo‘lsa, fixture yangi 6 xonali kod oladi. Oldingi data fayli mavjud bo‘lsa, uning baytlarini SHA-256 nomi bilan `baseline-backups/`ga saqlaydi. Yangi baseline `code`, `url`, `company_code`, `suite=ui_setup` bilan boshlanadi.
 - Boshqa holatda fixture saqlangan baseline’ni o‘qiydi. `code`, `url`, `company_code` yetishmasa yoki server/kompaniya joriy konfiguratsiyaga mos kelmasa pytest usage error bilan tugaydi.
-- [Setup zanjiri](smoke-runner.md#testlar-tartibi-va-vazifasi) shu koddan jismoniy shaxs, room, robot va mahsulot nomlarini yasaydi.
+- [Setup zanjiri](module-runners.md#testlar-tartibi-va-vazifasi) shu koddan jismoniy shaxs, room, robot va mahsulot nomlarini yasaydi.
 
 ### Admin-only runnerda ortiqcha `code` dependency
 Tags: code, data-store, fixture, admin, forms
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/conftest.py::group_session_page`; `tests/smoke/test_forms/test_0_forms_runner.py::forms_session`
+Source: `tests/conftest.py::group_session_page`; `tests/test_forms/test_0_forms_runner.py::forms_session`
 - `group_session_page` browser context/page lifecycle fixture'i bo'lib,
   `code`ni qabul qilmaydi.
 - Login yoki test ma’lumoti uchun `code` kerak bo‘lsa, tegishli test uni parametr sifatida oladi.
@@ -83,7 +83,7 @@ Mavjud setup entity’ni qachon qayta ishlatish [debug-test](../../debug-test/SK
 Tags: fresh-db, setup, group, data
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+Source: `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi) mijozning boshlang‘ich saldosini tekshiradi. Buyurtma IDsi va kirim guruhi ichida `workflow_order` orqali uzatiladi.
 - Test yaratishda feature precondition va cleanup egasi [group testcase mustaqilligi](../../write-test/references/project-rules.md#group-testcase-mustaqilligi) bilan belgilanadi.
 
@@ -95,7 +95,7 @@ Maydonni tozalash, qayta yozish va `press_tab` parametri [Masked Date/Amount Inp
 Tags: setup, company, authorization, env, data-store, collection
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `scripts/runner/smoke_environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/test_setup/test_01_legal_person.py::run_legal_person`
+Source: `scripts/runner/environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/test_setup/test_01_legal_person.py::run_legal_person`
 - `.env`dagi `COMPANY_CODE=1` bo'lsa `test_00_company` collectionda qoladi;
   haqiqiy mavjud company kodi berilsa deselect qilinadi va Allure'da skipped
   test sifatida ko'rinmaydi. `COMPANY_CODE=0` configuration error.
@@ -113,8 +113,8 @@ Source: `scripts/runner/smoke_environment.py::check_requiremants`; `tests/shared
 Tags: report, group, integration, download
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py`; `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py::generate_and_verify_download`; `scripts/run_tests.py::TARGETS`
-- Report testlar: `tests/smoke/test_groups/test_report_grup/` — CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two.
+Source: `tests/test_reports/test_0_reports_runner.py`; `tests/test_reports/test_06_integration_two.py`; `tests/test_reports/flow_report/report_helpers.py::generate_and_verify_download`; `scripts/run_tests.py::TARGETS`
+- Report testlar: `tests/test_reports/` — CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two.
 - Report testlar `code` fixture yoki `data_store.json.code`ga bog'liq emas;
   template va saqlanadigan download nomlari run-local UUID suffix oladi.
 - Integration Two testi admin loginidan keyin `Администрирование` filialini aniq tanlaydi.
@@ -126,7 +126,7 @@ Source: `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `test
 Tags: runner, debug, modal, data-store
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`; `tests/smoke/test_groups/test_report_grup/test_0_group_runner.py`; `tests/smoke/test_groups/test_report_grup/test_06_integration_two.py::run_report_integration_two_check`
+Source: `tests/test_setup/test_0_setup_runner.py`; `tests/test_visit/test_0_visit_runner.py`; `tests/test_reports/test_0_reports_runner.py`; `tests/test_reports/test_06_integration_two.py::run_report_integration_two_check`
 - Setup, Visit va Report runnerlari `run_*` funksiyalarini import qiladi. Visit va Report `group_session_page`ni uzatadi. Integration Two kabi admin testi esa `authorization(who="admin")`ni o‘z flow’ida chaqiradi.
 - Test/flow tuzilishi [write-test](../../write-test/SKILL.md)da, confirm modal kontrakti [Biruni Confirm](ui-patterns.md#biruni-confirm)da. Save’dan keyingi xatoda action, asl exception va dalillarni [debug-test](../../debug-test/SKILL.md) orqali tekshir.
 
@@ -146,14 +146,14 @@ Source: `utils/data_store.py::load_data`
 Tags: forms, report, terminal, allure, filial, menu, url, monitoring, screenshot
 Status: code-confirmed
 Verified: 2026-08-10
-Source: `tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/monitoring/checks/url.py`;
-`tests/smoke/test_forms/monitoring/reporting.py`;
-`tests/smoke/test_forms/monitoring/cases.py`;
-`tests/smoke/test_forms/inventory/`;
-`tests/smoke/test_forms/monitoring/suite_runner.py`
+Source: `tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/monitoring/checks/url.py`;
+`tests/test_forms/monitoring/reporting.py`;
+`tests/test_forms/monitoring/cases.py`;
+`tests/test_forms/inventory/`;
+`tests/test_forms/monitoring/suite_runner.py`
 
-- `tests/smoke/test_forms/monitoring/suite_runner.py::run_legacy_form_monitoring`
+- `tests/test_forms/monitoring/suite_runner.py::run_legacy_form_monitoring`
   legacy navbar suite'lari uchun login qilingan page, filial/menu execution,
   skip va yakuniy reportni birlashtiradigan façade. `monitoring/monitor.py`
   esa per-form monitoring engine'i. `monitoring/checks/` package'i hard
@@ -239,8 +239,8 @@ Source: `tests/smoke/test_forms/monitoring/monitor.py`;
 Tags: forms, legacy, title, heading, monitoring, false-positive
 Status: live-ui-confirmed
 Verified: 2026-08-03
-Source: `SMARTUP_RUNNER=1 ./.venv/bin/pytest -q -s tests/smoke/test_forms/test_0_forms_runner.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`
+Source: `SMARTUP_RUNNER=1 ./.venv/bin/pytest -q -s tests/test_forms/test_0_forms_runner.py`;
+`tests/test_forms/monitoring/monitor.py`
 - Qayerda: legacy `#/` formalarining markaziy post-validation tekshiruvida.
 - Qoida: A2 forma nomi `document.title`dan, legacy forma nomi esa ko'rinadigan
   headingdan olinadi. Masalan, menu item `Регионы` ochgan
@@ -250,7 +250,7 @@ Source: `SMARTUP_RUNNER=1 ./.venv/bin/pytest -q -s tests/smoke/test_forms/test_0
   semantic heading candidate'larini whitespace-normalized exact taqqoslaydi.
   A2 title hard check esa `document.title`dan foydalanadi.
 - Oddiy `print()` pass testda pytest capture ichida qoladi. Forms summary
-  `terminalreporter` queue'iga yozilib, `tests/smoke/conftest.py`dagi
+  `terminalreporter` queue'iga yozilib, `tests/runners/ui_plugin.py`dagi
   `pytest_terminal_summary` hookida capture tugagach chiqariladi.
 
 ### Markaziy forma monitoringining real run verifikatsiyasi (2026-08-03)

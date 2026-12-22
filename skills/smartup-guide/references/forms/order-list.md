@@ -43,7 +43,7 @@ Source: `references/forms/screenshots/order-list/order-list__row-actions-open__d
 - `Просмотреть` exact locator ushbu arxiv holatida element topmagan. Bu loader/race emas: row menu ochiq va `Просмотр` tugmasi ko'rinib turgan holatda locator text mismatch sabab timeout beradi.
 - Edit actionining ko'rinadigan matni va exact accessible name'i `Редактировать`; `Изменить` exact locator order listda element topmaydi.
 - BasePage-first row patterni: `base.grid_controller(search=row_text)` bilan barcha sahifalar bo'yicha qidiruvni toraytirish, `row = base.grid(row_text, click=True)` bilan qatorni ochish, `base.text(root=row.locator(".tbl-row-menu"))` bilan action menu ko'rinishini kutish, keyin actionni `row` scope'ida bosish.
-- A2 da amallar paneli tanlangan qatorning yonida ochilishi mumkin. [SCN-043](../../../../tests/regression/test_orders/test_imports/business_cases/order_date_import.py) aynan shu panel ichidagi tugmani bosadi.
+- A2 da amallar paneli tanlangan qatorning yonida ochilishi mumkin. [SCN-043](../../../../tests/test_orders/test_imports/business_cases/order_date_import.py) aynan shu panel ichidagi tugmani bosadi.
 
 ## Known Issues
 
@@ -133,7 +133,7 @@ Source: live UI va 2026-07-31 dagi arxivlash logi (Git `54f4718a`, ushbu bo‘li
 
 Status: code-confirmed
 Verified: 2026-12-22
-Source: `tests/regression/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/regression/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, `tests/regression/test_orders/helpers/flows/settlement.py::change_order_status`
+Source: `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, `tests/test_orders/helpers/flows/settlement.py::change_order_status`
 
-- [SCN-059](../../../../tests/regression/test_orders/test_payments/business_cases/client_offset.py) buyurtmani TTN bo‘yicha topadi. Keyingi qadam saqlangan ID bo‘yicha `Новый → Архив` o‘tishini, faol ro‘yxatdan chiqishini va qarz tafsilotlarini tekshiradi.
-- Regressionda [buyurtmani ID bo‘yicha qidirish va statusni o‘zgartirish](../orders.md#mavjud-order-flowlar) hamda [importdan keyin kartani ochish](../orders.md#order-list-view-tugmasi) alohida bajariladi.
+- [SCN-059](../../../../tests/test_orders/test_payments/business_cases/client_offset.py) buyurtmani TTN bo‘yicha topadi. Keyingi qadam saqlangan ID bo‘yicha `Новый → Архив` o‘tishini, faol ro‘yxatdan chiqishini va qarz tafsilotlarini tekshiradi.
+- Order modulida [buyurtmani ID bo‘yicha qidirish va statusni o‘zgartirish](../orders.md#mavjud-order-flowlar) hamda [importdan keyin kartani ochish](../orders.md#order-list-view-tugmasi) alohida bajariladi.

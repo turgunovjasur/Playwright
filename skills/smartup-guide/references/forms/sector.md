@@ -47,7 +47,7 @@ Natija ro'yxatda:
 
 ### Test
 
-- `tests/smoke/test_setup/test_17_sector.py` → `run_sector(page, code)`
+- `tests/test_setup/test_17_sector.py` → `run_sector(page, code)`
 
 ## Screenshot Paths
 

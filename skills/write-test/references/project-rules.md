@@ -17,9 +17,9 @@ Quyidagi qoidalarga qat'iy rioya qil:
 ## 1. Loyiha strukturasini tushun
 
 [Loyiha xaritasi](../../project-guide/references/project-context.md)dan oqimni tanla.
-Quyidagi leaf va setup wrapper shablonlari UI Smoke uchun. Order va Purchase
-regressionda [guruh va qadamlar](../SKILL.md#majburiy-invariantlar) qoidasini ishlat.
-Umumiy fixturelar `tests/conftest.py`da, Smoke hooklari `tests/smoke/conftest.py`da.
+Quyidagi leaf va setup wrapper shablonlari UI uchun. Order va Purchase
+uchun [guruh va qadamlar](../SKILL.md#majburiy-invariantlar) qoidasini ishlat.
+Umumiy fixturelar `tests/conftest.py`da, UI hooklari `tests/runners/ui_plugin.py`da.
 
 ## 2. Test fayl shabloni (`run_` + `test_` ikki funksiya)
 
@@ -34,7 +34,7 @@ from playwright.sync_api import expect            # faqat kerak bo‘lsa
 from tests.shared.authorization import authorization
 from utils.base_pages.auto_base_page import AutoBasePage
 
-pytestmark = [allure.epic("Smoke"), allure.feature("<Feature>"), allure.story("<Story>")]
+pytestmark = [allure.epic("UI"), allure.feature("<Feature>"), allure.story("<Story>")]
 
 # ----------------------------------------------------------------------------------------------------------------------
 
@@ -114,7 +114,7 @@ Source: user
   - `code` — sessionning 6 xonali qiymati; `logger` — test loggeri
 - **Data-store funksiyalari** — `save_data` / `load_data` fixture emas;
   `utils.data_store`dan keraklisini import qil.
-- Smoke testida sarlavha `@allure.title()` bilan, biznes qadamlari `with allure.step()` bilan beriladi.
+- UI testida sarlavha `@allure.title()` bilan, biznes qadamlari `with allure.step()` bilan beriladi.
 - **Locator**: `page.locator()` ishlatilsin, `page.find_element()` EMAS
 - **Assert**: `expect(locator).to_be_visible()` ishlatilsin, Python `assert` EMAS
 - **Project helper first**: sahifa ochilishi, heading, semantic click, grid row/cell, form input, checkbox/switch, b-input/multiselect va loader kutish uchun avval mavjud loyiha helperlarini ishlat (`base.expect_page(...)`, `base.click(...)`, `base.grid(...)`, `base.grid_cell(...)`, `base.input(...)`, `base.checkbox(...)`, `base.wait_for_loader(...)`). `utils/base_pages/base_page.py` ichida mos method bor bo'lsa raw `page.locator(...)`, raw `page.get_by_role(...)` yoki yangi local helper yozilmaydi; raw `expect(...)` faqat mos helper yo'q bo'lsa yoki yangi reusable helper yozishdan oldin lokal tekshiruv uchun ishlatiladi.
@@ -136,10 +136,10 @@ Source: user
 
 ## 4. Runnerga qo'shish
 
-Yangi user setup testi yozilgandan keyin `tests/smoke/test_setup/test_0_setup_runner.py` ga import va `@allure.title` bilan qo'sh:
+Yangi user setup testi yozilgandan keyin `tests/test_setup/test_0_setup_runner.py` ga import va `@allure.title` bilan qo'sh:
 
 ```python
-from tests.smoke.test_setup.test_XX_<nomi> import run_<nomi>
+from tests.test_setup.test_XX_<nomi> import run_<nomi>
 
 @allure.title("XX - <Nomi>")
 def test_XX_<nomi>(session_page: Page, code):
@@ -202,8 +202,8 @@ Source: user; `skills/write-test/SKILL.md:33`; `skills/write-test/references/pro
 
 ### Selenium migratsiya source fayli
 - Foydalanuvchi Selenium test kodini rootdagi `for_migratsiya.py` fayliga qo'yadi;
-  migratsiya so'ralganda shu fayldan o'qib Playwright + pytest smoke testga
-  o'tkaz. UI/smoke runni faqat user aynan `run qil` deganda bajar.
+  migratsiya so'ralganda shu fayldan o'qib Playwright + pytest UI testga
+  o'tkaz. UI testini faqat user aynan `run qil` deganda bajar.
 - Migratsiya qilingan Playwright kodni ham `for_migratsiya.py` faylining davomiga yoz; runnerga yoki test flowga avtomatik qo'shma, foydalanuvchi tekshirib o'zi ko'chiradi.
 - Migratsiyada foydalanuvchi `run_tests.sh` oldin run qilinganini aytsa, user setup tayyor deb hisobla; user bilan login qil va `code` qiymatini `test-results/data/data_store.json` dan ol.
 - Agar foydalanuvchi Playwright codegen pytest kodini bersa, Seleniumdan taxminiy migratsiya qilma; codegen kodini asos qilib olib loyiha fixture, Allure step, `code`, `authorization(who="user", code=code)`, helper flow va locator patternlariga moslab ber.
@@ -211,7 +211,7 @@ Source: user; `skills/write-test/SKILL.md:33`; `skills/write-test/references/pro
 - Codegen hardcode to'liq URLlarini saqlama. Login uchun `authorization(...)`,
   menu flow uchun page-object navigatsiyasini ishlat. Direct URL zarur bo'lsa
   bazani `os.environ["COMPANY_URL"].rstrip("/")`dan ol;
-  `flow_authorization`da `company_url()` funksiyasi yo'q.
+  `tests/shared/authorization.py`da `company_url()` funksiyasi yo'q.
 - Umumiy test ma'lumotlarini ajratish uchun random ishlatma, `code` fixture qiymatini ishlat; bu test boshida generatsiya bo'ladi va butun sessiya davomida saqlanadi.
 - `code` fixture umumiy entity nomlari va testlarni ajratish uchun ishlatiladi;
   agar formaning o'z `code`/`number` maydoni setup baseline sifatida group
@@ -223,7 +223,7 @@ Source: user; `skills/write-test/SKILL.md:33`; `skills/write-test/references/pro
 - Dinamik test qiymatlarini test boshida alohida o'zgaruvchiga yig'ib olma; kerakli joyida `f"...{code}"` ko'rinishida yoz.
 - Barcha testlarda qayta ishlatiladigan umumiy helperlar, masalan `b-input` tanlash, local test helper emas `utils/base_pages/base_page.py` ichidagi `BasePage` methodi bo'lsin.
 - `input[ng-model=...]` kabi Angularga bog'langan locatorlardan iloji boricha foydalanma; label/role/text asosidagi `BasePage.fill_textbox_by_label`, `BasePage.select_b_input`, `page.get_by_role(...)` kabi locatorlarni afzal ko'r.
-- Smoke UI testlarda form inputlarini to'ldirish, switch/radio/checkbox/button bosish uchun `page.evaluate()` ishlatma; real user action bo'lgan `locator.click()`, `locator.fill()`, `locator.press()` va `expect(...)` ishlat. `page.evaluate()` faqat o'qish/diagnostika yoki haqiqiy user flowga ta'sir qilmaydigan yordamchi holatlarda ishlatiladi.
+- UI testlarda form inputlarini to'ldirish, switch/radio/checkbox/button bosish uchun `page.evaluate()` ishlatma; real user action bo'lgan `locator.click()`, `locator.fill()`, `locator.press()` va `expect(...)` ishlat. `page.evaluate()` faqat o'qish/diagnostika yoki haqiqiy user flowga ta'sir qilmaydigan yordamchi holatlarda ishlatiladi.
 - Test nomi, Allure title va step nomlari professional, sodda va test maqsadini darhol tushuntiradigan bo'lsin.
 - Har bir test boshida docstringda testcase qadamlarini yoz; docstringdagi qadamlar test ichidagi `with allure.step(...)` bo'limlari bilan mantiqan mos kelsin.
 - Add form testlarida birinchi navbatda `Код` inputini qidir va recordni listda code bo'yicha top; agar `Код` inputi bo'lmasa keyin nom/name bo'yicha yur.
@@ -246,20 +246,20 @@ Status: user-reported
 Verified: pending
 Source: user; 2026-07-31 current group/flow code audit
 
-Bu bo‘lim mustaqil Smoke testlariga tegishli. [SCN-059](../../smartup-guide/references/order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)
-kabi regression guruhlari uchun
+Bu bo‘lim mustaqil UI testlariga tegishli. [SCN-059](../../smartup-guide/references/order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)
+kabi biznes guruhlari uchun
 [bog‘liqlik deklaratsiyasi](order-test-coverage.md#yangi-order-biznes-oqimini-suitega-qoshish)ni ishlating.
 
 #### API va Web testcase chegarasi
 
 Status: code-confirmed
 Verified: 2026-09-03
-Source: user; `tests/smoke/test_groups/test_visit_grup/flow_visit/base_api.py`;
-`tests/smoke/test_groups/test_visit_grup/flow_visit/flow_mobile_authorization.py`;
-`tests/smoke/test_groups/test_visit_grup/flow_visit/flow_visit_sync.py`;
-`tests/smoke/test_groups/test_visit_grup/test_01_mobile_visit.py`;
-`tests/smoke/test_groups/test_visit_grup/test_02_mobile_order_visit.py`;
-`tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`
+Source: user; `tests/test_visit/flow_visit/base_api.py`;
+`tests/test_visit/flow_visit/flow_mobile_authorization.py`;
+`tests/test_visit/flow_visit/flow_visit_sync.py`;
+`tests/test_visit/test_01_mobile_visit.py`;
+`tests/test_visit/test_02_mobile_order_visit.py`;
+`tests/test_visit/test_0_visit_runner.py`
 
 - API test arxitekturasi Web testlar kabi
   `BaseAPI -> reusable flow -> scenario-specific run bosqichi -> runner`
@@ -298,8 +298,8 @@ Source: user; `tests/smoke/test_groups/test_visit_grup/flow_visit/base_api.py`;
 - Group case natijasi keyingi case uchun `save_data` qilinmaydi. `save_data`
   faqat tashqi report/debug artefakti uchun zarur bo'lsa case-prefiksli key
   bilan ishlatilishi mumkin; consumer dependency yaratmaydi.
-- Bir-biridan mustaqil Smoke testlari uchun `independent=True` belgilang.
-  [Setup va guruh xatosi ta’siri](../../smartup-guide/references/smoke-runner.md#runner-qoidasi)ni tekshiring.
+- Bir-biridan mustaqil UI testlari uchun `independent=True` belgilang.
+  [Setup va guruh xatosi ta’siri](../../smartup-guide/references/module-runners.md#runner-qoidasi)ni tekshiring.
 - Cleanup faqat testcase o'zi yaratgan yoki o'z unique `code`/case IDsi bilan
   aniq topgan dataga ishlaydi; boshqa testcase datasi cancel/edit qilinmaydi.
 
@@ -320,11 +320,11 @@ Source: user; `tests/smoke/test_groups/test_visit_grup/flow_visit/base_api.py`;
 
 Status: code-confirmed
 Verified: 2026-12-15
-Source: `scripts/run_tests.py::TARGETS`, `tests/smoke/test_setup/test_0_setup_runner.py`, `tests/smoke/test_forms/test_0_forms_runner.py`
+Source: `scripts/run_tests.py::TARGETS`, `tests/test_setup/test_0_setup_runner.py`, `tests/test_forms/test_0_forms_runner.py`
 
 - Setup runner doim `test_0_setup_runner.py` deb nomlanadi; setup leaf fayli wrapper raqamiga mos `test_00_<case>.py`, `test_01_<case>.py`, ... prefixini oladi.
 - Mustaqil setup biznes amallari alohida pytest wrapper va alohida leaf fayl oladi; masalan UZB price type `test_13_price_type_uzb.py`, USA price type `test_14_price_type_usa.py`, Currency esa `test_15_currency.py`.
-- Report uchun `test_0_group_runner.py`, Visit uchun `test_0_visit_runner.py` ishlatiladi.
+- Report uchun `test_0_reports_runner.py`, Visit uchun `test_0_visit_runner.py` ishlatiladi.
 - Har bir group leaf test fayli runnerdagi o'rniga mos ikki xonali prefix bilan nomlanadi: `test_01_<case>.py`, `test_02_<case>.py`, ....
 - Setup va guruh wrapperlarini leaf tartibiga mos nomlang. Forms uchun
   [navbar runner](navbar-form-suite.md#forms-runner) har formani alohida parametr qiladi.
@@ -335,14 +335,14 @@ Status: user-reported
 Verified: 2026-08-04
 Source: user
 
-- Foydalanuvchi aynan unit test yozish yoki o'zgartirishni so'ramasa, smoke,
+- Foydalanuvchi aynan unit test yozish yoki o'zgartirishni so'ramasa, UI,
   infra, reporting, runner yoki boshqa kod o'zgarishi uchun yangi unit test
   qo'shilmaydi va mavjud unit test fixture/expectationlari o'zgartirilmaydi.
 - `Tuzat`, `o'zgartir`, `amalga oshir` yoki umumiy verification so'rovi unit test
   artefaktini yaratish/o'zgartirishga ruxsat bermaydi; unit test uchun alohida
   explicit buyruq kerak.
 - Test commandini ishga tushirish authoritysi bu yerda takrorlanmaydi; yagona
-  manba — `run-smoke` skillidagi `User-reported Execution Qoidasi`. Default
+  manba — `run-tests` skillidagi `User-reported Execution Qoidasi`. Default
   tekshiruv shu qoidaga muvofiq read-only/statik inspection, syntax/config
   parse, linter va `git diff --check` bilan cheklanadi; test yozilmagani va run
   qilinmagani handoffda aniq aytiladi.
@@ -386,14 +386,14 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 
 ### Setup va Group test execution modeli
 
-- Har bir Smoke case alohida pytest item bo‘lsin. Setup uchun `pytest.mark.user_setup`,
-  guruh uchun `pytest.mark.smoke_group` ishlatiladi. Yangi guruhni
-  `scripts/run_tests.py::GROUP_RUNNER_PATHS` va kerakli `TARGETS`ga kiriting.
+- Har bir UI case alohida pytest item bo‘lsin. Setup uchun `pytest.mark.user_setup`,
+  guruh uchun `pytest.mark.ui_group` ishlatiladi. Yangi guruhni
+  `scripts/run_tests.py::TARGETS`ga kiriting. UI runneriga `ui_group` markerini qo‘ying.
 - Wrapper faqat tegishli `run_*`ni chaqiradi. `@allure.title` bilan nomlang.
   Progress hooklari nom va markerni o‘qiydi. Test ichida `progress_step`ni takrorlamang.
   Wrapper argumentlari bir qatorda yoziladi.
 - Yangi bazada kerakli sozlamani tekshiring va zarur bo‘lsa yoqing.
-  [Setup va guruh tartibi](../../smartup-guide/references/smoke-runner.md#runner-qoidasi)
+  [Setup va guruh tartibi](../../smartup-guide/references/module-runners.md#runner-qoidasi)
   va [fixture chegaralari](../../smartup-guide/references/testing-debug.md#admin-only-runnerda-ortiqcha-code-dependency)ga amal qiling.
 - Bir guruhdagi buyurtmani boshqa guruhga tayyorlov sifatida uzatmang.
 - Fixture nomidan uning lifecycle scope'i, runnerda ulashilishi va login roli
@@ -406,7 +406,7 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
   bo'lsin; boshqa testlarning oldingi recordlarini umumiy client bo'yicha
   cancel qilish mustaqillikni buzadi.
 - Yangi test yozishda u setup bosqichigami yoki qaysi mustaqil groupga tegishli ekanini aniq ajrat.
-- `tests/smoke/test_setup/test_0_setup_runner.py` ichidagi testlar umumiy
+- `tests/test_setup/test_0_setup_runner.py` ichidagi testlar umumiy
   baseline hisoblanadi. Yangi entity faqat kamida uchta mustaqil group
   testcasega bir xil ko'rinishda kerakligi tasdiqlansa setupga qo'shiladi;
   feature-specific variantlar testcase Arrange qismida yaratiladi.
@@ -418,7 +418,7 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
   tanlanadi. Contract testcase-specific bo'lsa aynan shu case Arrange qismida
   yaratiladi; shared baseline bo'lsa setup keydan olinadi.
 - Yangi Order testida avval [mavjud yordamchi funksiyalarni](../../smartup-guide/references/orders.md#mavjud-order-flowlar)
-  tekshir. Regressionda yangi buyurtma uchun `open_new_order`, ro‘yxat
+  tekshir. Order modulida yangi buyurtma uchun `open_new_order`, ro‘yxat
   allaqachon ochiq bo‘lsa `open_form_from_list` ishlatiladi.
 - Test yozish, migratsiya yoki debug paytida xato testcase, noto'g'ri flow, ortiqcha murakkablik yoki dublikat kod ko'rinsa, foydalanuvchiga alohida xabar ber va tavsiya qilingan tuzatishni qisqa tushuntir.
 - Contract testlari alohida fayllarda, self-contained yoziladi; Contract add/list/view qadamlari `flow_contract` ga chiqarilmaydi. Har fayl o'z `run_*` va standalone `test_*` funksiyasiga ega bo'ladi.
@@ -429,15 +429,15 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 - Contract to‘lov turi uchun tarixiy case va valyuta almashtirish bo‘yicha
   ochiq savol [contract reference](../../smartup-guide/references/contracts.md)da.
 
-### Form-opening smoke suite arxitekturasi
+### Form-opening UI suite arxitekturasi
 Status: code-confirmed
 Verified: 2026-12-22
-Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test_forms/monitoring/suite_runner.py`; `tests/smoke/test_forms/inventory/`; `tests/smoke/test_forms/test_01_glavnoe_forms.py`; `tests/smoke/test_forms/test_02_prodaja_forms.py`; `tests/smoke/test_forms/test_03_sklad_forms.py`; `tests/smoke/test_forms/test_04_finansy_forms.py`; `tests/smoke/test_forms/test_05_spravochniki_forms.py`; `tests/smoke/test_forms/monitoring/checks/`
+Source: user; `tests/test_forms/test_0_forms_runner.py`; `tests/test_forms/monitoring/suite_runner.py`; `tests/test_forms/inventory/`; `tests/test_forms/test_01_glavnoe_forms.py`; `tests/test_forms/test_02_prodaja_forms.py`; `tests/test_forms/test_03_sklad_forms.py`; `tests/test_forms/test_04_finansy_forms.py`; `tests/test_forms/test_05_spravochniki_forms.py`; `tests/test_forms/monitoring/checks/`
 
-- Barcha forma-opening testlar `tests/smoke/test_forms/` ichida saqlanadi.
+- Barcha forma-opening testlar `tests/test_forms/` ichida saqlanadi.
   `Главное`, `Продажа`, `Склад`, `Финансы`, `Справочники` va keyingi har bir
   navbar uchun alohida `test_XX_<tab>_forms.py` moduli bo‘ladi.
-- `tests/smoke/test_forms/` rootida faqat runner, user o'qiydigan leaf testlar
+- `tests/test_forms/` rootida faqat runner, user o'qiydigan leaf testlar
   va package `__init__.py` turadi. Deklarativ ro'yxatlar hamda umumiy
   `skipped_forms.py` registry'si `inventory/`da, FormMonitor texnik infrasi esa
   `monitoring/`da saqlanadi.
@@ -447,7 +447,7 @@ Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test
   `label` optional va berilmasa `menu_item/action/page_links/add_icon`dan
   avtomatik yaratiladi.
 - Oddiy navbarlarning legacy va A2 forma definitionlari markaziy
-  `tests/smoke/test_forms/inventory/` package'ida navbar modullari bo'yicha
+  `tests/test_forms/inventory/` package'ida navbar modullari bo'yicha
   saqlanadi. Legacy leaf `run_legal_person` patternida uchta ochiq qadamni
   saqlaydi: admin authorization, `get_legacy_form_buckets(NAVBAR_TAB)` va
   `run_legacy_form_monitoring(...)`.
@@ -480,23 +480,23 @@ Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test
   `core.py` status, konfiguratsiya, snapshot evaluator va failure priorityni,
   `__init__.py` esa FormMonitor hamda boshqa consumerlar uchun public import
   yuzasini saqlaydi; rootda parallel `form_*_check.py` fayllari yaratilmaydi.
-### User-reported: form CRUD coverage smoke testlarda kengaytiriladi
+### User-reported: form CRUD coverage UI testlarda kengaytiriladi
 Status: user-reported
 Verified: 2026-09-28
 Source: user
 
 - Alohida universal `test_crud_forms` mexanizmi yoki CRUD FormMonitor
-  subsystemi yaratilmaydi: bu mavjud business smoke testlarning vazifasini
+  subsystemi yaratilmaydi: bu mavjud business UI testlarning vazifasini
   takrorlaydi.
-- CRUD coverage kerak bo'lgan forma uchun mavjud smoke testcase kengaytiriladi
-  yoki alohida form-specific smoke testcase yoziladi. Test boshqa setup, group,
-  Forms yoki smoke testcase yaratgan record IDsi va `data_store` qiymatiga
+- CRUD coverage kerak bo'lgan forma uchun mavjud UI testcase kengaytiriladi
+  yoki alohida form-specific UI testcase yoziladi. Test boshqa setup, group,
+  Forms yoki UI testcase yaratgan record IDsi va `data_store` qiymatiga
   bog'lanmaydi; kerakli recordni o'z lifecycle'i ichida yaratadi.
-- Form-specific smoke lifecycle real user trace orqali
+- Form-specific UI lifecycle real user trace orqali
   `list -> add + save -> listda yaratilgan record -> view -> list -> edit +
   save -> list -> yakuniy view` ketma-ketligini bajaradi.
 - `_add` uchun menu qatoridagi `+` ikonka va `_list` ichidagi `Создать` tugmasi
-  bir xil formani ochadi. Smoke coverage'da asosiy user trace sifatida
+  bir xil formani ochadi. UI coverage'da asosiy user trace sifatida
   listdagi `Создать` tugmasi afzal; `+` ikonka secondary navigation
   hisoblanadi.
 - Migratsiya tekshiruvining birligi bitta mantiqiy forma guruhi: list,
@@ -534,7 +534,7 @@ Source: user
   `OBSERVED_ONLY` qiladi; `diagnostics=[]` observation signal collectionini
   o'chiradi. Tanlangan nomlar `list[str]` bilan beriladi, per-form override yo'q.
 
-### Ko'p-elementli (batch) smoke testlarda natija hisoboti
+### Ko'p-elementli (batch) UI testlarda natija hisoboti
 - Bitta test ichida ko'plab element ketma-ket tekshirilsa (masalan a2 formalarni navbat bilan ochish), kodni SODDA saqla:
   **NamedTuple/dataclass/type hint ishlatma** (bu loyihada yo'q, user ularni yozmaydi). Formalar ro'yxatini oddiy
   `list` + `tuple` (masalan `(tab, path, name)`) yoki oddiy `dict` bilan ber; natijalarni ham `(filial, path, name, ok, detail)` tuple ro'yxatiga yig'.

@@ -53,9 +53,9 @@ Tags: oauth2, client-secret, screenshot, allure, security, forms-runner
 Status: code-confirmed
 Verified: 2026-12-22
 Source: `utils/screenshot_masking.py`;
-`tests/smoke/smoke_reporting.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/inventory/glavnoe.py`
+`tests/runners/ui_reporting.py`;
+`tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/inventory/glavnoe.py`
 - Qayerda: company client list yoki uning add/edit holati xato dalili sifatida
   screenshot qilinayotganda.
 - Qoida: `company-client` mask profili forma inventarida explicit beriladi va
@@ -72,7 +72,7 @@ A2 inventarida route `biruni/kauth/company_client_list`, title `Клиенты O
 
 ## Flow And Tests
 
-Forms-01 `tests/smoke/test_forms/inventory/glavnoe.py`dagi `ADMIN_ONLY_FORMS` orqali ro‘yxatni ochadi. Umumiy runner `tests/smoke/test_forms/test_0_forms_runner.py`da.
+Forms-01 `tests/test_forms/inventory/glavnoe.py`dagi `ADMIN_ONLY_FORMS` orqali ro‘yxatni ochadi. Umumiy runner `tests/test_forms/test_0_forms_runner.py`da.
 
 ## Business Rules
 

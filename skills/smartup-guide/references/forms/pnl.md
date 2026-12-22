@@ -38,7 +38,7 @@ Source: `smartup.online` live UI
 
 ## Flow And Tests
 
-- Forms-04 menyu yo‘li `tests/smoke/test_forms/inventory/finansy.py`da saqlanadi.
+- Forms-04 menyu yo‘li `tests/test_forms/inventory/finansy.py`da saqlanadi.
 - Current code-confirmed test definition uses exact
   `menu_item="Отчет о прибылях и убытках"`.
 
