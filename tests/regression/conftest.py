@@ -14,10 +14,14 @@ from tests.shared.reporting import reporting_warning
 from utils.report_safety import safe_text
 
 REGRESSION_DIR = Path(__file__).resolve().parent
+_GROUP_RUNTIME = "tests.regression.helpers.group_runtime"
+
+# Order and Purchase conftests can import helpers from this plugin before pytest_configure.
+pytest.register_assert_rewrite(_GROUP_RUNTIME)
 
 
 def pytest_configure(config):
-    config.pluginmanager.import_plugin("tests.regression.helpers.group_runtime")
+    config.pluginmanager.import_plugin(_GROUP_RUNTIME)
     config.addinivalue_line("markers", "order_positive: positive A2 Order cases and explicit preparations")
     config.addinivalue_line("markers", "order_group(name): full ordered Order regression group")
     config.addinivalue_line("markers", "order_requires(*test_names): explicit earlier prerequisites in the same runner")
