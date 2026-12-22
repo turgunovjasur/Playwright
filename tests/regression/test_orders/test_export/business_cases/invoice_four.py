@@ -19,8 +19,12 @@ def _invoice_options(case, base, item):
     """Read the selected template's display options without changing the user's settings."""
     base.click(name="Настройки", root=item.locator(".."), exact=True)
     base.expect_page(heading=INVOICE, url=REPORT_ROUTE)
-    fields = ("имя клиента", "валюту", "код ТМЦ", "цену", "сумму скидки/наценки")
+    fields = ("имя клиента", "валюту", "код ТМЦ", "цену")
     enabled = {field for field in fields if base.checkbox(label=f"Отображать {field}", return_value=True)}
+    # Playwright uses /.../ delimiters for the checkbox accessible-name pattern.
+    discount_label = re.compile(r"^\s*Отображать сумму скидки\/наценки\s*$")
+    if base.checkbox(label=discount_label, return_value=True):
+        enabled.add("сумму скидки/наценки")
     base.click(name="Закрыть", exact=True)
     base.expect_page(heading="Заказы", url="order_list")
     if not case.page.get_by_role("button", name="Накладные", exact=True).is_visible():
