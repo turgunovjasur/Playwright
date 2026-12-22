@@ -113,9 +113,7 @@ Source: live UI; `tests/smoke/test_groups/test_visit_grup/test_02_mobile_order_v
   `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_mobile_authorization.py::authorize_mobile`.
 - Takroriy Visit sync flowi:
   `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_visit_sync.py::sync_visit`.
-- Form-opening inventory:
-  `tests/smoke/test_forms/inventory/prodaja.py` va
-  `tests/smoke/test_forms/test_a2_angular_forms.py`.
+- Forms-02 menyu yo‘li `tests/smoke/test_forms/inventory/prodaja.py`da saqlanadi.
 - Minimal Visit API va Web bosqichlarini bitta scenariyda saqlaydigan leaf:
   `tests/smoke/test_groups/test_visit_grup/test_01_mobile_visit.py`.
 - Orderli Visit API, Web, linked grid va order view bosqichlarini bitta

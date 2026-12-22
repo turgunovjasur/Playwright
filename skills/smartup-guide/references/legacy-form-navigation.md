@@ -667,9 +667,6 @@ Source: `tests/smoke/test_forms/inventory/sklad.py`;
   joriy inventarda admin-only forma yo'q.
 - `Инвентаризация КМ` inventarda saqlanadi, ammo umumiy skip registry sabab
   bitta intentional skip bo'lib qoladi.
-- Shu A2 formalar standalone `test_a2_angular_forms.py` inventarida ham bo'lishi
-  mumkin. Bu dublikat xato emas: Forms-03 navbar qamrovini, A2Angular esa barcha
-  navbarlardagi A2 texnologiya qamrovini jamlaydi.
 
 ## `Финансы` mega-menu inventari (2026-08-11 live)
 
@@ -791,8 +788,7 @@ Source: `tests/smoke/test_forms/inventory/glavnoe.py`;
 - Shell kesimida 31 legacy va 2 A2 case; 33 trace 22 ta unique canonical
   pathni qamraydi.
 - `Настройки интеграции со сторонним ПО` va
-  `Клиенты OAuth2 сервера для компании` standalone A2Angular inventarida ham
-  qoladi; Forms-01 esa ularni `Главное` navbar ownershipi bo'yicha qamraydi.
+  `Клиенты OAuth2 сервера для компании` Forms-01 tarkibida tekshiriladi.
 - Skip registry exact `navbar_tab + menu_item + path` trace'iga scope qilinadi.
   Shu sabab `Справочники → Продавцы` uchun chiqarilgan `Пользователи`,
   `Роли` va ularning nested targetlari `Главное` trace'larini noto'g'ri

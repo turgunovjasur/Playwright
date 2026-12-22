@@ -326,7 +326,6 @@ Asosiy kirish fayli [scripts/run_tests.py](scripts/run_tests.py). Yordamchi skri
 | `setup-smoke` | CI Smoke targeti: Setup, Group-0 va Visit runnerlarni bitta sessiyada ishlatadi. |
 | `setup-visit` | Setup, keyin Visit runnerni bitta sessiyada ishlatadi. |
 | `setup-report` | Lokal target: Setup, keyin Report runner ishlaydi. |
-| `setup-a2-admin` | Lokal compatibility target: Setup, keyin standalone `test_a2_angular_forms.py` ishlaydi. |
 | `setup-forms` | Lokal compatibility target: Setup, keyin barcha form-opening testlar ishlaydi. |
 | `company` | Faqat yangi company yaratish testi ishlaydi. |
 | `groups` | Setupni ishlatmasdan Group-0, Visit va Report runnerlarni ishlatadi. |
@@ -492,7 +491,6 @@ Default target `all`, ya'ni full suite.
 | `setup-smoke` | `python scripts/run_tests.py setup-smoke --url <url> --company-code <code> --company-password <pass>` | CI Smoke: User setup + Group-0 + Visit |
 | `setup-visit` | `python scripts/run_tests.py setup-visit --url <url> --company-code <code> --company-password <pass>` | User setup + Visit |
 | `setup-report` | `python scripts/run_tests.py setup-report --url <url> --company-code <code> --company-password <pass>` | User setup + Report group; lokal target |
-| `setup-a2-admin` | `python scripts/run_tests.py setup-a2-admin --url <url> --company-code <code> --company-password <pass>` | User setup + standalone A2Angular; lokal compatibility target |
 | `setup-forms` | `python scripts/run_tests.py setup-forms --url <url> --company-code <code> --company-password <pass>` | User setup + barcha form-opening testlar; lokal compatibility target |
 | `company` | `python scripts/run_tests.py company --url <url> --company-code 1 --head-email <email> --head-password <pass>` | Faqat company yaratish testi |
 | `groups` | `python scripts/run_tests.py groups --url <url> --company-code <code> --company-password <pass>` | Setupdan tashqari Group-0 + Visit + Report |

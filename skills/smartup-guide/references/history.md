@@ -123,6 +123,17 @@ Source: Git `fa8adcf5` dagi `legacy-form-navigation.md` run qaydi va
   toraytirilgani ko‘rinadi. [Joriy tanlov](a2-migrated-forms.md#legacy-dropdown-linklarini-filial-deb-qabul-qilish-regressiyasi-2026-07-27)
   shell page-objectiga topshiriladi.
 
+### Alohida Order Life Cycle testlari
+Status: superseded
+Observed: 2026-12-22
+Superseded: 2026-12-22
+Source: Git `6255482b` dagi Order Basic va Order Add Column testlari
+Replaced by: [Order guruhlari](../../../tests/regression/test_orders/README.md#migratsiya) va [ID bo‘yicha qidiruv](forms/order-list-view-settings.md#flow-and-tests)
+
+- Eski test 7 000 so‘mlik qoralamada TTNni o‘zgartirib, shu buyurtmani olti
+  bosqichda arxivga o‘tkazgan. Ikkinchi test ID ustuni va qidiruvini yoqqan.
+  Joriy SCN-001 statuslar va SCN-053 tahrirni alohida tekshiradi.
+
 ## Forma testlarining eski qamrovi
 
 Status: superseded
@@ -190,6 +201,73 @@ Replaced by: `scripts/run_tests.py` target modeli va
 - Current behavior: global scope konfiguratsiyasi yo'q; suite faqat amaldagi
   smoke targetlari bilan ishlaydi.
 
+### Alohida A2 forma tekshiruvlari
+Status: superseded
+Observed: 2026-12-22
+Superseded: 2026-12-22
+Source: Git `6255482b` dagi A2Angular testi, uning menyu ro‘yxati va modul izohlari
+Replaced by: [Navbar bo‘yicha Forms tekshiruvlari](a2-migrated-forms.md#test)
+
+- Avval bitta A2Angular testi bir nechta menyudagi 23 ta yo‘lni jamlagan.
+  21 tasi faol bo‘lgan, ikkitasi umumiy skip ro‘yxatiga kirgan. Eski
+  `setup-a2-admin` buyrug‘i shu testni UI tayyorlovidan keyin bajargan.
+- Eski test avval `Администрирование` filialiga o‘tib, texnik A2 dashboard
+  orqali filialni sinxronlagan. OAuth klientlari ro‘yxati faqat menyudan
+  ochilgan. Bu tayyorlov joriy Forms runneriga tegishli emas.
+- Quyidagi uch yo‘l alohida test bilan birga qamrovdan chiqarilgan.
+  Ular beshta navbar bo‘limi ro‘yxatiga ko‘chirilmagan.
+
+| Yo‘l | Avvalgi menyu |
+|---|---|
+| `trade/rep/mbi/tmcg/shelf_share` | Торговый маркетинг → Отчеты → Конструктор отчётов по доле на полке |
+| `anor/rep/mbi/mqpf/request` | Оборудование → Дополнительное → Конструктор отчетов по заявкам на оборудование |
+| `biruni/plg/plugin_catalog` | Плагин → Plugin Marketplace (ustunsiz) |
+
+#### Eski A2 ro‘yxatidagi nomzodlar
+
+Quyidagi yo‘llar avvalgi modul izohida reja sifatida ko‘rsatilgan.
+Ularni qayta ishlatishdan oldin tegishli kompaniya va filialda tekshiring.
+
+`Администрирование` filialiga tegishli deb ko'rsatilgan LEAF nomzodlari:
+
+| Path | Hujjatdagi user track |
+|---|---|
+| `biruni/kauth/client_list` | Главное → Дополнительное → Клиенты API/OAuth2 сервера |
+| `biruni/kauth/security_settings` | Главное → Дополнительное → Настройки безопасности |
+| `biruni/md/audit_setting` | Главное → Дополнительное → Настройки истории изменений |
+| `biruni/md/company_list` | Главное → Дополнительное → Компании |
+| `biruni/md/contact_info_setting` | Главное → Дополнительное → Контактная информация |
+| `biruni/md/feedback_list` | Главное → Дополнительное → Фидбеки |
+| `biruni/md/log_list` | Главное → Дополнительное → Логи |
+| `biruni/md/query_executor` | Главное → Дополнительное → Запросы к базе данных |
+| `biruni/md/request_limit_template_list` | Главное → Дополнительное → Шаблоны лимитов |
+| `biruni/ms/announcement_list` | Главное → Админ → Объявления |
+
+Shu listlardan ochiladigan LIST-ACTION nomzodlari:
+
+| Path | Hujjatdagi list → action |
+|---|---|
+| `biruni/kauth/client+add` | Клиенты API/OAuth2 сервера → Создать |
+| `biruni/kauth/client+edit` | Клиенты API/OAuth2 сервера → qator → Изменить |
+| `biruni/md/company_add` | Компании → Создать |
+| `biruni/md/company_edit` | Компании → qator → Изменить |
+| `biruni/md/company_view` | Компании → qator → Просмотр |
+| `biruni/md/request_limit_template+add` | Шаблоны лимитов → Создать |
+| `biruni/md/request_limit_template+edit` | Шаблоны лимитов → qator → Изменить |
+| `biruni/md/request_limit_template_view` | Шаблоны лимитов → qator → Просмотр |
+| `biruni/md/request_limit_template_audit_details` | Шаблоны лимитов → История изменений → detail |
+| `biruni/ms/announcement+add` | Объявления → Создать |
+| `biruni/ms/announcement+copy` | Объявления → qator → Копировать |
+| `biruni/ms/announcement+edit` | Объявления → qator → Изменить |
+
+Operatsion filial LEAF nomzodi: `billing/blda/operational_dashboard` —
+Главное → Основное → Операционный дашборд.
+
+Menyu yo‘li avvalgi ro‘yxatda ko‘rsatilmagan formalar orasida `anor/rep/mbi/mfa/purchase`,
+`biruni/ker/setting+add`, `biruni/ker/setting+edit`,
+`biruni/ker/head_template_list+attach`, `biruni/md/company_audit_info_audit`,
+`biruni/md/company_audit_info_audit_details` bor edi.
+
 ### Forms-03 rejasidagi `+add` creation formalari
 Status: superseded
 Observed: 2026-08-04
@@ -216,8 +294,7 @@ Replaced by: `tests/smoke/test_forms/inventory/` va
   o'z faylida saqlar, shu sabab execution va katta ro'yxatlar aralashib ketardi.
 - Current behavior: legacy forma definitionlari navbar modullariga bo'lingan
   markaziy inventory package'ida turadi; leaf faqat o'z `NAVBAR_TAB`i bilan
-  query qiladi. A2Angular migratsiya testi alohida cross-navbar inventory bo'lib
-  qoladi.
+  query qiladi.
 
 ### Leaf-owned legacy Forms orchestrationi
 Status: superseded
@@ -230,7 +307,7 @@ va `skills/write-test/references/project-rules.md` → `Form-opening smoke suite
   loopi, skip attach va `monitor.finish()`ni o'zida takrorlardi.
 - Current behavior: leaf `run_legal_person` kabi admin login, inventory va
   monitoringni raqamlangan uchta ochiq qadamda bajaradi; umumiy filial/menu,
-  skip va monitor lifecycle'i bitta façade'da turadi. A2Angular o'zgarmagan.
+  skip va monitor lifecycle'i bitta façade'da turadi. O‘sha paytda alohida A2 testi saqlangan.
 
 ## Removed Legacy Scenario 1 Catalog
 
@@ -496,8 +573,7 @@ Replaced by: `skills/smartup-guide/references/a2-migrated-forms.md`;
 - Old behavior: texnik `/a2/trade/intro/dashboard`da project `SFA` ko'rinsa
   ham eski helper `TRADE` triggerini kutib, A2 filial syncini bloklagan;
   birinchi case `TEST_BLOCKED`, qolgan 21 case `NOT_CHECKED` bo'lgan.
-- Current behavior: A2Angular standalone test, joriy `SFA` filial selector
-  kontrakti va company-client sync oqimi current reference'larda saqlanadi.
+- Filialni tanlashning joriy tartibi [Forms qo‘llanmasida](a2-migrated-forms.md#test) keltirilgan.
 
 ### Canonical path exact tengligi va inventory shell authoritysi
 Status: superseded
@@ -682,9 +758,8 @@ Replaced by: `skills/smartup-guide/references/a2-migrated-forms.md#test`
 - 2026-07-27 menu-track runlarida dastlab 20/20, keyin 22/22 (123.45s)
   passed qayd etilgan. 2026-07-29 Forms-02 runlari 22/22 (137.19s va
   reporting verificationda 136.83s) passed bo'lgan.
-- Eski `_check_form`, `navigate_to_a2` va `expect_page(title=...)` tavsiflari
-  joriy A2Angular orchestrationi emas: hozir `FormMonitor` va `run_form_cases`
-  ishlatiladi; title alohida checkda tekshiriladi.
+- Joriy Forms runneri `FormMonitor` va `run_form_cases`dan foydalanadi.
+  Sarlavhani alohida tekshiradi.
 - 2026-07 live title kuzatuvi: PnL title'i `PnL`, shelf-share title'i
   `Конструктор отчётов по доле на полке`. Menyu matni va document title bir
   xil bo'lishi shart emas; joriy qoida title check reference'ida.

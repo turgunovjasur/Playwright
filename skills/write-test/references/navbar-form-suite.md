@@ -63,19 +63,6 @@ operatsion filialda tekshiradi — filiallar orasidagi menu trace ko'rinishi
 farq qilsa ham admin bucketda takrorlanmaydi. Admin-only ro'yxat bo'sh bo'lsa
 admin bucket umuman yozilmaydi.
 
-### A2Angular bilan kesishma
-
-`A2Angular` boshqa coverage o'qi:
-
-- barcha navbarlardagi A2 formalarni jamlaydigan standalone aggregate;
-- Forms runnerga kirmaydi;
-- raqamsiz `test_a2_angular_forms.py` orqali ishlaydi;
-- navbar suite'dagi A2 forma A2Angular inventorysida ham qoladi.
-
-Navbar suite ↔ A2Angular kesishmasi intentional. Operatsion filial ↔ admin
-kesishmasini bir navbar suite ichida ikki marta test qilish esa intentional
-emas.
-
 ## Live inventory yig'ish
 
 Har bir filial uchun quyidagilarni qayd et:
@@ -213,7 +200,6 @@ progress_test_id="forms_XX_<navbar_slug>"
 tartibidir. Leaf fayli, `NAVBAR_SUITES` entrysi, `suite_name` va
 `progress_test_id` bir xil raqamda bo'ladi. Yangi suite navbar tartibining
 o'rtasiga tushsa, undan keyingi navbar suite'lar qayta raqamlanadi.
-`A2Angular` bu raqamlashga kirmaydi.
 
 ## Forms runner
 
@@ -228,8 +214,6 @@ Har item:
 - `Forms — <Navbar>` feature va `menu_column` story labelini oladi;
 - bitta umumiy module-scoped admin/browser sessionidan foydalanadi;
 - o'z `FormMonitor` lifecycle'i va fail-closed recovery policy'si bilan ishlaydi.
-
-`A2Angular` importi yoki wrapperi Forms runnerga qo'shilmaydi.
 
 ## Documentation
 
@@ -262,7 +246,7 @@ Execution authority bo'lmasa quyidagi statik tekshiruvlar bilan cheklan:
 1. inventory normalization sonlarini;
 2. canonical runner va standalone leaf collectionni;
 3. yangi navbar leaf smoke'ini;
-4. kerak bo'lsa Forms runner va standalone A2Angular'ni
+4. kerak bo‘lsa umumiy Forms runnerini
 
 tekshir. Failure bo'lsa log, trace, screenshot va Allure artefaktlarini
 `debug-test` bilan tahlil qil.
@@ -278,8 +262,7 @@ tekshir. Failure bo'lsa log, trace, screenshot va Allure artefaktlarini
 - [ ] Inventory registryga navbar qo'shilgan.
 - [ ] Leaf uch qadamli façade patternida.
 - [ ] Forms runner `NAVBAR_SUITES` ro'yxatida yangi navbar bor.
-- [ ] A2Angular Forms runnerga qo'shilmagan.
-- [ ] A2 formalar standalone A2Angular inventorysida ham saqlangan.
+- [ ] A2 forma o‘z navbarining `inventory/` modulida saqlangan.
 - [ ] Docstring, knowledge-base va inventory sonlari sinxron.
 - [ ] `run-smoke` execution authoritysi bajarilgan.
 
@@ -289,7 +272,6 @@ tekshir. Failure bo'lsa log, trace, screenshot va Allure artefaktlarini
 |---|---|
 | Admin/operatsion kesishmasini ikki marta case qilish | Operatsionni saqla, faqat admin-only formalarni admin bucketga qo'sh |
 | Navbar testini legacy va A2ga bo'lish | Barcha shellarni bitta `navbar_tab` suite'da saqla |
-| A2Angular'ni Forms runnerga qo'shish | Uni alohida standalone aggregate sifatida saqla |
 | Bir xil canonical pathli turli user trace'larni o'chirish | Parent va `page_links` farq qilsa alohida case sifatida saqla |
 | Dostup yo'q formani inventorydan o'chirish | Umumiy skip registryga qo'sh |
 | Visible heading yo'q bo'lsa taxminiy `menu_column` yozish | `menu_column=None` ishlat |

@@ -17,11 +17,9 @@ N/A
 ## Flow And Tests
 
 - Navbar suite: `tests/smoke/test_forms/test_03_sklad_forms.py`
-- A2 aggregate: `tests/smoke/test_forms/test_a2_angular_forms.py`
+- Menyu yo‘li `tests/smoke/test_forms/inventory/sklad.py`da saqlanadi.
 - Skip registry: `tests/smoke/test_forms/inventory/skipped_forms.py`
-- Holat: ikkala inventarda saqlanadi, test rejasi tuzilganda skip registry
-  orqali aktiv caselardan chiqariladi va intentional skip sifatida hisobotga
-  qo'shiladi.
+- Forms-03 bu yo‘lni umumiy skip ro‘yxati bo‘yicha `SKIPPED` deb ko‘rsatadi.
 
 ## Business Rules
 

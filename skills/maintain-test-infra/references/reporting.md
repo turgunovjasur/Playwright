@@ -182,7 +182,7 @@ Execution
 ## Forms central monitoring
 
 Status: code-confirmed
-Verified: 2026-08-10
+Verified: 2026-12-22
 Source: `tests/smoke/test_forms/monitoring/monitor.py`,
 `tests/smoke/test_forms/monitoring/checks/url.py`,
 `tests/smoke/test_forms/monitoring/checks/loader.py`,
@@ -197,13 +197,11 @@ Source: `tests/smoke/test_forms/monitoring/monitor.py`,
 `tests/smoke/test_forms/inventory/skipped_forms.py`,
 `utils/screenshot_masking.py`
 
-- Forms-01 (`Главное`), Forms-02 (`Продажа`), Forms-03 (`Склад`), Forms-04
-  (`Финансы`), Forms-05 (`Справочники`) va standalone `A2Angular` bir xil
-  `FormMonitor` orqali ishlaydi. Asosiy Forms runner beshta navbar inventorydagi
-  har bir formani alohida parametrized pytest/Allure item sifatida collect
-  qiladi; `A2Angular` runnerga kirmaydi. Navbar testlarida Allure ierarxiyasi
-  `Forms — navbar → menu_column → forma`; cross-navbar `A2Angular` testida
-  `navbar_tab → menu_column → menu_item`.
+- `tests/smoke/test_forms/test_0_forms_runner.py` beshta navbar bo‘limini
+  `FormMonitor` bilan tekshiradi. Forms-01 (`Главное`), Forms-02 (`Продажа`),
+  Forms-03 (`Склад`), Forms-04 (`Финансы`) va Forms-05 (`Справочники`) ichida
+  har bir forma alohida pytest/Allure natijasini oladi. A2 formalar ham o‘z
+  menyusida `Forms — navbar → menu_column → forma` tartibida ko‘rinadi.
 
 ### Forma kesimidagi canonical runner
 
@@ -284,8 +282,8 @@ Source: `tests/smoke/test_forms/test_0_forms_runner.py`,
 - Analyzer `test_forms_<raqam>_<slug>` nomini generic taniydi va yangi navbar
   labelini monitorning `Forms-XX — <Navbar>` suite nomidan oladi. Shu sabab
   yangi `Склад`/`Финансы` suite qo'shilganda analyzerga alohida hardcoded key
-  qo'shish talab qilinmaydi; `A2Angular` uchun eski `a2_admin` compatibility
-  key saqlanadi.
+  qo‘shish talab qilinmaydi. Analyzer eski hisobotlarni o‘qish uchun `a2_admin`
+  kalitini taniydi.
 - A2 uchun forma nomi manbasi browser `document.title`; legacy uchun visible
   page heading. JSONdagi `hard_checks.title.title_source` qaysi signal
   ishlatilganini, `document_title` va `title_candidates` esa failure

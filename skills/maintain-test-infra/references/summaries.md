@@ -22,7 +22,7 @@ Source: `scripts/analysis/analyze_test_result.py`, `scripts/run_tests.py`
   method, querysiz path, status, xavfsiz tanilgan server xabari va UI holatini
   system summary hamda Telegramga uzatadi.
 - `setup-forms` runida Allure `form-monitor.json` attachmentidan umumiy
-  `form_coverage`, `Справочники`/`A2 Admin`/`Продажа` suite kesimi va barcha
+  `form_coverage`, navbar bo‘yicha natijalar va barcha
   muammoli formalarni chiqaradi. Attachment mavjud bo'lmagan eski natijalarda
   numbered Allure steplari fallback sifatida ishlatiladi.
 - Failed pytest itemda form-monitor attachment bo'lsa, deterministic sabab

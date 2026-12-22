@@ -26,11 +26,12 @@ formasi.
 
 ## Flow And Tests
 
-- Table helper:
-  `utils/base_pages/base_page.py::BasePage.grid_setting`; Order consumer wrapperi
-  `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list_grid_setting`.
-- Existing lifecycle coverage:
-  `tests/smoke/test_life_cycle/test_order.py::run_order_add_column_order_id`.
+- Order regressionda `tests/regression/test_orders/helpers/flows/settlement.py::search_order_by_id`
+  buyurtma IDsi bo‘yicha qidiradi. `tests/shared/grid_columns.py::grid_columns` yetishmagan
+  `ИД заказа` ustunini yoqadi. `tests/shared/list_search.py::search_list_by_field`
+  so‘rovdagi filtrni tekshiradi va kerak bo‘lsa ID orqali qidirishni yoqadi.
+- SCN-053 da `tests/regression/test_orders/test_editing/business_cases/draft_actions.py::run_order_validation`
+  topilgan qatordagi IDni saqlangan buyurtma IDsi bilan solishtiradi.
 - Widget settings uchun alohida avtomatlashtirilgan test 2026-07-31 holatida
   topilmadi.
 

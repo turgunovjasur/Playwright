@@ -93,8 +93,8 @@ Source: user; historical Group A implementation removed 2026-07-31
 ### Minimal Order Setup Entitylar
 Tags: order, setup
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/test_19_product_usa.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/smoke/test_life_cycle/test_order.py::run_order_basic`
+Verified: 2026-12-22
+Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/test_19_product_usa.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py::run_create_base_order`
 - Client: `natural_client-pw{code}`
 - Room: `room-pw{code}`
 - Robot: `robot-pw{code}`
@@ -103,8 +103,7 @@ Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/tes
   - `product-usa-pw{code}` — `Price Type USA-pw{code}`, 1 USD
 - Stock: Setup 23-qadam har ikkala productga 100 donadan boshlang'ich qoldiq
   o‘tkazishni ko‘zlaydi.
-- Lifecycle smoke case tanlaydigan to‘lov turi: `Наличные деньги`
-- Shu case tanlaydigan status: `Черновик`
+- Group-0 `Наличные деньги`ni tanlaydi va buyurtmaning boshlang‘ich statusi `Новый` ekanini tekshiradi.
 
 ### Order currency va price type mosligi
 Tags: order, currency, price-type, mobile, validation

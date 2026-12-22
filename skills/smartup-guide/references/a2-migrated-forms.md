@@ -78,9 +78,7 @@ Ular URL'da **`a2`** prefiksi bilan ajraladi; filial va navigatsiya yo'llari
   `angular scope -> a.session.si.projects[0].filials[].menus[].menus[].forms[]`.
   Har `form`: `{form (path), name, add_form, is_migrated: 'Y'/'N', url, add_form_url}`.
   **`is_migrated === 'Y'` ⇒ a2 forma.** (Bu modelni `page.evaluate` bilan read-only o'qish mumkin — diagnostika uchun.)
-- **ASOSIY QOIDA: eski angular menyu orqali ochiladigan a2 formalar — BARCHASI ADMIN formalar.** Alohida "head"
-  profil / alohida head test KERAK EMAS; hammasi bitta admin testda
-  (`test_a2_angular_forms.py`) yig'iladi.
+- Forms runneri admin hisobida ishlaydi. A2 formalar o‘z navbar bo‘limida tekshiriladi.
 - **Forma joyi (filial + aniq user track)** shu reference'ning
   [Forma yo'llari va backlog](#forma-yollari-va-backlog) bo'limida saqlanadi.
   Ochish usullari: LEAF / LIST-ACTION / SIBLING. Qisqacha (2026-07-08 live tasdiqlangan):
@@ -91,7 +89,7 @@ Ular URL'da **`a2`** prefiksi bilan ajraladi; filial va navigatsiya yo'llari
     (Инвентаризации→Инвентаризация КМ).
 - **Hali live tasdiqlanmagan admin formalar** (`md/*`, `ms/announcement_list`, `kauth/client_list`,
   `kauth/security_settings`, `billing/operational_dashboard` va ularning list-action ko'rinishlari) — bular ham ADMIN
-  formalar; hujjatdagi user tracklar quyidagi backlogda, testga qo'shilganda tasdiqlanadi.
+  formalar. [Eski nomzodlar](history.md#alohida-a2-forma-tekshiruvlari) uchun menyu yo‘lini testga qo‘shishdan oldin tekshiring.
   Ba'zilari faqat head KOMPANIYASIда bor bo'lishi mumkin (boshqa kompaniyada "нет доступа") — bu profil emas, kompaniya
   masalasi; forma baribir admin menyusidan ochiladi.
   - Track hali aniqlanmagan (URL only): `mfa/purchase`, `ker/setting`, `ker/head_template_list+attach`, `company_audit_info_audit`.
@@ -119,7 +117,7 @@ Ular URL'da **`a2`** prefiksi bilan ajraladi; filial va navigatsiya yo'llari
 - Visit consumerlari uchun helper:
   `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_navigate.py::navigate_to_a2(page, tab, path, *, name)`.
   U `AutoBasePage.navigate_to(tab=..., name=...)` bilan navigatsiya qiladi,
-  route va shell title'dan chiqishni kutadi. Bu A2Angular runner helperi emas.
+  route va shell title'dan chiqishni kutadi.
   Legacy flyoutda `h3.menu-heading` alohida ochilmaydi.
 - **Ochilgani signali:** `expect(page).not_to_have_title("Smartup Online")` — dashboardlar ham (async) title'ni
   forma nomiga o'zgartiradi. `heading`/`mainLen` ga tayanma (dashboardlarda async, false-negative).
@@ -133,10 +131,13 @@ Ular URL'da **`a2`** prefiksi bilan ajraladi; filial va navigatsiya yo'llari
 ### Kodda mavjud navigatsiya yo'llari
 Tags: a2, inventory, filial, navigation
 Status: code-confirmed
-Verified: 2026-09-18
-Source: `tests/smoke/test_forms/test_a2_angular_forms.py` (`ADMIN_A2_FORMS`, `OPERATIONAL_A2_FORMS`, `PAGE_LINK_A2_FORMS`)
+Verified: 2026-12-22
+Source: `tests/smoke/test_forms/inventory/`, `tests/smoke/test_forms/test_0_forms_runner.py`
 
-Bu jadval koddagi yo'llarni ko'rsatadi; yangi live tekshiruv natijasi emas.
+Quyida avvalgi A2 ro‘yxatidan joriy navbar inventarlarida ham uchraydigan
+yo‘llar berilgan. `shell` va skip holatini har bir forma ta’rifidan va
+`inventory/skipped_forms.py`dan tekshiring. `Коммерческий дашборд` va
+`Инвентаризация КМ` hozir skip ro‘yxatida.
 LEAF — navbar → menyu ustuni → forma. SIBLING — eski parent forma → page-link;
 bu route angular menyu modelida alohida leaf sifatida ko'rinmasligi mumkin.
 LIST-ACTION — list ichidagi yaratish yoki qator actioni; u menyu leafi emas.
@@ -162,9 +163,6 @@ Operatsion filial (`filial-pw{code}` yoki boshqa operatsion filial), LEAF:
 | `anor/rep/mbi/mkcs/operation` | Финансы → Отчеты → Конструктор отчетов по финансам |
 | `anor/rep/mkr/pnl` | Финансы → Отчеты → Отчет о прибылях и убытках |
 | `anor/rep/mku/balance_sheet` | Финансы → Отчеты → Бухгалтерский баланс |
-| `trade/rep/mbi/tmcg/shelf_share` | Торговый маркетинг → Отчеты → Конструктор отчётов по доле на полке |
-| `anor/rep/mbi/mqpf/request` | Оборудование → Дополнительное → Конструктор отчетов по заявкам на оборудование |
-| `biruni/plg/plugin_catalog` | Плагин → Plugin Marketplace (ustunsiz) |
 
 Operatsion filial, SIBLING:
 
@@ -179,60 +177,8 @@ skip holati [forma dossierida](forms/marking-stocktaking-list.md) saqlanadi.
 `Администрирование` filiali, LEAF:
 `biruni/kauth/company_client_list` — Главное → Дополнительное → Клиенты OAuth2 сервера для компании.
 Undan `company_client+add` (Создать) va `company_client+edit` (qator → Изменить)
-LIST-ACTION bilan ochilishi avval kuzatilgan; joriy test inventarida ikkalasi
-`QOLGAN`. Eski live kuzatuv joriy test coverage'i degani emas.
-
-### Hali menu-track bilan qamralmagan inventar
-Tags: a2, backlog, navigation
-Status: code-confirmed
-Verified: 2026-09-18
-Source: `tests/smoke/test_forms/test_a2_angular_forms.py` module docstringi
-
-Status faqat quyidagi yozuvlar test backlogida mavjudligini tasdiqlaydi.
-Hujjatdan olingan menyu yo'llari live tasdiqlanmagan; implementatsiyadan oldin
-tegishli kompaniya, project va filialda tekshiriladi. Ularni current UI fakti
-yoki test o'tganligi dalili sifatida ishlatma.
-
-`Администрирование` filialiga tegishli deb ko'rsatilgan LEAF nomzodlari:
-
-| Path | Hujjatdagi user track |
-|---|---|
-| `biruni/kauth/client_list` | Главное → Дополнительное → Клиенты API/OAuth2 сервера |
-| `biruni/kauth/security_settings` | Главное → Дополнительное → Настройки безопасности |
-| `biruni/md/audit_setting` | Главное → Дополнительное → Настройки истории изменений |
-| `biruni/md/company_list` | Главное → Дополнительное → Компании |
-| `biruni/md/contact_info_setting` | Главное → Дополнительное → Контактная информация |
-| `biruni/md/feedback_list` | Главное → Дополнительное → Фидбеки |
-| `biruni/md/log_list` | Главное → Дополнительное → Логи |
-| `biruni/md/query_executor` | Главное → Дополнительное → Запросы к базе данных |
-| `biruni/md/request_limit_template_list` | Главное → Дополнительное → Шаблоны лимитов |
-| `biruni/ms/announcement_list` | Главное → Админ → Объявления |
-
-Shu listlardan ochiladigan LIST-ACTION nomzodlari:
-
-| Path | Hujjatdagi list → action |
-|---|---|
-| `biruni/kauth/client+add` | Клиенты API/OAuth2 сервера → Создать |
-| `biruni/kauth/client+edit` | Клиенты API/OAuth2 сервера → qator → Изменить |
-| `biruni/md/company_add` | Компании → Создать |
-| `biruni/md/company_edit` | Компании → qator → Изменить |
-| `biruni/md/company_view` | Компании → qator → Просмотр |
-| `biruni/md/request_limit_template+add` | Шаблоны лимитов → Создать |
-| `biruni/md/request_limit_template+edit` | Шаблоны лимитов → qator → Изменить |
-| `biruni/md/request_limit_template_view` | Шаблоны лимитов → qator → Просмотр |
-| `biruni/md/request_limit_template_audit_details` | Шаблоны лимитов → История изменений → detail |
-| `biruni/ms/announcement+add` | Объявления → Создать |
-| `biruni/ms/announcement+copy` | Объявления → qator → Копировать |
-| `biruni/ms/announcement+edit` | Объявления → qator → Изменить |
-
-Operatsion filial LEAF nomzodi: `billing/blda/operational_dashboard` —
-Главное → Основное → Операционный дашборд.
-
-To'liq menu-track hali yo'q: `anor/rep/mbi/mfa/purchase`,
-`biruni/ker/setting+add`, `biruni/ker/setting+edit`,
-`biruni/ker/head_template_list+attach`, `biruni/md/company_audit_info_audit`,
-`biruni/md/company_audit_info_audit_details`. Eski URL diagnostikasi ularning
-menyudagi yo'lini tasdiqlamaydi; tarixiy kontekst [history.md](history.md)da.
+LIST-ACTION bilan ochilishi avval kuzatilgan. Forms-01 ro‘yxatni tekshiradi.
+Eski sinovdagi qolgan yo‘llar va reja [tarixiy qaydda](history.md#alohida-a2-forma-tekshiruvlari) saqlangan.
 
 ## Filial switcher DOM
 
@@ -245,8 +191,8 @@ menyudagi yo'lini tasdiqlamaydi; tarixiy kontekst [history.md](history.md)da.
   shu asosda).
   `.project-list a.ng-binding` — bu proyektlar (Trade/Финансы), filiallar emas.
 - `BasePage(page).switch_filial(name)` filialga o'tadi va dashboard qayta yuklanadi.
-- `test_a2_angular_forms.py` code/data_store'ga bog'lanmaydi: operatsion filial sifatida angular session modelidagi
-  "Администрирование" bo'lmagan birinchi filial tanlanadi va `switch_filial(page, name=<shu filial>)` qilinadi.
+- Forms runnerida `first_operational_filial` birinchi operatsion filialni
+  tanlaydi va ekranda tasdiqlangan nomini qaytaradi.
 - URL diagnostika testlarida operatsion filial nomini aniqlash: avval `filial-pw{code}` ({code} data_store.json dan),
   topilmasa har qanday `filial-pw*`, topilmasa "Администрирование" bo'lmagan birinchi filial.
 - **head profilida `filial-pw*` YO'Q** (ular oddiy kompaniyalarda autotest yaratadi) -> 3-qadam ishlaydi va
@@ -258,34 +204,17 @@ menyudagi yo'lini tasdiqlamaydi; tarixiy kontekst [history.md](history.md)da.
 
 Tags: a2, forms-runner, menu-track, navigation, code
 Status: code-confirmed
-Verified: 2026-09-18
-Source: `tests/smoke/test_forms/test_a2_angular_forms.py`; `tests/smoke/test_forms/monitoring/navigation.py`; `tests/smoke/test_forms/monitoring/suite_runner.py`
+Verified: 2026-12-22
+Source: `tests/smoke/test_forms/test_0_forms_runner.py`, `tests/smoke/test_forms/monitoring/navigation.py`, `tests/smoke/test_forms/monitoring/suite_runner.py`
 
-- Entrypoint `test_a2_angular_forms.py::test_a2_angular_forms`, Allure title
-  `A2Angular`. Bu alohida cross-navbar test; oddiy Forms runneriga kirmaydi.
-- Module docstringidagi 54 formalik inventar backlog/provenance; faol coverage
-  `ADMIN_A2_FORMS`, `OPERATIONAL_A2_FORMS`, `PAGE_LINK_A2_FORMS` va skip
-  registrydan tuzilgan `FormCase` rejasiga qarab aniqlanadi.
-- Precondition: admin login → legacy `Администрирование` filialiga o'tish →
-  birinchi operatsion filialni aniqlash → `COMPANY_URL` ostidagi texnik
-  `/a2/trade/intro/dashboard` shellini ochish. Biznes formalari real menu va
-  page-link orqali `run_form_cases()` bilan tekshiriladi.
-- `FormMonitor` URL, loader, application error, content va title checklarini
-  boshqaradi. `expect_page(title=...)` chaqiruvi yo'q; title check kontrakti
-  [check-title.md](form-monitor/check-title.md)da. Lokal `_check_form` yoki
-  Visitning `navigate_to_a2` flowi bu runnerning entrypointi emas.
-- Allure guruhlari `navbar_tab → menu_column → menu_item`; filial, expected
-  URL va actual URL monitoring kontekstida saqlanadi. `menu_column=None`
-  ustunsiz menyu uchun, `page_links` parent formadan keyingi linklar uchun.
-- Precondition xatosi monitor orqali qayd etiladi; yakuniy `finish()` barcha
-  yig'ilgan natijalarni report qiladi. Marking skip holati
-  [dossierda](forms/marking-stocktaking-list.md), company client add/edit esa
-  [backlogda](#forma-yollari-va-backlog).
-- Test `code` fixturega bog'liq emas; fresh `page` contexti session-scoped
-  browser runtimeini qayta ishlatadi. Setup bilan bir sessiyada ikkinchi
-  `sync_playwright()` yaratilmaydi.
-- 2026-07 dagi 20/22/24 formalik run hisoblari joriy coverage emas;
-  [history.md](history.md#skills-auditida-ajratilgan-eski-kontraktlar)da tarixiy dalil sifatida saqlanadi.
+- `forms` va `setup-forms` uchun `test_0_forms_runner.py` har bir menyu yo‘lini
+  `inventory/`dan oladi. `build_form_params` har bir faol va ataylab
+  o‘tkazib yuboriladigan holatni alohida pytest/Allure natijasiga ajratadi.
+- `forms_session` admin orqali kiradi. `run_single_form` kerakli filialni
+  tanlaydi. `run_form_cases` menyu, amal yoki `page_links` orqali formani
+  ochadi. A2 va legacy formalar bir xil `FormMonitor`dan foydalanadi.
+- Sarlavha qoidalari [title tekshiruvida](form-monitor/check-title.md),
+  menyu va filiallar [navbar qo‘llanmasida](legacy-form-navigation.md) berilgan.
 
 ### Legacy dropdown linklarini filial deb qabul qilish regressiyasi (2026-07-27)
 Tags: a2, filial, project, menu, ci, locator, regression

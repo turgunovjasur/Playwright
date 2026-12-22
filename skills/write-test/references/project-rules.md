@@ -433,14 +433,12 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 
 ### Form-opening smoke suite arxitekturasi
 Status: code-confirmed
-Verified: 2026-08-11
-Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test_forms/monitoring/suite_runner.py`; `tests/smoke/test_forms/inventory/`; `tests/smoke/test_forms/test_01_glavnoe_forms.py`; `tests/smoke/test_forms/test_02_prodaja_forms.py`; `tests/smoke/test_forms/test_03_sklad_forms.py`; `tests/smoke/test_forms/test_04_finansy_forms.py`; `tests/smoke/test_forms/test_05_spravochniki_forms.py`; `tests/smoke/test_forms/test_a2_angular_forms.py`; `tests/smoke/test_forms/monitoring/checks/`
+Verified: 2026-12-22
+Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test_forms/monitoring/suite_runner.py`; `tests/smoke/test_forms/inventory/`; `tests/smoke/test_forms/test_01_glavnoe_forms.py`; `tests/smoke/test_forms/test_02_prodaja_forms.py`; `tests/smoke/test_forms/test_03_sklad_forms.py`; `tests/smoke/test_forms/test_04_finansy_forms.py`; `tests/smoke/test_forms/test_05_spravochniki_forms.py`; `tests/smoke/test_forms/monitoring/checks/`
 
 - Barcha forma-opening testlar `tests/smoke/test_forms/` ichida saqlanadi.
   `Главное`, `Продажа`, `Склад`, `Финансы`, `Справочники` va keyingi har bir
-  oddiy navbar tab uchun
-  alohida `test_XX_<tab>_forms.py` leaf modul bo'ladi. Cross-navbar
-  A2 inventari raqamsiz `test_a2_angular_forms.py`da alohida saqlanadi.
+  navbar uchun alohida `test_XX_<tab>_forms.py` moduli bo‘ladi.
 - `tests/smoke/test_forms/` rootida faqat runner, user o'qiydigan leaf testlar
   va package `__init__.py` turadi. Deklarativ ro'yxatlar hamda umumiy
   `skipped_forms.py` registry'si `inventory/`da, FormMonitor texnik infrasi esa
@@ -454,15 +452,13 @@ Source: user; `tests/smoke/test_forms/test_0_forms_runner.py`; `tests/smoke/test
   `tests/smoke/test_forms/inventory/` package'ida navbar modullari bo'yicha
   saqlanadi. Legacy leaf `run_legal_person` patternida uchta ochiq qadamni
   saqlaydi: admin authorization, `get_legacy_form_buckets(NAVBAR_TAB)` va
-  `run_legacy_form_monitoring(...)`. `A2Angular` migratsiya suite'i bu
-  façade'ga qo'shilmaydi va o'z cross-navbar inventarini alohida saqlaydi.
+  `run_legacy_form_monitoring(...)`.
   Har definition o'z `shell`ini belgilashi mumkin; `menu_column` pytest
   parametr emas, test ichidagi hisobot guruhi xolos.
 - Legacy leafda `try/except`, filial/menu loopi, skip reporting va
   `FormMonitor.finish()` yozilmaydi. Operatsion filialni aniqlash, kerakli
   filialga o'tish va menu guruhlarini bajarish `monitoring/suite_runner.py`dagi
-  `run_legacy_form_monitoring(...)`da bir marta turadi. A2'ning `legacy → A2`
-  tayyorlovi faqat A2 leaf testida qoladi.
+  `run_legacy_form_monitoring(...)`da bir marta turadi.
 - `monitoring/suite_runner.py` umumiy inventory normalizatsiyasi va legacy navbar
   monitoring orchestrationini saqlaydi; `OPERATIONAL_PLACEHOLDER` markaziy
   inventory package'idan compatibility uchun re-export qilinadi.
