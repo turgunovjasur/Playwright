@@ -56,7 +56,7 @@ guruhiga kiradi. Regression uchun ishlatiladigan setup natijalari alohida saqlan
 
 ## ERP litsenziyasini boshqarish
 
-[scripts/test_change_license.py](../../scripts/test_change_license.py) alohida ishga tushiriladi.
+[scripts/maintenance/test_change_license.py](../../scripts/maintenance/test_change_license.py) alohida ishga tushiriladi.
 Bu amal 190 ta API testiga kirmaydi. Skript tanlangan server va kompaniyaga mos
 muvaffaqiyatli API setup natijasini tekshiradi va mavjud litsenziyadan foydalanadi.
 
@@ -67,7 +67,7 @@ muvaffaqiyatli API setup natijasini tekshiradi va mavjud litsenziyadan foydalana
 | Ikkalasi | Litsenziyani bir foydalanuvchidan boshqasiga o‘tkazadi |
 
 Kerakli IDlarni muhitda belgilang. Loyiha ildizidagi `.env` qiymatlari ustun turadi.
-Skriptni loyiha ildizidan `./.venv/bin/python scripts/test_change_license.py` orqali
+Skriptni loyiha ildizidan `./.venv/bin/python scripts/maintenance/test_change_license.py` orqali
 ishga tushiring. Muvaffaqiyatli o‘zgarish serverda saqlanadi.
 
 ## API setup

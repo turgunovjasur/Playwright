@@ -18,7 +18,7 @@ else:
     from allure_identity import prepare_report_results
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 class AllureCliNotInstalled(FileNotFoundError):
@@ -65,7 +65,7 @@ def build_generate_command(
         raise AllureCliNotInstalled("Allure hisoboti uchun Node.js kerak.")
     return (
         node,
-        str(project_root / "scripts" / "generate_allure.mjs"),
+        str(project_root / "scripts" / "allure" / "generate_allure.mjs"),
         str(_absolute_path(results_dir, project_root)),
         str(_absolute_path(output_dir, project_root)),
         str(_absolute_path(config_path, project_root)),

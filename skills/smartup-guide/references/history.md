@@ -173,7 +173,7 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 - Old behavior: global Allure CLI Java serveri `allure open` subprocessi orqali
   ochilar va browser yopilgach server processi qolib ketishi mumkin edi.
 - Current behavior: project-local Allure Report 3 HTML yaratadi;
-  `scripts/open_allure_report.py` heartbeat va grace period bilan lokal static
+  `scripts/allure/open_allure_report.py` heartbeat va grace period bilan lokal static
   server lifecycle'ini boshqaradi.
 
 ## Superseded runner scope
@@ -643,7 +643,7 @@ Source: avvalgi `telegram-ci.md` va `testing-debug.md` yozuvlari
 Status: superseded
 Observed: 2026-08
 Superseded: 2026-09-18
-Source: audit oldidan current skill reference'lari; joriy `scripts/smoke_environment.py`, `scripts/run_tests.py`, `pytest.ini`
+Source: audit oldidan current skill reference'lari; joriy `scripts/runner/smoke_environment.py`, `scripts/run_tests.py`, `pytest.ini`
 Replaced by: `skills/project-guide/references/project-context.md`; `skills/smartup-guide/references/smoke-runner.md`
 - Old behavior: `CREATE_COMPANY=1` / `--create-company` create rejimini
   tanlagan; `COMPANY_CODE=0` saqlangan company kodiga sentinel sifatida yozilgan.

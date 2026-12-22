@@ -71,7 +71,7 @@ Source: `pytest.ini`; `tests/smoke/conftest.py`
 Tags: smoke, telegram, failure, playwright, locator, summary
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `telegram_bot/progress_details.py::_failed_entry_lines`; `scripts/analyze_test_result.py::_element_state`
+Source: `telegram_bot/progress_details.py::_failed_entry_lines`; `scripts/analysis/analyze_test_result.py::_element_state`
 - Smoke xatosida Telegram bloki test nomi, bosqich, xato turi, sabab va vaqtni mavjud qiymatlardan yig‘adi. Forms uchun forma nomi, foydalanuvchi bosgan yo‘l va filial ham ko‘rsatiladi.
 - Playwright log tahlili ko‘rinmayotgan, o‘chirilgan, beqaror, click’i bloklangan, bir nechta moslik va topilmagan elementlarni farqlaydi. Masalan, `element is not visible` signali `hidden` bo‘ladi.
 
@@ -90,7 +90,7 @@ Source: `scripts/run_tests.py`, `tests/smoke/test_groups/test_visit_grup/test_0_
 Tags: setup, runner, credential
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `scripts/smoke_environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::authorization`; `tests/smoke/test_setup/test_00_company.py::run_company`
+Source: `scripts/runner/smoke_environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::authorization`; `tests/smoke/test_setup/test_00_company.py::run_company`
 - Har ikki rejimga `COMPANY_URL`, `COMPANY_CODE` va `USER_PASSWORD` kerak. Mavjud companyda admin paroli `COMPANY_PASSWORD` orqali beriladi. `COMPANY_CODE=1` rejimida `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD` talab qilinadi. Konfiguratsiya yangi kompaniya admini uchun `COMPANY_PASSWORD` qiymatini `CREATED_COMPANY_PASSWORD`dan o‘rnatadi.
 - Company server kodi `autotest{code}`. Admin login `admin@<company_code>` shaklida quriladi.
 
@@ -142,7 +142,7 @@ Tegishli setup qadami nomlash, saqlanadigan ID va kutilgan UI qiymatlarini birga
 Tags: company, setup, head, data-store
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_00_company.py::run_company`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/test_setup/flow_setup/flow_license.py`; `scripts/smoke_environment.py`
+Source: `tests/smoke/test_setup/test_00_company.py::run_company`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/smoke/test_setup/flow_setup/flow_license.py`; `scripts/runner/smoke_environment.py`
 - Fayl: `tests/smoke/test_setup/test_00_company.py`.
 - Ishga tushirish: faqat `COMPANY_CODE=1` bo'lganda suitega qo'shiladi.
 - Guard: mavjud company kodi berilsa deselect qilinadi; Allure'da skipped bo'lib ko'rinmaydi.

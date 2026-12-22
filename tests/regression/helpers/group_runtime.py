@@ -9,7 +9,7 @@ from tests.regression.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
 
-from scripts.api_setup_bridge import select_api_baseline, validate_api_baseline
+from scripts.runner.api_setup_bridge import select_api_baseline, validate_api_baseline
 from tests.api.helpers.currency import currency_lock
 from tests.regression.helpers.environment import RegressionEnvironmentError
 from tests.regression.test_orders.helpers.reporting import GROUP_FEATURES, order_report_title

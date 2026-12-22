@@ -17,7 +17,7 @@ testni ishga tushirish va run summary — `run-smoke`; test artifactini yozish �
 - [Oqim va runner xaritasi](../project-guide/references/project-context.md)dan boshlang.
   UI Smoke tanlovi uchun `scripts/run_tests.py` va `tests/smoke/conftest.py`ni,
   regression uchun `tests/regression/run.py` va `tests/regression/groups.py`ni,
-  API tayyorlovini tekshirish uchun `scripts/api_setup_bridge.py`ni o‘qing.
+  API tayyorlovini tekshirish uchun `scripts/runner/api_setup_bridge.py`ni o‘qing.
 - Telegram bot yoki GitHub Actions → [references/telegram-ci.md](references/telegram-ci.md)ni o'qi.
 - Allure, failure artifact yoki terminal progress → [references/reporting.md](references/reporting.md)ni o'qi.
 - System/Gemini summary → [references/summaries.md](references/summaries.md)ni o'qi.

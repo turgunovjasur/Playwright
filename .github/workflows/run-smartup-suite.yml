@@ -95,7 +95,8 @@ jobs:
         run: python -m telegram_bot.owner_notification started "$RUNNER_TEMP/owner-run.json"
 
       - name: Validate page navigation
-        run: python scripts/validate_page_navigation.py
+        id: navigation
+        run: python scripts/validation/validate_page_navigation.py
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -190,6 +191,7 @@ jobs:
         id: api
         if: inputs.target == 'api-regression'
         env: &regression_env
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
           COMPANY_URL: ${{ env.TEST_SERVER_URL }}
@@ -209,6 +211,7 @@ jobs:
         id: suite
         if: inputs.target != 'api-regression'
         env:
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
           DEFER_ALLURE_REPORT: "1"
@@ -236,18 +239,18 @@ jobs:
           results=test-results/allure-results
           if [[ "$TEST_TARGET" == api-regression ]]; then
             results=test-results/api-regression-allure-results
-            bash scripts/collect_ci_regression_results.sh
+            bash scripts/allure/collect_ci_regression_results.sh
           fi
-          python scripts/allure_run_metadata.py "$results"
+          python scripts/allure/allure_run_metadata.py "$results"
           gate=0
-          python scripts/allure_report_cli.py generate \
+          python scripts/allure/allure_report_cli.py generate \
             "$results" \
             --output test-results/allure-report \
             --config allurerc.mjs || gate=$?
           if [[ "$gate" != 0 && "$gate" != 4 ]]; then exit "$gate"; fi
           echo "gate=$gate" >> "$GITHUB_OUTPUT"
           if [[ "$TEST_TARGET" == api-regression ]]; then
-            python scripts/pack_allure_report.py test-results/allure-report "$RUNNER_TEMP/report.html"
+            python scripts/allure/pack_allure_report.py test-results/allure-report "$RUNNER_TEMP/report.html"
           fi
 
       - name: Check Allure run outcome
@@ -262,7 +265,7 @@ jobs:
           UPLOAD_PASSWORD: ${{ secrets.ALLURE_UPLOAD_PASSWORD }}
           REPORT_RUN_ID: ${{ github.run_id }}
           REPORT_ATTEMPT: ${{ github.run_attempt }}
-        run: bash scripts/publish_allure_html.sh "$RUNNER_TEMP/report.html"
+        run: bash scripts/allure/publish_allure_html.sh "$RUNNER_TEMP/report.html"
 
       - name: Encrypt the HTML after a failed publish
         id: backup

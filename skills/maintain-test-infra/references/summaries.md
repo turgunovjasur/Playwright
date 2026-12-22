@@ -10,7 +10,7 @@
 
 Status: code-confirmed
 Verified: 2026-08-05
-Source: `scripts/analyze_test_result.py`, `scripts/run_tests.py`
+Source: `scripts/analysis/analyze_test_result.py`, `scripts/run_tests.py`
 
 - System summary AI emas va har run uchun
   `test-results/system-summary.md/json`ga yoziladi.

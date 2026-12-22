@@ -11,8 +11,8 @@ import allure
 import allure_commons
 from allure_commons.utils import md5
 
-from scripts.allure_identity import forms_history_id, previous_regression_full_name
-from scripts.report_lifecycle import ALLURE_RESULTS_DIR, TRACE_DIR
+from scripts.allure.allure_identity import forms_history_id, previous_regression_full_name
+from scripts.allure.report_lifecycle import ALLURE_RESULTS_DIR, TRACE_DIR
 from tests.shared.progress import emit_progress_event
 from tests.shared.config import env_flag
 from tests.shared.web_context_reporting import record_report as record_web_context_report

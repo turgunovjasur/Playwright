@@ -13,12 +13,13 @@ from __future__ import annotations
 import argparse
 import ast
 import io
+import os
 import re
 import tokenize
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 SAME_URL = "navigation: same-url - "
 FORM_ACTIONS = {"Создать", "Изменить", "Просмотреть", "Просмотр"}
 UI_ACTIONS = {
@@ -170,6 +171,13 @@ def main(argv=None):
         return 1
     print(f"Page navigation: OK ({len(files)} files, {guards} expectations, {exceptions} documented same-URL cases)")
     return 0
+
+
+def validate_runner_navigation() -> int:
+    """Reuse only a successful navigation check from the current GitHub Actions job."""
+    if os.getenv("GITHUB_ACTIONS") == "true" and os.getenv("SMARTUP_PAGE_NAVIGATION_OUTCOME") == "success":
+        return 0
+    return main([])
 
 
 if __name__ == "__main__":

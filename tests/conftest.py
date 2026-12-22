@@ -9,9 +9,9 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import expect, sync_playwright
 
-from scripts.result_retention import prune_results
-from scripts.allure_run_metadata import record_phase
-from scripts.report_lifecycle import generate_report, generate_test_summary, show_trace
+from scripts.maintenance.result_retention import prune_results
+from scripts.allure.allure_run_metadata import record_phase
+from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from tests.shared import config as run_config, reporting
 from tests.shared.authorization import authorization
 from tests.shared.browser import browser_context, browser_page, chromium_session

@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from dotenv import load_dotenv
 
-from scripts.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]

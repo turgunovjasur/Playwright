@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def write_base64(source, output):
@@ -86,7 +86,7 @@ def pack(root, destination):
             output.write(b'";</script>\n')
         output.write(b'<script>window.allureReportDataReady=true;</script>')
         output.flush()
-        subprocess.run(["node", str(ROOT / "scripts/pack_allure_assets.mjs"), str(report), main[1]],
+        subprocess.run(["node", str(ROOT / "scripts/allure/pack_allure_assets.mjs"), str(report), main[1]],
                        stdout=output, check=True)
         output.write(b'</body></html>\n')
 

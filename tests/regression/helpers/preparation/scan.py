@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import traceback
-from scripts.api_setup_bridge import validate_api_baseline
+from scripts.runner.api_setup_bridge import validate_api_baseline
 from tests.regression.helpers.runtime import ROOT
 from tests.regression.helpers.retry.state import digest, write
 from tests.regression.helpers.preparation.catalog_price_history import (
