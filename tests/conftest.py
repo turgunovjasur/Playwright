@@ -13,7 +13,6 @@ from scripts.maintenance.result_retention import prune_results
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from tests.shared import config as run_config, reporting
-from tests.shared.authorization import authorization
 from tests.shared.browser import browser_context, browser_page, chromium_session
 from tests.shared.forms_shutdown import arm_forms_shutdown
 from utils.base_pages import UI_TIMEOUT_MS
@@ -184,25 +183,13 @@ def group_session_page(session_browser, request):
     """Bitta runner moduli uchun umumiy context va browser tabini boshqaradi.
 
     Qancha yashaydi: bitta runner moduli davomida (`scope="module"`).
-    Kim ishlatadi: group/form runner testlari va `group_user_page` kabi wrapperlar.
+    Kim ishlatadi: Visit, Report va Forms runnerlari.
     Nima qaytaradi: alohida contextdagi, avtomatik login qilinmagan umumiy `Page`.
     """
     safe_name = request.module.__name__.replace(".", "_")
     with browser_context(session_browser, Path(TRACE_DIR) / f"{safe_name}.zip") as context:
         with browser_page(context) as page:
             yield page
-
-
-@pytest.fixture(scope="module")
-def group_user_page(group_session_page, code):
-    """Runner testlariga oddiy Smartup user sessiyasini beradi.
-
-    Qancha yashaydi: bitta runner moduli davomida (`scope="module"`).
-    Kim ishlatadi: oddiy user huquqi bilan bajariladigan group runner testlari.
-    Nima qaytaradi: user bilan login qilingan o'sha `group_session_page` obyekti.
-    """
-    authorization(group_session_page, who="user", code=code)
-    return group_session_page
 
 
 @pytest.fixture

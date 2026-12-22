@@ -56,7 +56,6 @@ TARGET_LABELS = {
     MANUAL_SUITE: MANUAL_SUITE_LABEL,
     "all": "All",
     "setup": "Setup",
-    "setup-group-0": "Smoke",
     "setup-smoke": "Smoke",
     "setup-report": "Setup + Report",
     "setup-forms": "Setup + Forms",
@@ -70,8 +69,7 @@ TARGET_SUITE_LABELS = {
     MANUAL_SUITE: MANUAL_SUITE_LABEL,
     "all": "All",
     "setup": "Setup",
-    "setup-group-0": "Smoke · Setup + A group",
-    "setup-smoke": "Smoke · Setup + 0 group + Visit group",
+    "setup-smoke": "Smoke · Setup + Visit group",
     "setup-report": "Setup + Report group",
     "setup-forms": "Setup + Forms",
     "company": "Company",
@@ -82,7 +80,6 @@ TARGET_SUITE_LABELS = {
 
 GROUP_ORDER = [
     "Setup",
-    "0 group",
     "visit group",
     "A2 Admin Forms group",
     "Report group",

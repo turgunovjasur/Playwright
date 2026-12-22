@@ -33,7 +33,6 @@ def sync_run_code_from_data_store(state):
     new_code_targets = {
         "all",
         "setup",
-        "setup-group-0",
         "setup-smoke",
         "setup-report",
         "setup-forms",

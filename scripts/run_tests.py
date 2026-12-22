@@ -20,13 +20,11 @@ from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_req
 from scripts.validation.validate_page_navigation import validate_runner_navigation
 
 
-GROUP_0_RUNNER_PATH = "tests/smoke/test_groups/test_a_grup/test_0_group_runner.py"
 GROUP_REPORT_RUNNER_PATH = (
     "tests/smoke/test_groups/test_report_grup/test_0_group_runner.py"
 )
 GROUP_VISIT_RUNNER_PATH = "tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py"
 GROUP_RUNNER_PATHS = (
-    GROUP_0_RUNNER_PATH,
     GROUP_VISIT_RUNNER_PATH,
     GROUP_REPORT_RUNNER_PATH,
 )
@@ -44,17 +42,9 @@ TARGETS = {
     "api-setup": ("tests/api/setup/test_0_setup_runner.py", "--new-code"),
     "setup": ("tests/smoke/test_setup/test_0_setup_runner.py", "--new-code"),
     "regression-order-business": ("tests/regression/test_orders/test_promotions/runners/test_promotions_runner.py", ""),
-    "setup-group-0": (
-        (
-            "tests/smoke/test_setup/test_0_setup_runner.py",
-            GROUP_0_RUNNER_PATH,
-        ),
-        "--new-code",
-    ),
     "setup-smoke": (
         (
             "tests/smoke/test_setup/test_0_setup_runner.py",
-            GROUP_0_RUNNER_PATH,
             GROUP_VISIT_RUNNER_PATH,
         ),
         "--new-code",
@@ -82,7 +72,6 @@ TARGETS = {
     ),
     "company": ("tests/smoke/test_setup/test_0_setup_runner.py::test_00_company", "--new-code"),
     "groups": (GROUP_RUNNER_PATHS, ""),
-    "group-0": (GROUP_0_RUNNER_PATH, ""),
     "group-visit": (GROUP_VISIT_RUNNER_PATH, ""),
     "group-report": (GROUP_REPORT_RUNNER_PATH, ""),
     "forms": (FORMS_RUNNER_PATH, ""),
@@ -90,7 +79,6 @@ TARGETS = {
 
 GROUP_ONLY_TARGETS = {
     "groups",
-    "group-0",
     "group-visit",
     "group-report",
     "forms",
@@ -142,8 +130,8 @@ def parse_args():
         default="all",
         help=(
             "Default: all. CI uchun: setup-smoke yoki forms. Debug uchun: api-setup, setup, "
-            "setup-smoke, setup-group-0, setup-visit, setup-report, "
-            "company, groups, group-0, group-visit, group-report, "
+            "setup-visit, setup-report, setup-forms, "
+            "company, groups, group-visit, group-report, "
             "forms, regression-order-business yoki pytest target path. "
             "Order va Purchase guruhlari uchun python tests/regression/run.py ishlating."
         ),

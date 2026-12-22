@@ -75,7 +75,6 @@ def page_from_item(item):
     """Test item ishlatayotgan asosiy Playwright page'ini qaytaradi."""
     for fixture_name in (
         "session_page",
-        "group_user_page",
         "group_session_page",
         "page",
     ):
@@ -488,10 +487,7 @@ def trace_reference_for_item(item):
             "path": f"{TRACE_DIR}/{safe_name}.zip",
             "scope": "test",
         }
-    if (
-        fixture_names.get("group_session_page") is not None
-        or fixture_names.get("group_user_page") is not None
-    ):
+    if fixture_names.get("group_session_page") is not None:
         module_name = item.module.__name__.replace(".", "_")
         return {
             "path": f"{TRACE_DIR}/{module_name}.zip",
