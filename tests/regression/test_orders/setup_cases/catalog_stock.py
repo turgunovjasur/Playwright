@@ -20,7 +20,7 @@ BUDGETS = {"interorg_transfer": (10, 0), "stock_transfer": (10, 0), "stocktaking
     "mandatory": (10, 1), "stock": (2, 0), "bonus_limit": (40, 2),
     "returns": (20, 2), "multi_payments": (5, 0), "manual_discounts": (10, 1),
     "two_warehouses": (5, 0), "mixed_promotions": (10, 1), "recovery": (4, 0),
-    "auto_offset": (2, 0), "prepayment_first": (2, 0), "catalog_price_history": (4, 0),
+    "client_offset": (1, 0), "auto_offset": (2, 0), "prepayment_first": (2, 0), "catalog_price_history": (4, 0),
     "excel_import_promotion": (18, 18), "consignment_due_dates": (8, 0),
     "discount_apply_all": (3, 1), "delivery_address": (1, 0), "line_history": (12, 0),
     "fractional_quantity": (12, 0), "bulk_missing_price": (12, 12),

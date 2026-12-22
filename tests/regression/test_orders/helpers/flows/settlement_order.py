@@ -8,14 +8,14 @@ from tests.regression.test_orders.helpers.flows.order import select_order_client
 from tests.regression.test_orders.helpers.flows.settlement import read_settlement, read_debts, change_order_status
 
 
-def verify_balances(case, *, debt, prepayment, debts, open_order=0, reserved_order_id=None):
+def verify_balances(case, *, debt, prepayment, debts, open_order=0, reserved_order_id=None, debt_status=None):
     actual = read_settlement(case.page, case.client)
     expected = {"debt": Decimal(debt), "prepayment": Decimal(prepayment),
                 "open_order": Decimal(open_order), "booked_prepayment": Decimal(0),
                 "balance": Decimal(prepayment) - Decimal(debt) - Decimal(open_order)}
     case.check("Klient balansi: qarz, avans, ochiq order, bronlangan avans, balans", expected, actual)
     case.check("Har bir orderning alohida qarzi", debts,
-               read_debts(case, settlement=actual, reserved_order_id=reserved_order_id))
+               read_debts(case, settlement=actual, reserved_order_id=reserved_order_id, expected_status=debt_status))
 
 
 def create_and_archive(case, *, key, quantity, amount, select_room=False, lot=None,

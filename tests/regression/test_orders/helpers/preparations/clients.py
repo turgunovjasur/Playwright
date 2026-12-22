@@ -30,7 +30,7 @@ CLIENT_TYPES = {
     "repeat_save": ("Ikki oynadagi takroriy saqlash", {"primary"}),
     "last_unit": ("Oxirgi donani ikki oynadan band qilish", {"primary", "second"}),
     "short_advance": ("Ikki qarz uchun yetarli bo‘lmagan avans", {"primary"}),
-    "payment": ("Payment klient", {"ordinary", "promoted", "auto-offset", "prepayment-first"}),
+    "payment": ("Payment klient", {"ordinary", "promoted", "auto-offset", "prepayment-first", "manual"}),
     "bonus-limit": ("Bonus limiti klienti", {"first", "second"}),
     "returns": ("Qaytarish klienti", {"promoted"}),
     "multi-payment": ("Ikki order klienti", {"shared"}),

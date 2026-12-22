@@ -161,7 +161,7 @@ def _check_zero_debt_detail(case, page, reserved_order_id, open_amount):
     expect(page.locator("main:visible .smt-data-row")).to_have_count(0)
 
 
-def read_debts(case, *, settlement, reserved_order_id=None):
+def read_debts(case, *, settlement, reserved_order_id=None, expected_status=None):
     """Read the client's UZS debt detail, including after its summary row disappears."""
     with named_tab(case.page, "settlement") as page:
         client = case.client
@@ -174,8 +174,10 @@ def read_debts(case, *, settlement, reserved_order_id=None):
             return {}
         open_debt_details(page, client)
         with allure.step("Klientning barcha mavjud order qarzlarini ID va summa bilan qayd etish"):
-            cols = grid_columns(page, {"id": "ИД заказа", "debt": "Сумма задолженности",
-                                   "client": "Клиент", "currency": "Валюта"})
+            fields = {"id": "ИД заказа", "debt": "Сумма задолженности", "client": "Клиент", "currency": "Валюта"}
+            if expected_status is not None:
+                fields["status"] = "Статус"
+            cols = grid_columns(page, fields)
             base.grid_controller(search="")
             if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
                 base.grid_controller(expand="1000")
@@ -186,6 +188,8 @@ def read_debts(case, *, settlement, reserved_order_id=None):
             for row in rows.all():
                 expect(base.grid_cell(row, cols["client"])).to_have_text(client)
                 expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
+                if expected_status is not None:
+                    expect(base.grid_cell(row, cols["status"])).to_have_text(expected_status)
                 order_id = base.grid_cell(row, cols["id"], return_value=True).strip()
                 if not order_id.isdigit() or order_id in result:
                     raise AssertionError(f"Qarz snapshotida noto'g'ri/takroriy order ID: {order_id}")
@@ -269,7 +273,7 @@ def change_order_status(page, order_id, *, current, target):
         base.form_view(label="Статус", expect_value=target)
 
 
-def fill_cashin(page, *, client, number, amount, order_id=None, auto_offset=False):
+def fill_cashin(page, *, client, number, amount, order_id=None, auto_offset=False, expected_balance=None):
     """To‘lovni ro‘yxatdan ochish va saqlashdan oldin to‘ldirish."""
     base = OrderPage(page)
     amount_text = _amount(amount)
@@ -280,11 +284,15 @@ def fill_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         base.input(label="Номер оплаты", value=number)
         base.b_input(label="Валюта", value=CURRENCY, clear=True)
         base.b_input(label="Клиент", value=client)
+        if expected_balance is not None:
+            base.form_view(label="Баланс", expect_value=_amount(expected_balance), remove_spaces=True)
         base.input(label="Сумма", value=amount_text, press_tab=True)
         base.b_input(label="Тип оплаты", value="Наличные деньги")
         base.b_input(label="Касса", value="Основная касса")
-        base.checkbox(label="Провести взаимозачёт", checked=auto_offset)
-        base.checkbox(label="Провести взаимозачёт", expect_checked=auto_offset)
+        # None verifies the initially unchecked option without toggling it.
+        if auto_offset is not None:
+            base.checkbox(label="Провести взаимозачёт", checked=auto_offset)
+        base.checkbox(label="Провести взаимозачёт", expect_checked=bool(auto_offset))
         if auto_offset:
             for label in ("По договору", "По типу оплаты", "По проекту"):
                 base.checkbox(label=label, checked=True)
@@ -292,7 +300,7 @@ def fill_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         base.input(label="Примечание", value=note)
 
 
-def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=False):
+def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=False, expected_balance=None):
     """Unique cashin UI orqali o'tkazilib ID/view qiymatlari qayta o'qiladi."""
     base = OrderPage(page)
     amount_text = _amount(amount)
@@ -318,7 +326,8 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         base.open_route("trade/tcs/cashin_view?cashin_id=" + str(existing["cashin_id"]),
                         heading="Оплата от клиента / Просмотр")
     else:
-        fill_cashin(page, client=client, number=number, amount=amount, order_id=order_id, auto_offset=auto_offset)
+        fill_cashin(page, client=client, number=number, amount=amount, order_id=order_id,
+                    auto_offset=auto_offset, expected_balance=expected_balance)
         with allure.step("Kassa kirimini o'tkazish"):
             base.click(name="Провести", exact=True)
             base.confirm_biruni("Провести?")

@@ -1,6 +1,8 @@
 """Order guruhlarining SCN kodi, biznes nomi va bajarilish tartibi."""
 
 FLOW_CATALOG = {
+    # Check single-client defaults before other groups attach their customers.
+    "client_offset": ("S4-F9", "SCN-059 · Mijoz qarzi va avansini qo‘lda hisobga olish"),
     "statuses": ("S5-F1", "SCN-001 · Order statuslari"),
     "promotions": ("S2-F1", "SCN-002 · Order aksiyalari va chegirmalari"),
     "payments": ("S4-F1", "SCN-003 · Order to‘lovlari"),
@@ -63,7 +65,7 @@ CATEGORIES = {
     "promotions": ("Order + aksiya", ("promotions", "mandatory", "mixed_promotions", "excel_import_promotion", "bonus_recalculation", "promotion_bounds")),
     "limits": ("Order + limit", ("bonus_limit", "product_limit")),
     "discounts": ("Order + chegirma", ("manual_discounts", "fractional_quantity", "discount_apply_all", "goods_service_discount")),
-    "payments": ("Order + to‘lov va qarz", ("payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates", "short_advance", "service_markup", "payment_reversal")),
+    "payments": ("Order + to‘lov va qarz", ("client_offset", "payments", "multi_payments", "auto_offset", "prepayment_first", "consignment_due_dates", "short_advance", "service_markup", "payment_reversal")),
     "statuses": ("Order + statuslar", ("statuses", "archive_restore", "service_status")),
     "stock": ("Order + ombor va rezerv", ("stock", "two_warehouses", "stock_transfer", "stocktaking", "interorg_transfer", "last_unit")),
     "prices": ("Order + narx", ("catalog_price_history", "bulk_missing_price")),

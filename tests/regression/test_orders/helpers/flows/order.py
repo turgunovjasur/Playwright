@@ -4,7 +4,7 @@ import re
 from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
-from tests.shared.navigation import open_form_from_list
+from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME, open_form_from_list
 from tests.shared.list_search import find_list_record
 from tests.regression.test_orders.helpers.navigation import OrderPage
 from utils.base_pages.angular_base_page import _lookup_query_finished
@@ -142,7 +142,7 @@ def save_order_by_reference(page, reference):
         expect(reference_cell).to_have_text(reference)
         reference_cell.get_by_text(reference, exact=True).click()
     with allure.step("Saqlangan order viewini ochish"):
-        base.click(name="Просмотр", exact=True)
+        base.click(name=ORDER_VIEW_BUTTON_NAME)
         base.expect_page(heading="Заказ / Просмотр", url="order_view")
         base.form_view(label="Номер ТТН", expect_value=reference)
         identity = base.form_view(label="ИД заказа", expect_value=str(saved["deal_id"]), return_value=True).strip()
