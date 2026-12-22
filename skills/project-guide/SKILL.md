@@ -70,17 +70,19 @@ Smartup reference ownershipi:
 ### Git ish tartibi
 
 Status: user-reported
-Verified: 2026-12-15
-Source: foydalanuvchining Smartup Online va Meros uchun tasdiqlagan Git tartibi
+Verified: 2026-12-22
+Source: foydalanuvchining `main` va `dev` uchun tasdiqlagan doimiy Git qoidasi
 
-- Har bir vazifani `git worktree list`, `git status -sb` va joriy branchni tekshirishdan boshla. Ishchi fayllar o‘zgargan bo‘lsa, ularni saqla. Boshqa ishlarni yangi vazifaga qo‘shma. Zarur bo‘lsa yangilangan `origin/dev`dan alohida worktree och.
-- Smartup Online uchun yangi ishni yangilangan `dev`dan qisqa muddatli vazifa branchida boshla. Masalan, `codex/feature/SCN-042` yoki `codex/fix/order-payment`. Mavjud vazifani shu branchda davom ettir. `dev` tayyor ishlarni birlashtiradi, `main` Telegram CI ishlatadigan barqaror versiyani saqlaydi. Ikkala branchga o‘zgarishlar pull request orqali kiradi.
+- `main` — loyihaning asosiy branchi. Telegram CI shu branchdagi barqaror kodni ishlatadi.
+- Har bir vazifa boshida `git worktree list`, `git status -sb` va `git branch --show-current` bilan ish papkasi va branchni tekshir. Mavjud lokal o‘zgarishlarni saqla va ularni yangi vazifaga qo‘shma.
+- Ish boshlashdan oldin lokal `dev`ga o‘t (`git switch dev`) va shu branchda `git pull --ff-only origin main` bilan `main`dan yangiliklarni ol. Branchlar tarixi ajralgan bo‘lsa, farqlarni tekshir va `dev`dagi ishlarni saqlagan holda `main`ni birlashtir.
+- Barcha yangi kod, o‘zgarishlar, testlar va xato tuzatishlarini bevosita `dev`da bajar. Ish boshlash uchun alohida branch ochma.
 - Merosga xos o‘zgarishlarni `codex/meros-regression` worktree’sida yurit. Meros relizlari uchun `meros-YYYY-MM-DD` tegidan foydalan. Har bir ish papkasining lokal `.env`i alohida bo‘lsin. Run oldidan server va QA kompaniyasini tanlangan muhit bilan solishtir.
 - Tugallangan ishlarni mazmuniga qarab `test:`, `fix:`, `refactor:`, `ci:` yoki `docs:` bilan alohida commit qil. Fayllarni aniq tanla, `git diff --cached --check` va staged diffni tekshir. Maxfiy ma’lumot, lokal natija, skrinshot va avtomatik hisobotlarni commitdan chiqar. Yakunda `git status -sb`ni tekshir.
-- Push va reliz uchun foydalanuvchining amaldagi topshirig‘i doirasida ishlagin. Avval lokal statik tekshiruvlarni, skill o‘zgarsa skill validatorini bajar. Vazifa branchini push qil, `dev`ga PR och va majburiy CI tekshiruvlarini aynan shu commit uchun tekshir.
-- `dev`ga birlashtirilgach, reliz uchun tegishli ruxsat bilan Smartup Online’da API setup va Order + Purchase regressionni tekshir. Muvaffaqiyatli natijani aniq `dev` commitiga bog‘la. Kod o‘zgarsa yangi holatni tekshir. Xato bo‘lsa tuzatishni vazifa branchi va PR orqali kirit. Barcha majburiy tekshiruvlar o‘tgach `dev`dan `main`ga release PR och.
+- Push va reliz uchun foydalanuvchining amaldagi topshirig‘i doirasida ishlagin. Avval lokal statik tekshiruvlarni, skill o‘zgarsa skill validatorini bajar. GitHub’dagi `dev` himoyasi PR talab qilsa, lokal `dev`da tayyorlangan commitlarni PR uchun alohida masofaviy branchga push qil. `dev`ga PR och va majburiy CI tekshiruvlarini aynan shu commit uchun tekshir.
+- `dev`ga birlashtirilgach, reliz uchun tegishli ruxsat bilan Smartup Online’da API setup va Order + Purchase regressionni tekshir. Muvaffaqiyatli natijani aniq `dev` commitiga bog‘la. Xatolarni ham lokal `dev`da tuzat va o‘zgargan kodni qayta tekshir. Barcha majburiy tekshiruvlar o‘tgach `dev`dan `main`ga release PR och.
 - Release PR qo‘shilgach, `main`ning yakuniy commiti tekshirilgan fayllarga mosligini va CI holatini tasdiqla. Toshkent sanasi bo‘yicha `vYYYY.MM.DD` izohli tegini aynan shu commitga qo‘y. Shu kundagi keyingi relizlarga `.1`, `.2` qo‘sh. Oldingi teglarni ko‘chirma. Tegni push qil va GitHub Release’da testlar, tuzatishlar hamda regression natijalarini ko‘rsat.
-- `dev` va `main` uchun PR, majburiy CI hamda force-push va o‘chirishdan himoyani saqla. Ishni yakunlashda lokal `dev`ni `origin/dev`ga fast-forward qilib, ochiq ishlar va qolgan cheklovlarni ayt.
+- `dev` va `main` uchun PR, majburiy CI hamda force-push va o‘chirishdan himoyani saqla. PR birlashtirilgach, lokal `dev`ni imkon bo‘lsa `origin/dev`ga fast-forward qil. Ochiq ishlar va qolgan cheklovlarni ayt.
 
 ### Pushdan oldingi CI tekshiruvi
 

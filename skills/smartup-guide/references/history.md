@@ -63,6 +63,16 @@ Replaced by: [Git ish tartibi](../../project-guide/SKILL.md#git-ish-tartibi)
 
 Avval boshqa branch aytilmasa bevosita `dev`da ishlash belgilangan edi.
 
+### Har bir vazifa uchun alohida branch ochish
+
+Status: superseded
+Observed: 2026-12-15
+Superseded: 2026-12-22
+Source: `2b457e15` dagi `skills/project-guide/SKILL.md`, foydalanuvchining yangi Git qoidasi
+Replaced by: [Git ish tartibi](../../project-guide/SKILL.md#git-ish-tartibi)
+
+Ilgari Smartup Online uchun yangi ishni yangilangan `dev`dan ochilgan qisqa muddatli vazifa branchida boshlash talab qilingan.
+
 ## Order va contract testlarining eski qamrovi
 
 Status: superseded
