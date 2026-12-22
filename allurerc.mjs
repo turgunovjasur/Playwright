@@ -16,7 +16,7 @@ export function reportGroup(test) {
   const moduleName = test.labels.find(({ name }) => name === "package")?.value
     || test.fullName?.split("#")[0] || "";
   if (/^(?:tests\.api\.)?setup\./.test(moduleName)) return "API setup";
-  if (/^tests\.(?:smoke\.test_setup|regression\.legacy\.setup)\./.test(moduleName)) return "UI setup";
+  if (/^tests\.smoke\.test_setup\./.test(moduleName)) return "UI setup";
   if (/^tests\.regression\./.test(moduleName)) return "Regression";
   if (businessPackages.test(moduleName)) return "API Business";
   return undefined; // Other smoke suites retain their existing hierarchy.

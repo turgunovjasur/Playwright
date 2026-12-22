@@ -22,7 +22,7 @@ from tests.regression.test_orders.helpers.navigation import OrderPage
 from tests.regression.helpers.retry.checkpoints import value as retry_value, reuse, verified
 from tests.regression.helpers.retry.state import RetryBlocked
 
-pytestmark = [pytest.mark.regression, pytest.mark.regression_requires_setup, pytest.mark.order_positive]
+pytestmark = [pytest.mark.regression, pytest.mark.order_positive]
 WAREHOUSE = "Основной склад"
 ZERO = {key: Decimal("0") for key in ("debt", "prepayment", "open_order", "booked_prepayment", "balance")}
 

@@ -17,11 +17,6 @@ def open_action_list(page):
         base.expect_page(heading="Акции", url="anor/mcg/action_list")
 
 
-def open_action_form(page):
-    open_action_list(page)
-    open_action_create(page)
-
-
 def open_action_create(page):
     base = AutoBasePage(page)
     with allure.step("Yangi aksiya formasini ochish"):

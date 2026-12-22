@@ -15,7 +15,7 @@ def validate_and_order(config, items, initial):
         return
     if len(initial) != len(items):
         raise pytest.UsageError(
-            "Order guruh runnerlarini smoke, legacy yoki alohida leaflar bilan aralashtirmang."
+            "Regression guruhlarini to‘liq tanlang. Smoke yoki alohida testlarni boshqa sessiyada ishga tushiring."
         )
     for key in ("keyword", "markexpr", "lf", "failedfirst", "stepwise", "stepwise_skip",
                 "numprocesses", "reruns", "count"):

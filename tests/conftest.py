@@ -108,8 +108,7 @@ def pytest_collection_modifyitems(config, items):
             item
             for item in items
             if (
-                (Path(str(item.path)).name == "test_0_setup_runner.py"
-                 or item.get_closest_marker("regression_setup") is not None)
+                Path(str(item.path)).name == "test_0_setup_runner.py"
                 and item.name == "test_00_company"
             ) or (
                 Path(str(item.path)).name == "test_00_company.py"
@@ -119,14 +118,6 @@ def pytest_collection_modifyitems(config, items):
         if company_items:
             items[:] = [item for item in items if item not in company_items]
             config.hook.pytest_deselected(items=company_items)
-
-    smoke_setup = any(item.get_closest_marker("user_setup") for item in items)
-    regression_setup = any(item.get_closest_marker("regression_setup") for item in items)
-    if smoke_setup and regression_setup:
-        raise pytest.UsageError(
-            "Smoke va regression setup bitta code/data_store ishlatadi. "
-            "Ularni alohida sessiyalarda ketma-ket run qiling: setup va regression-setup."
-        )
 
 
 def pytest_deselected(items):
@@ -235,12 +226,11 @@ def code(request):
     Final tanlov tekshiriladi: -k/-m/node ID orqali setup chiqarib tashlansa
     yangi code yaratilmaydi. Setup + group run bitta session code'ni bo'lishadi.
     """
-    setup_dirs = (ROOT_DIR / "tests/smoke/test_setup", ROOT_DIR / "tests/regression/legacy/setup")
+    setup_dir = ROOT_DIR / "tests/smoke/test_setup"
     setup_selected = any(
         "code" in item.fixturenames and (
             item.get_closest_marker("user_setup") is not None
-            or item.get_closest_marker("regression_setup") is not None
-            or any(Path(str(item.path)).is_relative_to(directory) for directory in setup_dirs)
+            or Path(str(item.path)).is_relative_to(setup_dir)
         )
         for item in request.session.items
     )

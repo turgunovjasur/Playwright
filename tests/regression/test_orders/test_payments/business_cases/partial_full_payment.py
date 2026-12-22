@@ -17,7 +17,7 @@ from utils.base_pages.auto_base_page import AutoBasePage
 from tests.regression.helpers.preparation.stock_guard import require_available
 from tests.regression.helpers.retry.checkpoints import value as retry_value, reuse as reuse_step, verified as verify_step, decimal_map
 
-pytestmark = [pytest.mark.regression, pytest.mark.regression_requires_setup,
+pytestmark = [pytest.mark.regression,
               pytest.mark.order_positive, allure.epic("Regression"),
               allure.feature("Order"), allure.story("Qisman va to'liq to'lov")]
 

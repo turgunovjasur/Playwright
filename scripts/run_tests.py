@@ -32,10 +32,6 @@ GROUP_RUNNER_PATHS = (
 )
 FORMS_RUNNER_PATH = "tests/smoke/test_forms/test_0_forms_runner.py"
 A2_ANGULAR_FORMS_PATH = "tests/smoke/test_forms/test_a2_angular_forms.py"
-REGRESSION_RUNNER_PATH = "tests/regression/legacy/runners/test_0_regression_runner.py"
-REGRESSION_SETUP_PATH = "tests/regression/legacy/setup/runners/test_0_setup_runner.py"
-REGRESSION_PRODUCTS_PATH = "tests/regression/legacy/products/runners/test_0_products_runner.py"
-REGRESSION_ORDERS_PATH = "tests/regression/legacy/orders/runners/test_0_orders_runner.py"
 
 TARGETS = {
     "all": (
@@ -48,13 +44,7 @@ TARGETS = {
     ),
     "api-setup": ("tests/api/setup/test_0_setup_runner.py", "--new-code"),
     "setup": ("tests/smoke/test_setup/test_0_setup_runner.py", "--new-code"),
-    "regression": (REGRESSION_RUNNER_PATH, "--new-code"),
-    "regression-setup": (REGRESSION_SETUP_PATH, "--new-code"),
-    "regression-products": (REGRESSION_PRODUCTS_PATH, ""),
-    "setup-regression-products": ((REGRESSION_SETUP_PATH, REGRESSION_PRODUCTS_PATH), "--new-code"),
     "regression-order-business": ("tests/regression/test_orders/test_promotions/runners/test_promotions_runner.py", ""),
-    "regression-orders": (REGRESSION_ORDERS_PATH, ""),
-    "setup-regression-orders": ((REGRESSION_SETUP_PATH, REGRESSION_ORDERS_PATH), "--new-code"),
     "setup-group-0": (
         (
             "tests/smoke/test_setup/test_0_setup_runner.py",
@@ -162,8 +152,8 @@ def parse_args():
             "Default: all. CI uchun: setup-smoke yoki forms. Debug uchun: api-setup, setup, "
             "setup-smoke, setup-group-0, setup-visit, setup-report, setup-a2-admin, "
             "company, groups, group-0, group-visit, group-report, "
-            "forms, regression, regression-setup, regression-products, setup-regression-products, "
-            "regression-orders, setup-regression-orders, regression-order-business yoki pytest target path."
+            "forms, regression-order-business yoki pytest target path. "
+            "Order va Purchase guruhlari uchun python tests/regression/run.py ishlating."
         ),
     )
     parser.add_argument("--url", help="Server URL; lokal .env bo'lsa COMPANY_URL ishlatiladi.")
@@ -186,7 +176,7 @@ def parse_args():
         help="Yangi toza Allure report boshlaydi; --clean-results eski alias sifatida ishlaydi.",
     )
     parser.add_argument("--show-trace", action="store_true", help="Oxirgi Playwright trace viewerini ochadi.")
-    parser.add_argument("--use-api-baseline", action="store_true", help="regression-orders/products/order-business uchun to‘liq o‘tgan API setup baseline’ni tanlaydi; eskisini zaxiralaydi.")
+    parser.add_argument("--use-api-baseline", action="store_true", help="regression-order-business uchun API setup natijasini tanlaydi va avvalgisini zaxiralaydi.")
     parser.add_argument("--dry-run", action="store_true", help="Commandni ko'rsatadi, lekin ishga tushirmaydi.")
     return parser.parse_known_args()
 
@@ -229,8 +219,8 @@ def main():
     env["COMPANY_URL"] = company_url_arg
     if args.clean_results:
         env["CLEAN_ALLURE_RESULTS"] = "1"
-    if args.target in {"regression-products", "regression-orders", "regression-order-business"} and create_company:
-        print(f"{args.target} mavjud company va saqlangan setup baseline'ni talab qiladi. Yangi muhit uchun setup-{args.target} targetini ishlating.", file=sys.stderr)
+    if args.target == "regression-order-business" and create_company:
+        print("regression-order-business uchun mavjud kompaniya kodi va muvaffaqiyatli API setup kerak.", file=sys.stderr)
         return 2
     if create_company and args.target in GROUP_ONLY_TARGETS:
         print(
@@ -285,8 +275,8 @@ def main():
     if create_company:
         env["COMPANY_PASSWORD"] = CREATED_COMPANY_PASSWORD
 
-    if args.use_api_baseline and args.target not in {"regression-orders", "regression-products", "regression-order-business"}:
-        print("--use-api-baseline faqat setupsiz regression-orders/products/order-business targetlariga tegishli", file=sys.stderr)
+    if args.use_api_baseline and args.target != "regression-order-business":
+        print("--use-api-baseline faqat regression-order-business uchun ishlatiladi.", file=sys.stderr)
         return 2
     if args.use_api_baseline and not args.dry_run:
         try:

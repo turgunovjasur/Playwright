@@ -11,8 +11,7 @@ from tests.regression.test_orders.helpers.flows.order import (
     select_client_product, select_order_product,
 )
 from tests.regression.test_orders.helpers.flows.settlement import search_order_by_id
-from tests.smoke.test_life_cycle.flow_order.order_regression import ORDER_LISTS
-from tests.regression.test_orders.helpers.navigation import OrderPage
+from tests.regression.test_orders.helpers.navigation import MENU_ROUTES, OrderPage
 
 
 def open_saved(case, order, *, status="Черновик"):
@@ -89,7 +88,7 @@ def run_mixed_draft(case, catalog):
 def select_saved_order(case, order, list_name):
     page, base = case.page, OrderPage(case.page)
     base.navigate_to(tab="Продажа", name=list_name)
-    base.expect_page(heading=list_name, url=dict(ORDER_LISTS.values())[list_name])
+    base.expect_page(heading=list_name, url=MENU_ROUTES["Продажа", list_name])
     col = search_order_by_id(page, order["id"])["id"]
     row = base.grid(order["id"], case.client, click=True)
     expect(base.grid_cell(row, col)).to_have_text(order["id"])
