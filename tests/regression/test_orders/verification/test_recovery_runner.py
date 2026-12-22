@@ -20,6 +20,7 @@ from tests.regression.test_orders.helpers.auth_recovery import RegressionSetupSt
 from tests.regression.test_orders.setup_cases.catalog_stock import run_prepare_catalog, run_prepare_prices, run_prepare_stock
 from tests.regression.test_orders.helpers.flows.order import select_order_client, open_new_order, select_order_product, save_order_by_reference
 from tests.regression.test_orders.helpers.navigation import OrderPage
+from tests.regression.test_orders.test_payments.business_cases import partial_full_payment as flow
 
 pytestmark = [pytest.mark.regression, pytest.mark.order_positive, pytest.mark.order_group("recovery")]
 
@@ -227,7 +228,6 @@ def second_recovery_payment(order_user_page, business_baseline, payment_clients,
 )
 @pytest.mark.order_requires('test_002_stock', 'test_09_prepare_payment_client')
 def test_10_cashin_saved(ordinary_payment_order, workflow_data, monkeypatch):
-    from tests.regression.test_orders.business_cases.payments import partial_full_payment as flow
     original = flow.verify_step
     def interrupt_after_cashin(name):
         original(name)
@@ -309,7 +309,6 @@ def test_13_ambiguous_lookup():
 )
 @pytest.mark.order_requires('test_002_stock', 'test_09b_prepare_second_client')
 def test_14_between_installments(second_recovery_payment, monkeypatch):
-    from tests.regression.test_orders.business_cases.payments import partial_full_payment as flow
     original = flow.verify_step
     def interrupt_after_first_offset(name):
         original(name)
