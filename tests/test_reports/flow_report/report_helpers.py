@@ -1,10 +1,12 @@
 """Report group uchun umumiy route va download helperlari."""
 
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 import allure
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from tests.shared.list_search import find_list_record
 from utils.base_pages import UI_TIMEOUT_MS
 
 DOWNLOAD_DIR = Path("test-results/downloads")
@@ -16,6 +18,23 @@ REPORT_DOWNLOAD_TIMEOUT = UI_TIMEOUT_MS
 def open_report(base, route, heading=None, timeout=UI_TIMEOUT_MS):
     """Menyuda yo'q integration reportni umumiy route API orqali ochadi."""
     base.open_route(f"trade/rep/integration/{route}", heading=heading, timeout=timeout)
+
+
+def find_report_template(base, table, heading, name):
+    """Drawer sarlavhasi jadvaldan oldin chiqadi. Dastlabki yuklanish qidiruvni tozalashi mumkin."""
+    def loaded(response):
+        return (response.request.method == "POST"
+                and unquote(urlsplit(response.url).path).endswith(f"/{table}:table"))
+
+    with base.page.expect_response(loaded, timeout=UI_TIMEOUT_MS) as initial:
+        base.click(name="Шаблоны", exact=True)
+        base.expect_page(heading=heading, root=base.page)  # navigation: same-url - A2 opens the template list in a drawer.
+    response = initial.value
+    if not response.ok:
+        raise AssertionError(f"{table} yuklanmadi, HTTP {response.status}")
+    response.finished()
+    base.wait_for_loader()
+    return find_list_record(base, table, "name", name)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

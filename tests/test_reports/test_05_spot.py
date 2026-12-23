@@ -5,8 +5,9 @@ import allure
 import pytest
 
 from tests.shared.authorization import authorization
-from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
-from tests.shared.list_search import find_list_record
+from tests.test_reports.flow_report.report_helpers import (
+    find_report_template, generate_and_verify_download, open_report,
+)
 from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [
@@ -50,9 +51,7 @@ def run_report_spot_check(page):
         base.click(name="Закрыть", exact=True)
 
     with allure.step("3 - Har bir run uchun yangi Spot2D templateini yaratish"):
-        base.click(name="Шаблоны", exact=True)
-        base.expect_page(heading="Шаблоны Spot2D", root=page)  # navigation: same-url - A2 opens the template list in a drawer.
-        if find_list_record(base, "spot_template_list", "name", template_name) is None:
+        if find_report_template(base, "spot_template_list", "Шаблоны Spot2D", template_name) is None:
             base.click(name="Добавить", exact=True)
             base.expect_page(heading="Шаблон Spot2D (создание)", root=page)  # navigation: same-url - A2 opens creation in a nested drawer.
             base.input(label="Название", value=template_name)

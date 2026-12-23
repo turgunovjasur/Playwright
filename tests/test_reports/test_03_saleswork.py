@@ -6,8 +6,9 @@ import allure
 import pytest
 
 from tests.shared.authorization import authorization
-from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
-from tests.shared.list_search import find_list_record
+from tests.test_reports.flow_report.report_helpers import (
+    find_report_template, generate_and_verify_download, open_report,
+)
 from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [
@@ -42,9 +43,7 @@ def run_report_saleswork_check(page):
         base.date_picker(label="Дата окончания периода", date="today")
 
     with allure.step("2 - Har bir run uchun yangi SalesWork templateini yaratish"):
-        base.click(name="Шаблоны", exact=True)
-        base.expect_page(heading="Шаблоны SalesWorks", root=page)  # navigation: same-url - A2 opens the template list in a drawer.
-        if find_list_record(base, "saleswork_template_list", "name", template_name) is None:
+        if find_report_template(base, "saleswork_template_list", "Шаблоны SalesWorks", template_name) is None:
             base.click(name="Создать", exact=True)
             base.expect_page(heading="Шаблон Saleswork (Создание)", url=re.compile(r"saleswork_template(?:\+|%2[bB])add(?:[?#]|$)"))
             base.input(label="Название", value=template_name)
