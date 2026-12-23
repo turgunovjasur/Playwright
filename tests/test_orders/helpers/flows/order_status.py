@@ -3,11 +3,12 @@ import allure
 from playwright.sync_api import expect
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.test_orders.helpers.flows.mixed_units import open_saved, select_saved_order
+from tests.test_orders.helpers.flows.order import include_request_orders
 from tests.test_orders.helpers.flows.settlement import search_order_by_id
 from tests.test_orders.helpers.navigation import OrderPage
 
 
-def cancel_order(page, *, order_id, client, amount):
+def cancel_order(page, *, order_id, client, amount, from_request=False):
     """List → exact order → cancel reason → cancelled list → same View."""
     base = OrderPage(page)
     if is_retry():
@@ -22,6 +23,8 @@ def cancel_order(page, *, order_id, client, amount):
     with allure.step("6 - Bekor qilish uchun aynan own orderni ID bilan topish"):
         base.navigate_to(tab="Продажа", name="Заказы")
         base.expect_page(heading="Заказы", url="order_list")
+        if from_request:
+            include_request_orders(base)
         id_col = search_order_by_id(page, order_id)["id"]
         row = base.grid(order_id)
         expect(base.grid_cell(row, id_col)).to_have_text(order_id)
@@ -42,6 +45,8 @@ def cancel_order(page, *, order_id, client, amount):
         base.navigate_to(tab="Продажа", name="Отмененные заказы")
         # Route 1420-two-wh-cancel-list-retained.txt birinchi satrida tasdiqlangan.
         base.expect_page(heading="Отмененные заказы", url="order_cancelled_list")
+        if from_request:
+            include_request_orders(base)
         id_col = search_order_by_id(page, order_id)["id"]
         row = base.grid(order_id, click=True)
         expect(base.grid_cell(row, id_col)).to_have_text(order_id)

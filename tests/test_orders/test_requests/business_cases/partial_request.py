@@ -40,7 +40,7 @@ def run_partial_request(case):
         base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
         base.input(label="Номер товарно-транспортной накладной", value=case.reference)
         base.ui_select(label="Статус", value="Черновик")
-        oid = save_order_by_reference(page, case.reference)
+        oid = save_order_by_reference(page, case.reference, from_request=True)
         case.remember_order(oid)
         open_saved(case, {"id": oid, "reference": case.reference})
         check_line(case, case.product, case.price_type, quantity=6, price=7000, discount=0, net=42000)
@@ -64,6 +64,6 @@ def run_partial_request(case):
                    [[int(request_id), int(oid), case.client, case.product, 10, 6, "В процессе", "Черновик"]],
                    [[r[field] for field in fields] for r in rows if r["ID Заявки"] == int(request_id)])
     with allure.step("4 - Qoralama bekor qilingach 10 donaning hammasi qayta tanlanadi"):
-        cancel_order(page, order_id=oid, client=case.client, amount="42000")
+        cancel_order(page, order_id=oid, client=case.client, amount="42000", from_request=True)
         with named_tab(page, "restored-request") as fresh:
             _select_request(fresh, case, 10)

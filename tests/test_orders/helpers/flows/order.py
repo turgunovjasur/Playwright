@@ -85,7 +85,23 @@ def saved_quantities(page, product, price_type, warehouses):
     return tuple(values)
 
 
-def save_order_by_reference(page, reference):
+def include_request_orders(base):
+    """Arizadan olingan buyurtmalar ikkala ro‘yxatda ham odatda yashirilgan."""
+    with allure.step("Manba filtriga «Заявка на заказ»ni qo‘shish"):
+        base.grid_controller(open_filter=True)
+        dialog = base.page.get_by_role("dialog")
+        source = "Заявка на заказ"
+        if base.checkbox(label=source, root=dialog, return_value=True):
+            base.click(name="Закрыть фильтры", exact=True, root=dialog)
+        else:
+            base.checkbox(label=source, root=dialog, checked=True)
+            base.checkbox(label=source, root=dialog, expect_checked=True)
+            base.click(name="Применить", exact=True, root=dialog)
+        expect(dialog).to_be_hidden()
+        base.wait_for_loader()
+
+
+def save_order_by_reference(page, reference, *, from_request=False):
     base = OrderPage(page)
     from tests.runners.helpers.retry.reconcile import is_retry, ui_row, allow_absent_ui_write, confirm_entity
     if is_retry():
@@ -113,6 +129,8 @@ def save_order_by_reference(page, reference):
     with allure.step("Unique TTN bo'yicha aynan yangi orderni topish"):
         column = base.grid_setting(menu_name="Настройка таблицы", field_name="Номер ТТН", search_name="Номер ТТН")
         base.wait_for_loader()
+        if from_request:
+            include_request_orders(base)
         rows = page.locator("smt-data-table:visible .smt-data-row")
         current_search = page.get_by_role("main").get_by_role("searchbox").input_value()
         already_found = (
