@@ -214,9 +214,16 @@ jobs:
 
       - name: Prepare UI data for a fresh checkout
         id: prepare
-        if: inputs.target == 'visit' || inputs.target == 'action' || inputs.target == 'suppliers'
+        if: inputs.target == 'visit' || inputs.target == 'action' || inputs.target == 'suppliers' || inputs.target == 'reports'
         env: *module_env
-        run: python -u scripts/run_tests.py setup --headless
+        run: |
+          if [[ "$TEST_TARGET" == reports ]]; then
+            # Keep the admin session for CisLink. No QA user or ERP seat changes.
+            python -u scripts/run_tests.py setup --headless \
+              -k 'test_01_legal_person or test_02_filial or test_03_room or test_13_price_type_uzb'
+          else
+            python -u scripts/run_tests.py setup --headless
+          fi
 
       - name: Run selected UI module
         id: suite

@@ -156,7 +156,7 @@ Modul nomi majburiy. Masalan, menyudagi formalarni tekshirish uchun quyidagi buy
 | `setup` | [UI tayyorlovi](tests/test_setup/test_0_setup_runner.py) | Yangi yoki mavjud kompaniya |
 | `company` | UI tayyorlovining kompaniya yaratish qadami | `COMPANY_CODE=1` |
 | `visit` | [Mobil tashriflar](tests/test_visit/test_0_visit_runner.py) | Shu server va kompaniyaga mos tayyor ma’lumot |
-| `reports` | [Integratsiya hisobotlari](tests/test_reports/test_0_reports_runner.py) | Mavjud kompaniya va admin |
+| `reports` | [Integratsiya hisobotlari](tests/test_reports/test_0_reports_runner.py) | Admin. CisLink uchun shu server va kompaniyada tayyorlangan filial va UZS narx turi ham kerak |
 | `forms` | [Formalar](tests/test_forms/test_0_forms_runner.py) | Mavjud kompaniya va admin |
 | `action` | [Aksiya](tests/test_action/) | UI tayyorlovi |
 | `suppliers` | [Yetkazib beruvchilar](tests/test_suppliers/) | UI tayyorlovi |
@@ -183,8 +183,10 @@ AI xulosasini `AI_ANALYSIS=1` va `GEMINI_API_KEY` orqali yoqish mumkin.
 
 [GitHub Actions](.github/workflows/run-module.yml) har chaqiruvda bitta modulni tanlaydi.
 Toza CI muhitida `orders` yoki `purchases` uchun avval `api-setup`, `visit`,
-`action` yoki `suppliers` uchun `setup` bajariladi. Kompaniya yaratish qadami
-lokal tanlanadi. [Telegram bot](telegram_bot/README.md) hozir pauzada.
+`action` yoki `suppliers` uchun `setup` bajariladi. `reports` uchun admin sessiyasida
+faqat CisLink talab qiladigan yuridik shaxs, filial, ish zonasi va UZS narx turi
+tayyorlanadi (UI setup 01, 02, 03 va 13). ERP litsenziyasi o‘zgarmaydi.
+Kompaniya yaratish qadami lokal tanlanadi. [Telegram bot](telegram_bot/README.md) hozir pauzada.
 
 ### Skriptlarni qayerdan topish mumkin?
 

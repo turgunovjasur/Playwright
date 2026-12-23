@@ -1,3 +1,5 @@
+import os
+
 import allure
 import pytest
 
@@ -104,7 +106,9 @@ def test_12_change_password(session_page, code):
 
 @allure.title("13 - Price Type UZB")
 def test_13_price_type_uzb(session_page, code):
-    run_price_type_uzb(session_page, code)
+    # Reports prepare only the branch and price data, using the admin session.
+    nps_action = "close" if os.environ.get("TEST_TARGET") == "reports" else "submit_10"
+    run_price_type_uzb(session_page, code, nps_action=nps_action)
 
 
 @allure.title("14 - Price Type USA")
