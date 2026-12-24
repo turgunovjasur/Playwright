@@ -7,7 +7,7 @@ from tests.shared.navigation import open_suppliers
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.test_orders.helpers.navigation import OrderPage
-from tests.test_purchases.flows.receipts import guard_submit
+from tests.test_purchases.flows.receipts import guard_submit, lookup_prefill
 
 
 def check_accounts(case, supplier, *, debt, advance):
@@ -34,5 +34,8 @@ def apply_advance(case, supplier, reference):
         base.click(name="Взаиморасчет 1", exact=True)
         dialog = case.page.get_by_role("dialog")
         guard_submit("offset_" + reference, reference)
-        base.click(name="Подтвердить", exact=True, root=dialog)
+        with lookup_prefill(case.page, "/anor/mkw/purchase/offset/offset_list$offset") as submitted:
+            base.click(name="Подтвердить", exact=True, root=dialog)
+        if not submitted.value.ok:
+            raise AssertionError(f"Yetkazib beruvchi avansini yopish HTTP {submitted.value.status}")
         expect(dialog).to_be_hidden()

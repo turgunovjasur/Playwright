@@ -5,7 +5,10 @@ from urllib.parse import unquote, urlsplit
 from playwright.sync_api import expect
 
 from tests.shared.grid_columns import grid_columns
+from tests.api.core.client import require_fields
 from tests.runners.helpers.retry.checkpoints import value
+from tests.runners.helpers.retry.reconcile import ui_row
+from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_purchases.flows.receipts import guard_submit
 from tests.shared.list_search import search_list_by_field
@@ -28,6 +31,30 @@ def select_expense_dimension(case, base, article):
     expect(case.page.get_by_text(re.compile(r"^Расход\s*\*$"))).to_have_count(0)
 
 
+def select_expense_article(case, base, article):
+    """On retry, recover only this test's saved article without submitting it twice."""
+    submitted = value("expense_article_submit")
+    if submitted:
+        row = ui_row(case.page, "anor/mkr/expense_article_list:table",
+                     ["article_id", "name", "code", "state"], "code", case.reference)
+        if submitted != article or not row:
+            raise RetryBlocked("Avvalgi xarajat moddasi kod bo‘yicha tasdiqlanmadi")
+        require_fields(row, name=article, code=case.reference, state="A")
+        base.b_input(label="Статья расходов", value=article, lookup_route=":articles")
+    else:
+        base.b_input(label="Статья расходов", action="open")
+        base.click(name="Добавить", exact=True, root="body")
+        heading = "Статья расходов (создание)"
+        base.expect_page(heading=heading, root="body")  # navigation: same-url - Expense article opens inside a lookup drawer.
+        drawer = case.page.locator("smt-drawer").filter(has=case.page.get_by_role("heading", name=heading, exact=True))
+        base.input(label="Код", value=case.reference, root=drawer)
+        base.input(label="Название", value=article, root=drawer)
+        guard_submit("expense_article", article)
+        base.click(name="Сохранить", exact=True, root=drawer)
+        expect(drawer).to_be_hidden()
+    base.b_input(label="Статья расходов", expect_value=article)
+
+
 def post_expense(case, method, *, fill_dimension=True):
     base = OrderPage(case.page)
     article = "QA-Cost-" + case.reference
@@ -40,17 +67,7 @@ def post_expense(case, method, *, fill_dimension=True):
             open_form_from_list(case.page, heading="Дополнительный расход (создание)", url=re.compile(r"extra_cost(?:%2[bB]|\+)add"))
             base.input(label="Номер счет-фактуры", value=case.reference)
             base.input(label="Сумма", value="3000", press_tab=True)
-            base.b_input(label="Статья расходов", action="open")
-            base.click(name="Добавить", exact=True, root="body")
-            heading = "Статья расходов (создание)"
-            base.expect_page(heading=heading, root="body")  # navigation: same-url - Expense article opens inside a lookup drawer.
-            drawer = case.page.locator("smt-drawer").filter(has=case.page.get_by_role("heading", name=heading, exact=True))
-            base.input(label="Код", value=case.reference, root=drawer)
-            base.input(label="Название", value=article, root=drawer)
-            guard_submit("expense_article", article)
-            base.click(name="Сохранить", exact=True, root=drawer)
-            expect(drawer).to_be_hidden()
-            base.b_input(label="Статья расходов", expect_value=article)
+            select_expense_article(case, base, article)
             select_expense_dimension(case, base, article if fill_dimension else None)
             base.checkbox(label="Включить в себестоимость ТМЦ", checked=True)
             base.radio(method, click=method != "Сумма", expect_checked=True)

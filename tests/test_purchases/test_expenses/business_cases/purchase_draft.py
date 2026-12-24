@@ -8,7 +8,7 @@ from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_purchases.flows.expenses import post_expense
-from tests.test_purchases.flows.receipts import guard_submit, start_purchase
+from tests.test_purchases.flows.receipts import allocate_expense, guard_submit, start_purchase
 from tests.shared.list_search import search_list_by_field
 from tests.shared.warehouse_reports import material_report
 
@@ -64,11 +64,7 @@ def check_draft_expense(case, products):
                 base.input(label="Цена", row_index=index, value="1000", press_tab=True)
             next_purchase_step(base, "Дополнительные расходы")
         with allure.step("3 000 so‘mni mahsulotlar miqdoriga ko‘ra taqsimlash"):
-            search = base.b_input(placeholder="Поиск дополнительного расхода", action="search", search_text=expense)
-            search.press("ArrowDown")
-            search.press("Enter")
-            base.grid(expense, article, "3 000")
-            base.click(name="Распределить расходы по ТМЦ", exact=True)
+            allocate_expense(base, expense, article, 3000)
             check_allocation(base, products, (500, 1000, 1500))
             next_purchase_step(base, "Завершение")
             base.input(label="ИТОГО", expect_value="9000")

@@ -8,7 +8,7 @@ from playwright.sync_api import expect
 
 from tests.test_purchases.flows.navigation import next_purchase_step, open_receipts, open_purchases
 from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import grid_columns
+from tests.shared.grid_columns import column_index, grid_columns, grid_labels
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.reconcile import ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -151,6 +151,16 @@ def open_receipt(case, *, number=None, extra_cost=False):
         base.text("Документ закупки")
 
 
+def allocate_expense(base, number, article, amount):
+    """Select the expense and distribute it across the current document's items."""
+    search = base.b_input(placeholder="Поиск дополнительного расхода", action="search", search_text=number)
+    # The sticky footer overlaps the only result at desktop height.
+    search.press("ArrowDown")
+    search.press("Enter")
+    base.grid(number, article, str(amount))
+    base.click(name="Распределить расходы по ТМЦ", exact=True)
+
+
 def post_receipt(case, supplier, purchase_number, lot, receipt, *, quantity=10, remaining=10, expense=None,
                  invoice=None, for_mobile=False):
     base = OrderPage(case.page)
@@ -165,21 +175,23 @@ def post_receipt(case, supplier, purchase_number, lot, receipt, *, quantity=10, 
         next_purchase_step(base, "Дополнительные расходы" if expense else "Завершение")
         if expense:
             number, article, amount = expense
-            search = base.b_input(placeholder="Поиск дополнительного расхода", action="search", search_text=number)
-            # The sticky footer overlaps the only result at desktop height.
-            # Select by keyboard, then verify the document, article and amount in the row.
-            search.press("ArrowDown")
-            search.press("Enter")
-            base.grid(number, article, str(amount))
-            base.click(name="Распределить расходы по ТМЦ", exact=True)
-            base.text("Распределение дополнительного расхода № " + number)
+            allocate_expense(base, number, article, amount)
+            base.text(re.compile(rf"Распределение\s*(?:дополнительного расхода\s*№|·)\s*{re.escape(number)}(?!\d)"))
             next_purchase_step(base, "Завершение")
         base.text("Статус", "Завершить")
-        if expense:
-            base.grid(case.product, lot, number + ":", str(amount))
         base.input(label="Номер", expect_value=receipt)
         base.input(label="Склад", expect_value=WAREHOUSE)
-        base.grid(case.product, lot, str(quantity), "5 000", str(quantity * 5000))
+        row = base.grid(case.product, lot, str(quantity), "5 000", str(quantity * 5000))
+        if expense:
+            # The summary can show just the amount, with the number on the allocation step.
+            grid = case.page.locator("main smt-table:visible, main smt-data-table:visible").first
+            labels = grid_labels(grid)
+            label = "Сумма дополнительных расходов"
+            if label in labels:
+                raw = base.grid_cell(row, column_index(labels, label), return_value=True)
+                case.check("Kirimdagi qo‘shimcha xarajat summasi", amount, parse_amount(raw.removeprefix(number + ":")))
+            else:
+                base.grid(case.product, lot, number + ":", str(amount))
         status = "Новое" if for_mobile else "Завершено"
         base.ui_select(label="Статус", value=status)
     with allure.step(f"{quantity} donalik kirimni «{status}» holatida saqlash"):
