@@ -29,7 +29,7 @@ def run_legal_person(api_setup, *, include_bank=True):
         if s.values.get("legal_person_id"):
             raise APIError(
                 "Bu setup uchun yuridik shaxs IDsi avval saqlangan. "
-                "Yakka yaratish qadamini yangi kod bilan bajarish uchun run_config.toml ichida execution.new_code=1 qo‘ying."
+                "Yakka yaratish qadamini yangi kod bilan bajarish uchun run_config.toml ichida setup.new_code=1 qo‘ying."
             )
         account = None
         if include_bank and qa_environment(s) is not None:

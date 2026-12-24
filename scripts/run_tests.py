@@ -124,7 +124,7 @@ def main():
         if enabled:
             env[key] = "1"
     if args.dry_run:
-        describe_settings(env)
+        describe_settings(env, setup_target=plan[0] if plan else None)
     if plan:
         setup = "ui-setup" if plan[0] == "setup" else "api-setup"
         if not env_flag(env, "NEW_CODE"):

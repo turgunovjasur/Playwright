@@ -1,9 +1,11 @@
-# Faqat bitta Setup tanlang. 1 = bajariladi, 0 = o'tkazib yuboriladi.
+# ui va api dan faqat bittasini yoqing. 1 = yoqilgan, 0 = o'chirilgan.
 # Yangi kod yaratilsa, ERP o'rni yangi foydalanuvchiga o'tishi mumkin.
 # Login, parol va server manzili .env da qoladi.
 [setup]
 ui = 0
 api = 1
+new_code = 1                # 1 = yangi Setup, 0 = tasdiqlangan Setup ma'lumotlarini ishlatish
+disable_license_policy = 0  # Faqat alohida yangi kompaniya yaratishda
 
 [business]
 orders = 1
@@ -26,8 +28,6 @@ orders = 0
 
 [execution]
 headless = 1                # 1 = brauzer yashirin, 0 = oynada
-new_code = 1                # 1 = yangi Setup, 0 = tasdiqlangan Setup ma'lumotlarini ishlatish
-disable_license_policy = 0  # Faqat alohida yangi kompaniya yaratishda
 
 [report]
 open_report = 1            # Yakuniy Allure hisobotini ochish

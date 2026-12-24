@@ -11,12 +11,12 @@ from uuid import uuid4
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from scripts.runner.api_setup_bridge import freeze_setup
-from scripts.runner.run_settings import SETTINGS, apply_settings, read_config
+from scripts.runner.run_settings import SETTINGS, SETUP_TARGETS, apply_settings, read_config
 
 
 # Execution order is independent of the order of the TOML tables.
 SECTIONS = {
-    "setup": {"ui": "setup", "api": "api-setup"},
+    "setup": SETUP_TARGETS,
     "business": {name: name for name in ("orders", "purchases", "visit", "action", "suppliers", "reports")},
     "api": {"business": "api-business", "methods": "api-methods"},
     "forms": {"enabled": "forms"},
@@ -26,10 +26,10 @@ BUSINESS_TARGETS = ("orders", "purchases")
 MODULE_REPORTS = {*BUSINESS_TARGETS, "retry-orders"}
 
 
-def _check_keys(values, expected, scope):
+def _check_keys(values, expected, scope, optional=()):
     if not isinstance(values, dict):
         raise ValueError(f"{scope} bo‘lim bo‘lishi kerak")
-    unknown = sorted(values.keys() - expected.keys())
+    unknown = sorted(set(values).difference(expected, optional))
     missing = sorted(expected.keys() - values.keys())
     if unknown:
         raise ValueError(f"{scope} noma’lum kalit: {', '.join(unknown)}")
@@ -40,18 +40,18 @@ def _check_keys(values, expected, scope):
 def load_plan(path, env=None):
     config = read_config(path)
     apply_settings(env if env is not None else {}, config)
-    _check_keys({key: value for key, value in config.items() if key not in SETTINGS}, SECTIONS, "TOML")
+    _check_keys(config, SECTIONS, "TOML", optional=SETTINGS)
     selected = []
     for section, targets in SECTIONS.items():
         flags = config[section]
-        _check_keys(flags, targets, f"[{section}]")
+        _check_keys(flags, targets, f"[{section}]", optional=SETTINGS.get(section, ()))
         for key, target in targets.items():
             flag = flags[key]
             if type(flag) is not int or flag not in (0, 1):
                 raise ValueError(f"{section}.{key} faqat 0 yoki 1 bo‘lishi mumkin")
             if flag:
                 selected.append(target)
-    if sum(config["setup"].values()) != 1:
+    if sum(config["setup"][key] for key in SETUP_TARGETS) != 1:
         raise ValueError("[setup] ui va api dan faqat bittasi 1 bo‘lishi kerak")
     return selected
 

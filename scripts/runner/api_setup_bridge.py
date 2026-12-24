@@ -142,7 +142,7 @@ def _ui_setup(root, env, junit, started_at):
     proof = directory / "ui-setup-success.json"
     if started_at is None:
         if not proof.is_file():
-            raise ValueError("Tasdiqlangan UI Setup topilmadi. Birinchi marta new_code=1 bilan bajaring.")
+            raise ValueError("Tasdiqlangan UI Setup topilmadi. Birinchi marta setup.new_code=1 bilan bajaring.")
         record = json.loads(proof.read_text(encoding="utf-8"))
         junit = root / record["junit"]
         if not junit.resolve().is_relative_to(root / "test-results/plans"):
@@ -183,7 +183,7 @@ def _check_module_data(data, modules):
         required.add("qa_bank_account_id")
     missing = sorted(key for key in required if not data.get(key))
     if missing:
-        raise ValueError("Tanlangan modullar uchun new_code=1 bilan Setup kerak. Yetishmaydi: "
+        raise ValueError("Tanlangan modullar uchun setup.new_code=1 bilan Setup kerak. Yetishmaydi: "
                          + ", ".join(missing))
 
 

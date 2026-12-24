@@ -58,7 +58,7 @@ def check_requiremants(env=None, cli_options=None):
             errors.append(f"{name} faqat 1 yoki 0 bo'lishi kerak")
 
     if env.get("DISABLE_LICENSE_POLICY") == "1" and not create_company:
-        errors.append("DISABLE_LICENSE_POLICY=1 faqat COMPANY_CODE=1 bilan ishlaydi")
+        errors.append("setup.disable_license_policy=1 (DISABLE_LICENSE_POLICY=1) faqat COMPANY_CODE=1 bilan ishlaydi")
 
     if errors:
         raise ValueError("Run sozlamalarida xato:\n- " + "\n- ".join(errors))
