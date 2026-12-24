@@ -1,47 +1,22 @@
 """Order-only fixtures for sales scenarios."""
-from contextlib import ExitStack, contextmanager
+from contextlib import contextmanager
 
 import pytest
 
 from tests.runners import configure_business_plugins
 from tests.runners.helpers.group_runtime import _base_promotions, _context
-from tests.test_orders.helpers.auth_recovery import order_session_recovery
+from tests.test_orders.helpers import order_fixtures
 from tests.test_orders.helpers.preparations.resources import resource_ready
+
+catalog_order = order_fixtures.catalog_order
+order_user_page = order_fixtures.order_user_page
+ordinary_order = order_fixtures.ordinary_order
+ordinary_payment_order = order_fixtures.ordinary_payment_order
+payment_clients = order_fixtures.payment_clients
 
 
 def pytest_configure(config):
     configure_business_plugins(config)
-
-
-@pytest.fixture
-def order_user_page(order_user_page, api_business_baseline, module_case_dir, order_group_login, request):
-    """Add named tabs to the shared page for Order test attempts."""
-    with _order_tabs(order_user_page, api_business_baseline, module_case_dir, order_group_login, request.node):
-        yield order_user_page
-
-
-@contextmanager
-def _order_tabs(order_user_page, api_business_baseline, module_case_dir, order_group_login, node):
-    from tests.shared.browser import browser_page
-    from tests.shared.tabs import NamedTabs
-
-    @contextmanager
-    def open_tab():
-        with browser_page(order_user_page.context, alongside=order_user_page) as page:
-            with order_session_recovery(
-                page, api_business_baseline, module_case_dir,
-                on_authenticated=lambda: order_group_login.refresh_cookies(page),
-            ) as recovery:
-                order_group_login.prepare_page(page, api_business_baseline, module_case_dir)
-                yield page
-                report = getattr(node, "rep_call", None)
-                if recovery.failure and report and report.failed and str(recovery.failure) in str(report.longrepr):
-                    recovery.failure = None
-
-    with ExitStack() as stack:
-        tabs = NamedTabs(stack, open_tab)
-        order_user_page._named_tabs = tabs
-        yield tabs
 
 
 @pytest.fixture(scope="module")
@@ -93,37 +68,10 @@ def business_promotions(request):
     return fixture_state(request, "business_promotions")
 
 
-@pytest.fixture(scope="module")
-def payment_clients(request):
-    from tests.runners.helpers.retry.state import fixture_state
-    return fixture_state(request, "payment_clients")
-
-
 def _require_resources(data, names):
     missing = [name for name in names if not resource_ready(data, name)]
     if missing:
         pytest.skip("BLOCKED: zarur resurs tayyor emas: " + ", ".join(missing))
-
-
-def _require_client(clients, key):
-    client = clients.get(key, {})
-    if client.get("status") != "passed":
-        pytest.skip(f"BLOCKED: {key} to'lov klienti tayyorlanmagan; test_payment_clients kerak")
-    return client
-
-
-@pytest.fixture
-def ordinary_order(order_user_page, business_baseline, module_case_dir, request):
-    with _context(order_user_page, business_baseline, _base_promotions(business_baseline),
-                  module_case_dir, request.node) as case:
-        yield case
-
-
-@pytest.fixture
-def catalog_order(order_user_page, business_baseline, module_case_dir, request):
-    with _context(order_user_page, business_baseline, _base_promotions(business_baseline),
-                  module_case_dir, request.node) as case:
-        yield case
 
 
 @pytest.fixture
@@ -137,19 +85,10 @@ def promoted_order(order_user_page, business_baseline, business_promotions,
 
 
 @pytest.fixture
-def ordinary_payment_order(order_user_page, business_baseline, payment_clients,
-                           module_case_dir, request):
-    client = _require_client(payment_clients, "ordinary")
-    with _context(order_user_page, business_baseline, _base_promotions(business_baseline),
-                  module_case_dir, request.node, client=client) as case:
-        yield case
-
-
-@pytest.fixture
 def promoted_payment_order(order_user_page, business_baseline, business_promotions,
                            payment_clients, module_case_dir, request):
     _require_resources(business_promotions, ("bonus", "discount"))
-    client = _require_client(payment_clients, "promoted")
+    client = order_fixtures.require_payment_client(payment_clients, "promoted")
     with _context(order_user_page, business_baseline, business_promotions,
                   module_case_dir, request.node, client=client) as case:
         yield case

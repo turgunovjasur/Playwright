@@ -18,6 +18,7 @@ FORMS_FULL_NAME = "tests.test_forms.test_0_forms_runner#test_form_case"
 # These historical strings are Allure hash inputs only, never import paths.
 _FORMS_HISTORY_NAME = FORMS_FULL_NAME.replace("tests.", "tests.smoke.", 1)
 _PREVIOUS_PACKAGES = {
+    "tests.test_retry.test_orders.": "tests.regression.test_orders.verification.",
     "tests.test_setup.": "tests.smoke.test_setup.",
     "tests.test_visit.": "tests.smoke.test_groups.test_visit_grup.",
     "tests.test_reports.": "tests.smoke.test_groups.test_report_grup.",
@@ -26,8 +27,12 @@ _PREVIOUS_PACKAGES = {
 
 def current_module_node(node):
     """Match saved manifests to the current folder layout without changing files."""
-    if isinstance(node, str) and node.startswith("tests/regression/test_"):
-        return node.replace("tests/regression/", "tests/", 1)
+    if not isinstance(node, str):
+        return node
+    if node.startswith("tests/regression/test_"):
+        node = node.replace("tests/regression/", "tests/", 1)
+    if node.startswith("tests/test_orders/verification/"):
+        return node.replace("tests/test_orders/verification/", "tests/test_retry/test_orders/", 1)
     return node
 
 

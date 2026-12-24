@@ -13,7 +13,7 @@ from tests.runners.helpers.retry.state import day, read, write
 def source_hash():
     tests = ROOT / "tests"
     files = [tests / "conftest.py"]
-    for folder in ("runners", "shared", "test_orders", "test_purchases"):
+    for folder in ("runners", "shared", "test_orders", "test_purchases", "test_retry"):
         files.extend(sorted((tests / folder).rglob("*.py")))
     return hashlib.sha256(b"".join(str(p.relative_to(ROOT)).encode() + p.read_bytes() for p in files)).hexdigest()
 

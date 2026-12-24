@@ -8,6 +8,7 @@ SUITE_CATEGORIES = {"orders": orders.CATEGORIES, "purchases": purchases.CATEGORI
 GROUP_EPICS = {
     **{group: orders.order_epic(group) for group in ORDER_RUNNERS},
     **{group: purchases.purchase_epic(group) for group in purchases.FEATURES},
+    "recovery": "Order · Retry",
 }
 RUNNERS = {**ORDER_RUNNERS, **purchases.RUNNERS}
 VERIFICATION_RUNNERS = orders.VERIFICATION_RUNNERS

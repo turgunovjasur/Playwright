@@ -8,6 +8,7 @@ import allure
 import pytest
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.state import CONTRACTS
+from tests.runners.helpers.group_runtime import _context
 from tests.runners.helpers.preparation.models import PreparationSpec, PreparationResult
 from tests.runners.helpers.preparation.registry import Registry
 from tests.runners.helpers.preparation.ensure import ensure_preparation
@@ -215,7 +216,6 @@ def test_09b_prepare_second_client(business_baseline, payment_clients, module_ca
 
 @pytest.fixture
 def second_recovery_payment(order_user_page, business_baseline, payment_clients, module_case_dir, request):
-    from tests.test_orders.conftest import _context
     with _context(order_user_page, business_baseline, {"unit_price": "7000"}, module_case_dir,
                   request.node, client=payment_clients["promoted"]) as case:
         yield case

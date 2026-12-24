@@ -18,6 +18,7 @@ from scripts.allure.report_lifecycle import generate_report, generate_test_summa
 from scripts.runner.api_setup_bridge import validate_api_baseline
 from scripts.runner.environment import CREATED_COMPANY_PASSWORD, check_requiremants
 from scripts.validation.validate_page_navigation import validate_runner_navigation
+from tests.test_orders.groups import VERIFICATION_RUNNERS
 
 
 TARGETS = {
@@ -29,6 +30,7 @@ TARGETS = {
     "forms": ("tests/test_forms/test_0_forms_runner.py", ""),
     "action": ("tests/test_action", ""),
     "suppliers": ("tests/test_suppliers", ""),
+    "retry-orders": (VERIFICATION_RUNNERS["recovery"], ""),
 }
 BUSINESS_TARGETS = ("orders", "purchases")
 
@@ -232,6 +234,13 @@ def main():
             print("Company license policy: will be disabled")
     else:
         print(f"Company setup: skipped; using company_code={env['COMPANY_CODE']}")
+
+    if (ROOT / target).resolve() == (ROOT / VERIFICATION_RUNNERS["recovery"]).resolve():
+        # The standalone pytest plugin owns the second pass and the combined report.
+        for key in ("SMARTUP_RUNNER", "SMARTUP_MODULE_RUN_ID", "ORDER_RETRY_PLAN",
+                    "ORDER_RESUME_RUN", "ORDER_RESUME_GROUP", "ORDER_RESUME_ORDER_ID"):
+            env.pop(key, None)
+        return run(pytest_command, env, dry_run=args.dry_run)
 
     run_started_at = time.time()
     test_exit = run(pytest_command, env, dry_run=args.dry_run)

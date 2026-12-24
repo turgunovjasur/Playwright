@@ -57,7 +57,7 @@ FLOW_CATALOG = {
 }
 GROUP_FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 
-VERIFICATION_RUNNERS = {"recovery": "tests/test_orders/verification/test_recovery_runner.py"}
+VERIFICATION_RUNNERS = {"recovery": "tests/test_retry/test_orders/test_recovery_runner.py"}
 GROUP_NAMES = tuple(group for group in GROUP_FEATURES if group not in VERIFICATION_RUNNERS)
 
 # CLI kaliti, Allure nomi va guruhga tegishli ssenariylar.

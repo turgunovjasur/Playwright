@@ -24,9 +24,9 @@ from utils.report_context import begin_test, end_test
 ROOT_DIR = run_config.ROOT_DIR
 TRACE_DIR = reporting.TRACE_DIR
 
-# API has its own config/options and HTTP-only lifecycle. Run it separately
-# with -c tests/api/pytest.ini; do not include it in the default UI collection.
-collect_ignore = ["api"]
+# API uses its own config. Retry deliberately interrupts real operations.
+# Both suites require an explicit path instead of default UI discovery.
+collect_ignore = ["api", "test_retry"]
 
 # CLI/environment precedence avvalgidek: lokal .env ustun.
 run_config.load_local_dotenv()

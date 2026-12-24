@@ -26,9 +26,11 @@ from tests.runners.helpers.failure_source import failure_locations
 from utils.report_safety import safe_payload, safe_text
 
 VERSION = "order-qa-report-v2"
+# Keep archived result prefixes alongside the current runner registry.
 PREFIX = ("tests.test_orders.runners.", "tests.test_orders.verification.",
           "tests.test_purchases.runners.") + tuple(
-    runner.removesuffix(".py").replace("/", ".") + "#" for runner in RUNNERS.values()
+    runner.removesuffix(".py").replace("/", ".") + "#"
+    for runner in (*RUNNERS.values(), *VERIFICATION_RUNNERS.values())
 )
 # Retired steps can still occur in saved reports.
 _ARCHIVE_SPECS = {}

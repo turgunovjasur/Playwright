@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.runners.groups import VERIFICATION_RUNNERS
 from tests.runners.helpers.runtime import (
     case_directory, finalize_run, order_page_context, record_phase, run_directory,
 )
@@ -46,6 +47,9 @@ def pytest_collection_modifyitems(config, items):
         if item.get_closest_marker("order_positive") is None:
             continue
         module = "purchases" if item.get_closest_marker("purchases") else "orders"
+        marker = item.get_closest_marker("order_group")
+        if marker and marker.args and marker.args[0] in VERIFICATION_RUNNERS:
+            module = "retry-orders"
         config._smartup_module = module
         title = getattr(getattr(item, "obj", None), "__allure_display_name__", None)
         item._smartup_progress_context = {
