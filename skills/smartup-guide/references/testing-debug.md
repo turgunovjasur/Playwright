@@ -53,7 +53,7 @@ Tags: code, data-store
 Status: code-confirmed
 Verified: 2026-12-24
 Source: `tests/conftest.py::code`, `utils/data_store.py::write_data_file`, `scripts/runner/api_setup_bridge.py::freeze_setup`, `tests/shared/config.py`
-- [Universal rejada](../../run-tests/SKILL.md#universal-runner) `execution.new_code = 1` bo‘lganda faqat Setup yangi kod yaratadi. `0` bo‘lsa avvalgi tasdiqlangan nusxa olinadi. UI moduliga kirishda `tests/runners/ui_plugin.py`, Order va Purchase uchun `tests/runners/helpers/group_runtime.py` tasdiqlangan nusxani tanlaydi. Retry va API fixture’lari ham shu nusxaning yaxlitligini tekshiradi.
+- [Universal rejada](../../run-tests/SKILL.md#universal-runner) `setup.new_code = 1` bo‘lganda faqat Setup yangi kod yaratadi. `0` bo‘lsa avvalgi tasdiqlangan nusxa olinadi. UI moduliga kirishda `tests/runners/ui_plugin.py`, Order va Purchase uchun `tests/runners/helpers/group_runtime.py` tasdiqlangan nusxani tanlaydi. Retry va API fixture’lari ham shu nusxaning yaxlitligini tekshiradi.
 - `code` session-scoped. Yakuniy collectionda `code`ga bog‘liq UI setup item tanlangan va `NEW_CODE=1` bo‘lsa, fixture yangi 6 xonali kod oladi. Oldingi data fayli mavjud bo‘lsa, uning baytlarini SHA-256 nomi bilan `baseline-backups/`ga saqlaydi. Yangi baseline `code`, `url`, `company_code`, `suite=ui_setup` bilan boshlanadi.
 - Boshqa holatda fixture saqlangan baseline’ni o‘qiydi. `code`, `url`, `company_code` yetishmasa yoki server/kompaniya joriy konfiguratsiyaga mos kelmasa pytest usage error bilan tugaydi.
 - [Setup zanjiri](module-runners.md#testlar-tartibi-va-vazifasi) shu koddan jismoniy shaxs, room, robot va mahsulot nomlarini yasaydi.
@@ -95,13 +95,14 @@ Maydonni tozalash, qayta yozish va `press_tab` parametri [Masked Date/Amount Inp
 ### Company Mode Va Birinchi Authorization
 Tags: setup, company, authorization, env, data-store, collection
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `scripts/runner/environment.py::check_requiremants`; `tests/shared/config.py::configure_environment`; `tests/shared/authorization.py::current_company_code`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/test_setup/test_01_legal_person.py::run_legal_person`
+Verified: 2026-12-24
+Source: `scripts/runner/run_settings.py::apply_settings`, `scripts/runner/environment.py::check_requiremants`, `tests/shared/config.py::configure_environment`, `tests/shared/authorization.py::current_company_code`, `tests/conftest.py::pytest_collection_modifyitems`, `tests/test_setup/test_01_legal_person.py::run_legal_person`
 - `.env`dagi `COMPANY_CODE=1` bo'lsa `test_00_company` collectionda qoladi;
   haqiqiy mavjud company kodi berilsa deselect qilinadi va Allure'da skipped
   test sifatida ko'rinmaydi. `COMPANY_CODE=0` configuration error.
-- Create rejimida `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD` majburiy;
-  `DISABLE_LICENSE_POLICY` faqat shu rejimda ishlaydi.
+- Create rejimida `HEAD_ADMIN_EMAIL` va `HEAD_ADMIN_PASSWORD` majburiy.
+  [Setup sozlamalaridagi](../../run-tests/SKILL.md#universal-runner) `setup.disable_license_policy = 1`
+  (`DISABLE_LICENSE_POLICY=1`) faqat shu rejimda ishlaydi.
 - Alohida Authorization pytest item yo'q. `test_01_legal_person` boshida
   `authorization(who="admin")` bajariladi va session `code` data storega yoziladi.
 - Create rejimida admin suffix faqat `test_00_company` saqlagan

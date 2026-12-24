@@ -207,6 +207,15 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 
 ## Superseded runner scope
 
+### Setup sozlamalarining oldingi joylashuvi
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `ba0613b0`, `run_config.toml`, `scripts/runner/run_settings.py`
+Superseded by [Universal runner](../../run-tests/SKILL.md#universal-runner)
+- Avval `new_code` va `disable_license_policy` kalitlari `[execution]` bo‘limida bo‘lgan.
+  `[setup]` faqat UI yoki API tanlovini saqlagan.
+
 ### Telegram bot jadvalining eski sozlamasi
 Status: superseded
 Observed: 2026-12-24

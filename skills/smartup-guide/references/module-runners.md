@@ -127,8 +127,8 @@ Tegishli setup qadami nomlash, saqlanadigan ID va kutilgan UI qiymatlarini birga
 ### 00 Company
 Tags: company, setup, head, data-store
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/test_setup/test_00_company.py::run_company`; `tests/conftest.py::pytest_collection_modifyitems`; `tests/test_setup/flow_setup/flow_license.py`; `scripts/runner/environment.py`
+Verified: 2026-12-24
+Source: `tests/test_setup/test_00_company.py::run_company`, `tests/conftest.py::pytest_collection_modifyitems`, `tests/test_setup/flow_setup/flow_license.py`, `scripts/runner/environment.py`, `scripts/runner/run_settings.py`
 - Fayl: `tests/test_setup/test_00_company.py`.
 - Ishga tushirish: faqat `COMPANY_CODE=1` bo'lganda suitega qo'shiladi.
 - Guard: mavjud company kodi berilsa deselect qilinadi; Allure'da skipped bo'lib ko'rinmaydi.
@@ -136,9 +136,10 @@ Source: `tests/test_setup/test_00_company.py::run_company`; `tests/conftest.py::
 - Navigation: `Главное` -> `Компании`.
 - Nima qiladi: `Код сервера` sifatida `autotest{code}` kiritadi, visible required maydonlarni minimal to'ldiradi, Products card ichida `trade` va child productlarni yoqadi, saqlaydi va listda code bo'yicha tekshiradi.
 - Company viewda bir vaqtdagi seanslar cheklovi o‘chiriladi. Kod server aktivatsiyasini tekshirmaydi.
-- License policy: `COMPANY_CODE=1` va `DISABLE_LICENSE_POLICY=1` bo'lsa
-  company viewdagi `Безопасность` tabda policy off qilinadi va setupdagi license
-  xaridi/ulash qadamlari o'tkazib yuboriladi.
+- `COMPANY_CODE=1` va [Setup sozlamalarida](../../run-tests/SKILL.md#universal-runner)
+  `setup.disable_license_policy = 1` (`DISABLE_LICENSE_POLICY=1`) bo‘lsa
+  kompaniyaning `Безопасность` bo‘limida litsenziya siyosati o‘chiriladi.
+  Setup litsenziyani xarid qilish va biriktirish qadamlarini o‘tkazib yuboradi.
 - Nima saqlaydi: `company_code`.
 
 ### 01 Legal Person

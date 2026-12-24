@@ -16,7 +16,9 @@ testni ishga tushirish va run summary — `run-tests`; test artifactini yozish �
 
 - [Oqim va runner xaritasi](../project-guide/references/project-context.md)dan boshlang.
   [Universal runner](../run-tests/SKILL.md#universal-runner) uchun [run_config.toml](../../run_config.toml)
-  bilan [ijro sozlamalari](../../scripts/runner/run_settings.py) va [modullar tartibi](../../scripts/runner/run_plan.py)ni birga tekshiring.
+  bilan [Setup va ijro sozlamalari](../../scripts/runner/run_settings.py) hamda [modullar tartibi](../../scripts/runner/run_plan.py)ni birga tekshiring.
+  `[setup]` qiymatlari [umumiy sozlamalar](../../tests/shared/config.py) orqali
+  [UI](../../tests/conftest.py) va [API](../../tests/api/conftest.py) fixture’lariga qanday uzatilishini tekshiring.
   UI tanlovi uchun `scripts/run_tests.py` va `tests/runners/ui_plugin.py`ni,
   Order va Purchase uchun `tests/runners/module_cli.py` va `tests/runners/groups.py`ni,
   API tayyorlovini tekshirish uchun `scripts/runner/api_setup_bridge.py`ni o‘qing.

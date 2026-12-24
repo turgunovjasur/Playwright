@@ -140,7 +140,7 @@ Bu avval head profilga kiradi, keyin company code ni `autotest<test_code>` ko'ri
 ### <a id="testlarni-ishga-tushirish"></a>7. Modulni ishga tushirish
 
 [run_config.toml](run_config.toml) ichida ishlaydigan qatorlarga `1`, qolganlariga `0` qo‘ying.
-`[setup]` ichida faqat bitta usulni yoqing. `ui = 1` brauzerda, `api = 1` HTTP orqali tayyorlaydi.
+`[setup]` ichida `ui` va `api`dan faqat bittasini yoqing. `ui = 1` brauzerda, `api = 1` HTTP orqali tayyorlaydi.
 Server va loginlar `.env`da qoladi. Reja mavjud kompaniya uchun ishlaydi.
 
 ```bash
@@ -152,17 +152,17 @@ python scripts/run_tests.py
 
 | Sozlama | Vazifasi |
 |---|---|
+| `setup.new_code` | `1` yangi Setup bajaradi, `0` avval tasdiqlangan Setup ma’lumotlarini ishlatadi |
+| `setup.disable_license_policy` | Mavjud kompaniyada `0` qoldiring. Alohida yangi kompaniya yaratishda `1` litsenziya siyosatini o‘chiradi |
 | `execution.headless` | `1` brauzerni yashiradi, `0` oynada ko‘rsatadi |
-| `execution.new_code` | `1` yangi Setup bajaradi, `0` avval tasdiqlangan Setup ma’lumotlarini ishlatadi |
-| `execution.disable_license_policy` | Faqat alohida yangi kompaniya yaratishda `1` litsenziya siyosatini o‘chiradi |
 | `report.open_report` | `1` yakuniy Allure hisobotini ochadi |
 | `report.show_trace` | `1` oxirgi Playwright trace’ni ochadi |
 | `ai.enabled`, `ai.max_cases`, `ai.model` | Yiqilgan testlar tahlili, musbat sonli limit va Gemini modeli. `GEMINI_API_KEY` faqat `.env` yoki CI secret’da saqlanadi |
 
 Yangi Setup ERP litsenziyasini yangi QA foydalanuvchisiga o‘tkazishi mumkin.
-`new_code = 0` bo‘lsa, runner tanlangan UI yoki API Setup turi, server, kompaniya va
+`setup.new_code = 0` bo‘lsa, runner tanlangan UI yoki API Setup turi, server, kompaniya va
 modullar uchun zarur ma’lumotlarni tekshiradi. UI nusxasini yaratish uchun avval
-shu modullar bilan UI rejasini `new_code = 1` holatida muvaffaqiyatli yakunlang.
+shu modullar bilan UI rejasini `setup.new_code = 1` holatida muvaffaqiyatli yakunlang.
 Tasdiq yetishmasa runner to‘xtaydi. Barcha modullar o‘chiq bo‘lsa faqat Setup yoki uning tekshiruvi bajariladi.
 
 | Bo‘lim | Tanlanadigan modullar |
@@ -223,7 +223,7 @@ va `GEMINI_API_KEY`ni sozlang.
 
 [GitHub Actions](.github/workflows/run-module.yml) ichida `configured` tanlansa, tanlangan branchdagi
 `run_config.toml` ishlaydi. Bu rejim Telegram xabarisiz bajariladi.
-Toza CI muhitida saqlangan Setup yo‘q, shuning uchun `new_code = 1` kerak.
+Toza CI muhitida saqlangan Setup yo‘q, shuning uchun `setup.new_code = 1` kerak.
 GitHub Actions’da brauzer yashirin ishlaydi, hisobot va trace oynasi ochilmaydi.
 Quyidagi qoidalar alohida modul tanlanganda ishlaydi.
 Toza CI muhitida `orders` yoki `purchases` uchun avval `api-setup`, `visit`,

@@ -13,14 +13,16 @@ guruh, fayl yoki test chegarasini saqla. Lokal ijro uchun CI jadvalini o‘zgart
 
 Status: code-confirmed
 Verified: 2026-12-24
-Source: [run_config.toml](../../run_config.toml), [ijro sozlamalari](../../scripts/runner/run_settings.py), [reja](../../scripts/runner/run_plan.py), [Setup tekshiruvi](../../scripts/runner/api_setup_bridge.py), [UI ma’lumotlari](../../tests/test_setup/plan_data.py)
+Source: [run_config.toml](../../run_config.toml), [Setup va ijro sozlamalari](../../scripts/runner/run_settings.py), [reja](../../scripts/runner/run_plan.py), [Setup tekshiruvi](../../scripts/runner/api_setup_bridge.py), [UI ma’lumotlari](../../tests/test_setup/plan_data.py)
 
 - Repo ildizida `./run_tests.sh --dry-run` ijro sozlamalari va tanlangan modullarni ko‘rsatadi. U login, pytest va collectionni boshlamaydi.
 - `./run_tests.sh` yoki `python scripts/run_tests.py` joriy rejani bajaradi. `--config <fayl.toml>` boshqa to‘liq rejani o‘qiydi. `--open-report` yakuniy Allure hisobotini ochadi.
-- `[setup]` ichida `ui` va `api` kalitlaridan faqat bittasi 1 bo‘lsin. Barcha kalitlar majburiy. Faqat butun son 0 yoki 1 qabul qilinadi. Hammasi o‘chirilgan modullar bilan faqat Setup bajariladi.
+- `[setup]` ichida `ui` va `api`dan faqat bittasiga `1` qo‘ying. `new_code` va `disable_license_policy` ham shu bo‘limda. Usul tanlashda faqat `ui` va `api` hisoblanadi. Barcha tanlovlar butun son `0` yoki `1` bo‘lishi kerak.
+- `setup.new_code = 1` tanlangan Setupni bir marta bajaradi. ERP o‘rni yangi QA foydalanuvchisiga o‘tishi mumkin.
+- `setup.new_code = 0` universal rejada avval tasdiqlangan Setupni tekshiradi. UI uchun `test-results/data/ui-setup-success.json` va unga tegishli JUnit, API uchun [API tasdig‘i](#natijani-tekshirish) kerak. Server, kompaniya, Setup turi yoki modulga zarur IDlar mos kelmasa ijro to‘xtaydi. Saqlangan nusxa bo‘lmasa avtomatik yangi Setup boshlanmaydi.
+- Universal rejada mavjud kompaniya ishlatiladi va `setup.disable_license_policy = 0` qoladi. `1` faqat [yangi kompaniya yaratishda](../smartup-guide/references/module-runners.md#00-company) ishlaydi.
 - `[business]` ichidagi `orders`, `purchases`, `visit`, `action`, `suppliers`, `reports` ketma-ket bajariladi. Keyin `[api]` ichidagi `business` va `methods`, `[forms]` ichidagi `enabled`, `[retry]` ichidagi `orders` tekshiriladi. 0 qo‘yilgan modul tashlab ketiladi. Retry kaliti faqat [SCN-015](#order-retry)ga tegishli.
-- `[execution]` ichida `headless` brauzer oynasini boshqaradi. `new_code = 1` tanlangan Setupni bir marta bajaradi. ERP o‘rni yangi QA foydalanuvchisiga o‘tishi mumkin. `disable_license_policy = 1` faqat alohida yangi kompaniya yaratishda ishlaydi.
-- `new_code = 0` universal rejada avval tasdiqlangan Setupni tekshiradi. UI uchun `test-results/data/ui-setup-success.json` va unga tegishli JUnit, API uchun [API tasdig‘i](#natijani-tekshirish) kerak. Server, kompaniya, Setup turi yoki modulga zarur IDlar mos kelmasa ijro to‘xtaydi. Saqlangan nusxa bo‘lmasa avtomatik yangi Setup boshlanmaydi.
+- Hamma modul o‘chirilsa, faqat Setup yoki uning tekshiruvi bajariladi. `[execution]` ichida faqat `headless` brauzer oynasini boshqaradi.
 - `[report]` ichida `open_report` va `show_trace` sozlanadi. [AI sozlamalari](../maintain-test-infra/references/summaries.md#ai-summary) ham TOML ichida. Server, kompaniya, parollar va API kaliti `.env` yoki CI muhitida qoladi.
 - `business.reports` hisobotlar modulini tanlaydi. [Report-06](../../tests/test_reports/test_06_integration_two.py) o‘z [Monolith rejimi va XML manzilini](../smartup-guide/references/forms/integration-reports.md#endpoint-preconditioni-va-xml-natijalari) boshqaradi.
 - UI tanlansa biznes modullari uchun yetishmagan IDlar tekshiriladi. Orders, API Business yoki Methods uchun qabul qiluvchi filial API yordamida tayyorlanadi. API integratsiyalari uchun QA bank hisobi UI orqali qo‘shiladi. Server va kompaniya cheklovi Setup boshlanishidan avval tekshiriladi.

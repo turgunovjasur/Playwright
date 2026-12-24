@@ -123,8 +123,8 @@ unga bevosita yoki boshqa qadam orqali bog‘liq testlarni skip qiladi va sababi
 yiqilgan test nomini ko‘rsatadi. Mustaqil qadamlar davom etadi. Parallel workerlar bilan
 run qilish qo'llanmaydi.
 
-Universal rejada `execution.new_code = 0` saqlangan API Setup tasdig‘ini tekshiradi
-va ma’lumot yaratish qadamlarini takrorlamaydi. Yakka qadam uchun ham `[execution]`
+Universal rejada `setup.new_code = 0` saqlangan API Setup tasdig‘ini tekshiradi
+va ma’lumot yaratish qadamlarini takrorlamaydi. Yakka qadam uchun ham `[setup]`
 bo‘limida `new_code = 0` qo‘yib, oldingi API ma’lumotidan foydalanish mumkin.
 
 ```bash
@@ -133,7 +133,7 @@ bo‘limida `new_code = 0` qo‘yib, oldingi API ma’lumotidan foydalanish mumk
 
 Mahsulot qadamlari mavjud exact code’ni qidirib, nomini tekshirgach qayta ishlatadi; bu barcha create qadamlari uchun umumiy deduplication degani emas. Avtomatik server cleanup yo‘q.
 
-Bevosita to‘liq API runneri yoki `new_code = 1` bilan tanlangan qadam eski API ma’lumotini `baseline-backups/`ga saqlab, yangi IDlar to‘plamini boshlaydi. Alohida qadam `new_code = 0` bilan faqat mos server va kompaniyani qabul qiladi.
+Bevosita to‘liq API runneri yoki `setup.new_code = 1` bilan tanlangan qadam eski API ma’lumotini `baseline-backups/`ga saqlab, yangi IDlar to‘plamini boshlaydi. Alohida qadam `setup.new_code = 0` bilan faqat mos server va kompaniyani qabul qiladi.
 
 ## Aksiyalar setupdan ajratilgan — 04.11.2026
 
@@ -168,7 +168,7 @@ API ma’lumotlarini o‘zi tanlaydi, qo‘lda copy qilish kerak emas. Yoki Orde
 Bu ulanish standart `test-results/api/data_store.json` uchun. Custom
 `--api-data-file` bilan run standart API baseline tasdig‘ini yaratmaydi.
 Eski API runidan faqat data_store/Allure qolgan bo‘lsa, tasdiqni taxminan tiklamang:
-yangi to‘liq API setup kerak (`execution.new_code = 1`). Oldingi ma’lumot o‘chirilmaydi.
+yangi to‘liq API setup kerak (`setup.new_code = 1`). Oldingi ma’lumot o‘chirilmaydi.
 
 ## API setupdan keyin group testlar
 
