@@ -207,6 +207,14 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 
 ## Superseded runner scope
 
+### Report-06 sozlamalari
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `0d321396` dagi `run_config.toml`, `.env.example` va `scripts/runner/run_settings.py`
+Superseded by [Report-06 test sozlamalari](forms/integration-reports.md#endpoint-preconditioni-va-xml-natijalari)
+- Oldingi runner Monolith demo rejimini TOMLdan olgan. XML manzili lokal muhitdan o‘qilgan.
+
 ### Lokal ijro flaglari
 Status: superseded
 Observed: 2026-12-24
@@ -676,9 +684,8 @@ Source: `smartup.online` live Chromium UI
 Replaced by: `skills/smartup-guide/references/forms/integration-reports.md#integration-two--monolith-integration_two`
 - Old behavior: `URL=https` saqlab to'rtta exchange mode uchun XML download
   kutilgan; balance va internal movement modelari qamrab olinmagan.
-- Current behavior: test fake URL yozmaydi; configured HTTP(S) Monolith
-  endpointini precondition sifatida tekshiradi va barcha oltita mode uchun
-  non-empty XML downloadni talab qiladi.
+- Current behavior: [Report-06](forms/integration-reports.md#endpoint-preconditioni-va-xml-natijalari)
+  tanlangan rejimga mos URLni tekshiradi va oltita XML fayl yuklanishini talab qiladi.
 
 ### CisLinkni faqat side-effectsiz forma kontrakti sifatida tekshirish
 Status: superseded

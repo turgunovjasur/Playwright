@@ -23,7 +23,7 @@ Alohida dossierlar: [cislink.md](cislink.md), [integration-three.md](integration
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/test_reports/flow_report/report_helpers.py:16`; `tests/test_reports/test_01_cislink.py:31`; `tests/test_reports/test_06_integration_two.py:71`
+Source: `tests/test_reports/flow_report/report_helpers.py::open_report`, `tests/test_reports/test_01_cislink.py:31`, `tests/test_reports/test_06_integration_two.py::run_report_integration_two_check`
 - `open_report()` `base.open_route("trade/rep/integration/<report>")`ni chaqiradi. Report-02–05 birinchi operatsion filialga, Report-06 `Администрирование`ga o‘tadi. [CisLink](cislink.md) setup saqlagan filial nomini ishlatadi.
 - Template va lokal download nomlari uchun run-local UUID suffix ishlatiladi.
 
@@ -103,10 +103,12 @@ Source: live Chromium UI; `tests/test_reports/test_06_integration_two.py`
 ### Endpoint preconditioni va XML natijalari
 
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/test_reports/test_06_integration_two.py:80`; `tests/test_reports/flow_report/report_helpers.py:53`
-- Report-06 konfiguratsiyadagi `User` va HTTP(S) `URL` qiymatini tekshiradi. `INTEGRATION_TWO_XML_URL` berilgan bo‘lsa endpoint maydoniga shu qiymat kiritiladi. Olti mode, jumladan `Экспорт заказа`, yuklangan XML bilan tekshiriladi; download helperi uni parse qiladi va HTML rootni rad etadi.
-- `INTEGRATION_TWO_DEMO=1` bo‘lsa Monolith GET/POST proxy javoblari lokal mockdan keladi. Bu rejim tashqi endpoint natijasini tekshirmaydi.
+Verified: 2026-12-24
+Source: [Report-06](../../../../tests/test_reports/test_06_integration_two.py), `tests/test_reports/test_06_integration_two.py::_monolith_transport`, `tests/test_reports/flow_report/report_helpers.py::generate_and_verify_download`
+- Ikkala sozlama faqat Report-06 faylining boshida turadi. Modul runneri va alohida test bir xil `run_report_integration_two_check` funksiyasini chaqiradi.
+- `INTEGRATION_TWO_DEMO = 1` bilan test namuna URLni saqlaydi va Monolith GET/POST so‘rovlariga lokal XML javob beradi. Tashqi xizmat javobi tekshirilmaydi.
+- `INTEGRATION_TWO_DEMO = 0` bo‘lsa lokal javob o‘chadi va `INTEGRATION_TWO_XML_URL` sukut bo‘yicha bo‘sh qoladi. Bo‘sh qiymat Smartup’da saqlangan URLni saqlab qoladi. Haqiqiy rejimdan avval unda demo manzili qolmaganini tekshiring.
+- Test `User` va HTTP(S) `URL` qiymatlarini tekshiradi. `INTEGRATION_TWO_XML_URL` bo‘sh bo‘lmasa, test uni formaga yozib saqlaydi. Oltita rejimda yuklangan fayllarni helper XML sifatida o‘qiydi va HTML ildiz elementini rad etadi.
 
 ### Export order error modal
 

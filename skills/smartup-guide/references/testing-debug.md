@@ -113,7 +113,7 @@ Source: `scripts/runner/environment.py::check_requiremants`; `tests/shared/confi
 ### Report Group
 Tags: report, group, integration, download
 Status: code-confirmed
-Verified: 2026-11-16
+Verified: 2026-12-24
 Source: `tests/test_reports/test_0_reports_runner.py`; `tests/test_reports/test_06_integration_two.py`; `tests/test_reports/flow_report/report_helpers.py::generate_and_verify_download`; `scripts/run_tests.py::TARGETS`
 - Report testlar: `tests/test_reports/` — CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two.
 - Report testlar `code` fixture yoki `data_store.json.code`ga bog'liq emas;
@@ -121,7 +121,7 @@ Source: `tests/test_reports/test_0_reports_runner.py`; `tests/test_reports/test_
 - Integration Two testi admin loginidan keyin `Администрирование` filialini aniq tanlaydi.
 - Integration Two `Тип цены` bo‘sh bo‘lsa birinchi optionni tanlaydi, mavjud qiymat bo‘lsa uni saqlaydi.
 - Download testlarida `generate_and_verify_download(base, button_name, expected_prefix, save_name, expected_suffix=...)` helper ishlatiladi; fayl `test-results/downloads/`ga saqlanadi.
-- Integration Two bo‘sh bo‘lmagan Monolith `User` va HTTP(S) URLni tekshiradi. `INTEGRATION_TWO_XML_URL` berilsa URL maydoniga shu qiymat yoziladi. `integration.integration_two_demo = 1` rejimida server proxy chaqiruvlariga lokal XML javobi beriladi. Download timeoutida helper URL, Biruni alert va screenshotni Allurega biriktirib xato beradi.
+- [Report-06](../../../tests/test_reports/test_06_integration_two.py) uchun [Monolith rejimi va XML manzilini](forms/integration-reports.md#endpoint-preconditioni-va-xml-natijalari) tekshiring. Download timeoutida helper URL, Biruni alert va screenshotni Allurega biriktirib xato beradi.
 
 ### Runner Va Debug Helper Qoidalari
 Tags: runner, debug, modal, data-store

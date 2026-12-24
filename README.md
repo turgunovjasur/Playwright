@@ -158,7 +158,6 @@ python scripts/run_tests.py
 | `report.open_report` | `1` yakuniy Allure hisobotini ochadi |
 | `report.show_trace` | `1` oxirgi Playwright trace’ni ochadi |
 | `ai.enabled`, `ai.max_cases`, `ai.model` | Yiqilgan testlar tahlili, musbat sonli limit va Gemini modeli. `GEMINI_API_KEY` faqat `.env` yoki CI secret’da saqlanadi |
-| `integration.integration_two_demo` | `1` lokal XML javobini ishlatadi, `0` haqiqiy xizmatga murojaat qiladi. Manzil `INTEGRATION_TWO_XML_URL`da qoladi |
 
 Yangi Setup ERP litsenziyasini yangi QA foydalanuvchisiga o‘tkazishi mumkin.
 `new_code = 0` bo‘lsa, runner tanlangan UI yoki API Setup turi, server, kompaniya va
@@ -285,6 +284,11 @@ Visit va Report runnerlarining har biri alohida brauzer sessiyasida ishlaydi. Ha
 |-------|-----------------|-------------------|
 | Visit | `visit` | Mobil tashrif va buyurtma bilan tashrif |
 | Report | `reports` | CisLink, Integration Three, SalesWork, Optimum, Spot 2d, Integration Two — har biri mustaqil |
+
+[Report-06](tests/test_reports/test_06_integration_two.py) boshida `INTEGRATION_TWO_DEMO` va
+`INTEGRATION_TWO_XML_URL` sozlanadi. `1` bilan test namuna URLni saqlaydi va Monolith
+so‘rovlariga lokal XML javob beradi. `0` bilan test Smartup’da saqlangan manzilga
+tayanadi. Haqiqiy rejimdan oldin u yerda to‘g‘ri manzil turganini tekshiring.
 
 > **Eslatma:** Report group testlari `independent=True` — biri yiqilsa
 > qolganlari davom etadi.
