@@ -26,7 +26,12 @@ va alohida fayldagi bir xil test bir marta bajariladi.
 
 ## Testlarni tanlash
 
-Repo ildizidan avval setupni bajaring. Tanlangan server va kompaniya uchun muvaffaqiyatli
+[run_config.toml](../../run_config.toml) ichida `[setup]` orqali UI yoki API tayyorlovini,
+`[api]` orqali `business` va `methods` testlarini tanlang. `./run_tests.sh` ularni
+tanlangan boshqa modullar bilan ketma-ket bajaradi. QA muhiti cheklovi ikkala tayyorlovda ham saqlanadi.
+
+Alohida `./run_tests.sh api-business` yoki `./run_tests.sh api-methods` uchun
+avval API setupni bajaring. Tanlangan server va kompaniya uchun muvaffaqiyatli
 setup saqlangan bo‘lsa, undan foydalanish mumkin. Biznes va metod testlari birga yoki
 alohida tanlanadi. [USD kursi testi](business/test_53_currency_refresh.py) biznes runnerida oxirgi bo‘lib bajariladi.
 

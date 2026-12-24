@@ -1,5 +1,10 @@
 # Test modullari va runnerlar
 
+[Universal runner](../../scripts/runner/run_plan.py) uchun [run_config.toml](../../run_config.toml)ni
+sozlang va repo ildizida `./run_tests.sh --dry-run` bilan tanlovni ko‘ring.
+`./run_tests.sh` tanlangan UI yoki API tayyorlovini bir marta bajaradi.
+Har modul va uning qayta urinishlari shu tayyorlovning tekshirilgan nusxasini oladi.
+
 [Order](../test_orders/run.py) va [Purchase](../test_purchases/run.py) alohida ishlaydi.
 [groups.py](groups.py) ikkala modulning katalogini pytest, Allure va Telegram uchun birlashtiradi.
 [module_cli.py](module_cli.py) tanlangan modulning parametrlarini o‘qiydi.
@@ -91,7 +96,7 @@ Buyruqlar repo ildizidan bajariladi. Bu qo‘llanma; faylni o‘qish testni bosh
 ./.venv/bin/python tests/test_orders/run.py --group SCN-001
 ```
 
-Runner uchun shu server va kompaniyaga mos muvaffaqiyatli API tayyorlovi kerak.
+Alohida modul buyrug‘i uchun shu server va kompaniyaga mos muvaffaqiyatli API tayyorlovi kerak.
 Yangi ma’lumotlar kerak bo‘lsa, avval `./run_tests.sh api-setup`ni bajaring.
 `run.py` ishga tushadigan guruhlarni [ro‘yxatdan](groups.py) oladi.
 SCN-015 faqat alohida tanlanadi. Uning 5 ta tayyorlov qadami va 11 ta tekshiruvi bor.
@@ -100,7 +105,8 @@ takrorlanmasligini tekshiradi. Yakuniy natija `suite-outcome.json`da saqlanadi.
 
 ### SCN-041 · A filialidan B filialiga 4 dona jo‘natish
 
-API setupning 25-qadami B filialini va operatorini tayyorlaydi. SCN-041
+API setupning 25-qadami B filialini va operatorini tayyorlaydi.
+UI rejasida [modul tayyorlovi](../test_setup/plan_data.py) ham shu funksiyani chaqiradi. SCN-041
 ularni tasdiqlangan `data_store.json` faylining `receiver` bo‘limidan oladi.
 Shundan keyin guruhni `./.venv/bin/python tests/test_orders/run.py --group SCN-041` bilan ishga tushiring.
 Har safar yangi tovarni jo‘natishdan oldin B filialining «Наборы ТМЦ» to‘plamiga bog‘laydi.

@@ -428,12 +428,16 @@ Source: user; `scripts/run_tests.py`; `tests/runners/ui_reporting.py`;
   saqlaydi; bir xil test ikkita primary leaf bo'lib ko'rinmaydi.
 
 - Status: code-confirmed
-- Verified: 2026-12-12
+- Verified: 2026-12-24
 - Source: `allurerc.mjs`, `scripts/allure/allure_report_cli.py`,
   `scripts/allure/generate_allure.mjs`, `scripts/allure/allure_run_metadata.py`, `scripts/allure/pack_allure_report.py`,
   `scripts/allure/open_allure_report.py`, `.github/workflows/run-smartup-suite.yml`
 - `npm ci` repoda pinlangan Allure 3.34.1 va uning hisobot modullarini o‘rnatadi. CI Node.js 22 ishlatadi. Yakuniy hisobotni `scripts/allure/allure_report_cli.py generate` orqali yig‘ing. U Node.js yordamida shu lokal modullarni chaqiradi.
-- Lokal API, Order va Purchase runnerlari yakuniy hisobotni yaratadi. Direct pytest uchun `OPEN_REPORT=1` uni ochadi. CI `DEFER_ALLURE_REPORT=1` bilan natijalarni bir marta birlashtiradi va sifat tekshiruvi yiqilganda ham hisobotni saqlaydi.
+- [Universal runner](../../run-tests/SKILL.md#universal-runner) modul jarayonlariga `DEFER_ALLURE_REPORT=1` beradi.
+  [Reja](../../../scripts/runner/run_plan.py) har bosqichdan keyin natijalarni `test-results/plans/<id>/allure-results/`ga qo‘shadi.
+  Order, Purchase va Retry uchun qayta urinishlar bilan yakunlangan modul natijalari olinadi.
+  Lokal runner yoki CI umumiy HTML hisobotni bir marta yaratadi.
+- Alohida API, Order va Purchase runnerlari yakuniy hisobotni yaratadi. Direct pytest uchun `OPEN_REPORT=1` uni ochadi. CI `DEFER_ALLURE_REPORT=1` bilan natijalarni bir marta birlashtiradi va sifat tekshiruvi yiqilganda ham hisobotni saqlaydi.
 - Yakuniy `index.html` sahifasidan Awesome, Dashboard, Classic va Allure 2 ko‘rinishlari ochiladi. CI tarqatadigan HTML ichida Awesome ochiladi. Boshqa ko‘rinishlar arxivi Global Attachments ichida.
 - Awesome’dagi Charts to‘liq standart grafiklar to‘plamini ko‘rsatadi. Timeline va Metrics API hamda Chromium testlarining qayd etilgan vaqtlaridan foydalanadi. Oldingi mos run bo‘lsa tarix va barqarorlik taqqoslanadi.
 - Quality Gates kamida bitta yakuniy test natijasi bo‘lishini va muvaffaqiyatsiz testlar soni nol bo‘lishini tekshiradi. Qayta urinish bitta testning yakuniy natijasiga kiradi. Ruxsat etilgan skip sifat mezonidan o‘tadi.

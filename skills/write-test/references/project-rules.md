@@ -389,6 +389,9 @@ qoladi. Takrorlanish real paydo bo'lmaguncha oldindan abstraksiya yaratilmaydi.
 - Har bir UI case alohida pytest item bo‘lsin. Setup uchun `pytest.mark.user_setup`,
   guruh uchun `pytest.mark.ui_group` ishlatiladi. Yangi guruhni
   `scripts/run_tests.py::TARGETS`ga kiriting. UI runneriga `ui_group` markerini qo‘ying.
+  Yangi modul [universal rejaga](../../run-tests/SKILL.md#universal-runner) kirsa,
+  [TOML kaliti](../../../run_config.toml), [tartib](../../../scripts/runner/run_plan.py)
+  va [Setup bog‘liqliklari](../../../tests/runners/ui_plugin.py)ni birga yangilang.
 - Wrapper faqat tegishli `run_*`ni chaqiradi. `@allure.title` bilan nomlang.
   Progress hooklari nom va markerni o‘qiydi. Test ichida `progress_step`ni takrorlamang.
   Wrapper argumentlari bir qatorda yoziladi.

@@ -216,7 +216,7 @@ Replaced by: `scripts/run_tests.py` target modeli va
 `skills/smartup-guide/references/module-runners.md`
 - Old behavior: runner `--regression` yoki `--scope=regression` orqali global
   mode uzatgan.
-- Current behavior: `scripts/run_tests.py` aniq modul yoki fayl tanlovini talab qiladi.
+- Current behavior: `scripts/run_tests.py` argumentsiz [TOML rejasini](../../run-tests/SKILL.md#universal-runner) ishlatadi. Aniq modul yoki fayl alohida bajariladi.
 
 ### Alohida A2 forma tekshiruvlari
 Status: superseded

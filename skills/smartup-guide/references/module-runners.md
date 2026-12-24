@@ -20,7 +20,8 @@ Status: code-confirmed
 Verified: 2026-12-24
 Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/runners/ui_plugin.py`, `tests/test_forms/test_0_forms_runner.py`, `tests/test_orders/groups.py::VERIFICATION_RUNNERS`
 
-`scripts/run_tests.py` har safar bitta modul yoki test faylini qabul qiladi.
+`scripts/run_tests.py` argumentsiz [universal rejani](../../run-tests/SKILL.md#universal-runner) o‘qiydi.
+Modul yoki fayl aniq berilsa faqat shu target bajariladi.
 [API setup va modullar](../../run-tests/SKILL.md#api-setup-va-modullar) hamda
 [Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
 bo‘yicha alohida ko‘rsatmalarga qarang.
@@ -31,6 +32,7 @@ bo‘yicha alohida ko‘rsatmalarga qarang.
 | `visit`, `reports`, `forms` | Tanlangan UI runneri |
 | `action`, `suppliers` | Tanlangan test papkasi |
 | `api-setup` | API ma’lumotlari va tasdiq fayli |
+| `api-business`, `api-methods` | Alohida API ssenariylari yoki metodlari |
 | `orders`, `purchases` | Tegishli modulning ro‘yxatga olingan guruhlari |
 | `retry-orders` | [Order Retry](../../run-tests/SKILL.md#order-retry) alohida tanlanadi. Oddiy Orders va umumiy pytest tanloviga kirmaydi. |
 
@@ -350,14 +352,13 @@ Source: `tests/test_setup/test_18_product.py::run_product`; `tests/test_setup/fl
 ### 19 Product USD
 Tags: tmc, product, price, usd
 Status: code-confirmed
-Verified: 2026-08-27
+Verified: 2026-12-24
 Source: `tests/test_setup/test_19_product_usa.py`;
 `tests/test_setup/test_0_setup_runner.py`
 - Fayl: `tests/test_setup/test_19_product_usa.py`.
 - Nima yaratadi: `ТМЦ` ichida `c_p_usa_pw{code}` / `product-usa-pw{code}`
   mahsuloti.
-- Qo'shimcha: `run_product_usa` `Price Type USA-pw{code}` bo'yicha `1` narx
-  yozadi; bu case product ID saqlamaydi.
+- `run_product_usa` `Price Type USA-pw{code}` bo‘yicha `1` narx yozadi va view URLdagi IDni `product_id_usa` kalitida saqlaydi.
 
 ### 20 Natural Person For Client 1
 Tags: natural-person, client

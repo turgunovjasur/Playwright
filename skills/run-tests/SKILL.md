@@ -1,6 +1,6 @@
 ---
 name: run-tests
-description: Use when Smartup API setup, Order, Order Retry, Purchase, UI setup, Visit, Reports, Forms, Action, Suppliers yoki pytest testini ishga tushirish, natija, log, trace va Allure hisobotini o‘qish so‘ralsa.
+description: Use when Smartup run_config.toml rejasi, API yoki UI setup, Order, Order Retry, Purchase, Visit, Reports, Forms, Action, Suppliers yoki pytest testini ishga tushirish, natija, log, trace va Allure hisobotini o‘qish so‘ralsa.
 ---
 
 # Smartup testlarini ishga tushirish va natijani o‘qish
@@ -9,14 +9,28 @@ Test yoki collection uchun [loyiha ruxsat qoidasiga](../project-guide/SKILL.md#g
 amal qil. Faqat natija so‘ralsa, mavjud fayllarni o‘qi. Foydalanuvchi tanlagan
 guruh, fayl yoki test chegarasini saqla. Lokal ijro uchun CI jadvalini o‘zgartirma.
 
+## Universal runner
+
+Status: code-confirmed
+Verified: 2026-12-24
+Source: [run_config.toml](../../run_config.toml), [reja](../../scripts/runner/run_plan.py), [Setup tekshiruvi](../../scripts/runner/api_setup_bridge.py), [UI ma’lumotlari](../../tests/test_setup/plan_data.py)
+
+- Repo ildizida `./run_tests.sh --dry-run` faqat TOML tanlovini ko‘rsatadi. U login, pytest va collectionni boshlamaydi.
+- `./run_tests.sh` yoki `python scripts/run_tests.py` joriy rejani bajaradi. `--config <fayl.toml>` boshqa to‘liq rejani o‘qiydi. `--open-report` yakuniy Allure hisobotini ochadi.
+- `[setup]` ichida `ui` va `api` kalitlaridan faqat bittasi 1 bo‘lsin. Barcha kalitlar majburiy. Faqat butun son 0 yoki 1 qabul qilinadi. Hammasi o‘chirilgan modullar bilan faqat Setup bajariladi.
+- `[business]` ichidagi `orders`, `purchases`, `visit`, `action`, `suppliers`, `reports` ketma-ket bajariladi. Keyin `[api]` ichidagi `business` va `methods`, `[forms]` ichidagi `enabled`, `[retry]` ichidagi `orders` tekshiriladi. 0 qo‘yilgan modul tashlab ketiladi. Retry kaliti faqat [SCN-015](#order-retry)ga tegishli.
+- Mavjud kompaniyada Setup bir marta yangi kod yaratadi. ERP o‘rni yangi QA foydalanuvchisiga o‘tishi mumkin. Setup muvaffaqiyatsiz yoki to‘liq bo‘lmasa keyingi modullar boshlanmaydi. Server, kompaniya va loginlar `.env` yoki CI muhitidan olinadi.
+- UI tanlansa biznes modullari uchun yetishmagan IDlar tekshiriladi. Orders, API Business yoki Methods uchun qabul qiluvchi filial API yordamida tayyorlanadi. API integratsiyalari uchun QA bank hisobi UI orqali qo‘shiladi. Server va kompaniya cheklovi Setup boshlanishidan avval tekshiriladi.
+- Modullar alohida jarayonlarda joriy Setup nusxasini ishlatadi. Natijalar `test-results/plans/<id>/allure-results/`da to‘planadi. [Hisobot qoidalari](../maintain-test-infra/references/reporting.md)ga qarang.
+
 ## API setup va modullar
 
 Status: code-confirmed
-Verified: 2026-12-22
+Verified: 2026-12-24
 Source: `scripts/run_tests.py`, `tests/runners/module_cli.py`, `tests/runners/helpers/group_runtime.py`, `scripts/runner/api_setup_bridge.py`
 
-Repo ildizidan `./run_tests.sh <modul>` yoki `python scripts/run_tests.py <modul>` ishlating.
-Modulni aniq tanlang. [Order](../../tests/test_orders/run.py) va
+Alohida tanlov uchun `./run_tests.sh <modul>` yoki `python scripts/run_tests.py <modul>` ishlating.
+Aniq target berilganda TOML o‘qilmaydi. [Order](../../tests/test_orders/run.py) va
 [Purchase](../../tests/test_purchases/run.py) o‘z [guruhlarini](../../tests/runners/groups.py) bajaradi.
 Lokal `.env`, server va kompaniyani tekshiring. Buyurtma va xaridlar uchun
 aynan shu muhitdagi muvaffaqiyatli API tayyorlovi kerak. Tayyor ma’lumot
@@ -26,6 +40,7 @@ Order tarkibida bajariladi.
 | Maqsad | Buyruq |
 |---|---|
 | API tayyorlovi | `./run_tests.sh api-setup` |
+| API biznes ssenariylari va metodlari | `./run_tests.sh api-business` yoki `./run_tests.sh api-methods` |
 | Bitta modul | `./run_tests.sh orders` yoki `./run_tests.sh purchases` |
 | Bitta guruh | `./run_tests.sh orders --group SCN-059` |
 | Bitta bo‘lim | `./run_tests.sh purchases --category receipts` |
@@ -44,7 +59,7 @@ Verified: 2026-12-24
 Source: `scripts/run_tests.py::TARGETS`, [SCN-015](../../tests/test_retry/test_orders/test_recovery_runner.py), [fixture’lar](../../tests/test_retry/test_orders/conftest.py), [pytest hooklari](../../tests/runners/module_plugin.py)
 
 `./run_tests.sh retry-orders` faqat SCN-015 (`S18-F1`) ni ishga tushiradi.
-Shu server va kompaniyaga mos tasdiqlangan API setup kerak. 5 ta tayyorlov va
+Alohida buyruqqa tasdiqlangan API setup kerak. [Rejada](#universal-runner) tanlangan Setup ishlatiladi. 5 ta tayyorlov va
 11 ta tekshiruvni bitta guruh sifatida bajaring. Dastlabki urinishda ataylab
 uzilishlar hosil qilinadi. Birinchi xatoda to‘xtatmang. Guruh tugagach, pytest
 plagini bir marta qayta urinadi. Yakuniy [natijani tekshiring](#natijani-tekshirish).

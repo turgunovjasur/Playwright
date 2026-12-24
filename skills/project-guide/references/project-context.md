@@ -14,6 +14,7 @@ Python, Playwright va pytest ishlatiladi. Avval so‘ralgan oqimni aniqlang.
 
 | Oqim | Qayerdan boshlash kerak |
 |---|---|
+| Universal runner | [run_config.toml](../../../run_config.toml), [tanlash tartibi](../../run-tests/SKILL.md#universal-runner) va [reja](../../../scripts/runner/run_plan.py) |
 | API tayyorlovi | [API setup runner](../../../tests/api/setup/test_0_setup_runner.py). B filialini va qabul qiluvchi foydalanuvchini 25-qadam tayyorlaydi. |
 | Order va Purchase | [Order](../../../tests/test_orders/run.py), [Purchase](../../../tests/test_purchases/run.py) va [guruhlar](../../../tests/runners/groups.py). Har modul o‘z `groups.py` faylida kod, bo‘lim va runner yo‘lini belgilaydi. |
 | Order Retry | [SCN-015](../../../tests/test_retry/test_orders/test_recovery_runner.py) va [umumiy Order fixture’lari](../../../tests/test_orders/helpers/order_fixtures.py). [Alohida ijro](../../run-tests/SKILL.md#order-retry). |
@@ -45,4 +46,5 @@ Source: `tests/shared/authorization.py`, `tests/shared/config.py`, `tests/test_a
 
 [UI kodi va saqlangan ma’lumotlar](../../smartup-guide/references/testing-debug.md#code-fixture)
 hamda [kompaniya va login rejimi](../../smartup-guide/references/testing-debug.md#company-mode-va-birinchi-authorization)
-UI setupga tegishli. Order va Purchase uchun [API tayyorlovi](../../run-tests/SKILL.md#api-setup-va-modullar) natijasini tekshiring.
+UI setupga tegishli. [Universal runner](../../run-tests/SKILL.md#universal-runner) tanlangan Setup natijasini ishlatadi.
+Alohida Order va Purchase uchun [API tayyorlovi](../../run-tests/SKILL.md#api-setup-va-modullar) natijasini tekshiring.

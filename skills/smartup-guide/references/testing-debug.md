@@ -51,8 +51,9 @@ Source: `tests/conftest.py::session_browser`; `tests/shared/browser.py::browser_
 ### Code Fixture
 Tags: code, data-store
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/conftest.py::code`; `utils/data_store.py::write_data_file`
+Verified: 2026-12-24
+Source: `tests/conftest.py::code`, `utils/data_store.py::write_data_file`, `scripts/runner/api_setup_bridge.py::freeze_setup`, `tests/shared/config.py`
+- [Universal rejada](../../run-tests/SKILL.md#universal-runner) faqat Setup bosqichi yangi kod yaratadi. UI moduliga kirishda `tests/runners/ui_plugin.py`, Order va Purchase uchun `tests/runners/helpers/group_runtime.py` tasdiqlangan nusxani tanlaydi. Retry va API fixture’lari ham shu nusxaning yaxlitligini tekshiradi.
 - `code` session-scoped. Yakuniy collectionda `code`ga bog‘liq UI setup item tanlangan va `NEW_CODE=1` bo‘lsa, fixture yangi 6 xonali kod oladi. Oldingi data fayli mavjud bo‘lsa, uning baytlarini SHA-256 nomi bilan `baseline-backups/`ga saqlaydi. Yangi baseline `code`, `url`, `company_code`, `suite=ui_setup` bilan boshlanadi.
 - Boshqa holatda fixture saqlangan baseline’ni o‘qiydi. `code`, `url`, `company_code` yetishmasa yoki server/kompaniya joriy konfiguratsiyaga mos kelmasa pytest usage error bilan tugaydi.
 - [Setup zanjiri](module-runners.md#testlar-tartibi-va-vazifasi) shu koddan jismoniy shaxs, room, robot va mahsulot nomlarini yasaydi.

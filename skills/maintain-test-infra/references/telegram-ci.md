@@ -12,7 +12,7 @@
 ## Current architecture
 
 Status: code-confirmed
-Verified: 2026-12-22
+Verified: 2026-12-24
 Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/constants.py`, `telegram_bot/telegram_ci_bot.py`, `.github/workflows/run-module.yml`, `.github/workflows/run-smartup-suite.yml`
 
 - `paused: true` bo‘lganda bot polling qilmaydi, so‘rov yubormaydi va CI Telegram xabarlari o‘chiriladi.
@@ -20,7 +20,9 @@ Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/constants.py`, `te
   Soat 06:00 Toshkent vaqti bilan. Band yoki o‘tgan vaqt keyin qoplanmaydi.
 - Bot yoqilganda `/run` → modul → server → run paroli. Manual va avtomatik dispatch umumiy lock ishlatadi.
   `suite` qiymati `TARGET_LABELS` va workflow ro‘yxatidan olinadi.
-- GitHub Actions har chaqiruvda bitta modulni tanlaydi. `orders` yoki `purchases` uchun avval `api-setup`,
+- GitHub Actions’da qo‘lda `configured` tanlanganda branchdagi [universal reja](../../run-tests/SKILL.md#universal-runner) ishlaydi.
+  Bu tanlov bot menyusi va jadvaliga kirmaydi. Telegram xabarlari va xom natijalar yuklanishi o‘chirilgan.
+- GitHub Actions’da alohida `orders` yoki `purchases` uchun avval `api-setup`,
   `visit`, `action` yoki `suppliers` uchun avval UI `setup` ishlaydi.
   `forms`, `reports`, `setup` va `api-setup` ham mustaqil tanlanadi.
   Hisobot tarixi server va modulga bog‘lanadi. `module-<attempt>-telegram-status` yuborish holatini saqlaydi.

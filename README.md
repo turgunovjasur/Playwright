@@ -141,8 +141,35 @@ Bu avval head profilga kiradi, keyin company code ni `autotest<test_code>` ko'ri
 
 ### <a id="testlarni-ishga-tushirish"></a>7. Modulni ishga tushirish
 
-Repo ildizidan `./run_tests.sh <modul>` yoki `python scripts/run_tests.py <modul>` ishlating.
-Modul nomi majburiy. Masalan, menyudagi formalarni tekshirish uchun quyidagi buyruqni bajaring.
+[run_config.toml](run_config.toml) ichida ishlaydigan qatorlarga `1`, qolganlariga `0` qo‘ying.
+`[setup]` ichida faqat bitta usulni yoqing. `ui = 1` brauzerda, `api = 1` HTTP orqali tayyorlaydi.
+Server va loginlar `.env`da qoladi. Reja mavjud kompaniya uchun ishlaydi.
+
+```bash
+./run_tests.sh --dry-run   # Tartibni tekshirish, hech qanday test boshlanmaydi
+./run_tests.sh --open-report
+# Windows
+python scripts/run_tests.py --open-report
+```
+
+Har ishga tushirishda tanlangan Setup yangi kod yaratadi va ERP litsenziyasini
+yangi QA foydalanuvchisiga o‘tkazishi mumkin. Setup muvaffaqiyatsiz tugasa, modullar boshlanmaydi.
+Barcha modul kalitlari `0` bo‘lsa, faqat Setup bajariladi.
+
+| Bo‘lim | Tanlanadigan modullar |
+|---|---|
+| `[business]` | `orders`, `purchases`, `visit`, `action`, `suppliers`, `reports` |
+| `[api]` | `business` va `methods` mustaqil API testlari |
+| `[forms]` | `enabled` barcha Forms testlarini boshqaradi |
+| `[retry]` | `orders` SCN-015 tekshiruvlarini tanlaydi. Oddiy testlardagi avtomatik qayta urinish o‘zgarmaydi |
+
+Modullar jadvaldagi tartibda bajariladi. UI tayyorlovida kerakli IDlar API orqali tekshiriladi.
+Orders yoki API testlari uchun qabul qiluvchi filial ham tayyorlanadi.
+Har rejaning Allure natijalari `test-results/plans/<id>/allure-results/`da to‘planadi.
+Yakuniy hisobot `test-results/allure-report/`da ochiladi.
+
+Boshqa reja uchun `./run_tests.sh --config boshqa.toml` ishlating.
+Aniq modul nomi berilganda TOML o‘qilmaydi va qo‘shimcha Setup bajarilmaydi.
 
 ```bash
 ./run_tests.sh forms --open-report
@@ -153,6 +180,7 @@ Modul nomi majburiy. Masalan, menyudagi formalarni tekshirish uchun quyidagi buy
 | Buyruq argumenti | Testlar | Ishga tushirish sharti |
 |---|---|---|
 | `api-setup` | [API tayyorlovi](tests/api/README.md) | Order va Purchase uchun ma’lumot va tasdiq faylini yaratadi |
+| `api-business`, `api-methods` | [API biznes ssenariylari va metodlari](tests/api/README.md) | Ruxsat etilgan QA muhiti va tasdiqlangan API tayyorlovi |
 | `setup` | [UI tayyorlovi](tests/test_setup/test_0_setup_runner.py) | Yangi yoki mavjud kompaniya |
 | `company` | UI tayyorlovining kompaniya yaratish qadami | `COMPANY_CODE=1` |
 | `visit` | [Mobil tashriflar](tests/test_visit/test_0_visit_runner.py) | Shu server va kompaniyaga mos tayyor ma’lumot |
@@ -162,6 +190,7 @@ Modul nomi majburiy. Masalan, menyudagi formalarni tekshirish uchun quyidagi buy
 | `suppliers` | [Yetkazib beruvchilar](tests/test_suppliers/) | UI tayyorlovi |
 | `orders` | [Buyurtmalar](tests/test_orders/run.py) | Tasdiqlangan API tayyorlovi |
 | `purchases` | [Xaridlar](tests/test_purchases/run.py) | Tasdiqlangan API tayyorlovi |
+| `retry-orders` | [Order Retry](tests/test_retry/test_orders/test_recovery_runner.py) | Tasdiqlangan API tayyorlovi |
 
 Mahalliy ishga tushirishda ma’lumotlar avvaldan tayyor bo‘lsa, faqat kerakli modulni tanlang.
 Order va Purchase o‘z `run.py` fayliga ega. Ikkalasida ham `--list-groups`,
@@ -181,7 +210,9 @@ UI hisobotini yangidan boshlash uchun `--new-report`, oxirgi trace uchun
 `--show-trace` ishlating. Mahalliy `.env` sozlamalari ustun turadi.
 AI xulosasini `AI_ANALYSIS=1` va `GEMINI_API_KEY` orqali yoqish mumkin.
 
-[GitHub Actions](.github/workflows/run-module.yml) har chaqiruvda bitta modulni tanlaydi.
+[GitHub Actions](.github/workflows/run-module.yml) ichida `configured` tanlansa, tanlangan branchdagi
+`run_config.toml` ishlaydi. Bu rejim Telegram xabarisiz bajariladi.
+Quyidagi qoidalar alohida modul tanlanganda ishlaydi.
 Toza CI muhitida `orders` yoki `purchases` uchun avval `api-setup`, `visit`,
 `action` yoki `suppliers` uchun `setup` bajariladi. `reports` uchun admin sessiyasida
 faqat CisLink talab qiladigan yuridik shaxs, filial, ish zonasi va UZS narx turi
@@ -194,7 +225,7 @@ Asosiy kirish fayli [scripts/run_tests.py](scripts/run_tests.py). Yordamchi skri
 
 | Papka | Vazifasi |
 |---|---|
-| [runner/](scripts/runner/) | Test muhitini sozlash va API setup tayyorlagan ma’lumotlarni tekshirish |
+| [runner/](scripts/runner/) | TOML rejasini o‘qish, test muhitini sozlash va Setup ma’lumotlarini tekshirish |
 | [allure/](scripts/allure/) | Natijalarni yig‘ish, Allure hisobotini yaratish, ochish va CI orqali e’lon qilish |
 | [analysis/](scripts/analysis/) | Xatolarni tahlil qilish va natijalar xulosasini tayyorlash |
 | [validation/](scripts/validation/) | Sahifalar orasidagi o‘tishlar va sahifa obyektlarini kod bo‘yicha tekshirish |
