@@ -10,7 +10,7 @@ from tests.api.helpers.branches import (
     attach_branch_price_type, ensure_branch_entity, ensure_cash_payment, legal_person_types,
     verify_branch, warehouse_by_name,
 )
-from tests.api.helpers.operators import staff_role, verify_operator
+from tests.api.helpers.operators import staff_role, verify_active_operator, verify_operator
 from tests.api.helpers.prices import price_values, save_price
 from tests.api.helpers.products import measure_id
 from tests.api.helpers.rooms import ensure_room_member, room_rows
@@ -95,9 +95,7 @@ def _price(api, product, price_type):
 @allure.step("Test uchun 12% QQSli filialni yaratish va IDlarini tekshirish")
 def prepare_vat_branch(state, baseline, *, exchange):
     head = state.admin(head_filial=True)
-    if baseline.get("license_id"):
-        owner = head.model("anor/mr/user_view", user_id=positive_id(baseline["user_id"]))
-        require_fields(owner, login=f"user-pw{baseline['code']}", state="A")
+    verify_active_operator(head, baseline["user_id"], baseline["code"])
     branch = state["branch"]
     state.values["currency_id_uzb"] = currency_id(head, "860")
     table = "anor/mr/filial_list:table"

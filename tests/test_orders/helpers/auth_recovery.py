@@ -12,6 +12,8 @@ from pathlib import Path
 import allure
 
 from tests.api.helpers.license import members, read_licenses
+from tests.api.helpers.operators import verify_active_operator
+from utils.helper_utils import setup_license_policy_disabled
 from tests.api.core.client import APIError, SmartupAPI
 from tests.api.core.state import SetupState
 from tests.runners.helpers.session_recovery import recover_session
@@ -37,6 +39,12 @@ def verify_license(baseline, directory):
     state = SetupState(Path(directory) / "auth-check-state.json", dict(baseline))
     try:
         api = state.admin(head_filial=True)
+        if setup_license_policy_disabled(baseline):
+            verify_active_operator(api, baseline["user_id"], baseline["code"])
+            event = {"kind": "operator_check", "user_id": str(baseline["user_id"]),
+                     "license_policy_disabled": True}
+            _record(directory, event)
+            return event
         rows = read_licenses(api, ["A", "P"])
         matches = [row for row in rows
                    if str(row["license_id"]) == str(baseline["license_id"])
@@ -87,7 +95,7 @@ class ModuleSetupState(SetupState):
                     _record(directory, {"kind": recovery_kind, "status": "observed",
                                         "endpoint": "biruni/m:session"})
                     verify_license(self.values, directory)
-                    step = "Faol litsenziya tasdiqlandi — ayni cookie bilan bir marta qayta kirish"
+                    step = "Kirish shartlari tekshirildi — ayni cookie bilan bir marta qayta kirish"
                 else:
                     raise
                 with allure.step(step):

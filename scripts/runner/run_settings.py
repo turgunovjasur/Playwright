@@ -35,7 +35,13 @@ def load_local_dotenv(env):
     path = ROOT / ".env"
     if not path.exists():
         return False
+    # The parent has already resolved the Head profile into the verified new company.
+    created = env.get("SMARTUP_PLAN_CREATED_COMPANY")
+    pinned_company = (created and created == env.get("COMPANY_CODE")
+                      and env.get("SMARTUP_PLAN_BASELINE") and env.get("SMARTUP_PLAN_STAGE"))
     for key, value in dotenv_values(path, interpolate=False).items():
+        if pinned_company and key in {"COMPANY_CODE", "COMPANY_PASSWORD", "HEAD_ADMIN_EMAIL", "HEAD_ADMIN_PASSWORD"}:
+            continue
         if value is not None and key not in RUNTIME_KEYS and not key.startswith("SMARTUP_PLAN_"):
             env[key] = value
     return True

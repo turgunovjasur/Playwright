@@ -1,8 +1,13 @@
 """Staff, user identities and first login for setup and business test branches."""
 import allure
 
-from tests.api.core.client import require_fields
+from tests.api.core.client import positive_id, require_fields
 from tests.api.helpers.clients import verify_person
+
+
+def verify_active_operator(api, user_id, code, **expected):
+    user = api.model("anor/mr/user_view", user_id=positive_id(user_id))
+    require_fields(user, login=f"user-pw{code}", state="A", **expected)
 
 
 def staff_role(api, title="Админ"):

@@ -10,7 +10,7 @@ from tests.api.core.setup_reporting import api_setup_case
 from tests.api.core.state import SetupState
 from tests.api.helpers.branches import ensure_cash_payment
 from tests.api.helpers.license import receiver_license
-from tests.api.helpers.operators import create_operator_person, operator_session
+from tests.api.helpers.operators import create_operator_person, operator_session, verify_active_operator
 from tests.api.helpers.rooms import ensure_room_member
 from tests.api.setup.test_01_legal_person import run_legal_person
 from tests.api.setup.test_02_filial import run_filial
@@ -57,8 +57,7 @@ def prepare_receiver(sender, state):
             if not state.values.get(key):
                 prepare(state)
         api = state.admin()
-        view = api.model("anor/mr/user_view", user_id=state["user_id"])
-        require_fields(view, login=f"user-pw{state.code}", filial_names=f"filial-pw{state.code}", state="A")
+        verify_active_operator(api, state["user_id"], state.code, filial_names=f"filial-pw{state.code}")
     with allure.step("2 - B profiliga kirib asosiy ombor va naqd to‘lovni tekshirish"):
         with receiver_license(sender, state.code, state["user_id"]):
             operator_session(state)

@@ -11,6 +11,7 @@ from tests.api.helpers.bank_account import read_qa_account
 from tests.api.helpers.operators import staff_role
 from tests.api.helpers.products import measure_id
 from utils.data_store import data_file, load_data_file
+from utils.helper_utils import setup_license_policy_disabled, verified_setup_company
 
 
 INTEGRATIONS = {"api-business", "api-methods"}
@@ -37,7 +38,10 @@ def prepare_module_data(code):
     if not modules.intersection(INTEGRATIONS | {"orders", "purchases", "retry-orders"}):
         return
     data = load_data_file()
-    require_fields(data, code=code, suite="ui_setup", company_code=os.environ["COMPANY_CODE"],
+    company = os.environ["COMPANY_CODE"]
+    if company == "1":
+        company = verified_setup_company(data)
+    require_fields(data, code=code, suite="ui_setup", company_code=company,
                    url=os.environ["COMPANY_URL"], filial_name=f"filial-pw{code}")
     # API contracts use string IDs. Leave the original UI code and suite unchanged.
     for key, value in data.items():
@@ -46,10 +50,11 @@ def prepare_module_data(code):
     with closing(SetupState(data_file(), data)) as state:
         with allure.step("UI Setup foydalanuvchisi, filiali va katalog IDlarini tekshirish"):
             head = state.admin(head_filial=True)
-            license_id = _license_id(head, state["user_id"])
+            if not setup_license_policy_disabled(data):
+                state.save_id("license_id", _license_id(head, state["user_id"]))
             person = head.model("anor/mr/person/legal_person_view", person_id=state["filial_id"])
             require_fields(person, code=state["legal_person_code"], name=state["legal_person_name"], state="A")
-            state.save(legal_person_id=state["filial_id"], license_id=license_id)
+            state.save(legal_person_id=state["filial_id"])
             if modules.intersection(INTEGRATIONS):
                 account, _ = read_qa_account(head, state["legal_person_id"], code, state["currency_id_uzb"])
                 state.save_id("qa_bank_account_id", account)

@@ -172,7 +172,12 @@ def main():
     env["SMARTUP_RUNNER"] = "1"
     if args.clean_results:
         env["CLEAN_ALLURE_RESULTS"] = "1"
-    if create_company and (plan or business or (args.target in TARGETS and not TARGETS[args.target][1])):
+    new_ui_regression = bool(
+        plan and plan[0] == "setup" and plan[1:] and set(plan[1:]).issubset(BUSINESS_TARGETS)
+        and env_flag(env, "NEW_CODE") and disable_license_policy
+    )
+    requires_company = (plan and not new_ui_regression) or business or (args.target in TARGETS and not TARGETS[args.target][1])
+    if create_company and requires_company:
         print("Bu modulga mavjud kompaniya kodi kerak", file=sys.stderr)
         return 2
     if args.target == "company" and not create_company:

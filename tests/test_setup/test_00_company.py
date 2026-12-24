@@ -117,6 +117,7 @@ def run_company(page, code):
             base.expect_page(heading="Компания (просмотр)", url=company_view_url)
             base.click(name="Безопасность", role="tab", exact=True, root="app-company-view")
             base.checkbox(label="Политика лицензирования", expect_checked=False, root="app-company-security-form")
+            save_data("license_policy_disabled", True)
 
     with allure.step("13 - Company code ni data storega saqlash"):
         save_data("company_code", company_code)
