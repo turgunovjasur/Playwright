@@ -12,6 +12,10 @@ from tests.api.core.client import APIError, SmartupAPI, positive_id
 CONTRACTS = load_contracts()
 
 
+def send_contract(api, name, payload):
+    return api.call(CONTRACTS[name]["endpoint"], payload)
+
+
 class SetupState:
     def __init__(self, path, values):
         self.path = path
@@ -85,7 +89,7 @@ class SetupState:
         return render(CONTRACTS[name]["payload"])
 
     def send(self, api, contract_name, **overrides):
-        return api.call(CONTRACTS[contract_name]["endpoint"], {**self.payload(contract_name), **overrides})
+        return send_contract(api, contract_name, {**self.payload(contract_name), **overrides})
 
     def close(self):
         for client in self.clients.values():

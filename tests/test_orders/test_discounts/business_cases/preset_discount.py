@@ -21,6 +21,12 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
               allure.story("Tayyor foizli skidka")]
 
 
+def _check_discount(case, base, total, discount, caption):
+    open_order_summary(case.page, expected_total=total)
+    base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
+    case.check(caption, -discount, parse_amount(base.input(label="Сумма скидки/наценки", return_value=True)))
+
+
 def run_preset_discount(case):
     """1. Xonaga biriktirilgan own 10% skidka tayyorligini tekshirish.
     2. 2 × 7 000 mahsulotli orderda tayyor −10 foiz variantini tanlash.
@@ -46,10 +52,7 @@ def run_preset_discount(case):
         case.check('Mahsulot uchun tanlangan tayyor chegirma (%)', -percent,
                    parse_amount(base.ui_select(label="Скидка/наценка", return_value=True)))
     with allure.step("2 - Yakunlash bosqichida chegirma 1 400 va jami 12 600"):
-        open_order_summary(case.page, expected_total=total)
-        base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
-        case.check("Mahsulotlar chegirmasi (so'm)", -discount,
-                   parse_amount(base.input(label="Сумма скидки/наценки", return_value=True)))
+        _check_discount(case, base, total, discount, "Mahsulotlar chegirmasi (so'm)")
     save_discount_draft(case, total)
     with allure.step('3 - Saqlangan order: 2 dona, narx 7 000, mahsulot chegirmasi −1 400, umumiy order chegirmasi 0 va jami 12 600 so‘m'):
         check_saved_amounts(case, quantity, -discount, total, 0, total)
@@ -60,10 +63,7 @@ def run_preset_discount(case):
         case.check('Qayta ochilgan tayyor chegirma (%)', -percent,
                    parse_amount(base.ui_select(label="Скидка/наценка", return_value=True)))
     with allure.step("5 - Qayta ochilgan yakuniy summa 12 600 va chegirma −1 400"):
-        open_order_summary(case.page, expected_total=total)
-        base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
-        case.check("Qayta ochilgan chegirma (so'm)", -discount,
-                   parse_amount(base.input(label="Сумма скидки/наценки", return_value=True)))
+        _check_discount(case, base, total, discount, "Qayta ochilgan chegirma (so'm)")
         case.check("Qayta ochilgan jami (so'm)", total,
                    parse_amount(base.input(label="ИТОГО", return_value=True)))
 

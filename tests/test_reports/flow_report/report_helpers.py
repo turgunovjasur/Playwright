@@ -100,3 +100,8 @@ def generate_and_verify_download(base, button_name, expected_prefix, save_name, 
                 "integratsiya endpointi va server javobini tekshiring"
             )
     return suggested
+
+
+def fill_group_template(base, name):
+    base.input(label="Название", value=name)
+    base.b_input(label="Продуктовое направление", value="Группа")

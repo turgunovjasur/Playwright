@@ -1,5 +1,6 @@
 from playwright.sync_api import expect
 
+from utils.base_pages.grid_headers import first_header_cells
 from utils.base_pages.grid_headers import grid_headers
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -30,7 +31,7 @@ def grid_columns(page, fields, *, search_name=None):
     grid = page.locator("smt-data-table:visible").first
     expect(grid).to_be_visible()
     base.wait_for_loader()
-    headers = grid.locator(".smt-grid-header").first.locator(":scope > div[data-smt-col-key]")
+    headers = first_header_cells(grid)
 
     for label in fields.values():
         if label != search_name and label not in header_labels(headers):

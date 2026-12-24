@@ -1,9 +1,9 @@
 """Inventory preparation shared by API setup and business groups."""
 import allure
 
+from tests.api.core.state import send_contract
 from tests.shared.inventory_routes import INVENTORY_TABLE, read_product
 from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.core.state import CONTRACTS
 from tests.api.helpers.prices import save_price, verify_price
 
 
@@ -15,7 +15,7 @@ def measure_id(api, short_name="шт", *, service=False):
 
 
 def create_product(api, payload, *, contract="product"):
-    result = api.call(CONTRACTS[contract]["endpoint"], payload)
+    result = send_contract(api, contract, payload)
     return positive_id(result["product_id"])
 
 

@@ -19,6 +19,14 @@ REPORT_RENDER_TIMEOUT = UI_TIMEOUT_MS
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+def _check_display_options(base, index, *extra):
+    for label in ("Отображать штрих-код", "Отображать артикул код", "Отображать единицу измерения"):
+        base.checkbox(label=label, expect_checked=True, index=index)
+    for label in extra:
+        base.checkbox(label=label, expect_checked=True)
+    base.checkbox(label="Отображать идентификатор раздела Б", expect_checked=True, index=index)
+
+
 def run_report_integration_three_check(page):
     """Testcase: Integration №3 HTML preview va XLSX downloadini tekshirish.
 
@@ -41,20 +49,10 @@ def run_report_integration_three_check(page):
 
     with allure.step("3 - Settings ustunlari va nomlash defaultlarini tekshirish"):
         base.tab("Настройки", section=True)
-        base.checkbox(label="Отображать штрих-код", expect_checked=True, index=0)
-        base.checkbox(label="Отображать артикул код", expect_checked=True, index=0)
-        base.checkbox(label="Отображать единицу измерения", expect_checked=True, index=0)
-        base.checkbox(label="Отображать цену реализации", expect_checked=True)
-        base.checkbox(label="Отображать цену поставки", expect_checked=True)
-        base.checkbox(label="Отображать идентификатор раздела Б", expect_checked=True, index=0)
+        _check_display_options(base, 0, "Отображать цену реализации", "Отображать цену поставки")
         base.radio("Полное название", expect_checked=True)
         base.radio("Альтернативное название", expect_checked=False)
-        base.checkbox(label="Отображать штрих-код", expect_checked=True, index=1)
-        base.checkbox(label="Отображать артикул код", expect_checked=True, index=1)
-        base.checkbox(label="Отображать единицу измерения", expect_checked=True, index=1)
-        base.checkbox(label="Отображать сумму остатков на начало", expect_checked=True)
-        base.checkbox(label="Отображать сумму остатков на конец", expect_checked=True)
-        base.checkbox(label="Отображать идентификатор раздела Б", expect_checked=True, index=1)
+        _check_display_options(base, 1, "Отображать сумму остатков на начало", "Отображать сумму остатков на конец")
         # base.checkbox(label="Отображать кол-во прихода на склад", expect_checked=True)
         # base.checkbox(label="Отображать кол-во ухода со склада", expect_checked=True)
         base.checkbox(label="Отображать название склада", expect_checked=True)

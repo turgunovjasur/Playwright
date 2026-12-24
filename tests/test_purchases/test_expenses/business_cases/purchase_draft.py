@@ -44,6 +44,12 @@ def _open_draft_items(base, invoice):
     base.click(name="Далее", exact=True)
 
 
+def _submit_draft(base, action, reference):
+    guard_submit(action, reference)
+    base.click(name="Сохранить", exact=True)
+    base.confirm_biruni("Сохранить?")
+
+
 def check_draft_expense(case, products):
     base = OrderPage(case.page)
     supplier = case.workflow["purchase_supplier"]
@@ -75,9 +81,7 @@ def check_draft_expense(case, products):
             base.click(name="Далее", exact=True)
             base.input(label="ИТОГО", expect_value="9000")
             base.ui_select(label="Статус", value="Черновик")
-            guard_submit("create_draft", case.reference)
-            base.click(name="Сохранить", exact=True)
-            base.confirm_biruni("Сохранить?")
+            _submit_draft(base, "create_draft", case.reference)
             base.expect_page(heading="Закупки", url="purchase_list")
             value("draft_created", True)
     with allure.step("Saqlangan qoralamadan dastlabki xarajatni qayta o‘qish"):
@@ -98,9 +102,7 @@ def check_draft_expense(case, products):
         _check_edited_allocation(base, expense, article, products)
         base.click(name="Далее", exact=True)
         base.input(label="ИТОГО", expect_value="11000")
-        guard_submit("edit_draft", case.reference)
-        base.click(name="Сохранить", exact=True)
-        base.confirm_biruni("Сохранить?")
+        _submit_draft(base, "edit_draft", case.reference)
         base.expect_page(heading="Закупка (просмотр)", url="purchase")
         base.tab(name="Дополнительные расходы")
         base.grid(expense, article, "Кол-во", "3 000")

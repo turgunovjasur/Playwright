@@ -3,6 +3,7 @@ import re
 import allure
 import pytest
 
+from tests.test_reports.flow_report.report_helpers import fill_group_template
 from tests.test_reports.flow_report.report_helpers import start_admin_report
 from tests.test_reports.flow_report.report_helpers import (
     find_report_template, generate_and_verify_download, open_report,
@@ -38,8 +39,7 @@ def run_report_saleswork_check(page):
         if find_report_template(base, "saleswork_template_list", "Шаблоны SalesWorks", template_name) is None:
             base.click(name="Создать", exact=True)
             base.expect_page(heading="Шаблон Saleswork (Создание)", url=re.compile(r"saleswork_template(?:\+|%2[bB])add(?:[?#]|$)"))
-            base.input(label="Название", value=template_name)
-            base.b_input(label="Продуктовое направление", value="Группа")
+            fill_group_template(base, template_name)
             base.checkbox(label="Активный", expect_checked=True)
             base.checkbox(label="Подтипы характеристик", expect_checked=True)
             base.radio(label="MarevenFoodCentral", expect_checked=True)

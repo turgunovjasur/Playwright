@@ -7,6 +7,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
+from utils.base_pages.grid_headers import first_header_cells
 from utils.base_pages.common import CommonPage, _UNSET, _whitespace_agnostic_pattern, expect_url, values_list
 from utils.base_pages.grid_headers import grid_headers
 from utils.base_pages import A2_LOADER_APPEARANCE_MS, UI_TIMEOUT_MS
@@ -1869,7 +1870,7 @@ class AngularBasePage(CommonPage):
 
         # Calculate the grid_cell() index from one rendered header row. The
         # grid can replace that row after Save, including between locator reads.
-        headers = grid.locator(".smt-grid-header:visible").first.locator(":scope > div[data-smt-col-key]")
+        headers = first_header_cells(grid, visible=True)
         header = headers.filter(has_text=_whitespace_agnostic_pattern(field_name, exact=True), visible=True).first
         return header.evaluate(
             """element => Array.from(element.parentElement.querySelectorAll(':scope > div[data-smt-col-key]'))

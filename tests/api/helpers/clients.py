@@ -1,10 +1,10 @@
 """Client creation and independent person and client readbacks."""
+from tests.api.core.state import send_contract
 from tests.api.core.client import positive_id, require_fields
-from tests.api.core.state import CONTRACTS
 
 
 def create_client(api, payload):
-    result = api.call(CONTRACTS["natural_client"]["endpoint"], payload)
+    result = send_contract(api, "natural_client", payload)
     return positive_id(result["person_id"])
 
 

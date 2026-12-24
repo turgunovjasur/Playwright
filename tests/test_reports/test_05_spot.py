@@ -3,6 +3,7 @@ import re
 import allure
 import pytest
 
+from tests.test_reports.flow_report.report_helpers import fill_group_template
 from tests.test_reports.flow_report.report_helpers import start_admin_report
 from tests.test_reports.flow_report.report_helpers import (
     find_report_template, generate_and_verify_download, open_report,
@@ -48,8 +49,7 @@ def run_report_spot_check(page):
         if find_report_template(base, "spot_template_list", "Шаблоны Spot2D", template_name) is None:
             base.click(name="Добавить", exact=True)
             base.expect_page(heading="Шаблон Spot2D (создание)", root=page)  # navigation: same-url - A2 opens creation in a nested drawer.
-            base.input(label="Название", value=template_name)
-            base.b_input(label="Продуктовое направление", value="Группа")
+            fill_group_template(base, template_name)
             base.checkbox(label="Подтипы характеристик", expect_checked=True)
             base.checkbox(label="Активный", expect_checked=True, root=page.get_by_role("main").last)
             base.text("Файл : delivery", "Файл : stocks", "Файл : clients", "Файл : receive", "Файл : warehouse", root=page)

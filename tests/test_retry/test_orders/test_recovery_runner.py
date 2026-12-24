@@ -34,6 +34,19 @@ class VerificationInterruption(AssertionError):
     """An explicitly authorized integration failure; normal suites never raise it."""
 
 
+def _interrupt_payment(case, monkeypatch, *, checkpoint, message):
+    original = flow.verify_step
+
+    def interrupt(name):
+        original(name)
+        if name == checkpoint and not is_retry():
+            raise VerificationInterruption(message)
+
+    with monkeypatch.context() as context:
+        context.setattr(flow, "verify_step", interrupt)
+        flow.run_partial_full_payment(case)
+
+
 def _product(baseline, directory, key, *, interrupt=None, monkeypatch=None):
     registry = Registry(baseline)
     spec = PreparationSpec(key, "verification-common", {"kind": "product"})
@@ -229,14 +242,10 @@ def second_recovery_payment(order_user_page, business_baseline, payment_clients,
 )
 @pytest.mark.order_requires('test_002_stock', 'test_09_prepare_payment_client')
 def test_10_cashin_saved(ordinary_payment_order, workflow_data, monkeypatch):
-    original = flow.verify_step
-    def interrupt_after_cashin(name):
-        original(name)
-        if name == "payment_cashin_verified" and not is_retry():
-            raise VerificationInterruption("NAZORATLI UZILISH: 14000 so‘m cashin saqlandi; offset hali yuborilmadi")
-    with monkeypatch.context() as context:
-        context.setattr(flow, "verify_step", interrupt_after_cashin)
-        flow.run_partial_full_payment(ordinary_payment_order)
+    _interrupt_payment(
+        ordinary_payment_order, monkeypatch, checkpoint="payment_cashin_verified",
+        message="NAZORATLI UZILISH: 14000 so‘m cashin saqlandi; offset hali yuborilmadi",
+    )
     from tests.runners.helpers.retry.reconcile import ui_row
     payment = ordinary_payment_order.payments[-1]
     row = ui_row(ordinary_payment_order.page, "trade/tcs/cashin_list:table",
@@ -310,14 +319,10 @@ def test_13_ambiguous_lookup():
 )
 @pytest.mark.order_requires('test_002_stock', 'test_09b_prepare_second_client')
 def test_14_between_installments(second_recovery_payment, monkeypatch):
-    original = flow.verify_step
-    def interrupt_after_first_offset(name):
-        original(name)
-        if name == "payment_offset_verified:6000" and not is_retry():
-            raise VerificationInterruption("NAZORATLI UZILISH: birinchi 6000 to‘landi; qolgan 8000 hali yuborilmadi")
-    with monkeypatch.context() as context:
-        context.setattr(flow, "verify_step", interrupt_after_first_offset)
-        flow.run_partial_full_payment(second_recovery_payment)
+    _interrupt_payment(
+        second_recovery_payment, monkeypatch, checkpoint="payment_offset_verified:6000",
+        message="NAZORATLI UZILISH: birinchi 6000 to‘landi; qolgan 8000 hali yuborilmadi",
+    )
     if is_retry():
         offsets = [op for op in ACTIVE.get().data["operations"].values()
                    if op.get("endpoint") == "anor/mdeal/order/offset/offset$post"]

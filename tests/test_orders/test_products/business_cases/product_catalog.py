@@ -195,6 +195,13 @@ def _import_excel(page, base, products, directory):
             base.grid(product["code"], product["name"], "Активный")
 
 
+def _find_sector_product(base, product, tab, *, click=False):
+    base.click(name=tab, exact=True)
+    base.expect_page(heading=f"{tab} ТМЦ", url="anor/mr/sector_product_list")
+    base.grid_controller(search=product["code"])
+    base.grid(product["code"], product["name"], click=click)
+
+
 def _attach_products(base, products, sector):
     with allure.step("10 - Наборы ТМЦ ro‘yxatini ochish"):
         base.click(name="Наборы ТМЦ", role="link", exact=True)
@@ -208,18 +215,12 @@ def _attach_products(base, products, sector):
 
     for product in products:
         with allure.step(f"12 - {product['name']} mahsulotini Доступные bo‘limidan biriktirish"):
-            base.click(name="Доступные", exact=True)
-            base.expect_page(heading="Доступные ТМЦ", url="anor/mr/sector_product_list")
-            base.grid_controller(search=product["code"])
-            base.grid(product["code"], product["name"], click=True)
+            _find_sector_product(base, product, "Доступные", click=True)
             base.click(name="Прикрепить", exact=True)
             base.confirm_biruni(expected_text=f"Прикрепить ТМЦ {product['name']}?")
             base.wait_for_loader()
         with allure.step(f"13 - {product['name']} biriktirilganini tekshirish"):
-            base.click(name="Прикрепленные", exact=True)
-            base.expect_page(heading="Прикрепленные ТМЦ", url="anor/mr/sector_product_list")
-            base.grid_controller(search=product["code"])
-            base.grid(product["code"], product["name"])
+            _find_sector_product(base, product, "Прикрепленные")
 
 
 def _bulk_prices(case, products, kind, currency, amount_key, *, verify):
