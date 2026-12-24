@@ -10,6 +10,9 @@ from urllib.parse import urlsplit, unquote
 import allure
 import pytest
 from playwright.sync_api import expect
+from tests.test_orders.helpers.navigation import open_order_list
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.order import select_order_client, existing_order, open_new_order, select_order_product, save_order_by_reference, reopen_order_goods, promotion_card
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.test_orders.helpers.flows.order_status import cancel_order
@@ -19,10 +22,6 @@ from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.preparation.stock_guard import require_available
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive]
-
-
-def _number(value):
-    return Decimal(re.sub(r"\s+", "", str(value)).replace(",", "."))
 
 
 def _remember(case, directory):
@@ -51,12 +50,12 @@ def _counter(case, expected):
         expect(grid).to_have_count(1)
         row = base.grid(case.bonus_product, "Товар", root=grid)
         expect(grid.locator(".smt-data-row")).to_have_count(1)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         observed = []
         for label, value in (("Кол-во выданного бонуса", expected), ("Лимит", 2)):
             if labels.count(label) != 1:
                 raise AssertionError(f"Bonus limitida yagona ustun kerak: {label}; {labels}")
-            actual = _number(base.grid_cell(row, labels.index(label), return_value=True))
+            actual = parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True))
             case.check(f"Umumiy aksiya: {label}", Decimal(value), actual)
             observed.append(actual)
         allure.attach(f"Aksiya ID {action_id} · {case.bonus_product}",
@@ -70,13 +69,13 @@ def _saved_order(case, quantity, status, bonus_expected):
     amount = Decimal(quantity) * Decimal("7000")
     for label, value in (("ИД заказа", case.orders[-1]), ("Клиент", case.client), ("Статус", status), ("Тип оплаты", "Наличные деньги")):
         base.form_view(label=label, expect_value=value)
-    case.check("Saqlangan order summasi", amount, _number(base.form_view(label="Сумма заказа", return_value=True)))
+    case.check("Saqlangan order summasi", amount, parse_amount(base.form_view(label="Сумма заказа", return_value=True)))
     grid = page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.product, case.price_type, "Основной склад", root=grid)
-    labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    labels = grid_labels(grid)
     for label, value in (("Количество продажи", quantity), ("Цена", 7000), ("Итого", amount)):
-        case.check(f"Saqlangan mahsulot: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+        case.check(f"Saqlangan mahsulot: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     if not bonus_expected:
         expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
         case.check("Saqlangan bonus bo‘limi soni", 0, page.get_by_role("tab", name="Акция", exact=True).count())
@@ -85,9 +84,9 @@ def _saved_order(case, quantity, status, bonus_expected):
     grid = page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
-    labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    labels = grid_labels(grid)
     for label, value in (("Количество продажи", 1), ("Цена", 0), ("Итого", 0)):
-        case.check(f"Saqlangan bonus: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+        case.check(f"Saqlangan bonus: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
 
 
 def run_quota_order(case, directory, *, key, quantity, used_before, used_after, bonus_expected, status, initial_stock=False):
@@ -98,8 +97,7 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
     case.price_type = case.promotions["prices"]["quota"]["name"]
     case.checkpoint()
     with allure.step("1 - Oddiy orderlar ro‘yxatidan boshlash"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     identity = existing_order(case)
     if not identity:
         if initial_stock:
@@ -128,10 +126,10 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
                 card = promotion_card(page, case.promotions["bonus"]["name"])
                 base.checkbox(locator=card.get_by_role("switch"), expect_checked=False)
                 row = base.grid(case.bonus_product, "Товар", root=card)
-                headers = [" ".join(v.split()) for v in card.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+                headers = grid_labels(card)
                 if headers.count("Значение") != 1:
                     raise AssertionError(f"Bonus previewda Значение ustuni yagona emas: {headers}")
-                case.check("Limitdan oshmagan taklif: bonus 1", Decimal(1), _number(base.grid_cell(row, headers.index("Значение"), return_value=True)))
+                case.check("Limitdan oshmagan taklif: bonus 1", Decimal(1), parse_amount(base.grid_cell(row, column_index(headers, "Значение"), return_value=True)))
                 base.checkbox(locator=card.get_by_role("switch"), checked=True)
             else:
                 expect(card).to_have_count(0)
@@ -169,10 +167,10 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
             reopened_card = promotion_card(page, case.promotions["bonus"]["name"])
             base.checkbox(locator=reopened_card.get_by_role("switch"), expect_checked=True)
             bonus_row = base.grid(case.bonus_product, "Товар", root=reopened_card)
-            headers = [" ".join(v.split()) for v in reopened_card.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+            headers = grid_labels(reopened_card)
             if headers.count("Значение") != 1:
                 raise AssertionError(f"Qayta ochilgan bonusda Значение ustuni yagona emas: {headers}")
-            case.check("Qayta ochilgan bonus miqdori", Decimal(1), _number(base.grid_cell(bonus_row, headers.index("Значение"), return_value=True)))
+            case.check("Qayta ochilgan bonus miqdori", Decimal(1), parse_amount(base.grid_cell(bonus_row, column_index(headers, "Значение"), return_value=True)))
         else:
             expect(reopened_card).to_have_count(0)
             case.check("Qayta ochilganda tugagan aksiya taklifi soni", 0, reopened_card.count())
@@ -195,8 +193,7 @@ def run_release_limit(case, directory):
     case.remember_order(original["id"])
     with allure.step("1 - Order listdan boshlash"):
         base = OrderPage(case.page)
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     if not reuse("bonus_before_cancel"):
         _counter(case, 2)
         verified("bonus_before_cancel")

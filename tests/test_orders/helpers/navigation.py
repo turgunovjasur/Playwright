@@ -37,3 +37,22 @@ class OrderPage(AutoBasePage):
         menu.navigate_to(tab=tab, name=name, timeout=timeout)
         if route is not None:
             menu.expect_page(url=route, timeout=timeout)
+
+
+def open_order_list(base, *, a2=False):
+    base.navigate_to(tab="Продажа", name="Заказы")
+    route = MENU_ROUTES["Продажа", "Заказы"]
+    base.expect_page(heading="Заказы", url="/a2/" + route if a2 else route.rsplit("/", 1)[-1])
+
+
+def order_view_route(order_id):
+    return f"trade/tdeal/order/order_view?deal_id={order_id}"
+
+
+def open_order_view(base, order_id):
+    base.open_route(order_view_route(order_id), heading="Заказ / Просмотр")
+
+
+def view_selected_order(base):
+    base.click(name="Просмотр", exact=True)
+    base.expect_page(heading="Заказ / Просмотр", url="order_view")

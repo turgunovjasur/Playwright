@@ -12,6 +12,7 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list
 from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference
 from tests.test_orders.helpers.flows.stock import read_stock as _read_stock
 from tests.test_orders.helpers.flows.order_status import cancel_order, restore_order
@@ -35,8 +36,7 @@ def run_cancel_reserve(case):
     warehouse, quantity = "Основной склад", Decimal("2")
     # Har qanday qo'shimcha forma readbackidan oldin asosiy order listdan boshlash.
     with allure.step("1 - Oddiy orderlar ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     with allure.step("2 - Ombordagi fresh boshlang'ich qoldiq va yetarli mahsulot"):
         retained = retry_value("reserve_initial_stock")
         if retained is None:

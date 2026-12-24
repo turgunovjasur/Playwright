@@ -5,6 +5,8 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import order_view_route
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.test_orders.helpers.discounts import check_saved_amounts, set_line_discount_amount, set_order_discount_amount
 from tests.test_orders.helpers.flows.mixed_units import save_draft
@@ -47,11 +49,11 @@ def _check_saved_draft(case, order_id, reference):
     grid = case.page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.product, case.price_type, "Основной склад", root=grid)
-    headers = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     for label, expected in (("Количество заказа", "5"), ("Цена", "1000"),
                             ("Сумма скидки/наценки", "-500"), ("Итого", "4500")):
         case.check(f"Saqlangan mahsulot: {label}", expected,
-                   base.grid_cell(row, headers.index(label), return_value=True, remove_spaces=True))
+                   base.grid_cell(row, column_index(headers, label), return_value=True, remove_spaces=True))
     expect(case.page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
 
 
@@ -88,7 +90,7 @@ def run_promotion_after_excel_import(case, *, product_code):
     page = case.page
     base = OrderPage(page)
     draft = case.workflow["import_draft"]
-    view_route = "trade/tdeal/order/order_view?deal_id=" + draft["id"]
+    view_route = order_view_route(draft["id"])
     with allure.step("1 - Saqlangan qoralamada bonus borligini tekshirib yagona mahsulot qatorini o‘chirish"):
         base.open_route(view_route, heading="Заказ / Просмотр")
         _check_saved_draft(case, draft["id"], draft["reference"])

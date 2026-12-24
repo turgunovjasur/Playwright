@@ -4,10 +4,10 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.order import (
     select_order_client, existing_order, open_new_order, open_order_summary, reopen_order_goods,
     save_edited_order, save_order_by_reference, select_order_product,
@@ -65,11 +65,7 @@ def _set_amounts(case, dates, amounts):
 
 
 def _save_edit(case, order_id, operation):
-    if is_retry():
-        allow_absent_ui_write(
-            "anor/mdeal/order/order+edit$save", identity={"deal_id": order_id, "delivery_number": case.reference},
-            operation=operation + ":" + order_id,
-        )
+    allow_order_edit_retry(order_id, delivery_number=case.reference, operation=operation + ":" + order_id)
     save_edited_order(case.page, order_id, case.reference)
 
 

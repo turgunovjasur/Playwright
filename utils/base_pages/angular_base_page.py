@@ -7,6 +7,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
+from utils.base_pages.grid_headers import grid_headers
 from utils.base_pages import A2_LOADER_APPEARANCE_MS, UI_TIMEOUT_MS
 from utils.date_utils import format_date, resolve_date
 from utils.helper_utils import first_non_admin_filial, label_pattern
@@ -164,7 +165,7 @@ class AngularBasePage:
                 ".smt-data-row textarea"
             ).filter(visible=True)
         )
-        headers = editable_tables.locator(".smt-grid-header [data-smt-col-key]").filter(
+        headers = grid_headers(editable_tables).filter(
             has_text=label_pattern,
             visible=True,
         )

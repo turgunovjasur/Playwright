@@ -1,18 +1,15 @@
 """Order testlari uchun exact mahsulot/ombor qoldig‘ini UI’dan o‘qish."""
 from contextlib import nullcontext
 from decimal import Decimal
-import re
 from urllib.parse import urlsplit, unquote, parse_qs
 import allure
+from tests.shared.amounts import parse_amount
+from tests.shared.inventory import INVENTORY_VIEW_HEADING
 from tests.shared.grid_columns import grid_columns
 from tests.shared.tabs import named_tab, reload_read_only_page
 from playwright.sync_api import expect
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS
 from tests.test_orders.helpers.navigation import OrderPage
-
-
-# Yangi kartada sarlavhaga «: mahsulot nomi» qo‘shiladi.
-_INVENTORY_VIEW_HEADING = re.compile(r"^\s*ТМЦ\s+\(просмотр\)(?:\s*:\s*\S.*)?\s*$")
 
 
 def read_stock(case, warehouse, *, product_id=None, lot=None):
@@ -76,7 +73,7 @@ def _read_stock(page, warehouse, *, product_id, observed, lot):
                 balances_open = False
         elif not same_product:
             base.open_route(f"anor/mr/product/inventory_view?product_id={product_id}",
-                            heading=_INVENTORY_VIEW_HEADING, timeout=A2_DOCUMENT_TIMEOUT_MS)
+                            heading=INVENTORY_VIEW_HEADING, timeout=A2_DOCUMENT_TIMEOUT_MS)
     with allure.step("Mahsulotning ombor qoldiqlarini ochish"):
         if not balances_open:
             base.tab(name="Остатки")
@@ -120,8 +117,7 @@ def _read_stock(page, warehouse, *, product_id, observed, lot):
             matched += 1
             for key in result:
                 value = base.grid_cell(row, cols[key], return_value=True, remove_spaces=True)
-                result[key] += Decimal(value.replace(",", "."))
+                result[key] += parse_amount(value)
         if not matched and lot is None:
             raise AssertionError(f"{warehouse} uchun setup mahsulotining qoldiq qatori topilmadi")
         return result
-

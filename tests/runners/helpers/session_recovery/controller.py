@@ -11,13 +11,13 @@ from playwright.sync_api import expect
 
 from .reads import (ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
                     pending_list_destination, prepare_resume)
+from utils.license_errors import LICENSE_DENIAL
 from tests.runners.helpers.environment import ModuleEnvironmentError
 from utils.base_pages.angular_page_errors import MODEL_ALERT, check_observed_error, finish_model_recovery
 
 
 ACTIVE_SESSIONS = WeakKeyDictionary()
 AUTH_TIMEOUT = 30_000
-LICENSE_DENIAL = 'Нет лицензии для входа в систему!'
 
 
 def _draft_values(page, *, list_reload=False):

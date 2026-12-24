@@ -7,10 +7,12 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.test_orders.helpers.navigation import order_view_route
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
@@ -38,8 +40,7 @@ def _return_warehouse(base, fixture):
 
 def _submit(base, order_id):
     open_order_summary(base.page)
-    if is_retry():
-        allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order_id})
+    allow_order_edit_retry(order_id)
     base.click(name="Сохранить", exact=True)
     base.confirm_biruni("Сохранить?")
 
@@ -89,7 +90,7 @@ def run_exchange_warehouse(page, baseline, directory):
     fixture = open_vat_branch(page, baseline, directory, exchange=True)
     warehouse = _return_warehouse(base, fixture)
     order_id = value("exchange_draft_id") or prepare_vat_draft(base, fixture, checkpoint="exchange_draft_id")
-    route = f"trade/tdeal/order/order_view?deal_id={positive_id(order_id)}"
+    route = order_view_route(positive_id(order_id))
     result = {"order_id": order_id, "branch": fixture["branch"], "return_warehouse": warehouse, "passed": []}
 
     def record():

@@ -21,6 +21,8 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view
+from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.shared.navigation import open_form_from_list
 from tests.shared.tabs import in_named_tab, named_tab, reload_read_only_page
@@ -44,10 +46,6 @@ def debt_table_loaded(page):
     if loaded.value.status != 200:
         raise AssertionError(f"Qarzlar ro‘yxatini yuklash HTTP {loaded.value.status}")
     loaded.value.finished()
-
-
-def _number(value):
-    return Decimal(re.sub(r"\s+", "", value).replace(",", "."))
 
 
 def _amount(value):
@@ -98,13 +96,13 @@ def read_settlement(page, client):
         expect(base.grid_cell(row, cols["currency"])).to_have_text(CURRENCY)
         # Offset list nol summani bo'sh katak bilan ko'rsatadi (return kreditidan
         # keyingi UI va footer bilan tasdiqlangan). Faqat shu jadvalda bo'sh
-        # summa 0; umumiy _number boshqa noto'g'ri qiymatlarni rad etadi.
+        # summa 0; umumiy parse_amount boshqa noto'g'ri qiymatlarni rad etadi.
         result = {}
         for key in fields:
             if key in {"client", "currency"}:
                 continue
             value = base.grid_cell(row, cols[key], return_value=True).strip()
-            result[key] = _number(value) if value else Decimal("0")
+            result[key] = parse_amount(value) if value else Decimal("0")
         return result
 
 
@@ -152,7 +150,7 @@ def _check_zero_debt_detail(case, page, reserved_order_id, open_amount):
         case.check("Band qilingan buyurtma, mijoz, valyuta, summa va avans",
                    (str(reserved_order_id), scope["person_id"], scope["currency_id"], "B", open_amount, Decimal(0)),
                    (row["deal_id"], row["person_id"], row["currency_id"], row["base_status"],
-                    _number(row["debt_amount"]), _number(row["advance_amount"])))
+                    parse_amount(row["debt_amount"]), parse_amount(row["advance_amount"])))
         base.grid(case.client, str(reserved_order_id), CURRENCY, "Забронировано")
         return
     case.check("Barcha muddatlar bo‘yicha mijozning UZS qarz qatorlari", (0, []),
@@ -193,7 +191,7 @@ def read_debts(case, *, settlement, reserved_order_id=None, expected_status=None
                 order_id = base.grid_cell(row, cols["id"], return_value=True).strip()
                 if not order_id.isdigit() or order_id in result:
                     raise AssertionError(f"Qarz snapshotida noto'g'ri/takroriy order ID: {order_id}")
-                result[order_id] = _number(base.grid_cell(row, cols["debt"], return_value=True))
+                result[order_id] = parse_amount(base.grid_cell(row, cols["debt"], return_value=True))
             if sum(result.values(), Decimal("0")) != settlement["debt"]:
                 raise AssertionError(f"Detail qarzlari agregatga teng emas: {result}; {settlement}")
             return result
@@ -234,7 +232,7 @@ def change_order_status(page, order_id, *, current, target):
     from tests.runners.helpers.retry.reconcile import is_retry, allow_absent_ui_write
     if is_retry():
         with allure.step("Retry: orderning amaldagi statusini o‘qish"):
-            base.open_route("trade/tdeal/order/order_view?deal_id=" + str(order_id), heading="Заказ / Просмотр")
+            open_order_view(base, order_id)
             base.form_view(label="ИД заказа", expect_value=str(order_id))
             actual = base.form_view(label="Статус", return_value=True).strip()
             if actual == target:
@@ -243,8 +241,7 @@ def change_order_status(page, order_id, *, current, target):
                 raise AssertionError(f"Order statusi {actual}; {current} yoki {target} kutilgan. Status qayta o‘zgartirilmadi")
             allow_absent_ui_write("trade/tdeal/order/order_list:change_status", identity={"deal_id": str(order_id)})
     with allure.step(f"Order {order_id} uchun ro'yxatni ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         columns = search_order_by_id(page, order_id, fields={"status": "Статус"})
         row = base.grid(order_id)
         expect(base.grid_cell(row, columns["id"])).to_have_text(order_id)
@@ -320,7 +317,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         if not existing:
             allow_absent_ui_write("trade/tcs/cashin+add$save_post", identity={"cashin_number": number})
     if existing:
-        if (_number(existing["amount"]) != Decimal(amount)
+        if (parse_amount(existing["amount"]) != Decimal(amount)
                 or existing["client_name"] != client or existing["posted"] != "Y"):
             raise AssertionError("Mavjud kirim klienti, summasi yoki posted holati mos emas; yangi kirim yaratilmadi")
         base.open_route("trade/tcs/cashin_view?cashin_id=" + str(existing["cashin_id"]),
@@ -353,7 +350,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
         base.form_view(label="Валюта", expect_value=CURRENCY)
         base.form_view(label="Проведено", expect_value="Проведен")
         actual_amount = base.form_view(label="Сумма", return_value=True)
-        if _number(actual_amount) != Decimal(amount):
+        if parse_amount(actual_amount) != Decimal(amount):
             raise AssertionError(f"Cashin summa: expected={amount_text}; actual={actual_amount}")
         confirm_entity("cashin", number, cashin_id, verified=True)
         return {"id": cashin_id, "number": number, "amount": amount_text, "order_id": order_id}
@@ -420,7 +417,7 @@ cashinning yagona mablag' ekanini oldin isbotlashi shart.
             row = base.grid(order_id)
             expect(base.grid_cell(row, cols["id"])).to_have_text(order_id)
             expect(base.grid_cell(row, cols["client"])).to_have_text(client)
-            actual = _number(base.grid_cell(row, cols["debt"], return_value=True))
+            actual = parse_amount(base.grid_cell(row, cols["debt"], return_value=True))
             if actual != remaining_debt:
                 raise AssertionError(f"Offset oldidagi own order qarzi: {actual}, expected={remaining_debt}")
             # Evidence confirms one editable amount in this column; no ng-model.
@@ -455,7 +452,7 @@ def verify_order_offset(case, *, order_id, amount, match_installment=False):
                 if base.grid_cell(candidate, columns["order"], return_value=True).strip() == str(order_id)
                 and base.grid_cell(candidate, columns["client"], return_value=True).strip() == case.client
                 and base.grid_cell(candidate, columns["currency"], return_value=True).strip() == CURRENCY
-                and _number(base.grid_cell(candidate, columns["amount"], return_value=True)) == Decimal(amount)
+                and parse_amount(base.grid_cell(candidate, columns["amount"], return_value=True)) == Decimal(amount)
             ]
             case.check("Aynan shu order va summaga tegishli yagona hisob-kitob", 1, len(matches))
             row = matches[0]
@@ -470,5 +467,5 @@ def verify_order_offset(case, *, order_id, amount, match_installment=False):
         offset_id = base.grid_cell(row, columns["offset"], return_value=True).strip()
         case.check("Hisob-kitob IDsi musbat", True, offset_id.isdecimal() and int(offset_id) > 0)
         actual_amount = base.grid_cell(row, columns["amount"], return_value=True)
-        case.check("Orderga ajratilgan summa", Decimal(amount), _number(actual_amount))
+        case.check("Orderga ajratilgan summa", Decimal(amount), parse_amount(actual_amount))
         return offset_id

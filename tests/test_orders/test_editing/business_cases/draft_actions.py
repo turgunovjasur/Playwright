@@ -2,6 +2,7 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import (
@@ -108,7 +109,7 @@ def run_copy_discard(case):
         copy_id, = ids - {original["id"]}
         case.remember_order(copy_id)
     with allure.step("3. Nusxa kartasini ochish"):
-        base.open_route(f"trade/tdeal/order/order_view?deal_id={copy_id}", heading="Заказ / Просмотр")
+        open_order_view(base, copy_id)
         base.form_view(label="ИД заказа", expect_value=copy_id)
         base.form_view(label="Клиент", expect_value=case.client)
         base.form_view(label="Статус", expect_value="Черновик")
@@ -166,8 +167,7 @@ def run_order_validation(case):
         change_order_status(page, identity, current=current, target=target)
         base.form_view(label="Тип оплаты", expect_value="")
     with allure.step("5. Qayta ishlanayotgan buyurtmani ID bo‘yicha topish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         cols = search_order_by_id(page, identity, fields={"status": "Статус"})
         row = base.grid(identity, case.client)
         expect(base.grid_cell(row, cols["id"])).to_have_text(identity)

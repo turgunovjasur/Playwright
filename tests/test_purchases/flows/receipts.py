@@ -6,6 +6,7 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.reconcile import ui_row
@@ -115,7 +116,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
         row = base.grid(supplier, status)
         expect(base.grid_cell(row, columns["supplier"])).to_have_text(supplier)
         total = base.grid_cell(row, columns["total"], return_value=True, remove_spaces=True)
-        case.check("Saqlangan xarid summasi", Decimal(quantity * 5000), Decimal(total.replace(",", ".")))
+        case.check("Saqlangan xarid summasi", Decimal(quantity * 5000), parse_amount(total))
         number = base.grid_cell(row, columns["number"], return_value=True).strip()
         case.check("Xarid raqami mavjud", True, bool(number))
         value("purchase_number", number)

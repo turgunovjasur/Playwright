@@ -4,8 +4,11 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_view
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
-from tests.test_orders.helpers.discounts import parse_amount, save_discount_draft
+from tests.test_orders.helpers.discounts import save_discount_draft
 from tests.test_orders.helpers.flows.order import (
     existing_order, open_new_order, open_order_summary, reopen_order_goods, select_client_product,
 )
@@ -14,20 +17,19 @@ from tests.test_orders.helpers.navigation import OrderPage
 
 def _check_goods(case, grid, row, columns, expected):
     expect(row).to_have_count(1)
-    headers = [" ".join(text.split()) for text in
-               grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     base = OrderPage(case.page)
     for label, value in zip(columns, expected, strict=True):
         if headers.count(label) != 1:
             raise AssertionError(f"Mahsulot jadvalida {label!r} ustuni yagona emas")
-        actual = base.grid_cell(row, headers.index(label), return_value=True)
+        actual = base.grid_cell(row, column_index(headers, label), return_value=True)
         case.check(f"Mahsulot — {label}", Decimal(value), parse_amount(actual))
 
 
 def check_saved_price_draft(case, order, price):
     base = OrderPage(case.page)
     with allure.step("Aynan saqlangan qoralamani ID bo‘yicha qayta ochish"):
-        base.open_route("trade/tdeal/order/order_view?deal_id=" + order["id"], heading="Заказ / Просмотр")
+        open_order_view(base, order["id"])
         for label, value in (("ИД заказа", order["id"]), ("Номер ТТН", order["reference"]),
                              ("Клиент", case.client), ("Статус", "Черновик")):
             base.form_view(label=label, expect_value=value)

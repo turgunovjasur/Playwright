@@ -7,8 +7,9 @@ import allure
 from openpyxl import Workbook
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
-from tests.test_orders.helpers.discounts import parse_amount, save_discount_draft
+from tests.test_orders.helpers.discounts import save_discount_draft
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved
 from tests.test_orders.helpers.flows.order import (
     existing_order, open_new_order, open_order_summary, reopen_order_goods, select_order_client,

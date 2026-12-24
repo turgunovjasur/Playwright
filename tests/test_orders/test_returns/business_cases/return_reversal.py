@@ -4,9 +4,10 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list
+from tests.shared.amounts import parse_amount
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.returns import (
     change_return_status, finish_return, open_return_from_order, open_return_view, save_return_draft,
 )
@@ -27,8 +28,7 @@ def run_return_reversal(case):
     page, base = case.page, OrderPage(case.page)
     amount = Decimal(7000)
     with allure.step("1 - Bir dona sotilgan mahsulot va aynan shu buyurtma bo‘yicha qarz"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         verify_balances(case, debt=0, prepayment=0, debts={})
         source = create_and_archive(case, key="order", quantity=1, amount=amount, through_delivery=True)
         verify_balances(case, debt=amount, prepayment=0, debts={source: amount})

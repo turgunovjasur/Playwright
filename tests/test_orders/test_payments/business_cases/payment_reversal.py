@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.settlement import (
@@ -68,8 +69,7 @@ def run_payment_reversal(case):
     page, base = case.page, OrderPage(case.page)
     amount = Decimal(14000)
     with allure.step("1 - Mijozning yagona qarzi va sotuvdan keyingi qoldiq"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         verify_balances(case, debt=0, prepayment=0, debts={})
         source = create_and_archive(case, key="order", quantity=2, amount=amount, through_delivery=True)
         debts = {source: amount}

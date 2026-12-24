@@ -5,6 +5,7 @@ from dataclasses import replace
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import ORDER_EDIT_SAVE
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -51,7 +52,7 @@ def _double_confirm(case):
 
 def _lose_reply(page, base, note):
     def edit(url):
-        return endpoint_path(url) == "anor/mdeal/order/order+edit$save"
+        return endpoint_path(url) == ORDER_EDIT_SAVE
 
     responses = []
 

@@ -6,6 +6,7 @@ Consumers still run their saved-model/value assertions. Unknown writes stop.
 import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
+from utils.license_errors import is_license_denied
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 
 # These table/column contracts are already used by the preparation tests.
@@ -339,7 +340,7 @@ def bind_browser(context, journal):
                 acknowledged = response.status == 200 and response.text().strip() == ""
                 login_denied = (endpoint == "anor/mdeal/order/order+add$save"
                                 and response.status == 401
-                                and response.text().strip() == "Нет лицензии для входа в систему!")
+                                and is_license_denied(response.status, response.text()))
                 journal.complete(key, http_status=response.status, empty_success=acknowledged,
                                  login_denied=login_denied)
             except Exception:

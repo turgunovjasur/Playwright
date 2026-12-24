@@ -4,7 +4,8 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.discounts import parse_amount
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from utils.base_pages.auto_base_page import AutoBasePage
 
 
@@ -31,9 +32,9 @@ def check_saved_services(case, lines):
         first = base.grid(lines[0][0]["name"])
         table = first.locator("xpath=ancestor::*[self::smt-table or self::smt-data-table][1]")
         expect(table.locator(".smt-data-row")).to_have_count(len(lines))
-        columns = [" ".join(v.split()) for v in table.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        columns = grid_labels(table)
         for service, quantity in lines:
             row = base.grid(service["name"], root=table)
             for label, expected in (("Количество продажи", quantity), ("Цена", 1200), ("Итого", 1200 * quantity)):
-                cell = base.grid_cell(row, columns.index(label), return_value=True)
+                cell = base.grid_cell(row, column_index(columns, label), return_value=True)
                 case.check(f"{service['name']} · {label}", Decimal(expected), parse_amount(cell))

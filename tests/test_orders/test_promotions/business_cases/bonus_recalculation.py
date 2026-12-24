@@ -4,6 +4,8 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -22,9 +24,9 @@ def _saved_bonus(case):
     table = case.page.locator("smt-table:visible").last
     expect(table.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=table)
-    labels = [s.strip() for s in table.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    labels = grid_labels(table)
     for label, value in (("Количество продажи", "1"), ("Цена", "0"), ("Итого", "0")):
-        expect(base.grid_cell(row, labels.index(label))).to_have_text(value)
+        expect(base.grid_cell(row, column_index(labels, label))).to_have_text(value)
 
 
 def run_bonus_draft(case, key):
@@ -138,8 +140,7 @@ def run_recalculation(case, *, trigger):
             expect(page.get_by_role("tab", name="Акции", exact=True)).to_be_visible()
         open_order_summary(page, expected_total=total)
         verified(applied)
-        if is_retry():
-            allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order["id"]})
+        allow_order_edit_retry(order["id"])
         save_edited_order(page, order["id"], order["reference"])
     with allure.step("Qayta ochilgan qoralamada tovar, yangi narx, jami va bonus olib tashlanganini tekshirish"):
         open_saved(case, order)

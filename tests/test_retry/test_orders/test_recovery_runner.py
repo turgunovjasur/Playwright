@@ -6,6 +6,7 @@ Initial failures are expected evidence; final checks still must pass independent
 from copy import deepcopy
 import allure
 import pytest
+from tests.test_orders.helpers.navigation import open_order_view
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.state import CONTRACTS
 from tests.runners.helpers.group_runtime import _context
@@ -162,7 +163,7 @@ def test_08_order_saved(ordinary_order):
     previous = journal.source.get("operations", {}).get(key)
     if previous:
         with allure.step("Retry: Add ochmasdan oldingi orderni aniq ID bilan ko‘rish"):
-            base.open_route("trade/tdeal/order/order_view?deal_id=" + previous["entity_id"], heading="Заказ / Просмотр")
+            open_order_view(base, previous["entity_id"])
             identity = base.form_view(label="ИД заказа", expect_value=previous["entity_id"], return_value=True).strip()
     else:
         open_new_order(page)

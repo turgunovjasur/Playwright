@@ -10,9 +10,10 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference, save_edited_order, reopen_order_goods, saved_quantities
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
 
@@ -32,13 +33,13 @@ def _saved_result(case, quantity, payment, action):
     goods = page.locator('smt-table:visible').last
     expect(goods.locator('.smt-data-row')).to_have_count(1)
     row = base.grid(case.product, root=goods)
-    labels = [' '.join(v.split()) for v in goods.locator('.smt-grid-header [data-smt-col-key]').all_text_contents()]
+    labels = grid_labels(goods)
     # View initial_quantity = Количество заказа; editable quantity = Количество продажи.
     # Source: captured order_view translation + order.html collectData r.quantity=row.full_quant.
-    expect(base.grid_cell(row, labels.index('Количество продажи'))).to_have_text(str(quantity))
+    expect(base.grid_cell(row, column_index(labels, 'Количество продажи'))).to_have_text(str(quantity))
     case.check('Saqlangan joriy mahsulot miqdori (dona)', Decimal(quantity),
-               Decimal(base.grid_cell(row, labels.index('Количество продажи'), return_value=True, remove_spaces=True)))
-    expect(base.grid_cell(row, labels.index('Цена'))).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
+               Decimal(base.grid_cell(row, column_index(labels, 'Количество продажи'), return_value=True, remove_spaces=True)))
+    expect(base.grid_cell(row, column_index(labels, 'Цена'))).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
     if action is None:
         expect(page.get_by_role('tab', name='Акция', exact=True)).to_have_count(0)
         case.check('Saqlangan bonus bo‘limi soni', 0, page.get_by_role('tab', name='Акция', exact=True).count())
@@ -47,10 +48,10 @@ def _saved_result(case, quantity, payment, action):
     grid = page.locator('smt-table:visible').last
     expect(grid.locator('.smt-data-row')).to_have_count(1)
     row = base.grid(case.bonus_product, action['name'], root=grid)
-    labels = [' '.join(v.split()) for v in grid.locator('.smt-grid-header [data-smt-col-key]').all_text_contents()]
+    labels = grid_labels(grid)
     for label, value in (('Количество продажи', '1'), ('Цена', '0'), ('Итого', '0')):
-        expect(base.grid_cell(row, labels.index(label))).to_have_text(value)
-        case.check(f'Bonus: {label}', Decimal(value), Decimal(base.grid_cell(row, labels.index(label), return_value=True, remove_spaces=True)))
+        expect(base.grid_cell(row, column_index(labels, label))).to_have_text(value)
+        case.check(f'Bonus: {label}', Decimal(value), Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
 
 
 def run_pair(case, price_kind, payment_kind, expected_action):
@@ -178,8 +179,7 @@ def run_threshold(case):
                 offers.value.finished()
                 base.wait_for_loader()
                 base.input(label='ИТОГО', expect_value=str(quantity * 7000))
-            if is_retry():
-                allow_absent_ui_write('anor/mdeal/order/order+edit$save', identity={'deal_id': original_id})
+            allow_order_edit_retry(original_id)
             saved_id = save_edited_order(case.page, original_id, case.reference)
             case.check(f'{quantity} dona holatida order ID', original_id, saved_id)
         with allure.step(f'{quantity} dona saqlanganda bonus va jami'):

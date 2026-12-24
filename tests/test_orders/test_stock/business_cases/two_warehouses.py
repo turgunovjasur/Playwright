@@ -10,6 +10,10 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from utils.base_pages.grid_headers import grid_headers
+from tests.test_orders.helpers.navigation import open_order_list, view_selected_order
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.order import (select_order_client, existing_order, saved_quantities,
     open_new_order, reopen_order_goods, save_edited_order,
     save_order_by_reference, select_order_product,
@@ -49,7 +53,7 @@ def _goods_row(case, warehouse):
 def _quantity_input(case, row):
     # Column keys are read from the observed A2 header, never invented.
     table = row.locator("xpath=ancestor::smt-table[1]")
-    header = table.locator(".smt-grid-header [data-smt-col-key]").filter(
+    header = grid_headers(table).filter(
         has_text=re.compile(r"^\s*Кол-во\s*$")
     )
     expect(header).to_have_count(1)
@@ -73,8 +77,7 @@ def _saved_lines(case, quantities, status):
                Decimal(base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)))
     grid = case.page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(2)
-    headers = [" ".join(value.split()) for value in
-               grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     for warehouse, quantity in zip(metadata["warehouses"], quantities):
         row = _goods_row(case, warehouse["name"])
         base.text(case.product, case.price_type, root=row)
@@ -83,9 +86,9 @@ def _saved_lines(case, quantities, status):
                                 ("Итого", Decimal(quantity) * UNIT_PRICE)):
             if headers.count(label) != 1:
                 raise AssertionError(f"Ikki ombor viewida ustun yagona emas: {label}")
-            actual = base.grid_cell(row, headers.index(label), return_value=True, remove_spaces=True)
+            actual = base.grid_cell(row, column_index(headers, label), return_value=True, remove_spaces=True)
             case.check(f'{warehouse["name"]}: saqlangan {label}', expected,
-                       Decimal(actual.replace(",", ".")))
+                       parse_amount(actual))
     case.check("Bir xil SKU ikki alohida ombor qatorida saqlangan", 2,
                grid.locator(".smt-data-row").count())
 
@@ -108,14 +111,12 @@ def _open_view(case):
     order = _metadata(case)["order"]
     base = OrderPage(case.page)
     with allure.step("Own ikki omborli orderni exact ID bo'yicha ro'yxatdan topish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         column = search_order_by_id(case.page, order["id"])["id"]
         row = base.grid(order["id"], click=True)
         expect(base.grid_cell(row, column)).to_have_text(order["id"])
     with allure.step("Aynan shu ikki omborli order viewini ochish"):
-        base.click(name="Просмотр", exact=True)
-        base.expect_page(heading="Заказ / Просмотр", url="order_view")
+        view_selected_order(base)
         base.form_view(label="ИД заказа", expect_value=order["id"])
 
 
@@ -129,8 +130,7 @@ def run_create_two_warehouses(case):
     metadata = _metadata(case)
     page, base = case.page, OrderPage(case.page)
     with allure.step("1 - Orderlar ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     with allure.step("2 - Ikkala omborning boshlang‘ich fizik, rezerv va erkin qoldig‘i"):
         retained = retry_value("two_warehouses_initial_stock")
         if retained is not None:

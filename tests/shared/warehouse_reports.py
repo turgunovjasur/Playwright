@@ -1,9 +1,9 @@
 """Warehouse quantities and prices from Smartup’s material report."""
-from decimal import Decimal
 
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
 from tests.shared.report_exports import dimension, export_rows, records
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -82,7 +82,7 @@ def check_movement_totals(case, expected):
     values = {}
     for field in expected:
         key = f"Остаток на {period_end}" if field == "Остаток на конец" else field
-        values[field] = Decimal("".join(data[key].split()).replace(",", ".") or "0")
+        values[field] = parse_amount(data[key].strip() or "0")
     case.check("Общий отчет по складам · omborlar bo‘yicha jami", expected, values)
 
 

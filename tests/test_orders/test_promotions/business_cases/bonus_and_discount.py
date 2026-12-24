@@ -3,6 +3,7 @@ import re
 import allure
 import pytest
 from playwright.sync_api import expect
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.order import existing_order, select_client_product, open_new_order, save_order_by_reference, promotion_card, reopen_order_goods
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -46,21 +47,21 @@ def run_bonus_and_discount(case):
         paid_grid = page.locator("smt-table:visible").last
         expect(paid_grid.locator(".smt-data-row")).to_have_count(1)
         paid_row = base.grid(case.product, root=paid_grid)
-        paid_labels = [text.strip() for text in paid_grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        paid_labels = grid_labels(paid_grid)
         for label, value in (("Количество заказа", r"10"), ("Цена", r"7\s*000"), ("Итого", r"63\s*000")):
-            expect(base.grid_cell(paid_row, paid_labels.index(label))).to_have_text(re.compile(r"^\s*" + value + r"\s*$"))
+            expect(base.grid_cell(paid_row, column_index(paid_labels, label))).to_have_text(re.compile(r"^\s*" + value + r"\s*$"))
             expected_cells = {"Количество заказа": ("Mahsulot miqdori (dona)", "10"), "Цена": ("Mahsulot narxi (so'm)", "7000"), "Итого": ("Chegirmadan keyingi mahsulot summasi (so'm)", "63000")}
             caption, expected_cell = expected_cells[label]
-            case.check(caption, expected_cell, base.grid_cell(paid_row, paid_labels.index(label), return_value=True, remove_spaces=True))
+            case.check(caption, expected_cell, base.grid_cell(paid_row, column_index(paid_labels, label), return_value=True, remove_spaces=True))
         base.tab(name="Акция")
         grid = page.locator("smt-table:visible").last
         expect(grid.locator(".smt-data-row")).to_have_count(1)
         row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
-        labels = [text.strip() for text in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         for label, value in (("Количество продажи", "1"), ("Цена", "0"), ("Итого", "0")):
-            expect(base.grid_cell(row, labels.index(label))).to_have_text(value)
+            expect(base.grid_cell(row, column_index(labels, label))).to_have_text(value)
             caption = {"Количество продажи": "Bonus miqdori (dona)", "Цена": "Bonus narxi (so'm)", "Итого": "Bonus summasi (so'm)"}[label]
-            case.check(caption, value, base.grid_cell(row, labels.index(label), return_value=True, remove_spaces=True))
+            case.check(caption, value, base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True))
     reopen_order_goods(page)
     with allure.step("4 - Ikkala aksiya va 63 000 so'm qayta ochilganda saqlanishi"):
         base.tab(name=re.compile(r"^Акции"))

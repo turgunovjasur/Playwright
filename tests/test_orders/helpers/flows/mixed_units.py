@@ -4,8 +4,11 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import order_view_route
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.api.core.client import positive_id
-from tests.test_orders.helpers.discounts import parse_amount, set_line_discount_amount
+from tests.test_orders.helpers.discounts import set_line_discount_amount
 from tests.test_orders.helpers.flows.order import (
     existing_order, open_new_order, open_order_summary, product_loaded, save_order_by_reference,
     select_client_product, select_order_product,
@@ -16,7 +19,7 @@ from tests.test_orders.helpers.navigation import MENU_ROUTES, OrderPage
 
 def open_saved(case, order, *, status="Черновик"):
     base = OrderPage(case.page)
-    route = f"trade/tdeal/order/order_view?deal_id={positive_id(order['id'])}"
+    route = order_view_route(positive_id(order['id']))
     base.open_route(route, heading="Заказ / Просмотр")
     for label, value in (("ИД заказа", order["id"]), ("Номер ТТН", order["reference"]),
                          ("Клиент", case.client), ("Статус", status)):
@@ -29,7 +32,7 @@ def check_line(case, product, price_type, *, quantity, price, discount, net, ini
     grid = case.page.locator("smt-table:visible").filter(has=case.page.get_by_text(product, exact=True))
     expect(grid).to_have_count(1)
     row = base.grid(product, price_type, "Основной склад", root=grid)
-    columns = [" ".join(label.split()) for label in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    columns = grid_labels(grid)
     expected_values = [("Количество продажи", quantity), ("Цена", price),
                        ("Сумма скидки/наценки", discount), ("Итого", net)]
     if initial_quantity is not None:
@@ -37,7 +40,7 @@ def check_line(case, product, price_type, *, quantity, price, discount, net, ini
     for label, expected in expected_values:
         if columns.count(label) != 1:
             raise AssertionError(f"Orderda {label} ustuni yagona bo‘lishi kerak")
-        value = base.grid_cell(row, columns.index(label), return_value=True).strip()
+        value = base.grid_cell(row, column_index(columns, label), return_value=True).strip()
         case.check(f"{product} · {label}", Decimal(str(expected)), parse_amount(value or "0"))
 
 

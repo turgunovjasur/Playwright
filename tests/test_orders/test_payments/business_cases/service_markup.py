@@ -9,12 +9,13 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.test_orders.helpers.navigation import open_order_view
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
 from tests.test_orders.helpers.flows.order_services import add_order_services
 from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
@@ -95,7 +96,7 @@ def _save_markup_draft(page, data, directory, fixture):
     oid = positive_id(oid)
     preview = value("markup_preview")
     with allure.step("1 - Aynan shu yangi kartani ochish"):
-        base.open_route(f"trade/tdeal/order/order_view?deal_id={oid}", heading="Заказ / Просмотр")
+        open_order_view(base, oid)
         base.form_view(label="ИД заказа", expect_value=oid)
         base.form_view(label="Клиент", expect_value=fixture["client"])
         status = base.form_view(label="Статус", return_value=True).strip()
@@ -118,8 +119,7 @@ def _save_markup_draft(page, data, directory, fixture):
             })
             page.screenshot(path=directory / "service-preview.png")
             allure.attach(json.dumps(preview), "Yakunlashdagi summa", allure.attachment_type.JSON)
-            if is_retry():
-                allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": oid})
+            allow_order_edit_retry(oid)
             base.click(name="Сохранить", exact=True)
             base.confirm_biruni("Сохранить?")
             base.expect_page(heading="Заказ / Просмотр", url="order_view")

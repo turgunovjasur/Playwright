@@ -3,6 +3,7 @@ from contextlib import ExitStack
 
 import allure
 
+from tests.test_orders.helpers.navigation import open_order_view
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.order import open_new_order, open_order_summary, select_client_product
@@ -104,7 +105,7 @@ def run_last_unit(case):
             search_order_by_id(current, oid)
             base.grid(oid, clients[winner], "Новый")
         with allure.step("4 - Yangi buyurtmaning mijozini, summasini va ombor rezervini tasdiqlash"):
-            base.open_route(f"trade/tdeal/order/order_view?deal_id={oid}", heading="Заказ / Просмотр")
+            open_order_view(base, oid)
             base.form_view(label="ИД заказа", expect_value=oid)
             base.form_view(label="Клиент", expect_value=clients[winner])
             base.form_view(label="Номер ТТН", expect_value=references[winner])

@@ -12,10 +12,12 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.shared.grid_columns import grid_columns
 from tests.test_orders.helpers.flows.order import existing_order, open_new_order, promotion_card, save_order_by_reference, select_client_product
 from tests.test_orders.helpers.flows.returns import _return_lot_row, archive_return, fill_return_items, finish_return, open_return_from_order, open_return_view, save_return_draft
-from tests.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement, _number
+from tests.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.shared.list_search import find_list_record
 from tests.test_orders.helpers.navigation import OrderPage
@@ -52,8 +54,8 @@ def _saved_return_items(case, goods_quantity, bonus_quantity, net_amount, alloca
     for allocation in allocations:
         identity = {k: allocation[k] for k in ("card_code", "expiry_date", "serial_number")}
         row = _return_lot_row(page, grid, case.product, identity)
-        quantity = _number(row.locator('[data-smt-col-key="quantity"]').inner_text())
-        amount = _number(row.locator('[data-smt-col-key="amount_with_margin"]').inner_text())
+        quantity = parse_amount(row.locator('[data-smt-col-key="quantity"]').inner_text())
+        amount = parse_amount(row.locator('[data-smt-col-key="amount_with_margin"]').inner_text())
         case.check(f"Saved partiya {identity}: miqdor", Decimal(allocation["quantity"]), quantity)
         case.check(f"Saved partiya {identity}: sof summa", Decimal(allocation["quantity"]) * unit_net, amount)
         total_quantity += quantity
@@ -65,17 +67,17 @@ def _saved_return_items(case, goods_quantity, bonus_quantity, net_amount, alloca
     expect(grid.locator(".smt-data-row")).to_have_count(1 if bonus_quantity else 0)
     if bonus_quantity:
         row = base.grid(case.bonus_product, root=grid)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         for label, value in (("Кол-во", bonus_quantity),):
             if labels.count(label) != 1:
                 raise AssertionError(f"Saved Return bonus: {label} ustuni yagona emas: {labels}")
-            case.check(f"Saqlangan bepul bonus: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+            case.check(f"Saqlangan bepul bonus: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     # Возврат narxi va qayta baholash bir-birini qoplashi mumkin.
     # Bepul bonus uchun biznes kutilmasi — klientga qaytadigan sof pul 0.
     total = page.get_by_text(re.compile(r"Итого сумма:\s*[-\d\s,.]+$"))
     expect(total).to_have_count(1)
     match = re.search(r"Итого сумма:\s*([-\d\s,.]+)$", total.inner_text())
-    case.check("Qaytarilgan bepul bonusning sof summasi", Decimal("0"), _number(match.group(1)))
+    case.check("Qaytarilgan bepul bonusning sof summasi", Decimal("0"), parse_amount(match.group(1)))
 
 
 def run_create_promoted_order(case):
@@ -134,16 +136,16 @@ def run_create_promoted_order(case):
         grid = page.locator("smt-table:visible").last
         expect(grid.locator(".smt-data-row")).to_have_count(1)
         row = base.grid(case.product, root=grid)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         for label, value in (("Количество продажи", 10), ("Цена", 7000), ("Итого", 63000)):
-            case.check(f"Dastlabki order mahsuloti: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+            case.check(f"Dastlabki order mahsuloti: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
         base.tab(name="Акция")
         grid = page.locator("smt-table:visible").last
         expect(grid.locator(".smt-data-row")).to_have_count(1)
         row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         for label, value in (("Количество продажи", 1), ("Цена", 0), ("Итого", 0)):
-            case.check(f"Dastlabki order bonusi: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+            case.check(f"Dastlabki order bonusi: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     _stock(case, 0, 0)
 
 

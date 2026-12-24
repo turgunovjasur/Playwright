@@ -4,7 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.discounts import parse_amount
+from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.flows.mixed_units import select_saved_order
 from tests.test_orders.helpers.flows.price_draft import create_price_draft
 from tests.test_orders.helpers.navigation import OrderPage

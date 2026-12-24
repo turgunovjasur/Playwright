@@ -8,12 +8,14 @@ from openpyxl import Workbook
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.api.core.client import positive_id
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.mixed_units import check_line
 from tests.test_orders.helpers.flows.order_goods_import import client_order_ids
 from tests.test_orders.helpers.navigation import OrderPage
@@ -157,19 +159,19 @@ def _preview(case):
     rows = grid.locator(".smt-data-row")
     expect(rows).to_have_count(2)
     expect(preview_grid("Ошибка").locator(".smt-data-row")).to_have_count(0)
-    headings = [" ".join(s.split()) for s in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headings = grid_labels(grid)
     for label in ("ИД заказа", "Цена", QUANTITY):
         if headings.count(label) != 1:
             raise AssertionError(f"Import natijasida {label} ustuni yagona emas")
     orders = {}
     for row in rows.all():
         base.text(case.client, case.product, case.price_type, "Основной склад", root=row)
-        identity = positive_id(base.grid_cell(row, headings.index("ИД заказа"), return_value=True, remove_spaces=True))
-        raw_quantity = base.grid_cell(row, headings.index(QUANTITY), return_value=True)
+        identity = positive_id(base.grid_cell(row, column_index(headings, "ИД заказа"), return_value=True, remove_spaces=True))
+        raw_quantity = base.grid_cell(row, column_index(headings, QUANTITY), return_value=True)
         if not raw_quantity.strip():
             raise AssertionError(f"№{identity}: Excel yuklandi, lekin «{QUANTITY}» katagi bo‘sh")
         quantity = parse_amount(raw_quantity)
-        price = parse_amount(base.grid_cell(row, headings.index("Цена"), return_value=True))
+        price = parse_amount(base.grid_cell(row, column_index(headings, "Цена"), return_value=True))
         case.check("Import qatoridagi narx", 1500, price)
         orders[str(quantity.normalize())] = identity
     case.check("Import qatorlaridagi miqdorlar", ["1", "3"], sorted(orders))
@@ -180,8 +182,7 @@ def _preview(case):
 def run_order_date_import(case, catalog, directory):
     """Ayni klientga Excelni bir marta saqlab, ikkala IDning sanasi va tovar qatorini qayta ochish."""
     base, page = OrderPage(case.page), case.page
-    base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    open_order_list(base, a2=True)
     state = ModuleSetupState(directory / "order-date-import-state.json", dict(case.baseline))
     try:
         api = state.user()
@@ -212,8 +213,7 @@ def run_order_date_import(case, catalog, directory):
         for quantity, delivery in zip((1, 3), dates, strict=True):
             identity = orders[str(quantity)]
             with allure.step(f"№{identity}: {delivery} uchun {quantity} dona × 1 500 so‘m"):
-                base.navigate_to(tab="Продажа", name="Заказы")
-                base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+                open_order_list(base, a2=True)
                 search_list_by_field(base, "order_list", "person_name", case.client)
                 rows = page.locator("smt-data-table:visible .smt-data-row")
                 expect(rows).to_have_count(2)

@@ -5,6 +5,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -49,9 +50,8 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
         base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
         summary = page.locator("smt-table:visible").filter(has_text="Общее кол-во")
         quantities = base.grid("Общее кол-во", root=summary)
-        headers = summary.locator(".smt-grid-header [data-smt-col-key]")
-        labels = [text.strip() for text in headers.all_text_contents()]
-        expect(base.grid_cell(quantities, labels.index("Акция"))).to_have_text(
+        labels = grid_labels(summary)
+        expect(base.grid_cell(quantities, column_index(labels, "Акция"))).to_have_text(
             re.compile(rf"^\s*Кол-во\s*:\s*{bonus}\s*$")
         )
 
@@ -70,9 +70,9 @@ def _check_saved(case, order, name, quantity, bonus, discount):
     grid = case.page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.bonus_product, name, "Основной склад", root=grid)
-    headers = [label.strip() for label in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     for label, value in (("Количество продажи", str(bonus)), ("Цена", "0"), ("Итого", "0")):
-        expect(base.grid_cell(row, headers.index(label))).to_have_text(value)
+        expect(base.grid_cell(row, column_index(headers, label))).to_have_text(value)
 
 
 def _draft(case, key, checks):

@@ -4,6 +4,7 @@ from xml.etree import ElementTree
 
 import allure
 
+from tests.test_orders.helpers.navigation import open_order_list
 from tests.test_orders.helpers.flows.price_draft import create_price_draft
 from tests.test_orders.helpers.navigation import OrderPage
 
@@ -22,8 +23,7 @@ def run_export(case, directory):
     drafts = {case.workflow[key]["id"]: (case.workflow[key]["reference"], price)
               for key, price in (("original_draft", 1000), ("new_draft", 1500))}
     with allure.step("Buyurtmalar ro‘yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     with allure.step("Guruh TTN prefiksini qidirib, ikkala qoralamani alohida tanlash"):
         base.grid_setting(menu_name="Настройка таблицы", field_name="Номер ТТН", search_name="Номер ТТН")
         base.grid_controller(search=case.workflow["xml_prefix"])

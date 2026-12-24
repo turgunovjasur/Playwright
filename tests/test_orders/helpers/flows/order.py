@@ -4,10 +4,27 @@ import re
 from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, order_view_route
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME, open_form_from_list
 from tests.shared.list_search import find_list_record
 from tests.test_orders.helpers.navigation import OrderPage
 from utils.base_pages.angular_base_page import _lookup_query_finished
+
+
+ORDER_EDIT_SAVE = "anor/mdeal/order/order+edit$save"
+
+
+def allow_order_edit_retry(order_id, *, delivery_number=None, operation=None):
+    """Only allow the identified edit during a retry, never an extra click."""
+    from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
+
+    if is_retry():
+        identity = {"deal_id": order_id}
+        if delivery_number is not None:
+            identity["delivery_number"] = delivery_number
+        allow_absent_ui_write(ORDER_EDIT_SAVE, identity=identity, operation=operation)
 
 
 def promotion_card(page, name):
@@ -21,8 +38,7 @@ def promotion_card(page, name):
 def open_new_order(page):
     base = OrderPage(page)
     with allure.step("Order ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+        open_order_list(base, a2=True)
     with allure.step("Oddiy order yaratish formasini ochish"):
         open_form_from_list(page, heading="Заказ (создание)",
                             url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)add(?:[?#]|$)"))
@@ -38,8 +54,7 @@ def existing_order(case):
     from tests.runners.helpers.retry.state import ACTIVE
     page, base = case.page, OrderPage(case.page)
     with allure.step("Yaratishdan oldin TTN bo‘yicha orderni qidirish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         base.grid_setting(menu_name="Настройка таблицы", field_name="Номер ТТН", search_name="Номер ТТН")
         row = find_list_record(base, "order_list", "delivery_number", case.reference)
         identity = str(row["deal_id"]) if row else None
@@ -59,7 +74,7 @@ def existing_order(case):
                 identity = str(saved["deal_id"]) if saved else None
         if not identity:
             return None
-        base.open_route("trade/tdeal/order/order_view?deal_id=" + str(identity), heading="Заказ / Просмотр")
+        open_order_view(base, identity)
         base.form_view(label="ИД заказа", expect_value=str(identity))
         base.form_view(label="Номер ТТН", expect_value=case.reference)
         base.form_view(label="Клиент", expect_value=case.client)
@@ -69,10 +84,9 @@ def existing_order(case):
 
 def saved_quantities(page, product, price_type, warehouses):
     """Read current saved quantities to distinguish pre-edit and post-edit states."""
-    from decimal import Decimal
     base = OrderPage(page)
     grid = page.locator("smt-table:visible").last
-    headers = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     if headers.count("Количество продажи") != 1:
         raise AssertionError("Saved order miqdor ustuni yagona emas")
     expect(grid.locator(".smt-data-row")).to_have_count(len(warehouses))
@@ -81,7 +95,7 @@ def saved_quantities(page, product, price_type, warehouses):
         row = grid.locator(".smt-data-row").filter(has=page.get_by_text(product, exact=True)).filter(
             has=page.get_by_text(price_type, exact=True)).filter(has=page.get_by_text(warehouse, exact=True))
         expect(row).to_have_count(1)
-        values.append(Decimal(base.grid_cell(row, headers.index("Количество продажи"), return_value=True, remove_spaces=True).replace(",", ".")))
+        values.append(parse_amount(base.grid_cell(row, column_index(headers, "Количество продажи"), return_value=True, remove_spaces=True)))
     return tuple(values)
 
 
@@ -111,7 +125,7 @@ def save_order_by_reference(page, reference, *, from_request=False):
             if row:
                 confirm_entity("order", reference, row["deal_id"])
                 from tests.runners.helpers.retry.state import ACTIVE
-                page.goto(ACTIVE.get().ui_root + "/a2/trade/tdeal/order/order_view?deal_id=" + str(row["deal_id"]))
+                page.goto(ACTIVE.get().ui_root + "/a2/" + order_view_route(row["deal_id"]))
                 base.expect_page(heading="Заказ / Просмотр", url="order_view")
                 base.form_view(label="Номер ТТН", expect_value=reference)
                 base.form_view(label="ИД заказа", expect_value=str(row["deal_id"]))

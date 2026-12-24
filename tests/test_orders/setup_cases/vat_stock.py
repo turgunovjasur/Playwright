@@ -3,13 +3,13 @@ from contextlib import nullcontext
 
 import allure
 
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.core.state import CONTRACTS
 from tests.api.helpers.license import receiver_license
 from tests.api.helpers.operators import operator_session
 from tests.api.helpers.stock import BALANCES, find_balance, post_balance, save_balance
 from tests.runners.helpers.retry.checkpoints import value
-from tests.test_orders.helpers.discounts import parse_amount
 
 
 QUANTITY = 10

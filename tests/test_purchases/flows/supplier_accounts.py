@@ -1,9 +1,9 @@
 """Read the supplier's own balances and apply advances only to that supplier."""
-from decimal import Decimal
 
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_purchases.flows.receipts import guard_submit
@@ -21,7 +21,7 @@ def check_accounts(case, supplier, *, debt, advance):
         expect(base.grid_cell(row, cols["name"])).to_have_text(supplier)
         for field, expected in (("debt", debt), ("advance", advance)):
             raw = base.grid_cell(row, cols[field], return_value=True, remove_spaces=True)
-            case.check(field, expected, Decimal((raw or "0").replace(",", ".")))
+            case.check(field, expected, parse_amount(raw or "0"))
 
 
 def apply_advance(case, supplier, reference):

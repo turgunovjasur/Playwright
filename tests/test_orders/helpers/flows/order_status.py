@@ -1,6 +1,7 @@
 """Own orderni exact ID bilan bekor qilish va saved statusini tekshirish."""
 import allure
 from playwright.sync_api import expect
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, view_selected_order
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.test_orders.helpers.flows.mixed_units import open_saved, select_saved_order
 from tests.test_orders.helpers.flows.order import include_request_orders
@@ -13,7 +14,7 @@ def cancel_order(page, *, order_id, client, amount, from_request=False):
     base = OrderPage(page)
     if is_retry():
         with allure.step("Retry: oldingi bekor qilish saqlanganini tekshirish"):
-            base.open_route("trade/tdeal/order/order_view?deal_id=" + str(order_id), heading="Заказ / Просмотр")
+            open_order_view(base, order_id)
             base.form_view(label="ИД заказа", expect_value=str(order_id))
             base.form_view(label="Клиент", expect_value=client)
             base.form_view(label="Сумма заказа", expect_value=amount, remove_spaces=True)
@@ -21,8 +22,7 @@ def cancel_order(page, *, order_id, client, amount, from_request=False):
                 return
             allow_absent_ui_write("trade/tdeal/order/order_list:change_status", identity={"deal_id": str(order_id)})
     with allure.step("6 - Bekor qilish uchun aynan own orderni ID bilan topish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         if from_request:
             include_request_orders(base)
         id_col = search_order_by_id(page, order_id)["id"]
@@ -51,8 +51,7 @@ def cancel_order(page, *, order_id, client, amount, from_request=False):
         row = base.grid(order_id, click=True)
         expect(base.grid_cell(row, id_col)).to_have_text(order_id)
     with allure.step("10 - Bekor qilingan order viewida ID, klient, summa va status"):
-        base.click(name="Просмотр", exact=True)
-        base.expect_page(heading="Заказ / Просмотр", url="order_view")
+        view_selected_order(base)
         base.form_view(label="ИД заказа", expect_value=order_id)
         base.form_view(label="Клиент", expect_value=client)
         base.form_view(label="Статус", expect_value="Отменен")
@@ -66,7 +65,7 @@ def restore_order(case, order, *, amount, current="Отменен"):
         "Архив": ("Доставлен", "Архив заказов", "trade/tdeal/order/order_history_list:change_status"),
     }[current]
     base = OrderPage(case.page)
-    base.open_route("trade/tdeal/order/order_view?deal_id=" + order["id"], heading="Заказ / Просмотр")
+    open_order_view(base, order["id"])
     base.form_view(label="ИД заказа", expect_value=order["id"])
     base.form_view(label="Номер ТТН", expect_value=order["reference"])
     saved_status = base.form_view(label="Статус", return_value=True).strip()

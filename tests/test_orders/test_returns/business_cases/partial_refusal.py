@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -83,8 +84,7 @@ def _refuse_three(case, order):
 
 def _check_refusal_document(case, submission):
     page, base = case.page, OrderPage(case.page)
-    base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    open_order_list(base, a2=True)
     base.page_link("Отказы")
     base.expect_page(heading="Отказы", url="anor/mdeal/order/sales_return_list")
     grid_columns(page, {"id": "ИД заказа", "client": "Клиент"})

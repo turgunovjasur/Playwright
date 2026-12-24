@@ -5,6 +5,7 @@ from contextlib import closing
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list
 from tests.api.core.client import APIError, positive_id
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value
@@ -42,8 +43,7 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
 @allure.step("Eski «Заказы → Создать → Импорт по датам» orqali 1 dona uchun yangi qoralama saqlash")
 def prepare_vat_draft(base, fixture, *, checkpoint="vat_draft_id"):
     page = base.page
-    base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    open_order_list(base, a2=True)
     base.action("Импорт по датам", menu="Создать")
     base.expect_page(heading="Заказ / Импорт", url="trade/tdeal/order/import_many")
     base.ui_select(label="Статус", expect_value="Черновик")

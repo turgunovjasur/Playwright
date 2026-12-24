@@ -6,6 +6,8 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.order import (select_order_client, existing_order,
     open_new_order, open_order_summary, promotion_card, reopen_order_goods, save_edited_order,
     save_order_by_reference, select_order_product,
@@ -26,9 +28,9 @@ def _completion(case, quantity, discount_on):
     base.input(label="ИТОГО", expect_value=format(expected.normalize(), "f"))
     base.input(label="Сумма скидки/наценки", expect_value=format((-discount).normalize(), "f"))
     case.check("Yakunlashdagi jami (so‘m)", expected,
-               Decimal(re.sub(r"\s+", "", base.input(label="ИТОГО", return_value=True))))
+               parse_amount(base.input(label="ИТОГО", return_value=True)))
     case.check("Mahsulot chegirmasi (so‘m)", -discount,
-               Decimal(re.sub(r"\s+", "", base.input(label="Сумма скидки/наценки", return_value=True))))
+               parse_amount(base.input(label="Сумма скидки/наценки", return_value=True)))
     base.b_input(label="Тип оплаты", expect_value=case.promotions["payments"]["bank"]["name"])
 
 
@@ -47,11 +49,11 @@ def _saved_result(case, quantity, discount_on, bonus_count):
     goods = page.locator("smt-table:visible").last
     expect(goods.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.product, root=goods)
-    labels = [" ".join(text.split()) for text in goods.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    labels = grid_labels(goods)
     for label, expected in (("Количество продажи", Decimal(quantity)), ("Цена", Decimal("7000")),
                             ("Сумма скидки/наценки", -discount), ("Итого", gross - discount)):
         case.check(f"Saqlangan mahsulot: {label}", expected,
-                   Decimal(base.grid_cell(row, labels.index(label), return_value=True, remove_spaces=True)))
+                   Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
     if bonus_count == 0:
         expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
         case.check("Chegaradan pastda bonus bo‘limi", 0, page.get_by_role("tab", name="Акция", exact=True).count())
@@ -60,10 +62,10 @@ def _saved_result(case, quantity, discount_on, bonus_count):
     bonus = page.locator("smt-table:visible").last
     expect(bonus.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=bonus)
-    labels = [" ".join(text.split()) for text in bonus.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    labels = grid_labels(bonus)
     for label, expected in (("Количество продажи", Decimal(bonus_count)), ("Цена", Decimal("0")), ("Итого", Decimal("0"))):
         case.check(f"Majburiy bonus: {label}", expected,
-                   Decimal(base.grid_cell(row, labels.index(label), return_value=True, remove_spaces=True)))
+                   Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
 
 
 def run_toggle_discount(case):

@@ -3,6 +3,7 @@ from secrets import token_hex
 
 import allure
 
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.helpers.bank_account import currency_id
 from tests.api.helpers.branches import (
@@ -14,7 +15,6 @@ from tests.api.helpers.prices import price_values, save_price
 from tests.api.helpers.products import measure_id
 from tests.api.helpers.rooms import ensure_room_member, room_rows
 from tests.runners.helpers.retry.reconcile import is_retry
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.setup_cases.vat_stock import check_stock_role, prepare_stock
 
 

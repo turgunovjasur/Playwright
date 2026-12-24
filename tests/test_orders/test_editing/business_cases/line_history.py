@@ -4,7 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.discounts import parse_amount
+from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.flows.mixed_units import open_saved
 
 

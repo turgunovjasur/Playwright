@@ -4,11 +4,12 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_view
+from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.settlement import DEBTS, change_order_status, debt_table_loaded
 from tests.test_orders.helpers.navigation import OrderPage
 from utils.date_utils import format_date, resolve_date
@@ -206,7 +207,7 @@ def run_consignment_settlement(case):
     order = case.workflow["consignment_order"]
     order_id, dates = order["id"], case.workflow["consignment_dates"]
     with allure.step("1 - Saqlangan order statusini tekshirib arxivlash"):
-        base.open_route("trade/tdeal/order/order_view?deal_id=" + order_id, heading="Заказ / Просмотр")
+        open_order_view(base, order_id)
         base.form_view(label="ИД заказа", expect_value=order_id)
         base.form_view(label="Номер ТТН", expect_value=order["reference"])
         base.form_view(label="Клиент", expect_value=case.client)
