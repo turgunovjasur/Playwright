@@ -1,10 +1,10 @@
 """Purchase · Xarid qoralamasida xarajatlarni qayta taqsimlash."""
 import pytest
 
+from tests.test_purchases.setup_cases.supplier import prepare_group_supplier
 from tests.test_orders.helpers.reporting import order_report_case
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog
 from tests.test_purchases.test_expenses.business_cases.purchase_draft import check_draft_expense
-from tests.test_purchases.setup_cases.supplier import run_prepare_supplier
 
 GROUP = "purchase_draft"
 pytestmark = [pytest.mark.purchases, pytest.mark.order_positive, pytest.mark.order_group(GROUP)]
@@ -29,8 +29,9 @@ def test_000_catalog(business_baseline, catalog_data, module_case_dir):
 @pytest.mark.order_requires("test_000_catalog")
 def test_01_prepare_supplier(purchase_case, catalog_data):
     catalog = catalog_data[GROUP]
-    with purchase_case(GROUP) as case:
-        run_prepare_supplier(case, additional_products=(catalog["goods_2"]["name"], catalog["goods_3"]["name"]))
+    prepare_group_supplier(
+        purchase_case, GROUP, additional_products=(catalog["goods_2"]["name"], catalog["goods_3"]["name"]),
+    )
 
 
 @order_report_case(

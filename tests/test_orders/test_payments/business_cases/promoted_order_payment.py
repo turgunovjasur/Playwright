@@ -7,12 +7,10 @@ import allure
 import pytest
 
 from tests.test_orders.helpers.flows.order import (
-    expect_selected_promotions,
-    select_promotions,
+    fill_promoted_cash_draft,
     start_product_order,
     open_promotions_tab,
     expect_order_identity,
-    fill_cash_order_summary,
     existing_order,
     save_order_by_reference,
 )
@@ -63,9 +61,9 @@ def run_promoted_order_payment(case):
         )
         with allure.step("3 - B1 bonus va 10% skidkani tanlash; jami 63 000"):
             open_promotions_tab(base)
-            select_promotions(case, base, "bonus", "discount")
-            expect_selected_promotions(page, 2)
-            fill_cash_order_summary(base, total="63000", discount="-7000", reference=case.reference, status="Черновик")
+            fill_promoted_cash_draft(
+                case, base, promotions=("bonus", "discount"), total="63000", discount="-7000",
+            )
         order_id = save_order_by_reference(page, case.reference)
     case.remember_order(order_id)
     with allure.step("4 - Saqlangan own order va bonusning bepul ekanini tekshirish"):

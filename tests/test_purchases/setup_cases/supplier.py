@@ -70,3 +70,10 @@ def _attach_selected(base):
     base.click(name="Прикрепить", exact=True)
     base.confirm_biruni("Прикрепить")
     base.tab(name="Прикрепленные")
+
+
+def prepare_group_supplier(purchase_case, group, *, attach_room=False, additional_products=()):
+    with purchase_case(group) as case:
+        run_prepare_supplier(case, additional_products=additional_products)
+        if attach_room:
+            attach_supplier_to_room(case)

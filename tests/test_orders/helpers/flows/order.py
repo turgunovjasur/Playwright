@@ -391,3 +391,9 @@ def check_saved_total(case, base, total, caption):
     base.form_view(label="Сумма заказа", expect_value=total, remove_spaces=True)
     actual = base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)
     case.check(caption, total, actual)
+
+
+def fill_promoted_cash_draft(case, base, *, promotions, total, discount):
+    select_promotions(case, base, *promotions)
+    expect_selected_promotions(case.page, len(promotions))
+    fill_cash_order_summary(base, total=total, discount=discount, reference=case.reference, status="Черновик")

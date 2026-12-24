@@ -1,13 +1,13 @@
 """Purchase · Bojxonadagi xarid bo‘yicha hisobdan chiqarish."""
 import pytest
 
+from tests.test_purchases.setup_cases.supplier import prepare_group_supplier
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case,
 )
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog
 from tests.test_purchases.test_returns_writeoffs.business_cases.mobile_writeoff import mobile_writeoff
 from tests.test_purchases.test_returns_writeoffs.business_cases.purchase_writeoff import purchase_writeoff
-from tests.test_purchases.setup_cases.supplier import run_prepare_supplier
 
 GROUP = "purchase_writeoff"
 pytestmark = [pytest.mark.purchases, pytest.mark.order_positive, pytest.mark.order_group(GROUP)]
@@ -26,8 +26,7 @@ def test_000_catalog(business_baseline, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires("test_000_catalog")
 def test_01_prepare_supplier(purchase_case):
-    with purchase_case(GROUP) as case:
-        run_prepare_supplier(case)
+    prepare_group_supplier(purchase_case, GROUP)
 
 
 @order_report_case(

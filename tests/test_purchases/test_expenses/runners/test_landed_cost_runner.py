@@ -1,13 +1,13 @@
 """Purchase · Qo‘shimcha xarajatni partiyaga taqsimlash."""
 import pytest
 
+from tests.test_purchases.setup_cases.supplier import prepare_group_supplier
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case,
 )
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog
 from tests.test_purchases.test_expenses.business_cases.landed_cost import landed_cost
 from tests.test_purchases.flows.expenses import post_expense
-from tests.test_purchases.setup_cases.supplier import run_prepare_supplier
 
 GROUP = "landed_cost"
 pytestmark = [pytest.mark.purchases, pytest.mark.order_positive, pytest.mark.order_group(GROUP)]
@@ -26,8 +26,7 @@ def test_000_catalog(business_baseline, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires("test_000_catalog")
 def test_01_prepare_supplier(purchase_case):
-    with purchase_case(GROUP) as case:
-        run_prepare_supplier(case)
+    prepare_group_supplier(purchase_case, GROUP)
 
 
 @order_report_case(

@@ -12,9 +12,7 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order import (
-    expect_selected_promotions,
-    select_promotions,
-    fill_cash_order_summary,
+    fill_promoted_cash_draft,
     open_order_offers,
     existing_order,
     open_new_order,
@@ -113,9 +111,9 @@ def run_create_promoted_order(case):
             base.input(label="Кол-во", value="10", press_tab=True)
         with allure.step('3 - Boshqa mahsulotdan 1 dona bepul bonus va 10% chegirma aksiyalarini yoqish'):
             open_order_offers(case, caption="Aksiyalar yuklandi")
-            select_promotions(case, base, "bonus", "discount")
-            expect_selected_promotions(page, 2)
-            fill_cash_order_summary(base, total="63000", discount="-7000", reference=case.reference, status="Черновик")
+            fill_promoted_cash_draft(
+                case, base, promotions=("bonus", "discount"), total="63000", discount="-7000",
+            )
         order_id = save_order_by_reference(page, case.reference)
     else:
         stock_before = retry_value("return_initial_stock")
