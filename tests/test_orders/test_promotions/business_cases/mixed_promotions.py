@@ -5,12 +5,11 @@ import allure
 import pytest
 
 from tests.test_orders.helpers.flows.order import (
+    start_product_order,
     expect_uzs_draft,
     open_promotions_tab,
     fill_order_reference,
-    select_client_product,
     existing_order,
-    open_new_order,
     open_order_summary,
     promotion_card,
     reopen_order_goods,
@@ -21,7 +20,6 @@ from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, sin
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index
 from utils.base_pages.auto_base_page import AutoBasePage
-from tests.runners.helpers.preparation.stock_guard import require_available
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
               allure.feature("Majburiy va ixtiyoriy aksiyalar birga")]
@@ -99,11 +97,10 @@ def run_toggle_discount(case):
     page, base = case.page, AutoBasePage(case.page)
     saved_order_id = existing_order(case)
     if not saved_order_id:
-        require_available(case, 10, bonus_quantity=1)
-        open_new_order(page)
-        with allure.step("1 - Setup klienti va alohida narxda 10 dona mahsulot"):
-            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
-            base.input(label="Кол-во", value="10", press_tab=True)
+        start_product_order(
+            case, base, quantity=10, bonus_quantity=1, room=case.room, staff=case.staff,
+            caption="1 - Setup klienti va alohida narxda 10 dona mahsulot",
+        )
         with allure.step("2 - Bank to‘lovi, Draft va unique TTNni belgilash"):
             _set_bank_draft(case, base)
         with allure.step("3 - Majburiy bonusga tegmasdan ixtiyoriy 10%ni yoqish"):
@@ -138,11 +135,10 @@ def run_quantity_boundary(case):
     page, base = case.page, AutoBasePage(case.page)
     saved_order_id = existing_order(case)
     if not saved_order_id:
-        require_available(case, 9, bonus_quantity=0)
-        open_new_order(page)
-        with allure.step("1 - Aksiya chegarasidan bir dona kam: 9 dona"):
-            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
-            base.input(label="Кол-во", value="9", press_tab=True)
+        start_product_order(
+            case, base, quantity=9, bonus_quantity=0, room=case.room, staff=case.staff,
+            caption="1 - Aksiya chegarasidan bir dona kam: 9 dona",
+        )
         with allure.step("2 - Bank to‘lovi bilan A9: 63 000, skidka 0"):
             _set_bank_draft(case, base)
             _completion(case, 9, False)

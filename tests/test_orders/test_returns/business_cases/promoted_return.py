@@ -11,16 +11,17 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order_lines import single_order_line
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
+    select_promotions,
     fill_cash_order_summary,
     open_order_offers,
     existing_order,
     open_new_order,
-    promotion_card,
     save_order_by_reference,
     select_client_product,
 )
+from tests.test_orders.helpers.flows.order_lines import single_order_line
 from tests.test_orders.helpers.navigation import open_returns_list, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels, grid_columns
@@ -112,9 +113,8 @@ def run_create_promoted_order(case):
             base.input(label="Кол-во", value="10", press_tab=True)
         with allure.step('3 - Boshqa mahsulotdan 1 dona bepul bonus va 10% chegirma aksiyalarini yoqish'):
             open_order_offers(case, caption="Aksiyalar yuklandi")
-            for key in ("bonus", "discount"):
-                base.checkbox(locator=promotion_card(page, case.promotions[key]["name"]).get_by_role("switch"), checked=True)
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(2)
+            select_promotions(case, base, "bonus", "discount")
+            expect_selected_promotions(page, 2)
             fill_cash_order_summary(base, total="63000", discount="-7000", reference=case.reference, status="Черновик")
         order_id = save_order_by_reference(page, case.reference)
     else:

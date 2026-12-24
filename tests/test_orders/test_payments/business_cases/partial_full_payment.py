@@ -5,26 +5,25 @@ from decimal import Decimal
 
 import allure
 from tests.test_orders.helpers.flows.order import (
+    check_saved_total,
+    enter_order_product,
     expect_order_identity,
     fill_cash_order_summary,
-    select_client_product,
     existing_order,
     open_new_order,
     save_order_by_reference,
 )
 from tests.test_orders.helpers.flows.settlement_order import (
-    allocate_installment,
+    settle_installments,
     archive_balances,
     payment_baseline,
     post_order_payment,
     verify_archive,
-    verify_payment_complete,
     verify_posted_payment,
 )
 from tests.shared.settlement_reports import check_client_turnover
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 import pytest
-from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status,
@@ -57,17 +56,16 @@ def run_partial_full_payment(case):
         require_available(case, 2, bonus_quantity=0)
         open_new_order(page)
         with allure.step("2 - Setup klienti uchun 2 dona mahsulot va 14 000 so'm order"):
-            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
-            base.input(label="Кол-во", value="2", press_tab=True)
-            expect(page.locator("smt-table:visible .smt-data-row [data-smt-col-key=price]").first).to_have_text(re.compile(r"^\s*7\s*000\s*$"))
+            enter_order_product(
+                case, base, quantity=2, room=case.room, staff=case.staff, unit_price=re.compile(r"^\s*7\s*000\s*$"),
+            )
             fill_cash_order_summary(base, total=str(amount), discount="0", reference=case.reference, status="Черновик")
         order_id = save_order_by_reference(page, case.reference)
     case.remember_order(order_id)
     with allure.step("3 - Saqlangan own order ID, klient, valyuta va summa"):
         expect_order_identity(base, order_id, case.client)
         base.form_view(label="Валюта", expect_value="Узбекский сум")
-        base.form_view(label="Сумма заказа", expect_value=str(amount), remove_spaces=True)
-        case.check("Saqlangan oddiy order jami (so'm)", str(amount), base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True))
+        check_saved_total(case, base, str(amount), "Saqlangan oddiy order jami (so'm)")
     with allure.step("4 - Orderni bevosita Черновик → Архив o‘tkazish"):
         change_order_status(page, order_id, current="Черновик", target="Архив")
     archived, debts = archive_balances(before, debts_before, order_id, amount)
@@ -84,16 +82,8 @@ def run_partial_full_payment(case):
             balance = verify_posted_payment(case, archived, debts, amount)
             check_client_turnover(case, balance)
             verify_step("payment_cashin_verified")
-    for step, installment, remaining in ((8, Decimal("6000"), Decimal("8000")),
-                                         (9, Decimal("8000"), Decimal("0"))):
-        stage = "payment_offset_verified:" + str(installment)
-        if reuse_step(stage):
-            continue
-        with allure.step(f"{step} - Own orderga {installment} so'm ajratish; qolgan qarz {remaining}"):
-            allocate_installment(
-                case, order_id, payment, before, debts_before, installment=installment, remaining=remaining,
-            )
-            check_client_turnover(case, before["balance"])
-            verify_step(stage)
-
-    verify_payment_complete(case, before, debts_before)
+    settle_installments(
+        case, order_id, payment, before, debts_before,
+        schedule=((Decimal("6000"), Decimal("8000")), (Decimal("8000"), Decimal("0"))),
+        verify_step=verify_step, check_turnover=check_client_turnover,
+    )

@@ -1,18 +1,18 @@
 """ORD-BIZ-04 ning saqlash qismi: bonus va chegirma bir orderda."""
 import allure
 import pytest
+from tests.test_orders.helpers.flows.order import (
+    select_promotions,
+    start_product_order,
+    open_promotions_tab,
+    existing_order,
+    save_order_by_reference,
+    reopen_order_goods,
+)
 from tests.test_orders.helpers.flows.bonus_order import (
     check_bonus_order,
     check_bonus_summary,
     fill_bonus_draft,
-    start_bonus_order,
-)
-from tests.test_orders.helpers.flows.order import (
-    open_promotions_tab,
-    existing_order,
-    save_order_by_reference,
-    promotion_card,
-    reopen_order_goods,
 )
 from tests.test_orders.helpers.flows.order_lines import check_free_line
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -31,13 +31,12 @@ def run_bonus_and_discount(case):
     page, base = case.page, AutoBasePage(case.page)
     order_id = existing_order(case)
     if not order_id:
-        start_bonus_order(
+        start_product_order(
             case, base, quantity=10, bonus_quantity=1, caption="1 - Setup klienti va mahsulotidan 10 dona",
         )
         with allure.step("2 - Bonus va 10% chegirmani birga olish"):
             open_promotions_tab(base)
-            for key in ("bonus", "discount"):
-                base.checkbox(locator=promotion_card(page, case.promotions[key]["name"]).get_by_role("switch"), checked=True)
+            select_promotions(case, base, "bonus", "discount")
             check_bonus_summary(case, base, selected=2, total="63000", reopened=False)
             fill_bonus_draft(case, base, discount="-7000", caption="Bonus va chegirmali order chegirmasi (so'm)")
         order_id = save_order_by_reference(page, case.reference)
@@ -50,6 +49,5 @@ def run_bonus_and_discount(case):
     reopen_order_goods(page)
     with allure.step("4 - Ikkala aksiya va 63 000 so'm qayta ochilganda saqlanishi"):
         open_promotions_tab(base)
-        for key in ("bonus", "discount"):
-            base.checkbox(locator=promotion_card(page, case.promotions[key]["name"]).get_by_role("switch"), expect_checked=True)
+        select_promotions(case, base, "bonus", "discount", verify=True)
         check_bonus_summary(case, base, selected=2, total="63000", reopened=True)

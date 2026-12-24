@@ -6,6 +6,7 @@ import allure
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
     open_promotions_tab,
     existing_order,
     open_order_summary,
@@ -50,7 +51,7 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
             base.checkbox(locator=toggle, checked=True)
         else:
             expect(page.locator("article").filter(has=page.get_by_text(name, exact=True))).to_have_count(0)
-        expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(int(bool(bonus or discount)))
+        expect_selected_promotions(page, int(bool(bonus or discount)))
         open_order_summary(page, expected_total=gross - discount)
         base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
         summary = page.locator("smt-table:visible").filter(has_text="Общее кол-во")

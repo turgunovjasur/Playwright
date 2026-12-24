@@ -11,6 +11,7 @@ import pytest
 from playwright.sync_api import expect
 from scripts.atomic_files import write_atomic
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
     finish_offers,
     open_promotions_tab,
     fill_cash_order_summary,
@@ -130,7 +131,7 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
             else:
                 expect(card).to_have_count(0)
                 case.check("Limit tugagach shu aksiya taklifi soni", 0, card.count())
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1 if bonus_expected else 0)
+            expect_selected_promotions(page, 1 if bonus_expected else 0)
         with allure.step("4 - To‘lov turi, summa va saqlash statusi"):
             fill_cash_order_summary(base, total=str(quantity * 7000), discount="0", reference=case.reference, status=status)
         identity = save_order_by_reference(page, case.reference)
@@ -163,7 +164,7 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
         else:
             expect(reopened_card).to_have_count(0)
             case.check("Qayta ochilganda tugagan aksiya taklifi soni", 0, reopened_card.count())
-        expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1 if bonus_expected else 0)
+        expect_selected_promotions(page, 1 if bonus_expected else 0)
         base.click(name="Далее", exact=True)
         base.b_input(label="Тип оплаты", expect_value="Наличные деньги")
         base.input(label="ИТОГО", expect_value=str(quantity * 7000))

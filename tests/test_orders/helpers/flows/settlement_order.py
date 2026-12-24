@@ -18,7 +18,7 @@ from tests.test_orders.helpers.flows.settlement import (
     read_debts,
     change_order_status,
 )
-from tests.runners.helpers.retry.checkpoints import decimal_map, value as retry_value
+from tests.runners.helpers.retry.checkpoints import decimal_map, reuse, value as retry_value
 from tests.shared.grid_columns import column_index, grid_labels
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -180,6 +180,25 @@ def allocate_installment(case, order_id, payment, before, debts_before, *, insta
         raise AssertionError(f"Boshqa order qarzi o'zgardi yoki own qarz noto'g'ri: expected={expected_debts}; actual={actual_debts}")
     allocation["state"] = "verified_by_order_debt_and_balance"
     case.checkpoint()
+
+
+def settle_installments(
+    case, order_id, payment, before, debts_before, *, schedule, verify_step, check_turnover=None,
+):
+    """Reuse only verified allocations. Record each step after all scenario checks."""
+    for step, (installment, remaining) in enumerate(schedule, start=8):
+        stage = "payment_offset_verified:" + str(installment)
+        if reuse(stage):
+            continue
+        with allure.step(f"{step} - Own orderga {installment} so'm ajratish; qolgan qarz {remaining}"):
+            allocate_installment(
+                case, order_id, payment, before, debts_before, installment=installment, remaining=remaining,
+            )
+            if check_turnover is not None:
+                check_turnover(case, before["balance"])
+            verify_step(stage)
+
+    verify_payment_complete(case, before, debts_before)
 
 
 def verify_payment_complete(case, before, debts_before):

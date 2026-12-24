@@ -4,6 +4,7 @@ import re
 from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
+from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.shared.list_search import search_list_by_field, find_list_record
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view, order_view_route, OrderPage
 from tests.shared.amounts import parse_amount
@@ -356,3 +357,37 @@ def expect_uzs_draft(case, base):
     expect_order_identity(base, case.orders[-1], case.client)
     base.form_view(label="Статус", expect_value="Черновик")
     base.form_view(label="Валюта", expect_value="Узбекский сум")
+
+
+def start_product_order(case, base, *, quantity, bonus_quantity, caption, unit_price=None, **selection):
+    require_available(case, quantity, bonus_quantity=bonus_quantity)
+    open_new_order(case.page)
+    with allure.step(caption):
+        enter_order_product(case, base, quantity=quantity, unit_price=unit_price, **selection)
+
+
+def enter_order_product(case, base, *, quantity, unit_price=None, **selection):
+    select_client_product(case.page, case.client, case.product, case.price_type, **selection)
+    base.input(label="Кол-во", value=str(quantity), press_tab=True)
+    if unit_price is not None:
+        price = case.page.locator("smt-table:visible .smt-data-row [data-smt-col-key=price]").first
+        expect(price).to_have_text(unit_price)
+
+
+def expect_selected_promotions(page, count):
+    expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(count)
+
+
+def select_promotions(case, base, *keys, verify=False):
+    for key in keys:
+        switch = promotion_card(case.page, case.promotions[key]["name"]).get_by_role("switch")
+        if verify:
+            base.checkbox(locator=switch, expect_checked=True)
+        else:
+            base.checkbox(locator=switch, checked=True)
+
+
+def check_saved_total(case, base, total, caption):
+    base.form_view(label="Сумма заказа", expect_value=total, remove_spaces=True)
+    actual = base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)
+    case.check(caption, total, actual)

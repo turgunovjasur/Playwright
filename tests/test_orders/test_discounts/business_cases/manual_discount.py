@@ -8,9 +8,9 @@ from decimal import Decimal
 
 import allure
 import pytest
-from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
     open_promotions_tab,
     existing_order,
     open_order_summary,
@@ -103,7 +103,7 @@ def run_amounts_with_bonus(case):
             open_promotions_tab(base)
             bonus = promotion_card(page, case.promotions["bonus"]["name"])
             base.checkbox(locator=bonus.get_by_role("switch"), checked=True)
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
+            expect_selected_promotions(page, 1)
         with allure.step('3 - Bonus bilan yakunlash: orderga umumiy chegirma berishdan oldin jami 69 000 so‘m'):
             open_order_summary(case.page, expected_total="69000")
         with allure.step("4 - Butun orderga qo'shimcha −200: yakuniy jami 68 800"):
@@ -120,7 +120,7 @@ def run_amounts_with_bonus(case):
     with allure.step('7 - Qayta ochilganda faqat test uchun tayyorlangan bonus tanlovi saqlangan'):
         open_promotions_tab(base)
         base.checkbox(locator=promotion_card(page, case.promotions["bonus"]["name"]).get_by_role("switch"), expect_checked=True)
-        expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
+        expect_selected_promotions(page, 1)
     with allure.step('8 - Qayta ochilgan orderga umumiy chegirma −200, jami 68 800 so‘m'):
         open_order_summary(case.page, expected_total="68800")
         base.input(label="Скидка/наценка к заказу", expect_value="-200")

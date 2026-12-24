@@ -1,19 +1,19 @@
 """ORD-BIZ-02: boshqa SKUdan bepul bonusning saved/reopen tekshiruvi."""
 import allure
 import pytest
-from tests.test_orders.helpers.flows.bonus_order import (
-    bonus_switch,
-    check_bonus_order,
-    check_bonus_summary,
-    fill_bonus_draft,
-    start_bonus_order,
-)
 from tests.test_orders.helpers.flows.order import (
+    start_product_order,
     open_promotions_tab,
     existing_order,
     save_order_by_reference,
     promotion_card,
     reopen_order_goods,
+)
+from tests.test_orders.helpers.flows.bonus_order import (
+    bonus_switch,
+    check_bonus_order,
+    check_bonus_summary,
+    fill_bonus_draft,
 )
 from tests.test_orders.helpers.flows.order_lines import check_free_line
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -30,7 +30,7 @@ def run_other_product_bonus(case):
     page, base = case.page, AutoBasePage(case.page)
     order_id = existing_order(case)
     if not order_id:
-        start_bonus_order(
+        start_product_order(
             case, base, quantity=10, bonus_quantity=1, caption="1 - Setup klienti va mahsulotidan 10 dona",
         )
         with allure.step("2 - Faqat boshqa mahsulot bonusini yoqish"):

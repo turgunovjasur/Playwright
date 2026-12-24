@@ -2,9 +2,8 @@
 import re
 import allure
 import pytest
-from playwright.sync_api import expect
-from tests.test_orders.helpers.discounts import promotion_totals
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
     open_promotions_tab,
     expect_order_identity,
     fill_order_reference,
@@ -15,6 +14,7 @@ from tests.test_orders.helpers.flows.order import (
     promotion_card,
     reopen_order_goods,
 )
+from tests.test_orders.helpers.discounts import promotion_totals
 from tests.test_orders.helpers.flows.order_lines import check_paid_line, expect_no_bonus_tab
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -43,7 +43,7 @@ def run_quantity_discount(case):
             card = promotion_card(page, case.promotions["discount"]["name"])
             base.checkbox(locator=card.get_by_role("switch"), expect_checked=False)
             base.checkbox(locator=card.get_by_role("switch"), checked=True)
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
+            expect_selected_promotions(page, 1)
         with allure.step("3 - Yakunda chegirma 7 000 va to'lov 63 000 bo'lishi"):
             base.click(name="Далее", exact=True)
             base.input(label="Сумма скидки/наценки", expect_value=format((-discount).normalize(), "f"))
@@ -67,7 +67,7 @@ def run_quantity_discount(case):
         base.input(label="Кол-во", expect_value="10")
         open_promotions_tab(base)
         base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=True)
-        expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
+        expect_selected_promotions(page, 1)
         base.click(name="Далее", exact=True)
         base.input(label="ИТОГО", expect_value=expected)
         case.check("Qayta ochilgan order jami (so'm)", expected, re.sub(r"\s+", "", base.input(label="ИТОГО", return_value=True)))

@@ -5,34 +5,32 @@ from decimal import Decimal
 
 import allure
 import pytest
-from playwright.sync_api import expect
 
-from tests.test_orders.helpers.discounts import promotion_totals
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
+    select_promotions,
+    start_product_order,
     open_promotions_tab,
     expect_order_identity,
     fill_cash_order_summary,
     existing_order,
-    select_client_product,
-    open_new_order,
-    promotion_card,
     save_order_by_reference,
 )
-from tests.test_orders.helpers.flows.order_lines import check_free_line, check_paid_line
+from tests.test_orders.helpers.flows.bonus_order import check_bonus_order
 from tests.test_orders.helpers.flows.settlement_order import (
-    allocate_installment,
+    settle_installments,
     archive_balances,
     payment_baseline,
     post_order_payment,
     verify_archive,
-    verify_payment_complete,
     verify_posted_payment,
 )
+from tests.test_orders.helpers.discounts import promotion_totals
+from tests.test_orders.helpers.flows.order_lines import check_free_line
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
-from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse as reuse_step, verified as verify_step
 
 pytestmark = [pytest.mark.orders,
@@ -58,29 +56,26 @@ def run_promoted_order_payment(case):
         before, debts_before = payment_baseline(case)
     order_id = existing_order(case)
     if not order_id:
-        require_available(case, 10, bonus_quantity=1)
-        open_new_order(page)
-        with allure.step("2 - Own orderda 10 dona setup mahsuloti"):
-            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
-            base.input(label="Кол-во", value="10", press_tab=True)
-            expect(page.locator("smt-table:visible .smt-data-row [data-smt-col-key=price]").first).to_have_text(re.compile(r"^\s*7\s*000\s*$"))
+        start_product_order(
+            case, base, quantity=10, bonus_quantity=1, room=case.room, staff=case.staff,
+            caption="2 - Own orderda 10 dona setup mahsuloti",
+            unit_price=re.compile(r"^\s*7\s*000\s*$"),
+        )
         with allure.step("3 - B1 bonus va 10% skidkani tanlash; jami 63 000"):
             open_promotions_tab(base)
-            for key in ("bonus", "discount"):
-                card = promotion_card(page, case.promotions[key]["name"])
-                base.checkbox(locator=card.get_by_role("switch"), checked=True)
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(2)
+            select_promotions(case, base, "bonus", "discount")
+            expect_selected_promotions(page, 2)
             fill_cash_order_summary(base, total="63000", discount="-7000", reference=case.reference, status="Черновик")
         order_id = save_order_by_reference(page, case.reference)
     case.remember_order(order_id)
     with allure.step("4 - Saqlangan own order va bonusning bepul ekanini tekshirish"):
         expect_order_identity(base, order_id, case.client)
         base.form_view(label="Валюта", expect_value="Узбекский сум")
-        base.form_view(label="Сумма заказа", expect_value="63000", remove_spaces=True)
-        case.check("Saqlangan bonus va chegirmali order jami (so'm)", "63000", base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True))
-        check_paid_line(case, base, quantity=10, price=7000, total=63000,
-                        total_caption="Chegirmadan keyingi mahsulot summasi (so'm)")
-        base.tab(name="Акция")
+        check_bonus_order(
+            case, base, total="63000", quantity=10, price=7000,
+            order_caption="Saqlangan bonus va chegirmali order jami (so'm)",
+            total_caption="Chegirmadan keyingi mahsulot summasi (so'm)",
+        )
         check_free_line(case, base, case.bonus_product, case.promotions["bonus"]["name"], quantity=1)
     with allure.step("5 - Bonus va skidkali orderni bevosita Черновик → Архив o‘tkazish"):
         change_order_status(page, order_id, current="Черновик", target="Архив")
@@ -94,15 +89,8 @@ def run_promoted_order_payment(case):
         if not reuse_step("payment_cashin_verified"):
             verify_posted_payment(case, archived, debts, amount)
             verify_step("payment_cashin_verified")
-    for step, installment, remaining in ((8, Decimal("25000"), Decimal("38000")),
-                                         (9, Decimal("38000"), Decimal("0"))):
-        stage = "payment_offset_verified:" + str(installment)
-        if reuse_step(stage):
-            continue
-        with allure.step(f"{step} - Own orderga {installment} so'm ajratish; qolgan qarz {remaining}"):
-            allocate_installment(
-                case, order_id, payment, before, debts_before, installment=installment, remaining=remaining,
-            )
-            verify_step(stage)
-
-    verify_payment_complete(case, before, debts_before)
+    settle_installments(
+        case, order_id, payment, before, debts_before,
+        schedule=((Decimal("25000"), Decimal("38000")), (Decimal("38000"), Decimal("0"))),
+        verify_step=verify_step,
+    )

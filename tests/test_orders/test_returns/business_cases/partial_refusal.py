@@ -7,6 +7,7 @@ import allure
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
     open_promotions_tab,
     existing_order,
     open_order_summary,
@@ -35,7 +36,7 @@ def _discounted_draft(case):
     open_promotions_tab(base)
     offer = promotion_card(case.page, case.promotions["discount"]["name"])
     base.checkbox(locator=offer.get_by_role("switch"), checked=True)
-    expect(case.page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
+    expect_selected_promotions(case.page, 1)
     open_order_summary(case.page, expected_total=63000)
     base.input(label="Сумма скидки/наценки", expect_value="-7000")
     return save_discount_draft(case, 63000)
