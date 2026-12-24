@@ -231,13 +231,10 @@ def select_order_client(page, client, *, room=re.compile(r"\S"), staff=re.compil
         base.b_input(label="Клиент", value=client, lookup_route="order+add:persons")
 
 
-def select_client_product(page, client, product, price_type):
+def select_client_product(page, client, product, price_type, *, room=re.compile(r"\S"), staff=re.compile(r"\S")):
     """Klientni tanlab, mahsulot bosqichida kerakli narxdagi qatorni ochadi."""
-    base = OrderPage(page)
     with allure.step("Klientni tanlab orderga mahsulot qo‘shish"):
-        select_order_client(page, client)
-        base.click(name="Далее", exact=True)
-        base.text("Название", "Кол-во")
+        open_goods_for_client(page, client, room=room, staff=staff)
         return select_order_product(page, product, price_type)
 
 
@@ -278,3 +275,61 @@ def select_order_product(page, product, price_type, *, warehouse="Основно
     expect(row).to_have_count(1)
     base.text(price_type, warehouse, root=row)
     return row
+
+
+def open_product_picker(base):
+    base.click(name="Подбор", exact=True)
+    heading = base.page.get_by_role("heading", name="Заказ (подбор)", exact=True)
+    expect(heading).to_be_visible()
+    return heading
+
+
+def open_goods_for_client(page, client, *, room=re.compile(r"\S"), staff=re.compile(r"\S")):
+    base = OrderPage(page)
+    select_order_client(page, client, room=room, staff=staff)
+    base.click(name="Далее", exact=True)
+    base.text("Название", "Кол-во")
+
+
+def open_new_order_goods(case):
+    open_new_order(case.page)
+    with allure.step("1 - Guruh mijozini tanlab ТМЦ bosqichini ochish"):
+        open_goods_for_client(case.page, case.client, room=case.room, staff=case.staff)
+
+
+def open_order_offers(case, *, caption):
+    page = case.page
+    base = OrderPage(page)
+
+    def offers_loaded(response):
+        return response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith(
+            "/order/order+add:find_extra_data"
+        )
+
+    with page.expect_response(offers_loaded) as offers:
+        open_promotions_tab(base)
+    case.check(caption, 200, offers.value.status)
+    offers.value.finished()
+    base.wait_for_loader()
+
+
+def fill_order_reference(base, reference, status):
+    base.input(label="Номер товарно-транспортной накладной", value=reference)
+    base.ui_select(label="Статус", value=status)
+
+
+def fill_cash_order_summary(base, *, total, discount, reference, status):
+    base.click(name="Далее", exact=True)
+    base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
+    base.input(label="ИТОГО", expect_value=str(total))
+    base.input(label="Сумма скидки/наценки", expect_value=str(discount))
+    fill_order_reference(base, reference, status)
+
+
+def expect_order_identity(base, order_id, client):
+    base.form_view(label="ИД заказа", expect_value=order_id)
+    base.form_view(label="Клиент", expect_value=client)
+
+
+def open_promotions_tab(base):
+    base.tab(name=re.compile(r"^Акции"))

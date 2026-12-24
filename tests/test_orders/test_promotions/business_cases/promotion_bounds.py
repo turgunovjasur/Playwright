@@ -5,6 +5,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
@@ -25,7 +26,7 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
         if not first:
             base.click(name="Назад", exact=True)
             if previous:
-                base.tab(name=re.compile("^Акции"))
+                open_promotions_tab(base)
                 base.checkbox(locator=promotion_card(page, name).get_by_role("switch"), checked=False)
             base.tab(name="Товар")
         base.input(label="Кол-во", value=str(quantity), press_tab=True)
@@ -33,7 +34,7 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
         base.input(label="Сумма скидки/наценки", expect_value="0")
     with allure.step(f"{name} uchun bonus {bonus} dona, chegirma {discount} USD"):
         base.click(name="Назад", exact=True)
-        base.tab(name=re.compile("^Акции"))
+        open_promotions_tab(base)
         base.wait_for_loader()
         if bonus or discount:
             card = promotion_card(page, name)

@@ -1,9 +1,9 @@
 """SCN-018. Ikki muddatli konsignatsiya, shartnoma va to‘lov jurnali."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.test_payments.business_cases.consignment_dates import run_consignment_dates
 from tests.test_orders.test_payments.business_cases.consignment_settlement import run_consignment_settlement
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, stock_setup_case,
 )
@@ -55,8 +55,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="consignment", kind="due-dates", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="consignment", kind="due-dates", directory=module_case_dir,
     )
 
 

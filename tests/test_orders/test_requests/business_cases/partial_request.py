@@ -1,6 +1,7 @@
 """F06 · Verify the available request quantity in a second order form, without saving it."""
 import allure
 
+from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.test_orders.helpers.navigation import open_request_report
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
@@ -39,8 +40,7 @@ def run_partial_request(case):
         base.input(label="Кол-во", value="6", press_tab=True)
         open_order_summary(page, expected_total=42000)
         base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-        base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-        base.ui_select(label="Статус", value="Черновик")
+        fill_order_reference(base, case.reference, "Черновик")
         oid = save_order_by_reference(page, case.reference, from_request=True)
         case.remember_order(oid)
         open_saved(case, {"id": oid, "reference": case.reference})

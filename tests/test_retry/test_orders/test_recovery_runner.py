@@ -6,6 +6,7 @@ Initial failures are expected evidence; final checks still must pass independent
 from copy import deepcopy
 import allure
 import pytest
+from tests.test_orders.helpers.flows.order import fill_order_reference, select_client_product
 from tests.test_orders.helpers.navigation import open_order_view
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.state import CONTRACTS
@@ -20,7 +21,7 @@ from tests.test_orders.helpers.reporting import (
 )
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog, run_prepare_prices, run_prepare_stock
-from tests.test_orders.helpers.flows.order import select_order_client, open_new_order, select_order_product, save_order_by_reference
+from tests.test_orders.helpers.flows.order import open_new_order, save_order_by_reference
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.test_payments.business_cases import partial_full_payment as flow
 
@@ -168,14 +169,11 @@ def test_08_order_saved(ordinary_order):
     else:
         open_new_order(page)
         with allure.step("2 dona × 7000 so‘mlik oddiy Draft"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            select_order_product(page, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="2", press_tab=True)
             base.click(name="Далее", exact=True)
             base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
         identity = save_order_by_reference(page, case.reference)
         confirm_entity("order", case.reference, identity)
         case.remember_order(identity)

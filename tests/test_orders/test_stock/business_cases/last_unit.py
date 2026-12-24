@@ -3,6 +3,7 @@ from contextlib import ExitStack
 
 import allure
 
+from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference
 from tests.test_orders.helpers.navigation import open_order_view
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -23,8 +24,7 @@ def _prepare(page, case, client, reference):
     base.input(label="Кол-во", value="1", press_tab=True)
     open_order_summary(page, expected_total=7000)
     base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-    base.input(label="Номер товарно-транспортной накладной", value=reference)
-    base.ui_select(label="Статус", value="Новый")
+    fill_order_reference(base, reference, "Новый")
     base.click(name="Сохранить", exact=True)
 
 
@@ -106,8 +106,7 @@ def run_last_unit(case):
             base.grid(oid, clients[winner], "Новый")
         with allure.step("4 - Yangi buyurtmaning mijozini, summasini va ombor rezervini tasdiqlash"):
             open_order_view(base, oid)
-            base.form_view(label="ИД заказа", expect_value=oid)
-            base.form_view(label="Клиент", expect_value=clients[winner])
+            expect_order_identity(base, oid, clients[winner])
             base.form_view(label="Номер ТТН", expect_value=references[winner])
             base.form_view(label="Сумма заказа", expect_value="7000", remove_spaces=True)
             base.grid(case.product, case.price_type, "Основной склад")

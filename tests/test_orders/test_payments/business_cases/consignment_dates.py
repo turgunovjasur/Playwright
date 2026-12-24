@@ -4,6 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -86,8 +87,7 @@ def _create_order(case, dates):
     open_order_summary(page, expected_total=2000)
     with allure.step("Ikki kelajak sanasi uchun 1 000 so‘mdan muddat belgilash"):
         base.b_input(label="Тип оплаты", value="Перечисление", clear=True)
-        base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-        base.ui_select(label="Статус", value="Черновик")
+        fill_order_reference(base, case.reference, "Черновик")
         for index, day in enumerate(dates):
             if index:
                 base.click(name="Создать", exact=True)

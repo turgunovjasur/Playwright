@@ -1,6 +1,7 @@
 """Buyurtmada klientning yetkazish manzili. Abgular 1570–1578."""
 import allure
 
+from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.runners.helpers.retry.reconcile import is_retry
@@ -42,8 +43,7 @@ def run_save_first_address(case):
             base.b_input(label=FIELD, value=first["address_short"], lookup_route=":person_addresses")
             _check_fields(base, first)
             base.b_input(label="Тип оплаты", value="Перечисление")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
             identity = save_order_by_reference(page, case.reference)
     case.remember_order(identity)
     case.workflow["address_order"] = order = {"id": identity, "reference": case.reference}

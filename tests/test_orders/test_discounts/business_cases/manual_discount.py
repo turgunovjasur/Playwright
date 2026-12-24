@@ -5,12 +5,12 @@ header bir martalik. A2 margin DOM: 20261103T032209Z-a32cf727 trace.
 Faqat UI amallari; katalog/aksiya tayyorlovi runnerdagi alohida testda.
 """
 from decimal import Decimal
-import re
 
 import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.test_orders.helpers.discounts import (
     check_saved_amounts, open_discount_goods, parse_amount, save_discount_draft,
@@ -97,7 +97,7 @@ def run_amounts_with_bonus(case):
         with allure.step("1 - 10 donaning har biriga −100: mahsulotlar jami 69 000"):
             set_line_discount_amount(case, row, -100)
         with allure.step('2 - Aksiyalarni ochib faqat test uchun tayyorlangan bepul bonusni yoqish'):
-            base.tab(name=re.compile(r"^Акции"))
+            open_promotions_tab(base)
             bonus = promotion_card(page, case.promotions["bonus"]["name"])
             base.checkbox(locator=bonus.get_by_role("switch"), checked=True)
             expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
@@ -115,7 +115,7 @@ def run_amounts_with_bonus(case):
         base.input(label="Скидка/наценка", expect_value="-100")
         case.check("Qayta ochilgan har dona chegirmasi", Decimal("-100"), parse_amount(base.input(label="Скидка/наценка", return_value=True)))
     with allure.step('7 - Qayta ochilganda faqat test uchun tayyorlangan bonus tanlovi saqlangan'):
-        base.tab(name=re.compile(r"^Акции"))
+        open_promotions_tab(base)
         base.checkbox(locator=promotion_card(page, case.promotions["bonus"]["name"]).get_by_role("switch"), expect_checked=True)
         expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
     with allure.step('8 - Qayta ochilgan orderga umumiy chegirma −200, jami 68 800 so‘m'):

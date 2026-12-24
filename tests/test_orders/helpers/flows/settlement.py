@@ -255,9 +255,7 @@ def change_order_status(page, order_id, *, current, target):
             query="deal_id=" + str(order_id), fragment="",
         ).geturl()
     with allure.step(f"Order {order_id}: {current} → {target}"):
-        base.click(name="Изменить статус", exact=True, root=row)
-        base.click(name=target, role="menuitem", exact=True)
-        base.confirm_biruni(f"Изменить статус на {target}?")
+        request_status_change(base, row, target)
         base.wait_for_loader()
         if target == "Архив":
             base.grid(state="empty")
@@ -467,3 +465,18 @@ def verify_order_offset(case, *, order_id, amount, match_installment=False):
         actual_amount = base.grid_cell(row, columns["amount"], return_value=True)
         case.check("Orderga ajratilgan summa", Decimal(amount), parse_amount(actual_amount))
         return offset_id
+
+
+def request_status_change(base, row, target):
+    base.click(name="Изменить статус", exact=True, root=row)
+    base.click(name=target, role="menuitem", exact=True)
+    base.confirm_biruni(f"Изменить статус на {target}?")
+
+
+def record_verified_offset(case, order_id, cashin_id, amount):
+    offset_id = verify_order_offset(case, order_id=order_id, amount=amount)
+    case.allocations[:] = [{
+        "order_id": order_id, "cashin_id": cashin_id, "offset_id": offset_id,
+        "amount": str(amount), "state": "verified_in_history",
+    }]
+    case.checkpoint()

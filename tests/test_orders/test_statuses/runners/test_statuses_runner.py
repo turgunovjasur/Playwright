@@ -5,13 +5,13 @@ from decimal import Decimal
 import allure
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.runners.helpers.retry.checkpoints import decimal_map, reuse, value as retry_value, verified
 from tests.test_orders.helpers.discounts import open_discount_goods, save_discount_draft
 from tests.test_orders.helpers.flows.order import existing_order, open_order_summary
 from tests.test_orders.helpers.flows.settlement import change_order_status, read_debts, read_settlement
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.shared.warehouse_reports import check_report_balances, check_dispatch
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, price_setup_case, stock_setup_case,
 )
@@ -74,8 +74,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
     """Faol mijozni API orqali yaratish va ish zonasiga biriktirish."""
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="statuses", kind="cycle", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="statuses", kind="cycle", directory=module_case_dir,
     )
 
 

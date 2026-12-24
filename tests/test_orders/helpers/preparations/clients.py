@@ -147,3 +147,7 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
         raise
     finally:
         state.close()
+
+
+def prepare_workflow_client(baseline, workflow_data, *, purpose, kind, directory):
+    workflow_data["client"] = prepare_order_client(baseline, purpose=purpose, kind=kind, directory=directory)

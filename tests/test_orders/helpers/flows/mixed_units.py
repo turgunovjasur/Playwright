@@ -4,6 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.test_orders.helpers.navigation import order_view_route
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
@@ -53,8 +54,7 @@ def save_draft(case, total):
     base = OrderPage(case.page)
     open_order_summary(case.page, expected_total=str(total))
     base.b_input(label="Тип оплаты", value="Перечисление")
-    base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-    base.ui_select(label="Статус", value="Черновик")
+    fill_order_reference(base, case.reference, "Черновик")
     return save_order_by_reference(case.page, case.reference)
 
 

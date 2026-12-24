@@ -5,6 +5,7 @@ from dataclasses import replace
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.test_orders.helpers.flows.order import ORDER_EDIT_SAVE
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
@@ -38,8 +39,7 @@ def _double_confirm(case):
     base.input(label="Кол-во", value="10", press_tab=True)
     open_order_summary(page, expected_total=70000)
     base.b_input(label="Тип оплаты", value="Перечисление")
-    base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-    base.ui_select(label="Статус", value="Черновик")
+    fill_order_reference(base, case.reference, "Черновик")
     base.click(name="Сохранить", exact=True)
     # confirm_biruni issues a single click. This case specifically exercises two clicks.
     expect(page.get_by_text("Сохранить?", exact=True)).to_be_visible()

@@ -4,6 +4,11 @@ import re
 from decimal import Decimal
 
 import allure
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    fill_cash_order_summary,
+    select_client_product,
+)
 from tests.test_orders.helpers.flows.settlement_order import (
     allocate_installment,
     archive_balances,
@@ -18,7 +23,7 @@ from tests.test_orders.helpers.flows.sales_report import check_order_report
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference
+from tests.test_orders.helpers.flows.order import existing_order, open_new_order, save_order_by_reference
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status,
 )
@@ -50,22 +55,14 @@ def run_partial_full_payment(case):
         require_available(case, 2, bonus_quantity=0)
         open_new_order(page)
         with allure.step("2 - Setup klienti uchun 2 dona mahsulot va 14 000 so'm order"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            select_order_product(page, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="2", press_tab=True)
             expect(page.locator("smt-table:visible .smt-data-row [data-smt-col-key=price]").first).to_have_text(re.compile(r"^\s*7\s*000\s*$"))
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value=str(amount))
-            base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_cash_order_summary(base, total=str(amount), discount="0", reference=case.reference, status="Черновик")
         order_id = save_order_by_reference(page, case.reference)
     case.remember_order(order_id)
     with allure.step("3 - Saqlangan own order ID, klient, valyuta va summa"):
-        base.form_view(label="ИД заказа", expect_value=order_id)
-        base.form_view(label="Клиент", expect_value=case.client)
+        expect_order_identity(base, order_id, case.client)
         base.form_view(label="Валюта", expect_value="Узбекский сум")
         base.form_view(label="Сумма заказа", expect_value=str(amount), remove_spaces=True)
         case.check("Saqlangan oddiy order jami (so'm)", str(amount), base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True))

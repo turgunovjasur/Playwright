@@ -10,8 +10,10 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order_lines import single_order_line
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
-from tests.shared.grid_columns import column_index, grid_labels
+from tests.shared.grid_columns import column_index
 from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference, save_edited_order, reopen_order_goods, saved_quantities
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -30,10 +32,7 @@ def _saved_result(case, quantity, payment, action):
     base.form_view(label='Тип оплаты', expect_value=payment)
     base.form_view(label='Сумма заказа', expect_value=amount, remove_spaces=True)
     case.check('Saqlangan order summasi', Decimal(amount), Decimal(base.form_view(label='Сумма заказа', return_value=True, remove_spaces=True)))
-    goods = page.locator('smt-table:visible').last
-    expect(goods.locator('.smt-data-row')).to_have_count(1)
-    row = base.grid(case.product, root=goods)
-    labels = grid_labels(goods)
+    row, labels = single_order_line(base, case.product)
     # View initial_quantity = Количество заказа; editable quantity = Количество продажи.
     # Source: captured order_view translation + order.html collectData r.quantity=row.full_quant.
     expect(base.grid_cell(row, column_index(labels, 'Количество продажи'))).to_have_text(str(quantity))
@@ -45,10 +44,7 @@ def _saved_result(case, quantity, payment, action):
         case.check('Saqlangan bonus bo‘limi soni', 0, page.get_by_role('tab', name='Акция', exact=True).count())
         return
     base.tab(name='Акция')
-    grid = page.locator('smt-table:visible').last
-    expect(grid.locator('.smt-data-row')).to_have_count(1)
-    row = base.grid(case.bonus_product, action['name'], root=grid)
-    labels = grid_labels(grid)
+    row, labels = single_order_line(base, case.bonus_product, action['name'])
     for label, value in (('Количество продажи', '1'), ('Цена', '0'), ('Итого', '0')):
         expect(base.grid_cell(row, column_index(labels, label))).to_have_text(value)
         case.check(f'Bonus: {label}', Decimal(value), Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
@@ -87,7 +83,7 @@ def run_pair(case, price_kind, payment_kind, expected_action):
             base.ui_select(label='Статус', value='Черновик')
         with allure.step('Majburiy aksiyalarni ochish; bonusni qo‘lda yoqmasdan qayta hisoblash'):
             base.click(name='Назад', exact=True)
-            base.tab(name=re.compile(r'^Акции'))
+            open_promotions_tab(base)
             if action is not None:
                 base.text(action['name'])
             base.tab(name='Товар')

@@ -1,16 +1,16 @@
 """Majburiy bonus va ixtiyoriy chegirma bir orderda: UI hisob va persistence."""
 from decimal import Decimal
-import re
 
 import allure
 import pytest
-from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
+from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference, select_client_product
 from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import column_index, grid_labels
-from tests.test_orders.helpers.flows.order import (select_order_client, existing_order,
-    open_new_order, open_order_summary, promotion_card, reopen_order_goods, save_edited_order,
-    save_order_by_reference, select_order_product,
+from tests.shared.grid_columns import column_index
+from tests.test_orders.helpers.flows.order import (existing_order, open_new_order,
+    open_order_summary, promotion_card, reopen_order_goods, save_edited_order, save_order_by_reference,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -39,30 +39,22 @@ def _saved_result(case, quantity, discount_on, bonus_count):
     page, base = case.page, AutoBasePage(case.page)
     gross = Decimal(quantity) * Decimal("7000")
     discount = gross * Decimal("0.10") if discount_on else Decimal("0")
-    base.form_view(label="ИД заказа", expect_value=case.orders[-1])
-    base.form_view(label="Клиент", expect_value=case.client)
+    expect_order_identity(base, case.orders[-1], case.client)
     base.form_view(label="Статус", expect_value="Черновик")
     base.form_view(label="Валюта", expect_value="Узбекский сум")
     base.form_view(label="Тип оплаты", expect_value=case.promotions["payments"]["bank"]["name"])
     case.check("Saqlangan order jami (so‘m)", gross - discount,
                Decimal(base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)))
-    goods = page.locator("smt-table:visible").last
-    expect(goods.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.product, root=goods)
-    labels = grid_labels(goods)
+    row, labels = single_order_line(base, case.product)
     for label, expected in (("Количество продажи", Decimal(quantity)), ("Цена", Decimal("7000")),
                             ("Сумма скидки/наценки", -discount), ("Итого", gross - discount)):
         case.check(f"Saqlangan mahsulot: {label}", expected,
                    Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
     if bonus_count == 0:
-        expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
-        case.check("Chegaradan pastda bonus bo‘limi", 0, page.get_by_role("tab", name="Акция", exact=True).count())
+        expect_no_bonus_tab(case, page, "Chegaradan pastda bonus bo‘limi")
         return
     base.tab(name="Акция")
-    bonus = page.locator("smt-table:visible").last
-    expect(bonus.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=bonus)
-    labels = grid_labels(bonus)
+    row, labels = single_order_line(base, case.bonus_product, case.promotions["bonus"]["name"])
     for label, expected in (("Количество продажи", Decimal(bonus_count)), ("Цена", Decimal("0")), ("Итого", Decimal("0"))):
         case.check(f"Majburiy bonus: {label}", expected,
                    Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
@@ -80,19 +72,15 @@ def run_toggle_discount(case):
         require_available(case, 10, bonus_quantity=1)
         open_new_order(page)
         with allure.step("1 - Setup klienti va alohida narxda 10 dona mahsulot"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            base.text("Название", "Кол-во")
-            select_order_product(page, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="10", press_tab=True)
         with allure.step("2 - Bank to‘lovi, Draft va unique TTNni belgilash"):
             open_order_summary(page)
             base.b_input(label="Тип оплаты", value=case.promotions["payments"]["bank"]["name"], clear=True)
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
         with allure.step("3 - Majburiy bonusga tegmasdan ixtiyoriy 10%ni yoqish"):
             base.click(name="Назад", exact=True)
-            base.tab(name=re.compile(r"^Акции"))
+            open_promotions_tab(base)
             promotion_card(page, case.promotions["bonus"]["name"])
             toggle = promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch")
             base.checkbox(locator=toggle, expect_checked=False)
@@ -108,7 +96,7 @@ def run_toggle_discount(case):
         reopen_order_goods(page)
         with allure.step(f"5 - Qayta ochilgan ixtiyoriy skidkani {'yoqish' if desired else 'o‘chirish'}"):
             base.input(label="Кол-во", expect_value="10")
-            base.tab(name=re.compile(r"^Акции"))
+            open_promotions_tab(base)
             promotion_card(page, case.promotions["bonus"]["name"])
             toggle = promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch")
             base.checkbox(locator=toggle, expect_checked=not desired)
@@ -121,7 +109,7 @@ def run_toggle_discount(case):
             _saved_result(case, 10, desired, 1)
     reopen_order_goods(page)
     with allure.step("7 - Yakuniy reopen: ixtiyoriy tanlov saqlangan, jami 63 000"):
-        base.tab(name=re.compile(r"^Акции"))
+        open_promotions_tab(base)
         base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=True)
         open_order_summary(page)
         _completion(case, 10, True)
@@ -140,16 +128,12 @@ def run_quantity_boundary(case):
         require_available(case, 9, bonus_quantity=0)
         open_new_order(page)
         with allure.step("1 - Aksiya chegarasidan bir dona kam: 9 dona"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            base.text("Название", "Кол-во")
-            select_order_product(page, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="9", press_tab=True)
         with allure.step("2 - Bank to‘lovi bilan A9: 63 000, skidka 0"):
             open_order_summary(page)
             base.b_input(label="Тип оплаты", value=case.promotions["payments"]["bank"]["name"], clear=True)
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
             _completion(case, 9, False)
         saved_order_id = save_order_by_reference(page, case.reference)
     case.remember_order(saved_order_id)
@@ -160,7 +144,7 @@ def run_quantity_boundary(case):
     with allure.step("4 - 9 dona qayta ochilgan; 10 donaga oshirib ixtiyoriy skidkani tanlash"):
         base.input(label="Кол-во", expect_value="9")
         base.input(label="Кол-во", value="10", press_tab=True)
-        base.tab(name=re.compile(r"^Акции"))
+        open_promotions_tab(base)
         promotion_card(page, case.promotions["bonus"]["name"])
         toggle = promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch")
         base.checkbox(locator=toggle, expect_checked=False)
@@ -174,7 +158,7 @@ def run_quantity_boundary(case):
     reopen_order_goods(page)
     with allure.step("6 - 10 dona va ixtiyoriy tanlov qayta ochilganda saqlangan"):
         base.input(label="Кол-во", expect_value="10")
-        base.tab(name=re.compile(r"^Акции"))
+        open_promotions_tab(base)
         base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=True)
         open_order_summary(page)
         _completion(case, 10, True)

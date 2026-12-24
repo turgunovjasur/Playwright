@@ -2,11 +2,12 @@
 from decimal import Decimal
 
 import allure
+from tests.test_orders.helpers.flows.settlement import record_verified_offset
 from tests.shared.settlement_reports import check_client_turnover
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.test_orders.helpers.flows.settlement import allocate_to_order, post_cashin, read_settlement, verify_order_offset
+from tests.test_orders.helpers.flows.settlement import allocate_to_order, post_cashin, read_settlement
 from tests.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
 
 
@@ -50,8 +51,5 @@ def run_apply_advance(case):
                               amount=Decimal(14000), remaining_debt=Decimal(14000))
         verified("offset_returned")
     verify_balances(case, debt=0, prepayment=6000, debts={})
-    offset_id = verify_order_offset(case, order_id=order_id, amount=14000)
-    case.allocations[:] = [{"order_id": order_id, "cashin_id": receipt["id"], "offset_id": offset_id,
-                            "amount": "14000", "state": "verified_in_history"}]
-    case.checkpoint()
+    record_verified_offset(case, order_id, receipt["id"], 14000)
     check_client_turnover(case, 6000)

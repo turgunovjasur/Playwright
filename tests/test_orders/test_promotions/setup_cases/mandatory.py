@@ -5,17 +5,24 @@ Har run o'z narx turlarini oladi: retained majburiy aksiyalar keyingi running
 bazaviy narx turida ishlamaydi. Shared setup narxlari almashtirilmaydi.
 """
 from copy import deepcopy
-from decimal import Decimal
 import json
+from tests.test_orders.helpers.preparations.promotion_prices import (
+    create_promotion_price,
+    prepare_reward,
+    prices_after_update,
+    read_room_payments,
+    save_action,
+    set_product_price,
+    verify_action,
+    verify_promotion_price,
+)
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
 import pytest
 
-from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.helpers.prices import create_price_type, prices_by_card, room_price_ids, save_price, verify_price_type
-from tests.api.helpers.promotion import promotion_id, save_promotion, verify_promotion, verify_promotion_scope
-from tests.api.helpers.rooms import room_rows
+from tests.api.core.client import APIError
+from tests.api.helpers.prices import prices_by_card, room_price_ids
 from tests.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 
@@ -42,29 +49,24 @@ def run_prepare_prices(baseline, data, directory):
     try:
         api = state.user()
         with allure.step('1 - Xonadagi to‘lov turlari va mavjud narxlarni tekshirish'):
-            payments = room_rows(api, baseline['room_id'], 'payment_type')
-            data['payments'] = {}
-            for key, name in (('bank', 'Перечисление'), ('terminal', 'Терминал')):
-                found = [row for row in payments if row['name'] == name]
-                if len(found) != 1:
-                    raise APIError(f'Xonada yagona {name} to‘lov turi kerak')
-                data['payments'][key] = {'id': positive_id(found[0]['payment_type_id']), 'name': name}
+            data["payments"] = read_room_payments(api, baseline["room_id"], {
+                "bank": "Перечисление", "terminal": "Терминал",
+            })
             old_prices = prices_by_card(api, baseline['product_id'])
             before_ids = room_price_ids(api, baseline['room_id'])
             _persist(data, directory)
         for key in ('bank', 'terminal'):
             with allure.step(f'2 - {key} aksiya uchun alohida UZS narx turini yaratish'):
                 name = f'Order {key} UZS-pw{state.code}-{data["run_id"]}'
-                identity = create_price_type(api, state, name=name, code=f'og-{key}-{data["run_id"]}')
-                data['prices'][key] = {'id': identity, 'name': name, 'unit_price': '7000'}
+                price = create_promotion_price(
+                    api, state, name=name, code=f'og-{key}-{data["run_id"]}', unit_price=7000,
+                )
+                data["prices"][key] = price
                 _persist(data, directory)
-                verify_price_type(api, identity, name=name, price_type_kind_name='Цена продажи')
-            with allure.step(f'3 - {key} yangi narx turiga 7 000 qo‘yish va qayta o‘qish'):
-                save_price(api, baseline['product_id'], identity, 7000)
-                actual = prices_by_card(api, baseline['product_id'])
-                if actual.get((identity, '-1')) != Decimal('7000') or any(actual.get(k) != v for k, v in old_prices.items()):
-                    raise APIError('Yangi narx saqlanmagan yoki mavjud narx o‘zgargan')
-                old_prices = actual
+                verify_promotion_price(api, price, price_type_kind_name="Цена продажи")
+            with allure.step(f"3 - {key} yangi narx turiga 7 000 qo‘yish va qayta o‘qish"):
+                set_product_price(api, baseline["product_id"], price)
+                old_prices = prices_after_update(api, baseline["product_id"], price, old_prices)
         expected_ids = before_ids | {row['id'] for row in data['prices'].values()}
         if room_price_ids(api, baseline['room_id']) != expected_ids:
             raise APIError('Xona narx bog‘lanishlari eski ro‘yxat + ikkita yangi narxga teng emas')
@@ -95,19 +97,14 @@ def run_prepare_action(baseline, data, directory, kind):
         with allure.step(f'1 - {kind}: mos payment va narx uchun A10 → B1 majburiy aksiya'):
             payload = state.payload('quantity_bonus')
             payload.update(name=f'Order mandatory {kind}-pw{state.code}-{data["run_id"]}', code=f'ogb-{kind}-{data["run_id"]}', forced='Y', price_type_id=[data['prices'][kind]['id']], payment_type_id=[data['payments'][kind]['id']])
-            payload['conditions'][0]['rules'][0]['main_value'] = '10'
-            reward = payload['conditions'][0]['bonuses'][0]['products'][0]
-            reward.update(product_id=str(baseline['product_id_usa']), value='1')
+            prepare_reward(payload, str(baseline["product_id_usa"]), threshold="10", reward="1")
             data['actions'][kind] = {'name': payload['name'], 'price_type_id': payload['price_type_id'][0], 'payment_type_id': payload['payment_type_id'][0], 'forced': 'Y'}
             _persist(data, directory)
-            save_promotion(api, 'quantity_bonus', payload)
-            identity = promotion_id(api, payload['name'])
+            identity = save_action(api, "quantity_bonus", payload)
             data['actions'][kind]['action_id'] = identity
             _persist(data, directory)
         with allure.step('2 - Saqlangan aksiya shartlari va izolyatsiyasini qayta o‘qish'):
-            model = verify_promotion(api, identity, payload)
-            require_fields(model, forced='Y', condition_operator=payload['condition_operator'])
-            verify_promotion_scope(model, payload, label='Majburiy aksiya')
+            verify_action(api, identity, payload, forced="Y", label="Majburiy aksiya")
             resource_status(data, kind + '_action', 'passed')
             data['status'] = 'passed' if all(resource_ready(data, key + '_action') for key in ('bank', 'terminal')) else 'actions_partial'
     except Exception as error:

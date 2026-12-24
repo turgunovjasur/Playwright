@@ -1,7 +1,7 @@
 """SCN-043. Bitta Excel faylidan ikki yetkazish sanasiga alohida qoralamalar."""
 import pytest
 
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, stock_setup_case,
 )
@@ -43,8 +43,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="order-date-import", kind="dates", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="order-date-import", kind="dates", directory=module_case_dir,
     )
 
 

@@ -10,13 +10,14 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_goods_for_client
 from utils.base_pages.grid_headers import grid_headers
 from tests.test_orders.helpers.navigation import open_order_list, view_selected_order
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
-from tests.test_orders.helpers.flows.order import (select_order_client, existing_order, saved_quantities,
-    open_new_order, reopen_order_goods, save_edited_order,
-    save_order_by_reference, select_order_product,
+from tests.test_orders.helpers.flows.order import (existing_order, saved_quantities, open_new_order,
+    reopen_order_goods, save_edited_order, save_order_by_reference,
+    select_order_product,
 )
 from tests.test_orders.helpers.flows.order_status import cancel_order
 from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
@@ -150,9 +151,7 @@ def run_create_two_warehouses(case):
     if not identity:
         open_new_order(page)
         with allure.step("3 - Own klient bilan mahsulotlar bosqichiga o'tish"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            base.text("Название", "Кол-во")
+            open_goods_for_client(case.page, case.client, room=case.room, staff=case.staff)
         with allure.step("4 - Bitta SKU uchun ikki ombor variantini alohida tanlash"):
             for index, (warehouse, quantity) in enumerate(zip(metadata["warehouses"], (2, 3))):
                 row = select_order_product(page, case.product, case.price_type,
@@ -160,12 +159,7 @@ def run_create_two_warehouses(case):
                 base.input(locator=_quantity_input(case, row), value=str(quantity), press_tab=True)
                 expect(row.locator("[data-smt-col-key=price]")).to_have_text(re.compile(r"^\s*7\s*000\s*$"))
         with allure.step("5 - 35 000 so'm, chegirma 0 va Черновик holati"):
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value=str(TOTAL))
-            base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_cash_order_summary(base, total=str(TOTAL), discount="0", reference=case.reference, status="Черновик")
         identity = save_order_by_reference(page, case.reference)
     metadata["order"] = {"id": identity, "reference": case.reference,
                          "quantities": [2, 3], "status": "Черновик"}

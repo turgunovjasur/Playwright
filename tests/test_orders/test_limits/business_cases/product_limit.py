@@ -5,9 +5,11 @@ limitdan ortiq miqdorni rad etish bu case qamroviga kirmaydi.
 """
 from decimal import Decimal
 
+from tests.test_orders.helpers.flows.order_lines import single_order_line
+from tests.test_orders.helpers.flows.order import fill_cash_order_summary
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view, view_selected_order
 from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import column_index, grid_labels
+from tests.shared.grid_columns import column_index
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 import allure
 import pytest
@@ -54,10 +56,7 @@ def _saved(case, order, quantity, *, status="Новый"):
         base.form_view(label=label, expect_value=value)
     case.check("Saqlangan order summasi", amount,
                Decimal(base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)))
-    grid = page.locator("smt-table:visible").last
-    expect(grid.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.product, case.price_type, "Основной склад", root=grid)
-    headers = grid_labels(grid)
+    row, headers = single_order_line(base, case.product, case.price_type, "Основной склад")
     for label, expected in (("Количество продажи", Decimal(quantity)), ("Цена", Decimal("7000")), ("Итого", amount)):
         if headers.count(label) != 1:
             raise AssertionError(f"TMZ limit orderida {label} ustuni yagona emas: {headers}")
@@ -94,12 +93,7 @@ def run_create_limit_order(case, directory, *, key, quantity, reserved_before, r
             select_order_product(case.page, case.product, case.price_type)
             base.input(label="Кол-во", value=str(quantity), press_tab=True)
         with allure.step("3 - Chegirma va bonussiz Новый orderni saqlashga tayyorlash"):
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value=str(quantity * 7000))
-            base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Новый")
+            fill_cash_order_summary(base, total=str(quantity * 7000), discount="0", reference=case.reference, status="Новый")
         identity = save_order_by_reference(case.page, case.reference)
     order = {"id": identity, "reference": case.reference, "quantity": str(quantity),
              "amount": str(quantity * 7000), "status": "Новый", "stage": "saved"}

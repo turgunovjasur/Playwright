@@ -1,6 +1,7 @@
 """Own orderni exact ID bilan bekor qilish va saved statusini tekshirish."""
 import allure
 from playwright.sync_api import expect
+from tests.test_orders.helpers.flows.order import expect_order_identity
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view, view_selected_order
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.test_orders.helpers.flows.mixed_units import open_saved, select_saved_order
@@ -15,8 +16,7 @@ def cancel_order(page, *, order_id, client, amount, from_request=False):
     if is_retry():
         with allure.step("Retry: oldingi bekor qilish saqlanganini tekshirish"):
             open_order_view(base, order_id)
-            base.form_view(label="ИД заказа", expect_value=str(order_id))
-            base.form_view(label="Клиент", expect_value=client)
+            expect_order_identity(base, str(order_id), client)
             base.form_view(label="Сумма заказа", expect_value=amount, remove_spaces=True)
             if base.form_view(label="Статус", return_value=True).strip() == "Отменен":
                 return
@@ -52,8 +52,7 @@ def cancel_order(page, *, order_id, client, amount, from_request=False):
         expect(base.grid_cell(row, id_col)).to_have_text(order_id)
     with allure.step("10 - Bekor qilingan order viewida ID, klient, summa va status"):
         view_selected_order(base)
-        base.form_view(label="ИД заказа", expect_value=order_id)
-        base.form_view(label="Клиент", expect_value=client)
+        expect_order_identity(base, order_id, client)
         base.form_view(label="Статус", expect_value="Отменен")
         base.form_view(label="Сумма заказа", expect_value=amount, remove_spaces=True)
 

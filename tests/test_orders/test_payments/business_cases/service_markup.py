@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import expect_order_identity
 from tests.test_orders.helpers.navigation import open_order_archive
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.test_orders.helpers.navigation import open_order_view
@@ -97,8 +98,7 @@ def _save_markup_draft(page, data, directory, fixture):
     preview = value("markup_preview")
     with allure.step("1 - Aynan shu yangi kartani ochish"):
         open_order_view(base, oid)
-        base.form_view(label="ИД заказа", expect_value=oid)
-        base.form_view(label="Клиент", expect_value=fixture["client"])
+        expect_order_identity(base, oid, fixture["client"])
         status = base.form_view(label="Статус", return_value=True).strip()
         total = parse_amount(base.form_view(label="Сумма заказа", return_value=True))
     if status == "Черновик" and total == 1120:

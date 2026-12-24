@@ -6,12 +6,13 @@ Hisoblar: 10 × 7 000 − 10% = 63 000; bonus bepul. Qaytarish kreditlari
 """
 from decimal import Decimal
 import re
-from urllib.parse import unquote, urlsplit
 
 import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order_lines import single_order_line
+from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_order_offers
 from tests.test_orders.helpers.navigation import open_returns_list
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
@@ -102,25 +103,14 @@ def run_create_promoted_order(case):
             case.checkpoint()
         open_new_order(page)
         with allure.step('2 - Test klientiga 10 dona mahsulotdan order yaratish'):
-            base.b_input(label="Рабочая зона", expect_value=case.room)
-            base.b_input(label="Штат", expect_value=case.staff)
-            select_client_product(page, case.client, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="10", press_tab=True)
         with allure.step('3 - Boshqa mahsulotdan 1 dona bepul bonus va 10% chegirma aksiyalarini yoqish'):
-            with page.expect_response(lambda response: response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith("/order/order+add:find_extra_data")) as offers:
-                base.tab(name=re.compile(r"^Акции"))
-            case.check("Aksiyalar yuklandi", 200, offers.value.status)
-            offers.value.finished()
-            base.wait_for_loader()
+            open_order_offers(case, caption="Aksiyalar yuklandi")
             for key in ("bonus", "discount"):
                 base.checkbox(locator=promotion_card(page, case.promotions[key]["name"]).get_by_role("switch"), checked=True)
             expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(2)
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value="63000")
-            base.input(label="Сумма скидки/наценки", expect_value="-7000")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_cash_order_summary(base, total="63000", discount="-7000", reference=case.reference, status="Черновик")
         order_id = save_order_by_reference(page, case.reference)
     else:
         stock_before = retry_value("return_initial_stock")
@@ -134,17 +124,11 @@ def run_create_promoted_order(case):
         base.form_view(label="Клиент", expect_value=case.client)
         base.form_view(label="Статус", expect_value="Черновик")
         base.form_view(label="Сумма заказа", expect_value="63000", remove_spaces=True)
-        grid = page.locator("smt-table:visible").last
-        expect(grid.locator(".smt-data-row")).to_have_count(1)
-        row = base.grid(case.product, root=grid)
-        labels = grid_labels(grid)
+        row, labels = single_order_line(base, case.product)
         for label, value in (("Количество продажи", 10), ("Цена", 7000), ("Итого", 63000)):
             case.check(f"Dastlabki order mahsuloti: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
         base.tab(name="Акция")
-        grid = page.locator("smt-table:visible").last
-        expect(grid.locator(".smt-data-row")).to_have_count(1)
-        row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
-        labels = grid_labels(grid)
+        row, labels = single_order_line(base, case.bonus_product, case.promotions["bonus"]["name"])
         for label, value in (("Количество продажи", 1), ("Цена", 0), ("Итого", 0)):
             case.check(f"Dastlabki order bonusi: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     _stock(case, 0, 0)

@@ -2,6 +2,7 @@
 from decimal import Decimal
 from urllib.parse import unquote, urlsplit
 import allure
+from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference
 from tests.test_orders.helpers.flows.settlement import allocate_to_order, post_cashin
 from tests.runners.helpers.retry.checkpoints import decimal_map, value as retry_value
 from tests.shared.grid_columns import column_index, grid_labels
@@ -57,15 +58,13 @@ def create_and_archive(case, *, key, quantity, amount, select_room=False, lot=No
                 base.grid(case.product, lot, str(quantity), str(amount), root=lines)
             base.input(label="ИТОГО", expect_value=str(amount))
             base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
         identity = save_order_by_reference(page, case.reference)
     case.remember_order(identity)
     case.workflow[key] = {"id": identity, "amount": str(amount), "quantity": quantity}
     case.checkpoint()
     with allure.step("Saqlangan order ID, klient, valyuta, miqdor va summa"):
-        base.form_view(label="ИД заказа", expect_value=identity)
-        base.form_view(label="Клиент", expect_value=case.client)
+        expect_order_identity(base, identity, case.client)
         base.form_view(label="Валюта", expect_value="Узбекский сум")
         case.check("Saqlangan order jami", str(amount), base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True))
         grid = page.locator("smt-table:visible").last

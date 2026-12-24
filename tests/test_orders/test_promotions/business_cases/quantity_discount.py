@@ -4,7 +4,9 @@ import re
 import allure
 import pytest
 from playwright.sync_api import expect
-from tests.shared.grid_columns import column_index, grid_labels
+from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order_lines import check_paid_line, expect_no_bonus_tab
+from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference
 from tests.test_orders.helpers.flows.order import existing_order, select_client_product, open_new_order, save_order_by_reference, promotion_card, reopen_order_goods
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -27,12 +29,10 @@ def run_quantity_discount(case):
         require_available(case, 10, bonus_quantity=0)
         open_new_order(page)
         with allure.step("1 - Setup klienti, xona va shtatni tekshirib mahsulotga o'tish"):
-            base.b_input(label="Рабочая зона", expect_value=case.room)
-            base.b_input(label="Штат", expect_value=case.staff)
-            select_client_product(page, case.client, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
         with allure.step("2 - Miqdor va aksiyalarni tekshirish"):
             base.input(label="Кол-во", value="10", press_tab=True)
-            base.tab(name=re.compile(r"^Акции"))
+            open_promotions_tab(base)
             card = promotion_card(page, case.promotions["discount"]["name"])
             base.checkbox(locator=card.get_by_role("switch"), expect_checked=False)
             base.checkbox(locator=card.get_by_role("switch"), checked=True)
@@ -43,32 +43,22 @@ def run_quantity_discount(case):
             case.check("Order chegirmasi (so'm)", format((-discount).normalize(), "f"), re.sub(r"\s+", "", base.input(label="Сумма скидки/наценки", return_value=True)))
             base.input(label="ИТОГО", expect_value=expected)
             case.check("Saqlashdan oldingi order jami (so'm)", expected, re.sub(r"\s+", "", base.input(label="ИТОГО", return_value=True)))
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
         order_id = save_order_by_reference(page, case.reference)
     case.remember_order(order_id)
     with allure.step("4 - Saqlangan ID, klient, valyuta va order summasi"):
-        base.form_view(label="ИД заказа", expect_value=order_id)
-        base.form_view(label="Клиент", expect_value=case.client)
+        expect_order_identity(base, order_id, case.client)
         base.form_view(label="Валюта", expect_value="Узбекский сум")
         base.form_view(label="Сумма заказа", expect_value=expected, remove_spaces=True)
         case.check("Saqlangan order jami (so'm)", expected, base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True))
-        paid_grid = page.locator("smt-table:visible").last
-        expect(paid_grid.locator(".smt-data-row")).to_have_count(1)
-        paid_row = base.grid(case.product, root=paid_grid)
-        paid_labels = grid_labels(paid_grid)
-        for label, value in (("Количество заказа", r"10"), ("Цена", r"7\s*000"), ("Итого", r"63\s*000")):
-            expect(base.grid_cell(paid_row, column_index(paid_labels, label))).to_have_text(re.compile(r"^\s*" + value + r"\s*$"))
-            expected_cells = {"Количество заказа": ("Mahsulot miqdori (dona)", "10"), "Цена": ("Mahsulot narxi (so'm)", "7000"), "Итого": ("Chegirmadan keyingi mahsulot summasi (so'm)", "63000")}
-            caption, expected_cell = expected_cells[label]
-            case.check(caption, expected_cell, base.grid_cell(paid_row, column_index(paid_labels, label), return_value=True, remove_spaces=True))
+        check_paid_line(case, base, quantity=10, price=7000, total=63000,
+                        total_caption="Chegirmadan keyingi mahsulot summasi (so'm)")
         # Bonus yo‘q bo‘lsa viewda bonus tabining o‘zi ko‘rsatilmaydi.
-        expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
-        case.check("Faqat chegirmali orderda bonus bo'limi soni", 0, page.get_by_role("tab", name="Акция", exact=True).count())
+        expect_no_bonus_tab(case, page, "Faqat chegirmali orderda bonus bo'limi soni")
     reopen_order_goods(page)
     with allure.step("5 - Qayta ochilganda 10 dona va tanlangan chegirma saqlanadi"):
         base.input(label="Кол-во", expect_value="10")
-        base.tab(name=re.compile(r"^Акции"))
+        open_promotions_tab(base)
         base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=True)
         expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
         base.click(name="Далее", exact=True)

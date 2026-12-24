@@ -7,6 +7,7 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import expect_order_identity
 from tests.test_orders.helpers.navigation import save_warehouse
 from tests.shared.navigation import open_warehouses
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
@@ -105,8 +106,7 @@ def run_exchange_warehouse(page, baseline, directory):
     pending = page.expect_response(order_view, timeout=UI_TIMEOUT_MS) if is_retry() else nullcontext()
     with pending as loaded:
         base.open_route(route, heading="Заказ / Просмотр")
-    base.form_view(label="ИД заказа", expect_value=order_id)
-    base.form_view(label="Клиент", expect_value=fixture["client"])
+    expect_order_identity(base, order_id, fixture["client"])
     saved_return = _saved_return(loaded.value, order_id) if loaded is not None else 0
     if loaded is not None and saved_return == 0:
         base.form_view(label="Сумма заказа", expect_value=re.compile(r"^1\s*120(?:[.,]0+)?$"))

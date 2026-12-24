@@ -1,9 +1,10 @@
 """Ro‘yxatdan narxni almashtirish va tahrirda aksiyani qayta hisoblash."""
-import re
 
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import open_product_picker
 from tests.test_orders.helpers.navigation import close_order_view
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.shared.grid_columns import column_index, grid_labels
@@ -41,7 +42,7 @@ def run_bonus_draft(case, key):
             base.ui_select(label="Скидка/наценка", value="-17")
             expect(row.locator("[data-smt-col-key=margin] input")).to_have_value("-17")
         with allure.step("Eski narx turiga tegishli aksiyadan bir dona bonusni tanlash"):
-            base.tab(name=re.compile(r"^Акции"))
+            open_promotions_tab(base)
             card = promotion_card(case.page, case.promotions["bonus"]["name"])
             base.grid(case.bonus_product, "1", root=card)
             base.checkbox(locator=card.get_by_role("switch"), checked=True)
@@ -126,9 +127,7 @@ def run_recalculation(case, *, trigger):
         base.input(label="Кол-во", expect_value="5")
         if trigger == "picker":
             with allure.step("«Подбор»ni ochish"):
-                base.click(name="Подбор", exact=True)
-                heading = page.get_by_role("heading", name="Заказ (подбор)", exact=True)
-                expect(heading).to_be_visible()
+                heading = open_product_picker(base)
             with allure.step("Tanlovni o‘zgartirmasdan «Подбор»dan chiqish"):
                 picker = page.locator("app-type-d-drawer-host:visible").filter(has=heading)
                 base.click(name="Закрыть", exact=True, root=picker)

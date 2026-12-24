@@ -1,6 +1,7 @@
 """SCN-037 · Заявки на заказ → Заказы → Отчет по заявкам."""
 import allure
 
+from tests.test_orders.helpers.flows.order import expect_order_identity
 from tests.test_orders.helpers.navigation import open_request_report
 from tests.test_orders.helpers.navigation import open_order_view
 from tests.shared.grid_columns import grid_columns
@@ -76,8 +77,7 @@ def request_to_order(case):
                    [row[field] for field in fields[2:]])
         order_id = str(int(row["ID Заказа"]))
         open_order_view(base, order_id)
-        base.form_view(label="ИД заказа", expect_value=order_id)
-        base.form_view(label="Клиент", expect_value=case.client)
+        expect_order_identity(base, order_id, case.client)
         base.form_view(label="Сумма заказа", expect_value="14000", remove_spaces=True)
         base.form_view(label="Статус", expect_value="Новый")
         base.grid(case.product, "Основной склад", case.price_type)

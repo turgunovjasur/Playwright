@@ -2,6 +2,8 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import expect_order_identity
+from tests.test_orders.helpers.flows.settlement import request_status_change
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -110,8 +112,7 @@ def run_copy_discard(case):
         case.remember_order(copy_id)
     with allure.step("3. Nusxa kartasini ochish"):
         open_order_view(base, copy_id)
-        base.form_view(label="ИД заказа", expect_value=copy_id)
-        base.form_view(label="Клиент", expect_value=case.client)
+        expect_order_identity(base, copy_id, case.client)
         base.form_view(label="Статус", expect_value="Черновик")
         base.form_view(label="Сумма заказа", expect_value="100", remove_spaces=True)
     reopen_order_goods(page)
@@ -174,9 +175,7 @@ def run_order_validation(case):
     for target in ("В ожидании", "Отгружен", "Доставлен", "Архив"):
         with allure.step(f"To‘lov turisiz «{target}»ga o‘tish rad etiladi"):
             expect(base.grid_cell(row, cols["status"])).to_have_text("В обработке")
-            base.click(name="Изменить статус", exact=True, root=row)
-            base.click(name=target, role="menuitem", exact=True)
-            base.confirm_biruni(f"Изменить статус на {target}?")
+            request_status_change(base, row, target)
             base.close_biruni_alert("A02-16-047", "Выберите тип оплаты!", identity)
     with allure.step("6. Rad etilgan urinishlardan keyin shu ID va status saqlangan"):
         open_saved(case, order, status="В обработке").form_view(label="Тип оплаты", expect_value="")

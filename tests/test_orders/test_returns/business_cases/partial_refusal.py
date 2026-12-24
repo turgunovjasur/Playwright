@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.navigation import open_system_settings
 from tests.test_orders.helpers.navigation import open_order_list
 from tests.shared.grid_columns import grid_columns
@@ -30,7 +31,7 @@ from tests.shared.warehouse_reports import check_movement_totals
 def _discounted_draft(case):
     base = OrderPage(case.page)
     open_discount_goods(case, 10)
-    base.tab(name=re.compile(r"^Акции"))
+    open_promotions_tab(base)
     offer = promotion_card(case.page, case.promotions["discount"]["name"])
     base.checkbox(locator=offer.get_by_role("switch"), checked=True)
     expect(case.page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
