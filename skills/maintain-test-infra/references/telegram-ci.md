@@ -13,11 +13,16 @@
 
 Status: code-confirmed
 Verified: 2026-12-24
-Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/constants.py`, `telegram_bot/telegram_ci_bot.py`, `.github/workflows/run-module.yml`, `.github/workflows/run-smartup-suite.yml`
+Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/telegram_ci_settings.py`, `telegram_bot/constants.py`, `telegram_bot/telegram_ci_bot.py`, `.github/workflows/run-module.yml`, `.github/workflows/run-smartup-suite.yml`
 
-- `paused: true` bo‘lganda bot polling qilmaydi, so‘rov yubormaydi va CI Telegram xabarlari o‘chiriladi.
-  Jadval moduli `null`. Jadval ishlashi uchun pauza o‘chiriladi, `schedule.module` belgilanadi va `HOURLY_SCHEDULE_ENABLED=1` bo‘ladi.
-  Soat 06:00 Toshkent vaqti bilan. Band yoki o‘tgan vaqt keyin qoplanmaydi.
+- [Bot konfiguratsiyasida](../../../telegram_bot/telegram_ci_config.json) `paused: true`
+  bo‘lganda bot so‘rov yubormay yakunlanadi va CI Telegram xabarlari o‘chiriladi.
+- Kunlik jadvalni faqat shu JSON boshqaradi. Hozir `schedule.enabled: false` va
+  `schedule.module: null`. [Sozlamalarni o‘qish kodi](../../../telegram_bot/telegram_ci_settings.py)
+  `schedule.enabled` uchun faqat JSON `true` yoki `false` qiymatini qabul qiladi.
+  Avtomatik ishga tushirish uchun `paused: false`, `schedule.enabled: true` va
+  `schedule.module`da qo‘llab-quvvatlanadigan bitta modul kerak.
+  Jadval Toshkent vaqti bilan soat 06:00 da ishlaydi. O‘tkazib yuborilgan vaqt keyin qoplanmaydi.
 - Bot yoqilganda `/run` → modul → server → run paroli. Manual va avtomatik dispatch umumiy lock ishlatadi.
   `suite` qiymati `TARGET_LABELS` va workflow ro‘yxatidan olinadi.
 - GitHub Actions’da qo‘lda `configured` tanlanganda branchdagi [universal reja](../../run-tests/SKILL.md#universal-runner) ishlaydi.
@@ -211,8 +216,9 @@ Source: user; `telegram_bot/telegram_progress.py`;
 
 ## Hetzner Docker deploy
 
-- To‘liq server topologiyasi, project chegaralari va operator buyruqlari
-  `telegram_bot/deploy/README.md`da hujjatlashtirilgan.
+- Server topologiyasi, project chegaralari va operator buyruqlari
+  [deploy qo‘llanmasida](../../../telegram_bot/deploy/README.md#kunlik-scheduler) berilgan.
+  Bot JSON fayli Docker image’ga kiradi. Jadval o‘zgarganda bot image’ini qayta yig‘ish kerak.
 - QA-Assistant va Namoz bot bilan bir VPSda Playwright CI bot alohida
   `/opt/playwright-ci-bot` katalogi va `playwright-ci-bot` Compose projectida
   ishlaydi. Boshqa projectlarning Compose, network, volume, database yoki

@@ -28,10 +28,13 @@ Telegram bot, kunlik scheduler va CI xabarlariga tegishli kod shu papkada.
 
 ## Ishga tushirish va jadval
 
-[Konfiguratsiyada](telegram_ci_config.json) `paused: true` bo‘lganda bot polling,
-dispatch va Telegram xabarlarini boshlamaydi. `schedule.module` hozir `null`.
-Jadval ishlashi uchun pauza olib tashlangan, modul tanlangan va
-`HOURLY_SCHEDULE_ENABLED=1` bo‘lishi kerak. Vaqt Toshkent bo‘yicha 06:00.
+[Bot konfiguratsiyasida](telegram_ci_config.json) `paused: true` bo‘lganda bot
+Telegram so‘rovlarini qabul qilmaydi, xabar yubormaydi va CI ishga tushirmaydi.
+Kunlik jadval ham o‘chirilgan (`schedule.enabled: false`, `schedule.module: null`).
+
+Qo‘lda ishga tushirish uchun `paused` qiymatini `false` qiling. Kunlik jadvalni
+ham yoqish uchun `schedule.module`ga bitta modul nomini yozing va
+`schedule.enabled`ni `true` qiling. Jadval Toshkent vaqti bilan soat 06:00 da ishlaydi.
 
 Bot qayta yoqilgach `/run` orqali bitta modul, server va parol tanlanadi.
 [GitHub Actions](../.github/workflows/run-module.yml) ham shu modullarni qabul qiladi.

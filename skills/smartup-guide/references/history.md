@@ -207,6 +207,15 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 
 ## Superseded runner scope
 
+### Telegram bot jadvalining eski sozlamasi
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `7a19c7d2`, `telegram_bot/telegram_ci_settings.py`
+Superseded by [Telegram CI kunlik jadvali](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+- Eski bot kunlik jadvalni yoqish qiymatini muhit o‘zgaruvchisidan olgan.
+  Vaqt, server va modul JSON faylida saqlangan.
+
 ### Report-06 sozlamalari
 Status: superseded
 Observed: 2026-12-24

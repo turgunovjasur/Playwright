@@ -43,36 +43,33 @@ database yoki boshqa project volume/networklariga ulanmaydi.
 
 ## Kunlik scheduler
 
-[Bot sozlamalari](../telegram_ci_config.json)da `paused` yoqilgan va
-`schedule.module` belgilanmagan. Bot jarayoni so‘rov yubormay yakunlanadi.
-Jadval uchun pauza o‘chirilishi, bitta modul tanlanishi va serverda
-`HOURLY_SCHEDULE_ENABLED=1` bo‘lishi kerak. Bot `run-module.yml`ni
-Toshkent vaqti bilan 06:00 da chaqiradi. Faol ish bo‘lsa, shu vaqt o‘tkazib yuboriladi.
+[Bot sozlamalarida](../telegram_ci_config.json) `paused: true` bo‘lgani uchun
+jarayon so‘rov yubormay yakunlanadi. `schedule.enabled` qiymati `false`,
+`schedule.module` qiymati `null`. Bot jadvalni faqat shu JSON fayldan o‘qiydi.
 
-`HOURLY_SCHEDULE_ENABLED` nomi mavjud server sozlamalariga moslik uchun
-saqlangan; u endi kunlik jadvalni yoqadi. JSON'dagi `schedule.hour=6` va
-`schedule.minute=0` ishga tushish vaqtini belgilaydi.
+Avtomatik ishga tushirish uchun `paused`ni `false`, `schedule.enabled`ni
+`true` qiling va `schedule.module`ga bitta modul nomini yozing.
+Bot `run-module.yml`ni har kuni Toshkent vaqti bilan soat 06:00 da chaqiradi
+(`schedule.hour` va `schedule.minute`). Faol ish bo‘lsa, shu vaqt o‘tkazib yuboriladi.
 
 GitHub repository/workflow/ref, ruxsat etilgan serverlar va jadval tafsilotlari
 bot yonidagi `telegram_bot/telegram_ci_config.json`da saqlanadi. Bot, `stop_ci_runs.py`
 va GitHub workflow server manzillarini shu fayldan o'qiydi. JSON yo'li joriy
 terminal katalogiga emas, loader fayli joylashuviga bog'langan.
 
-`.env`da bot uchun faqat `TELEGRAM_BOT_TOKEN`, `TELEGRAM_RUN_PASSWORD`,
-`GITHUB_TOKEN` va `HOURLY_SCHEDULE_ENABLED` kerak. Eski `GITHUB_REPOSITORY`,
-`GITHUB_WORKFLOW_FILE`, `GITHUB_REF`, `ALLOWED_SERVER_URLS`,
-`HOURLY_SCHEDULE_MINUTE`, `HOURLY_SCHEDULE_TIMEZONE`, `HOURLY_SCHEDULE_SERVER`
-environment qiymatlari endi bot konfiguratsiyasiga ta'sir qilmaydi; ulardagi
-custom qiymatlarni deploydan oldin JSON'ga ko'chiring.
+[Bot uchun .env namunasida](.env.example) faqat `TELEGRAM_BOT_TOKEN`,
+`TELEGRAM_RUN_PASSWORD` va `GITHUB_TOKEN` bor. Eski serverda GitHub, server
+yoki jadval sozlamalari environment orqali berilgan bo‘lsa, kerakli qiymatlarni
+deploydan oldin JSON fayliga ko‘chiring.
 
-JSON Git'da saqlanadi va Docker image'ga kiradi. JSON o'zgarganda serverda pull
-va `docker compose -f telegram_bot/deploy/docker-compose.yml -p playwright-ci-bot up -d --build`
-kerak; faqat `restart` yangi image yaratmaydi. CI joblari o'z checkoutidagi
-JSON'ni ishlatadi. JSON'ga token, API key va parol yozilmaydi.
+JSON Git’da saqlanadi va Docker image’ga kiradi. JSON o‘zgarganda serverda
+kodni yangilang va `docker compose -f telegram_bot/deploy/docker-compose.yml -p playwright-ci-bot up -d --build bot`
+orqali botni qayta yig‘ing. Oddiy `restart` eski image’ni ishlatadi.
+CI joblari o‘z checkoutidagi JSON’ni ishlatadi. JSON’ga token, API key va parol yozilmaydi.
 
-Rollbackda `HOURLY_SCHEDULE_ENABLED=0` qilinib faqat Playwright containeri
-recreate qilinadi. GitHub `schedule` triggeri qayta tiklanmaguncha scheduled run
-bo‘lmaydi; server scheduler va GitHub cron bir vaqtda yoqilmaydi.
+Faqat jadvalni o‘chirish uchun `schedule.enabled`ni `false` qilib, botni qayta
+yig‘ing. Botni butunlay pauzaga olish uchun `paused`ni `true` qiling.
+Server jadvali va GitHub cron bir vaqtda yoqilmaydi.
 
 ## Operator buyruqlari
 

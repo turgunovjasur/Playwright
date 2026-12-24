@@ -20,7 +20,8 @@ testni ishga tushirish va run summary — `run-tests`; test artifactini yozish �
   UI tanlovi uchun `scripts/run_tests.py` va `tests/runners/ui_plugin.py`ni,
   Order va Purchase uchun `tests/runners/module_cli.py` va `tests/runners/groups.py`ni,
   API tayyorlovini tekshirish uchun `scripts/runner/api_setup_bridge.py`ni o‘qing.
-- Telegram bot yoki GitHub Actions → [references/telegram-ci.md](references/telegram-ci.md)ni o'qi.
+- Telegram bot yoki GitHub Actions uchun [Telegram CI qo‘llanmasini](references/telegram-ci.md#current-architecture)
+  o‘qing. Bot pauzasi va kunlik jadvalni [bot konfiguratsiyasida](../../telegram_bot/telegram_ci_config.json) tekshiring.
 - Allure, failure artifact yoki terminal progress → [references/reporting.md](references/reporting.md)ni o'qi.
 - System/Gemini summary → [references/summaries.md](references/summaries.md)ni o'qi.
 - Har qanday infra kod o'zgarishi →
