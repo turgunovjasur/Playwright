@@ -6,7 +6,7 @@ Consumers still run their saved-model/value assertions. Unknown writes stop.
 import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
-from tests.shared.inventory_routes import INVENTORY_TABLE
+from tests.shared.inventory_routes import INVENTORY_TABLE, SECTOR_INVENTORIES
 from utils.license_errors import is_license_denied
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 
@@ -43,6 +43,9 @@ READ_ACTIONS.update({"items", "rooms", "inventory_products", "payment_type", "pe
                      "announcements", "notifications", "plugin_session", "extensions", "ui_pages",
                      "load_grid_data", "load_user_large_setting", "save_user_large_setting", "gen_delivery_date"})
 READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/service+add:measures",
+                SECTOR_INVENTORIES, "biruni/m:load_user_setting",
+                "trade/tdeal/order/order_view:header_audits", "trade/tdeal/order/order_view:product_audits",
+                "anor/mkw/purchase/purchase+add:coa_template_info", "anor/mkw/purchase/purchase+add:origins",
                 "anor/mrf/robot+add:roles", "biruni/md/user_form_list:form_table",
                 "biruni/md/role_form_list:form_table",
                 "anor/mr/person/legal_person+edit:name_is_valid",

@@ -4,6 +4,21 @@ from decimal import Decimal
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.endpoints import warehouse as wh
 from tests.api.core.public_client import check, evidence, exported, import_one, now
+from tests.shared.inventory_routes import SECTOR_INVENTORIES, SECTOR_PRODUCT_LIST
+
+
+def ensure_receiver_inventory(admin, sector_id, product_id, name):
+    """Attach one verified inventory item to the destination sector, then read it back."""
+    sector_id, product_id = positive_id(sector_id), positive_id(product_id)
+    filters = ["product_id", "=", product_id]
+    columns = ["product_id", "name"]
+    data = {"sector_id": sector_id, "attached": "Y", "product_kind": "I"}
+    if not admin.table(SECTOR_INVENTORIES, columns, data=data, filters=filters):
+        candidate = admin.one(SECTOR_INVENTORIES, columns, data=dict(data, attached="N"), filters=filters)
+        require_fields(candidate, product_id=product_id, name=name)
+        admin.call(SECTOR_PRODUCT_LIST + "$attach", {"sector_id": sector_id, "product_ids": [product_id]})
+    attached = admin.one(SECTOR_INVENTORIES, columns, data=data, filters=filters)
+    require_fields(attached, product_id=product_id, name=name)
 
 
 def transfer_data(state, prepared, sale, reference, units):

@@ -7,7 +7,8 @@ import allure
 from playwright.sync_api import expect
 
 from tests.shared.inventory_routes import INVENTORY_TABLE
-from tests.api.core.client import positive_id, require_fields
+from tests.api.core.client import positive_id
+from tests.api.helpers.branch_transfer import ensure_receiver_inventory
 from tests.api.helpers.license import receiver_license
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value, verified, reuse
@@ -25,12 +26,12 @@ RECEIVE = "Межорг. перемещения: прием"
 VIEW = "Межорганизационные перемещения: прием (просмотр)"
 
 
-@contextmanager
 def open_sent_movements(base):
     base.navigate_to(tab="Склад", name=SEND)
     base.expect_page(heading=SEND, url="from_movement_list")
 
 
+@contextmanager
 def receiving_page(browser, case):
     receiver = case.baseline["receiver"]
     branch = str(receiver["code"])
@@ -58,15 +59,7 @@ def attach_receiver_product(case, branch, directory):
         sector = recipient.one("anor/mr/sector_list:table", ["sector_id", "name"],
                                filters=["name", "=", f"sector-pw{branch}"])
         head = state.admin(head_filial=True)
-        route = "anor/mr/sector_product_list"
-        query = {"sector_id": sector["sector_id"], "attached": "Y", "product_kind": "I"}
-        if not head.table(route + ":inventories", columns, data=query, filters=product_filter):
-            available = head.one(route + ":inventories", columns, data={**query, "attached": "N"},
-                                 filters=product_filter)
-            require_fields(available, product_id=product_id, name=case.product)
-            head.call(route + "$attach", {"sector_id": sector["sector_id"], "product_ids": [product_id]})
-        attached = head.one(route + ":inventories", columns, data=query, filters=product_filter)
-        require_fields(attached, product_id=product_id, name=case.product)
+        ensure_receiver_inventory(head, sector["sector_id"], product_id, case.product)
         catalog = head.use_filial(filial["filial_id"]).one(INVENTORY_TABLE,
                                                            columns, filters=product_filter)
         case.check(f"{sector['name']} · B katalogidagi tovar", (product_id, case.product),
