@@ -17,8 +17,8 @@ Qidiruv so‘zlari: UI, setup, runner, dependency, data-store, license, balance,
 ### Runner Qoidasi
 Tags: UI, setup, dependency, data-store
 Status: code-confirmed
-Verified: 2026-12-22
-Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/runners/ui_plugin.py`, `tests/test_forms/test_0_forms_runner.py`
+Verified: 2026-12-24
+Source: `scripts/run_tests.py::TARGETS`, `tests/conftest.py`, `tests/runners/ui_plugin.py`, `tests/test_forms/test_0_forms_runner.py`, `tests/test_orders/groups.py::VERIFICATION_RUNNERS`
 
 `scripts/run_tests.py` har safar bitta modul yoki test faylini qabul qiladi.
 [API setup va modullar](../../run-tests/SKILL.md#api-setup-va-modullar) hamda
@@ -32,6 +32,7 @@ bo‘yicha alohida ko‘rsatmalarga qarang.
 | `action`, `suppliers` | Tanlangan test papkasi |
 | `api-setup` | API ma’lumotlari va tasdiq fayli |
 | `orders`, `purchases` | Tegishli modulning ro‘yxatga olingan guruhlari |
+| `retry-orders` | [Order Retry](../../run-tests/SKILL.md#order-retry) alohida tanlanadi. Oddiy Orders va umumiy pytest tanloviga kirmaydi. |
 
 - Har setup wrapper alohida pytest va Allure natijasi beradi. Ichki `allure.step`lar shu natijaga kiradi.
 - `user_setup` qadamlari umumiy `session_page`da bajariladi. Oddiy xato keyingi

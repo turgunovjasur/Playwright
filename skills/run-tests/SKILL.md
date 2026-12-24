@@ -1,6 +1,6 @@
 ---
 name: run-tests
-description: Use when Smartup API setup, Order, Purchase, UI setup, Visit, Reports, Forms, Action, Suppliers yoki pytest testini ishga tushirish, natija, log, trace va Allure hisobotini o‘qish so‘ralsa.
+description: Use when Smartup API setup, Order, Order Retry, Purchase, UI setup, Visit, Reports, Forms, Action, Suppliers yoki pytest testini ishga tushirish, natija, log, trace va Allure hisobotini o‘qish so‘ralsa.
 ---
 
 # Smartup testlarini ishga tushirish va natijani o‘qish
@@ -36,6 +36,18 @@ Odatiy holatda `--maxfail 0` mustaqil testlarni davom ettiradi, `--order-retries
 qayta urinishga mos holatga bitta imkon beradi. `--resume-run` faqat
 `product_limit` va `bonus_limit` uchun ishlaydi. Ikkinchisiga `--order-id` ham kerak.
 Boshqa guruhlar uchun qolgan testlarni avtomatik davom ettirishni va’da qilmang.
+
+## Order Retry
+
+Status: code-confirmed
+Verified: 2026-12-24
+Source: `scripts/run_tests.py::TARGETS`, [SCN-015](../../tests/test_retry/test_orders/test_recovery_runner.py), [fixture’lar](../../tests/test_retry/test_orders/conftest.py), [pytest hooklari](../../tests/runners/module_plugin.py)
+
+`./run_tests.sh retry-orders` faqat SCN-015 (`S18-F1`) ni ishga tushiradi.
+Shu server va kompaniyaga mos tasdiqlangan API setup kerak. 5 ta tayyorlov va
+11 ta tekshiruvni bitta guruh sifatida bajaring. Dastlabki urinishda ataylab
+uzilishlar hosil qilinadi. Birinchi xatoda to‘xtatmang. Guruh tugagach, pytest
+plagini bir marta qayta urinadi. Yakuniy [natijani tekshiring](#natijani-tekshirish).
 
 ## UI modullari
 

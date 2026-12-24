@@ -16,6 +16,7 @@ tests/
 ├── test_forms/                    ← formalar
 ├── test_action/                   ← aksiyalar
 ├── test_suppliers/                ← yetkazib beruvchilar
+├── test_retry/test_orders/        ← SCN-015, Order uzilishlarini tekshirish
 ├── test_orders/
 │   ├── run.py                    ← faqat Order
 │   ├── test_<guruh>/             ← aksiya, limit, chegirma va boshqa biznes guruhlari
@@ -26,7 +27,6 @@ tests/
 │   ├── setup_cases/              ← guruhlararo tayyorlov
 │   ├── business_cases/           ← SCN-029
 │   ├── helpers/                  ← YORDAMCHILAR: flow, login, model, hisobot
-│   ├── verification/             ← mexanizmni tekshiruvchi alohida runner
 │   └── conftest.py               ← Order fixturelari va retry/dependency hooklari
 └── test_purchases/run.py         ← faqat Purchase
 ```
@@ -36,6 +36,7 @@ tests/
 | Maqsad | Fayl yoki papka |
 |---|---|
 | Modulni ishga tushirish | `./run_tests.sh orders` yoki `./run_tests.sh purchases` |
+| Order qayta urinishlarini tekshirish | `./run_tests.sh retry-orders` · [SCN-015](../test_retry/test_orders/test_recovery_runner.py) |
 | Guruhni tanlash, uning testlarini ko‘rish | [runners/](../test_orders/runners/README.md) |
 | Test kimga bog‘liqligini ko‘rish | Runnerdagi test tepasidagi `@pytest.mark.order_requires(...)` |
 | Setupning qadamlarini o‘zgartirish | [Guruhlar](../test_orders/README.md) va [umumiy tayyorlov](../test_orders/setup_cases/) |
@@ -92,8 +93,10 @@ Buyruqlar repo ildizidan bajariladi. Bu qo‘llanma; faylni o‘qish testni bosh
 
 Runner uchun shu server va kompaniyaga mos muvaffaqiyatli API tayyorlovi kerak.
 Yangi ma’lumotlar kerak bo‘lsa, avval `./run_tests.sh api-setup`ni bajaring.
-`run.py` ishga tushadigan guruhlarni [ro‘yxatdan](groups.py) oladi. Butun papkani
-pytest orqali tanlash alohida SCN-015 tekshiruvini ham qo‘shib yuboradi.
+`run.py` ishga tushadigan guruhlarni [ro‘yxatdan](groups.py) oladi.
+SCN-015 faqat alohida tanlanadi. Uning 5 ta tayyorlov qadami va 11 ta tekshiruvi bor.
+U boshqariladigan uzilishlardan so‘ng bitta qayta urinishda buyurtma va to‘lovlar
+takrorlanmasligini tekshiradi. Yakuniy natija `suite-outcome.json`da saqlanadi.
 
 ### SCN-041 · A filialidan B filialiga 4 dona jo‘natish
 

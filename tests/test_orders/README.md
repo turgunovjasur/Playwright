@@ -85,7 +85,8 @@ kutiladi. Test yakunida buyurtma qoralamaga qaytariladi.
 | `helpers/group_auth.py`, `helpers/auth_recovery.py` | Login va sessiyani tiklash |
 | `helpers/models.py` | Test konteksti va ma’lumot modeli |
 | `conftest.py` | Fixture va pytest hooklar |
-| `verification/` | Nazoratli uzilishlar runneri; asosiy suite tarkibiga kirmaydi |
+| [helpers/order_fixtures.py](helpers/order_fixtures.py) | Orders va Retry uchun umumiy brauzer va to‘lov fixture’lari |
+| [Order Retry](../test_retry/test_orders/test_recovery_runner.py) | Nazoratli uzilishlar uchun alohida `./run_tests.sh retry-orders` buyrug‘i |
 
 Guruhdagi birinchi brauzer testi to‘liq login qiladi. Keyingi test saqlangan sessiya bilan o‘ziga kerakli sahifani ochadi. Masalan, SCN-001 status testida avval klientning «Взаиморасчеты с клиентами» sahifasi ochiladi. Sessiya muddati o‘tsa, test qayta login qilib davom etadi.
 

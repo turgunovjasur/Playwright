@@ -7,8 +7,8 @@ reference'larda qoladi.
 ## Framework Va Yo'llar
 
 Status: code-confirmed
-Verified: 2026-12-22
-Source: `scripts/run_tests.py::TARGETS`, `tests/runners/groups.py`, `tests/runners/module_cli.py`, `tests/test_action/`, `tests/test_suppliers/`
+Verified: 2026-12-24
+Source: `scripts/run_tests.py::TARGETS`, `tests/runners/groups.py`, `tests/runners/module_cli.py`, `tests/test_action/`, `tests/test_suppliers/`, `tests/test_retry/test_orders/`
 
 Python, Playwright va pytest ishlatiladi. Avval so‘ralgan oqimni aniqlang.
 
@@ -16,6 +16,7 @@ Python, Playwright va pytest ishlatiladi. Avval so‘ralgan oqimni aniqlang.
 |---|---|
 | API tayyorlovi | [API setup runner](../../../tests/api/setup/test_0_setup_runner.py). B filialini va qabul qiluvchi foydalanuvchini 25-qadam tayyorlaydi. |
 | Order va Purchase | [Order](../../../tests/test_orders/run.py), [Purchase](../../../tests/test_purchases/run.py) va [guruhlar](../../../tests/runners/groups.py). Har modul o‘z `groups.py` faylida kod, bo‘lim va runner yo‘lini belgilaydi. |
+| Order Retry | [SCN-015](../../../tests/test_retry/test_orders/test_recovery_runner.py) va [umumiy Order fixture’lari](../../../tests/test_orders/helpers/order_fixtures.py). [Alohida ijro](../../run-tests/SKILL.md#order-retry). |
 | UI modullari | [UI setup](../../../tests/test_setup/test_0_setup_runner.py), [Visit](../../../tests/test_visit/), [Reports](../../../tests/test_reports/), [Forms](../../../tests/test_forms/) va [bog‘liqliklar](../../smartup-guide/references/module-runners.md#runner-qoidasi). |
 | Alohida UI testlari | [Aksiyalar](../../../tests/test_action/) va [yetkazib beruvchilar](../../../tests/test_suppliers/) uchun `action` yoki `suppliers`. |
 

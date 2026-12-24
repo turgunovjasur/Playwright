@@ -59,7 +59,7 @@ Bitta guruhni SCN kodi bilan tanlash mumkin, masalan `./.venv/bin/python tests/t
 
 Order modulida 51 ta guruh bo‘yicha jami 374 ta tayyorlov va biznes qadami bor.
 [Ko‘chirilgan 18 ta ssenariy](../README.md#migratsiya) shu guruhlarning to‘qqiztasiga kiradi.
-SCN-015 nazoratli uzilishlar uchun alohida verification runneriga ajratilgan.
+[SCN-015](../../test_retry/test_orders/test_recovery_runner.py) nazoratli uzilishlarni tekshiradi. Uni `./run_tests.sh retry-orders` orqali alohida ishga tushiring.
 
 ## Order biznes qadamlari
 

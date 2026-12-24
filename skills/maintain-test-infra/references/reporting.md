@@ -27,12 +27,14 @@ Source: user, [API setup nomlari](../../../tests/api/core/setup_reporting.py), [
 ### Qayta urinish natijasi
 
 Status: code-confirmed
-Verified: 2026-12-15
-Source: `tests/runners/module_cli.py`, `tests/runners/helpers/retry/suite.py`, `tests/runners/helpers/retry/immediate.py`
+Verified: 2026-12-24
+Source: `tests/runners/module_cli.py`, `tests/runners/module_plugin.py`, `tests/runners/helpers/retry/suite.py`, `tests/runners/helpers/retry/immediate.py`, `scripts/allure/allure_identity.py`
 
-Joriy runner qayta urinishni shu ijro ichida bajaradi. `retry_mode=immediate`
+Orders va Purchases qayta urinishni shu ijro ichida bajaradi. `retry_mode=immediate`
 bo‘lsa urinishlar bitta run ichida saqlanadi. Faqat `retry_mode=suite` va
 `retry_run` mavjud bo‘lgan ijroda qo‘shimcha run katalogini ham tekshiring.
+[Order Retry](../../run-tests/SKILL.md#order-retry) shu ikkinchi tartibdan foydalanadi.
+SCN-015 uchun Allure kodi `S18-F1`. Eski paket nomi hisobot tarixini bog‘lashda ishlatiladi.
 Yakuniy taqdimot `allure-presentation-results`da, hisoblash tartibi
 [natijani tekshirish](../../run-tests/SKILL.md#natijani-tekshirish) bo‘limida.
 

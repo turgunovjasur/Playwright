@@ -114,7 +114,7 @@ Muddatlar [tasdiqlangan yo‘l xaritasi](skills/project-guide/references/autotes
 
 [Order guruhlari](tests/test_orders/groups.py) · [Purchase guruhlari](tests/test_purchases/groups.py) · [Modul runnerlari](tests/runners/README.md)
 
-[SCN-015](tests/test_orders/verification/test_recovery_runner.py) ataylab uzilish hosil qilib, qayta urinish mexanizmini sinaydi. U alohida ishga tushiriladi va 318 qadam hisobiga kirmaydi.
+[SCN-015](tests/test_retry/test_orders/test_recovery_runner.py) ataylab uzilish hosil qilib, qayta urinish mexanizmini sinaydi. U `./run_tests.sh retry-orders` orqali alohida ishga tushiriladi va 318 qadam hisobiga kirmaydi.
 
 ### Order · 43 guruh, 323 qadam
 

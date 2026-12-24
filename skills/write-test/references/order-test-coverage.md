@@ -44,14 +44,16 @@ tekshirilishi kerak bo'lgan test case sifatida berilgan.
 ## Yangi Order biznes oqimini suite’ga qo‘shish
 
 Status: code-confirmed
-Verified: 2026-12-15
+Verified: 2026-12-24
 Source: [Guruhlar](../../../tests/test_orders/groups.py), [runner tartibi](../../../tests/test_orders/helpers/ordering.py) va [SCN-041 deklaratsiyalari](../../../tests/test_orders/test_stock/runners/test_interorg_transfer_runner.py).
 
 Yangi oqimni [Order registri](../../../tests/test_orders/groups.py)dagi
 `FLOW_CATALOG` va tegishli `CATEGORIES` bo‘limiga kiriting. `GROUP_FEATURES`
 katalogdan hisoblanadi. `runner_path()` ko‘rsatgan joyga runner qo‘ying,
 `pytest.mark.order_group`da katalog kalitini ishlating.
-`VERIFICATION_RUNNERS`ga ajratilgan `recovery` (SCN-015) umumiy ijroga kirmaydi.
+`VERIFICATION_RUNNERS`dagi [SCN-015](../../../tests/test_retry/test_orders/test_recovery_runner.py)
+[alohida ishlaydi](../../run-tests/SKILL.md#order-retry). Orders va Retry uchun
+umumiy fixture’lar [order_fixtures.py](../../../tests/test_orders/helpers/order_fixtures.py)da.
 [Allure nomlash qoidasi](../../maintain-test-infra/references/reporting.md#api-setup-va-modullarda-test-nomlari)ga amal qiling.
 Har test yonida `@order_report_case(sarlavha, kind=..., purpose=..., expected=...)`
 orqali test turi, maqsadi va kutilgan natijani belgilang. `kind` uchun
