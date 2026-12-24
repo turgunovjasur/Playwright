@@ -131,7 +131,15 @@ def render_context(state):
     for note in state["notes"]:
         html.append(f"<p>{_text(note)}</p>")
     html.append("</body></html>")
-    return "".join(html)
+    result = "".join(html)
+    if state["company"] == "1":
+        # Admin paroli ham login, ham forma amallarida uchraydi.
+        passwords = {row.get("password") for row in state["contexts"] if row.get("profile") == "admin"}
+        passwords.update((os.environ.get("COMPANY_PASSWORD"), os.environ.get("PENDING_ADMIN_PASSWORD")))
+        for password in passwords:
+            if password:
+                result = result.replace(escape(password), "***")
+    return result
 
 
 def record_report(item, report, page):

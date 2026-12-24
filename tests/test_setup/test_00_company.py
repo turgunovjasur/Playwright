@@ -92,6 +92,8 @@ def run_company(page, code):
             base.click(name="Сохранить", exact=True)
             base.confirm_biruni()
             base.expect_page(heading="Компании", url="biruni/md/company_list", timeout=COMPANY_SAVE_TIMEOUT)
+            # Mavjud kompaniya topilganda admin parolini almashtirishga ruxsat yo'q.
+            save_data("created_company_code", company_code)
 
     with allure.step("9 - Company code ni ro'yxatda tekshirish"):
         base.grid_controller(search=company_code)

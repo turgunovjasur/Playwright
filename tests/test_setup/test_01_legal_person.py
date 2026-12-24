@@ -1,3 +1,4 @@
+import os
 import re
 
 import allure
@@ -21,7 +22,7 @@ fake_ru = Faker("ru_RU")
 def run_legal_person(page, code, *, include_bank=False):
     """Testcase: yangi yuridik shaxs (legal person) yaratish.
 
-    1. Joriy company admini bilan authorization qilib, session code ni saqlash.
+    1. Company admini bilan kirish, talab qilinsa birinchi parolni almashtirish va session code ni saqlash.
     2. Юридические лица ro‘yxatida kodni qidirish. Topilsa, saqlangan nom bilan davom etish.
     3. "Создать" -> Код (c_l_p_pw{code}) va Полное название (faker nomi) ni kiritish,
        Статус = Активный bo'lishini tekshirish.
@@ -36,6 +37,8 @@ def run_legal_person(page, code, *, include_bank=False):
 
     with allure.step("1 - Company admini bilan authorization"):
         authorization(page, who="admin")
+        if os.environ["COMPANY_CODE"] == "1":
+            save_data("admin_login_completed", True)
         save_data("code", code)
 
     with allure.step("2 - Yuridik shaxslar ro'yxatiga o'tish"):

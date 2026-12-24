@@ -1,13 +1,6 @@
-import os
-
 import allure
-from playwright.sync_api import expect
-from tests.shared.authorization import (
-    dashboard,
-    login,
-    current_company_code,
-)
-from utils.base_pages.auto_base_page import AutoBasePage
+
+from tests.shared.authorization import change_password_and_relogin, login, user_credentials
 
 pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("User")]
 
@@ -16,8 +9,8 @@ pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Us
 def run_change_password(page, code):
     """Testcase: foydalanuvchi parolini "Пароль (изменение)" formasida tasdiqlash.
 
-    1. user-pw{code} sifatida kirib, majburiy parol o'zgartirish formasi ochilishini tekshirish.
-    2. Umumiy login handleri e'lonni yopganini va parol formasi to'silmaganini tekshirish.
+    1. user-pw{code} sifatida kirish.
+    2. Majburiy parol formasi ochilganini va e'lon bilan to'silmaganini tekshirish.
     3. Текущий/Новый/Подтверждение парол maydonlarini to'ldirib "Подтвердить" bilan tasdiqlash.
     4. Password-change sessiyasini davom ettirmasdan, user bilan yangidan login qilib dashboardni tekshirish.
 
@@ -25,28 +18,12 @@ def run_change_password(page, code):
     "Пароль (изменение)" — user qo'shilganda (birinchi login), user paroli o'zgartirilganda
     yoki profildan "Изменить пароль" orqali ochiladigan bir xil forma (URL biruni/md/change_password).
     """
-    user_password = os.environ["USER_PASSWORD"]
-    base = AutoBasePage(page)
     with allure.step("1 - Foydalanuvchi sifatida kirish"):
-        user_email = f"user-pw{code}@{current_company_code()}"
+        user_email, user_password = user_credentials(code)
         login(page, email=user_email, password=user_password)
-        base.expect_page(url="change_password")
-        base.text(root=".alert-icon")
-
-    with allure.step("2 - Parol formasi e'lon bilan to'silmaganini tekshirish"):
-        expect(page.locator(".announcement_widget")).to_be_hidden()
-
-    with allure.step("3 - Yangi parol kiritish va tasdiqlash"):
-        base.input(label="Текущий пароль", value=user_password)
-        base.input(label="Новый пароль", value=user_password, press_tab=True)
-        base.input(label="Подтверждение пароля", value=user_password)
-
-        base.click(name="Подтвердить")
-        base.confirm_biruni()
-
-    with allure.step("4 - Parol tasdiqlangandan keyin majburiy qayta login"):
-        login(page, email=user_email, password=user_password)
-        dashboard(page)
+    change_password_and_relogin(
+        page, email=user_email, current_password=user_password, new_password=user_password,
+    )
 
 # ----------------------------------------------------------------------------------------------------------------------
 
