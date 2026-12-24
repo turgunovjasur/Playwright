@@ -2,6 +2,7 @@ import re
 
 import allure
 
+from tests.shared.navigation import open_price_types
 from tests.shared.authorization import authorization
 from utils.data_store import save_data
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -24,8 +25,7 @@ def run_payment_type(page):
     """
     base = AutoBasePage(page)
     with allure.step("1 - Narxlar ro'yxatini ochish"):
-        base.navigate_to(tab="Справочники", name="Цены")
-        base.expect_page(heading="Цены", url="anor/mkr/price_type_list")
+        open_price_types(base)
 
     with allure.step("2 - To'lov turlari ro'yxatini ochish"):
         base.click(name="Типы оплат", role="link")

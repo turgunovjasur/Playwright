@@ -1,5 +1,6 @@
 from playwright.sync_api import expect
 
+from utils.helper_utils import query_int_from_url
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -23,3 +24,29 @@ def navigate_to_a2(page, tab, path, timeout=A2_NAVIGATION_TIMEOUT, *, name):
     expect(page).not_to_have_title("Smartup Online", timeout=timeout)
 
 # ----------------------------------------------------------------------------------------------------------------------
+
+
+def find_visit(page, *, note, client_name, room_name, user_person_name):
+    base = AutoBasePage(page)
+    navigate_to_a2(page, tab="Продажа", name="Визиты", path="trade/tvt/visit_list")
+    base.expect_page(heading="Визиты", url="trade/tvt/visit_list")
+    base.grid_setting(menu_name="Настройка таблицы", field_name="Примечание к визиту")
+    visit_id_index = base.grid_setting(menu_name="Настройка таблицы", field_name="ИД")
+    base.grid_controller(search=client_name)
+    visit_row = base.grid(note, client_name, room_name, user_person_name, "Новый")
+    server_visit_id = int(base.grid_cell(visit_row, visit_id_index, return_value=True))
+    if server_visit_id <= 0:
+        raise AssertionError("Web Visit ID musbat integer emas")
+    return visit_row, server_visit_id
+
+
+def open_visit(page, visit_row, server_visit_id):
+    base = AutoBasePage(page)
+    visit_row.click()
+    base.click(name="Просмотреть", exact=True)
+    base.expect_page(heading="Визит (просмотр)", url="trade/tvt/visit_view")
+    if query_int_from_url(page.url, "visit_id") != server_visit_id:
+        raise AssertionError("Visit row ID va view URL ID bir xil emas")
+
+    base.input(label="ID визита", expect_value=str(server_visit_id))
+    base.input(label="Статус", expect_value="Новый")

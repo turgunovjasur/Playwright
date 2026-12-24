@@ -2,12 +2,28 @@ import re
 
 import allure
 
+from tests.shared.navigation import open_rooms
 from tests.shared.authorization import authorization
 from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Room")]
 
 # ----------------------------------------------------------------------------------------------------------------------
+
+def _attach_available(base, section, expected_count):
+    base.tab(name=section, section=True)
+    base.tab(name="Доступные")
+    base.wait_for_loader()
+
+    if not base.grid(state="empty", return_bool=True):
+        base.grid(checkbox="all")
+        base.click(name="Прикрепить")
+        base.confirm_biruni(f"Прикрепить {expected_count}?")
+        base.wait_for_loader()
+
+    base.tab(name="Прикрепленные")
+    base.wait_for_loader()
+
 
 def run_room_attachment(page, code):
     """Testcase: oldingi setup testlari yaratgan narsalarni ish zonasiga (room) ulash.
@@ -40,8 +56,7 @@ def run_room_attachment(page, code):
         authorization(page, who="user", code=code)
 
     with allure.step("2 - Ish zonalari ro'yxatini ochish"):
-        base.navigate_to(tab="Справочники", name="Рабочие зоны")
-        base.expect_page(heading="Рабочие зоны", url="trade/trf/room_list")
+        open_rooms(base)
 
     with allure.step("3 - Ish zonasining biriktirish sahifasini ochish"):
         base.grid(room_name, click=True)
@@ -49,18 +64,7 @@ def run_room_attachment(page, code):
         base.expect_page(heading=f"Рабочая зона (прикрепление): {room_name}", url="room_attachment")
 
     with allure.step("4 - To'lov turlarini ulash"):
-        base.tab(name="Типы оплат", section=True)
-        base.tab(name="Доступные")
-        base.wait_for_loader()
-
-        if not base.grid(state="empty", return_bool=True):
-            base.grid(checkbox="all")
-            base.click(name="Прикрепить")
-            base.confirm_biruni("Прикрепить 4?")
-            base.wait_for_loader()
-
-        base.tab(name="Прикрепленные")
-        base.wait_for_loader()
+        _attach_available(base, "Типы оплат", expected_count=4)
 
         base.grid("Наличные деньги")
         base.grid("Терминал")
@@ -68,34 +72,12 @@ def run_room_attachment(page, code):
         base.grid("Чековая книжка")
 
     with allure.step("5 - Omborni ulash"):
-        base.tab(name="Склады", section=True)
-        base.tab(name="Доступные")
-        base.wait_for_loader()
-
-        if not base.grid(state="empty", return_bool=True):
-            base.grid(checkbox="all")
-            base.click(name="Прикрепить")
-            base.confirm_biruni("Прикрепить 1?")
-            base.wait_for_loader()
-
-        base.tab(name="Прикрепленные")
-        base.wait_for_loader()
+        _attach_available(base, "Склады", expected_count=1)
 
         base.grid("Основной склад")
 
     with allure.step("6 - Kassani ulash"):
-        base.tab(name="Кассы", section=True)
-        base.tab(name="Доступные")
-        base.wait_for_loader()
-
-        if not base.grid(state="empty", return_bool=True):
-            base.grid(checkbox="all")
-            base.click(name="Прикрепить")
-            base.confirm_biruni("Прикрепить 1?")
-            base.wait_for_loader()
-
-        base.tab(name="Прикрепленные")
-        base.wait_for_loader()
+        _attach_available(base, "Кассы", expected_count=1)
 
         base.grid("Основная касса")
 

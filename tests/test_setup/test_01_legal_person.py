@@ -3,6 +3,7 @@ import re
 import allure
 from faker import Faker
 
+from tests.shared.navigation import open_legal_persons
 from tests.api.helpers.bank_account import qa_account_details
 from tests.shared.authorization import authorization
 from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
@@ -38,8 +39,7 @@ def run_legal_person(page, code, *, include_bank=False):
         save_data("code", code)
 
     with allure.step("2 - Yuridik shaxslar ro'yxatiga o'tish"):
-        base.navigate_to(tab="Справочники", name="Юридические лица")
-        base.expect_page(heading="Юридические лица", url="legal_person_list")
+        open_legal_persons(base)
 
     existing = find_list_record(base, "legal_person_list", "code", legal_code)
     if existing is None:

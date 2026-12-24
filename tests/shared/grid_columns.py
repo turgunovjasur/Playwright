@@ -39,3 +39,11 @@ def grid_columns(page, fields, *, search_name=None):
         base.grid_setting(menu_name="Настройка таблицы", field_name=search_name, search_name=search_name)
     current = header_labels(headers)
     return {key: column_index(current, label) for key, label in fields.items()}
+
+
+def require_single_page(base, *, limit):
+    page = base.page
+    if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
+        base.grid_controller(expand=str(limit))
+    expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
+    expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()

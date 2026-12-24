@@ -4,6 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import close_order_view
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.retry.checkpoints import reuse, verified
@@ -82,8 +83,7 @@ def run_list_price_change(case, key):
         with allure.step("Narxni almashtirishni rad etganda eski summa va bonus saqlanadi"):
             _choose_target_price(case, order, target)
             base.confirm_biruni("Изменить типы цен?", button_name="Нет")
-            base.click(name="Закрыть", exact=True)
-            base.expect_page(heading="Заказы", url="order_list")
+            close_order_view(base)
             open_saved(case, order)
             base.form_view(label="Сумма заказа", expect_value="4150", remove_spaces=True)
             check_line(case, case.product, case.price_type, quantity=5, price=1000, discount=-850, net=4150)

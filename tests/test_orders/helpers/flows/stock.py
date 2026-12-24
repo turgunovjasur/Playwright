@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from decimal import Decimal
 from urllib.parse import urlsplit, unquote, parse_qs
 import allure
+from tests.shared.grid_columns import require_single_page
 from tests.shared.amounts import parse_amount
 from tests.shared.inventory import INVENTORY_VIEW_HEADING
 from tests.shared.grid_columns import grid_columns
@@ -84,10 +85,7 @@ def _read_stock(page, warehouse, *, product_id, observed, lot):
         if lot is not None:
             fields["lot"] = "Номер карточки"
         cols = grid_columns(page, fields)
-        if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
-            base.grid_controller(expand="1000")
-        expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
-        expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()
+        require_single_page(base, limit=1000)
         grid = page.locator("smt-data-table:visible").first
         # Bir omborda bir nechta lot qatori bo'lishi mumkin: faqat mavjudlikni
         # kutamiz, barcha qatorlarni pastda yig'amiz; unique row talab qilinmaydi.

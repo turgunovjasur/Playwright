@@ -52,3 +52,8 @@ def save_product_prices(base):
     base.click(name="Сохранить", exact=True)
     base.confirm_biruni(expected_text="Сохранить?")
     base.expect_page(heading="ТМЦ", url=INVENTORY_LIST)
+
+
+def close_inventory_form(base):
+    base.click(name="Закрыть", exact=True)
+    base.expect_page(heading="ТМЦ", url="inventory_list")

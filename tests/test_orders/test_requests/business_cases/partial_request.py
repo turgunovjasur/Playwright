@@ -1,6 +1,7 @@
 """F06 · Verify the available request quantity in a second order form, without saving it."""
 import allure
 
+from tests.test_orders.helpers.navigation import open_request_report
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -48,8 +49,7 @@ def run_partial_request(case):
         with named_tab(page, "remaining-request") as second:
             _select_request(second, case, 4)
     with allure.step("3 - Ariza hisobotida aynan bitta 6 donali buyurtma bog‘langan"):
-        base.navigate_to(tab="Продажа", name="Отчет по заявкам")
-        base.expect_page(heading="Отчет по заявкам", url="order_request_report")
+        open_request_report(base)
         # The report defaults to completed requests. A partial draft is still in progress.
         active = page.get_by_text("В процессе", exact=True)
         if not active.is_visible():

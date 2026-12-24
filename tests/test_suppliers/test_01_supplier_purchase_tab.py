@@ -12,6 +12,7 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.shared.navigation import open_suppliers
 from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
 from tests.test_suppliers.flow_supplier.creation import fill_new_supplier
@@ -90,8 +91,7 @@ def run_supplier_purchase_tab(page, code):
                 with allure.step("8 - Faqat shu test supplierini o'chirish"):
                     if page.get_by_role("heading", name="Ошибка", exact=True).is_visible():
                         base.close_biruni_alert()
-                    base.navigate_to(tab="Склад", name="Поставщики")
-                    base.expect_page(heading="Поставщики", url="supplier_list")
+                    open_suppliers(base)
                     base.grid_controller(search=supplier_code)
                     base.grid(supplier_code, supplier_name, click=True)
                     base.click(name="Удалить", exact=True)

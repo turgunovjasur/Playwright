@@ -3,6 +3,7 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.navigation import open_suppliers
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.test_orders.helpers.navigation import OrderPage
@@ -12,8 +13,7 @@ from tests.test_purchases.flows.receipts import guard_submit
 def check_accounts(case, supplier, *, debt, advance):
     base = OrderPage(case.page)
     with allure.step("Yetkazib beruvchining qarzi va avansini tekshirish"):
-        base.navigate_to(tab="Склад", name="Поставщики")
-        base.expect_page(heading="Поставщики", url="supplier_list")
+        open_suppliers(base)
         cols = grid_columns(case.page, {"name": "Название", "debt": "Сумма по дебету",
                                     "advance": "Сумма предоплаты"})
         base.grid_controller(search=supplier)

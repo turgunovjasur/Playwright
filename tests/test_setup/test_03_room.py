@@ -1,6 +1,7 @@
 import re
 
 import allure
+from tests.shared.navigation import open_rooms
 from tests.shared.authorization import authorization
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
@@ -26,8 +27,7 @@ def run_room(page, code):
 
     with allure.step("1 - Ish zonalari ro'yxatiga o'tish"):
         base.switch_filial(name=f"filial-pw{code}")
-        base.navigate_to(tab="Справочники", name="Рабочие зоны")
-        base.expect_page(heading="Рабочие зоны", url="trade/trf/room_list")
+        open_rooms(base)
 
     existing = find_list_record(base, "room_list", "name", room_name)
     if existing is None:

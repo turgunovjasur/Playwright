@@ -2,6 +2,7 @@ import re
 from urllib.parse import unquote, urlsplit
 
 import allure
+from tests.test_setup.flow_setup.flow_role import open_roles
 from tests.shared.authorization import authorization
 from utils.base_pages import ROLE_PERMISSIONS_SAVE_TIMEOUT_SECONDS, UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -57,13 +58,7 @@ def run_role(page):
     7. Formani yopib, Роли ro'yxatiga qaytish.
     """
     base = AutoBasePage(page)
-    with allure.step("1 - Foydalanuvchilar ro'yxatini ochish"):
-        base.navigate_to(tab="Главное", name="Пользователи")
-        base.expect_page(heading="Пользователи", url="anor/mr/user_list")
-
-    with allure.step("2 - Rollar ro'yxatini ochish"):
-        base.click(name="Роли", role="link")
-        base.expect_page(heading="Роли", url="trade/tr/role_list")
+    open_roles(base)
 
     with allure.step("3 - Admin rolining edit formasini ochish"):
         base.grid("Админ", click=True)

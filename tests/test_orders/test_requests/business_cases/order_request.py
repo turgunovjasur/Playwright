@@ -1,6 +1,7 @@
 """SCN-037 · Заявки на заказ → Заказы → Отчет по заявкам."""
 import allure
 
+from tests.test_orders.helpers.navigation import open_request_report
 from tests.test_orders.helpers.navigation import open_order_view
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
@@ -63,8 +64,7 @@ def request_to_order(case):
             base.confirm_biruni("Изменить статус на Завершен для 1 заявок?")
 
     with allure.step(f"Yakunlangan ariza {request_id} va buyurtmani hisobotda solishtirish"):
-        base.navigate_to(tab="Продажа", name="Отчет по заявкам")
-        base.expect_page(heading="Отчет по заявкам", url="order_request_report")
+        open_request_report(base)
         fields = ("ID Заявки", "ID Заказа", "Рабочая зона", "Клиент", "ТМЦ", "Количество по заявке",
                   "Количество по Заказу", "Статус заявки", "Статус заказа")
         data = records(export_rows(case.page, "EXCEL"), fields)

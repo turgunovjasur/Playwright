@@ -1,20 +1,15 @@
 """Compare the order’s own product lines against the sales report, including drafts."""
 import allure
 
+from tests.shared.report_exports import open_sales_report
 from tests.test_orders.helpers.navigation import OrderPage
-from tests.shared.report_exports import dimension, export_rows, records
+from tests.shared.report_exports import export_rows, records
 
 
 def check_order_report(case, order_id, expected):
     with allure.step(f"Savdo hisoboti · buyurtma {order_id}"):
         base = OrderPage(case.page)
-        base.navigate_to(tab="Продажа", name="Конструктор отчётов по продажам")
-        base.expect_page(url="trade/rep/mbi/tdeal/order")
-        # Removing the default archive filter includes new orders and drafts.
-        dimension(base, "Статус", "Фильтр")
-        dimension(base, "Заказ")
-        dimension(base, "ТМЦ")
-        dimension(base, "Количество заказа", "Значение")
+        open_sales_report(base, "Количество заказа", include_drafts=True)
         fields = ("ИД заказа", "ТМЦ", "Количество заказа", "Сумма со скидкой/наценкой")
         data = records(export_rows(case.page, "Excel"), fields)
         # The XLSX represents a free bonus with an empty amount cell.
@@ -27,12 +22,7 @@ def check_order_report(case, order_id, expected):
 def check_return_report(case, order_id, return_id, *, sold, returned, price):
     with allure.step(f"Savdo hisoboti · sotuv {order_id} va qaytarish {return_id}"):
         base = OrderPage(case.page)
-        base.navigate_to(tab="Продажа", name="Конструктор отчётов по продажам")
-        base.expect_page(url="trade/rep/mbi/tdeal/order")
-        dimension(base, "Заказ")
-        dimension(base, "ТМЦ")
-        dimension(base, "Количество продажи", "Значение")
-        dimension(base, "Количество возврата", "Значение")
+        open_sales_report(base, "Количество продажи", "Количество возврата")
         fields = ("ИД заказа", "ТМЦ", "Количество продажи", "Количество возврата", "Сумма со скидкой/наценкой")
         data = records(export_rows(case.page, "Excel"), fields)
         for identity, quantity, refund in ((order_id, sold, 0), (return_id, -returned, returned)):

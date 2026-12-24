@@ -7,6 +7,8 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import save_warehouse
+from tests.shared.navigation import open_warehouses
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.test_orders.helpers.navigation import order_view_route
 from tests.shared.amounts import parse_amount
@@ -26,15 +28,13 @@ def _return_warehouse(base, fixture):
     name = fixture["return_name"]
     if is_retry():
         allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
-    base.navigate_to(tab="Склад", name="Склады")
-    base.expect_page(heading="Склады", url="warehouse_list")
+    open_warehouses(base)
     open_form_from_list(base.page, heading="Склад (создание)", url="warehouse")
     base.input(label="Название", value=name)
     base.input(label="Код", value=name)
     base.b_input(label="Тип склада", value="Minor")
     base.multiselect(label="Рабочие зоны", value=fixture["room"])
-    base.click(name="Сохранить", exact=True)
-    base.expect_page(heading="Склады", url="warehouse_list")
+    save_warehouse(base)
     return name
 
 

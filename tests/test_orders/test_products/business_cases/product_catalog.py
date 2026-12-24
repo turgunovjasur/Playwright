@@ -5,6 +5,7 @@ import allure
 from openpyxl import Workbook, load_workbook
 from playwright.sync_api import expect
 
+from tests.shared.inventory import close_inventory_form
 from tests.shared.inventory import (
     enter_inventory_view,
     open_inventory_list,
@@ -58,8 +59,7 @@ def _verify_card(case, product):
         base.multiselect(label="Наборы ТМЦ", expect_value=product["sector"])
         enter_inventory_view(base, "Закрыть")
     with allure.step("Mahsulot ro‘yxatiga qaytish"):
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="ТМЦ", url="inventory_list")
+        close_inventory_form(base)
 
 
 def _single_prices(case, product, *, verify):
@@ -76,8 +76,7 @@ def _single_prices(case, product, *, verify):
                 base.input(locator=field, value=product[key], press_tab=True)
     with allure.step("Tekshiruvdan keyin yopish" if verify else "Ikkala narxni saqlash"):
         if verify:
-            base.click(name="Закрыть", exact=True)
-            base.expect_page(heading="ТМЦ", url="inventory_list")
+            close_inventory_form(base)
         else:
             save_product_prices(base)
 
@@ -194,8 +193,7 @@ def _import_excel(page, base, products, directory):
         base.grid(state="empty", root=errors)
 
     with allure.step("9 - Importni yopish va ro‘yxatda beshta mahsulotni tekshirish"):
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="ТМЦ", url="inventory_list")
+        close_inventory_form(base)
         for product in products:
             base.grid_controller(search=product["code"])
             base.grid(product["code"], product["name"], "Активный")

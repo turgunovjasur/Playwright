@@ -1,13 +1,10 @@
-import re
 
 import allure
 
+from tests.test_setup.flow_setup.flow_price_type import close_price_type, ensure_price_type, view_price_type
 from tests.shared.authorization import authorization
 from tests.shared.nps_survey import handle_nps_survey
 from utils.data_store import save_data
-from tests.shared.list_search import find_list_record
-from utils.base_pages.auto_base_page import AutoBasePage
-from utils.helper_utils import query_int_from_url
 
 pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Price Type")]
 
@@ -25,44 +22,19 @@ def run_price_type_usa(page, code, *, nps_action="submit_10"):
     price_type_code = f"c_p_t_usa_pw{code}"
     price_type_name = f"Price Type USA-pw{code}"
     room_name = f"room-pw{code}"
-    base = AutoBasePage(page)
 
-    with allure.step("Precondition - Optional NPS Survey modalini qayta ishlash"):
+    with allure.step("1 - Optional NPS Survey modalini qayta ishlash"):
         handle_nps_survey(page, action=nps_action)
 
-    with allure.step("1 - Narxlar ro'yxatiga o'tish"):
-        base.navigate_to(tab="Справочники", name="Цены")
-        base.expect_page(heading="Цены", url="anor/mkr/price_type_list")
-
-    existing = find_list_record(base, "price_type_list", "name", price_type_name)
-    if existing is None:
-        with allure.step("2 - Yangi narx turi formasini to'ldirish"):
-            base.click(name="Создать")
-            base.expect_page(heading="Цена (создание)", url=re.compile(r"anor/mkr/price_type(?:\+|%2[bB])add(?:[?#]|$)"))
-            base.input(label="Код", value=price_type_code)
-            base.input(label="Название", value=price_type_name)
-            base.multiselect(label="Рабочие зоны", value=room_name)
-            base.b_input(label="Валюта", value="Доллар США", clear=True)
-            base.radio(label="Цена продажи", expect_checked=True)
-
-        with allure.step("3 - Saqlash va ro'yxatda tekshirish"):
-            base.click(name="Сохранить", exact=True)
-            base.expect_page(heading="Цены", url="anor/mkr/price_type_list")
-
-    with allure.step("Ro‘yxatdagi yozuvni tekshirish"):
-        base.grid_controller(search=price_type_name)
-        base.grid(price_type_name, click=True)
-        save_data("price_type_name_USA", price_type_name)
-
-    with allure.step("4 - View formasidan USA price type IDni olish va saqlash"):
-        base.click(name="Просмотр", exact=True)
-        base.expect_page(heading="Цена (просмотр)", url="price_type_view?price_type_id=")
-        base.text(price_type_name, price_type_code, "Активный", include_input_values=True)
-        save_data("price_type_id_usa", query_int_from_url(page.url, "price_type_id"))
-
-    with allure.step("5 - View formasini yopib, narx turlari ro'yxatiga qaytish"):
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="Цены", url="price_type_list")
+    ensure_price_type(
+        page, price_type_code=price_type_code, price_type_name=price_type_name,
+        room_name=room_name, currency="Доллар США",
+    )
+    save_data("price_type_name_USA", price_type_name)
+    with allure.step("5 - View formasidan USA price type IDni olish va saqlash"):
+        save_data("price_type_id_usa", view_price_type(page, price_type_name, price_type_code))
+    with allure.step("6 - View formasini yopib, narx turlari ro'yxatiga qaytish"):
+        close_price_type(page)
 
 # ----------------------------------------------------------------------------------------------------------------------
 

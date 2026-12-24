@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_system_settings
 from tests.test_orders.helpers.navigation import open_order_list
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
@@ -41,8 +42,7 @@ def _discounted_draft(case):
 def _refuse_three(case, order):
     page, base = case.page, OrderPage(case.page)
     with allure.step("Filialda «Отказ» hujjati alohida yaratilishini sozlamadan o‘qish"):
-        base.navigate_to(tab="Главное", name="Настройки системы")
-        base.expect_page(url="trade/pref/system_setting")
+        open_system_settings(base)
         base.tab(name="Заказ")
         in_transit = base.checkbox(label="Разрешить сохранять отказы в пути", return_value=True)
         if not isinstance(in_transit, bool):

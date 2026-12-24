@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
+from tests.shared.navigation import open_rooms
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -166,8 +167,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
             margin["filial_ids_after"] = sorted(filial_before)
             persist("filial_verified")
         with allure.step("9 - Test uchun tayyorlangan ish zonalari ro'yxatini ochish"):
-            base.navigate_to(tab="Справочники", name="Рабочие зоны")
-            base.expect_page(heading="Рабочие зоны", url="trade/trf/room_list")
+            open_rooms(base)
         with allure.step('10 - Aynan test ish zonasining biriktirish formasini ochish'):
             base.grid_controller(search=room_name)
             base.grid(room_name, click=True)

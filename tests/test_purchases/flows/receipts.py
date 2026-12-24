@@ -6,6 +6,8 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_purchases.flows.navigation import open_receipts
+from tests.test_purchases.flows.navigation import open_purchases
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
@@ -53,8 +55,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
                   status="Завершено"):
     page, base = case.page, OrderPage(case.page)
     with allure.step("Xaridlar ro‘yxatini ochish"):
-        base.navigate_to(tab="Склад", name="Закупки")
-        base.expect_page(heading="Закупки", url="purchase_list")
+        open_purchases(base)
     number = value("purchase_number")
     if not number and value("purchase_submit") == case.reference:
         # Submit may have succeeded before the filtered list was read.
@@ -126,8 +127,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
 def open_receipt(case, *, number=None, extra_cost=False):
     base = OrderPage(case.page)
     with allure.step("Ombor kirimlari ro‘yxatini ochish"):
-        base.navigate_to(tab="Склад", name="Поступления ТМЦ на склад")
-        base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
+        open_receipts(base)
     with allure.step("Kirim yaratish formasida asosiy omborni tanlash"):
         with lookup_prefill(case.page, "input+add:warehouses") as candidates:
             open_form_from_list(case.page, heading="Поступление ТМЦ на склад (создание)",

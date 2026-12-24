@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from playwright.sync_api import Error as PlaywrightError
 
+from tests.test_forms.monitoring.headings import safe_document_title, safe_visible_headings
 from tests.test_forms.monitoring.checks import (
     canonical_form_path,
-    clean_text,
     detect_shell,
     normalize_enabled_names,
 )
@@ -66,27 +66,12 @@ class FormDiagnostics:
             diagnostic.close()
 
 
-def _safe_page_title(page):
-    try:
-        return clean_text(page.title())
-    except (PlaywrightError, AttributeError, TypeError):
-        return ""
-
-
 def _safe_locator_visible(locator):
     """``is_visible`` kutmaydi — bu ataylab lahzalik snapshot."""
     try:
         return bool(locator.is_visible())
     except (PlaywrightError, AttributeError, TypeError):
         return False
-
-
-def _safe_visible_headings(page):
-    try:
-        headings = page.get_by_role("heading").filter(visible=True).all_inner_texts()
-    except (PlaywrightError, AttributeError, TypeError):
-        return []
-    return [clean_text(heading) for heading in headings if clean_text(heading)]
 
 
 def capture_form_state(page):
@@ -100,11 +85,11 @@ def capture_form_state(page):
         )
     )
 
-    document_title = _safe_page_title(page)
+    document_title = safe_document_title(page)
     is_a2 = detect_shell(actual_url) == "a2"
     title_candidates = [document_title] if is_a2 and document_title else []
     if not is_a2:
-        title_candidates = _safe_visible_headings(page)
+        title_candidates = safe_visible_headings(page)
     actual_form_title = " | ".join(title_candidates) or document_title
 
     return {

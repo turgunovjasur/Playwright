@@ -2,10 +2,10 @@
 
 import allure
 
+from tests.test_visit.flow_visit.flow_navigate import find_visit, open_visit
 from tests.test_visit.flow_visit.visit_sync import build_order_visit
 from tests.shared.authorization import authorization
 from tests.test_visit.flow_visit.flow_mobile_authorization import authorize_mobile
-from tests.test_visit.flow_visit.flow_navigate import navigate_to_a2
 from tests.test_visit.flow_visit.flow_visit_sync import sync_visit
 from utils.data_store import load_data, save_data
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -85,25 +85,13 @@ def web_verify_order_visit(page, visit):
     price_type_name = f"Price Type UZB-pw{code}"
 
     with allure.step("4 - Visit listda orderli Visitni unique note orqali topish"):
-        navigate_to_a2(page, tab="Продажа", name="Визиты", path="trade/tvt/visit_list")
-        base.expect_page(heading="Визиты", url="trade/tvt/visit_list")
-        base.grid_setting(menu_name="Настройка таблицы", field_name="Примечание к визиту")
-        visit_id_index = base.grid_setting(menu_name="Настройка таблицы", field_name="ИД")
-        base.grid_controller(search=client_name)
-        visit_row = base.grid(visit.visit_note, client_name, room_name, user_person_name, "Новый")
-        server_visit_id = int(base.grid_cell(visit_row, visit_id_index, return_value=True))
-        if server_visit_id <= 0:
-            raise AssertionError("Orderli Web Visit ID musbat integer emas")
+        visit_row, server_visit_id = find_visit(
+            page, note=visit.visit_note, client_name=client_name, room_name=room_name, user_person_name=user_person_name,
+        )
         save_data("mobile_order_server_visit_id", server_visit_id)
 
     with allure.step("5 - Orderli Visit viewdagi asosiy qiymatlarni tekshirish"):
-        visit_row.click()
-        base.click(name="Просмотреть", exact=True)
-        base.expect_page(heading="Визит (просмотр)", url="trade/tvt/visit_view")
-        if query_int_from_url(page.url, "visit_id") != server_visit_id:
-            raise AssertionError("Orderli Visit row ID va view URL ID bir xil emas")
-        base.input(label="ID визита", expect_value=str(server_visit_id))
-        base.input(label="Статус", expect_value="Новый")
+        open_visit(page, visit_row, server_visit_id)
         base.input(label="Рабочая зона", expect_value=room_name)
         base.input(label="Пользователь", expect_value=user_person_name)
         base.input(label="Клиент", expect_value=client_name)

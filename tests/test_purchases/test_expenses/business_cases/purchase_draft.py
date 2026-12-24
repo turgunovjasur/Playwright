@@ -3,6 +3,7 @@ import re
 
 import allure
 
+from tests.test_purchases.flows.navigation import open_purchases
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
 from tests.test_orders.helpers.navigation import OrderPage
@@ -30,12 +31,18 @@ def check_unreceived_draft(case, products, view):
     OrderPage(case.page).expect_page(heading="Закупка (просмотр)", url="purchase_view")
 
 
+def _open_draft_items(base, invoice):
+    base.click(name="Изменить", exact=True)
+    base.expect_page(heading="Закупка (изменение)", url=re.compile(r"purchase(?:%2[bB]|\+)edit"))
+    base.input(label="Номер счет-фактуры", expect_value=invoice)
+    base.click(name="Далее", exact=True)
+
+
 def check_draft_expense(case, products):
     base = OrderPage(case.page)
     supplier = case.workflow["purchase_supplier"]
     expense, article = post_expense(case, "Кол-во")
-    base.navigate_to(tab="Склад", name="Закупки")
-    base.expect_page(heading="Закупки", url="purchase_list")
+    open_purchases(base)
     if not value("draft_created"):
         with allure.step("Uch mahsulotni 1, 2 va 3 donadan qoralamaga kiritish"):
             open_form_from_list(case.page, heading="Закупка (создание)", url=re.compile(r"purchase(?:%2[bB]|\+)add"),
@@ -79,10 +86,7 @@ def check_draft_expense(case, products):
     view = case.page.url
     check_unreceived_draft(case, products, view)
     with allure.step("Ikkinchi mahsulotni 4 donaga o‘zgartirish va taqsimotni tekshirish"):
-        base.click(name="Изменить", exact=True)
-        base.expect_page(heading="Закупка (изменение)", url=re.compile(r"purchase(?:%2[bB]|\+)edit"))
-        base.input(label="Номер счет-фактуры", expect_value=case.reference)
-        base.click(name="Далее", exact=True)
+        _open_draft_items(base, case.reference)
         base.b_input(label="Название", row_index=1, expect_value=products[1])
         base.input(label="Кол-во", row_index=1, value="4", press_tab=True)
         base.click(name="Далее", exact=True)
@@ -98,10 +102,7 @@ def check_draft_expense(case, products):
         base.grid(expense, article, "Кол-во", "3 000")
     check_unreceived_draft(case, products, view)
     with allure.step("Qayta ochilgan qoralamada 1/4/3 dona va 375/1500/1125 so‘m"):
-        base.click(name="Изменить", exact=True)
-        base.expect_page(heading="Закупка (изменение)", url=re.compile(r"purchase(?:%2[bB]|\+)edit"))
-        base.input(label="Номер счет-фактуры", expect_value=case.reference)
-        base.click(name="Далее", exact=True)
+        _open_draft_items(base, case.reference)
         for index, (product, quantity) in enumerate(zip(products, (1, 4, 3), strict=True)):
             base.b_input(label="Название", row_index=index, expect_value=product)
             base.input(label="Кол-во", row_index=index, expect_value=str(quantity))

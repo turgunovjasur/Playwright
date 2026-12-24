@@ -4,6 +4,7 @@ import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from tests.test_orders.helpers.navigation import open_system_settings
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
@@ -221,8 +222,7 @@ class ConsignmentBankBinding:
                 raise AssertionError("Moliya mappingi uchun filial mos emas")
         with self.open_page() as page:
             base = OrderPage(page)
-            base.navigate_to(tab="Главное", name="Настройки системы")
-            base.expect_page(url="trade/pref/system_setting")
+            open_system_settings(base)
             with page.expect_response(lambda r: _matches(r, FINANCE + ":model")) as pending:
                 page.get_by_role("tab", name="Финансы", exact=True).click()
             headers = _branch_headers(pending.value.request, self.baseline)

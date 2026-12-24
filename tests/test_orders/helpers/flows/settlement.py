@@ -21,6 +21,9 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from tests.shared.grid_columns import require_single_page
+from tests.test_orders.helpers.navigation import close_client_payment
+from tests.test_orders.helpers.navigation import open_client_payments
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
@@ -177,10 +180,7 @@ def read_debts(case, *, settlement, reserved_order_id=None, expected_status=None
                 fields["status"] = "Статус"
             cols = grid_columns(page, fields)
             base.grid_controller(search="")
-            if page.get_by_role("button", name="Next pages", exact=True).is_enabled():
-                base.grid_controller(expand="1000")
-            expect(page.get_by_role("button", name="Next pages", exact=True)).to_be_disabled()
-            expect(page.get_by_role("button", name="Previous pages", exact=True)).to_be_disabled()
+            require_single_page(base, limit=1000)
             rows = page.locator("smt-data-table:visible .smt-data-row")
             result = {}
             for row in rows.all():
@@ -302,8 +302,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
     base = OrderPage(page)
     amount_text = _amount(amount)
     with allure.step("Klient to'lovlari ro'yxatini ochish"):
-        base.navigate_to(tab="Финансы", name="Оплаты от клиентов")
-        base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+        open_client_payments(base)
     from tests.runners.helpers.retry.reconcile import is_retry, ui_row, allow_absent_ui_write
     grid_columns(page, {"number": "Номер оплаты"}, search_name="Номер оплаты")
     existing = find_list_record(base, "cashin_list", "cashin_number", number)
@@ -330,8 +329,7 @@ def post_cashin(page, *, client, number, amount, order_id=None, auto_offset=Fals
             base.confirm_biruni("Провести?")
             base.expect_page(heading="Оплата от клиента / Создание", url=re.compile(r"cashin(?:\+|%2[bB])add"))
         with allure.step("O'tkazilgan own to'lovni raqami bilan listdan topish"):
-            base.click(name="Закрыть", exact=True)
-            base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+            close_client_payment(base)
             number_col = grid_columns(page, {"number": "Номер оплаты"}, search_name="Номер оплаты")["number"]
             base.grid_controller(search=number)
             expect(page.locator("smt-data-table:visible .smt-data-row")).to_have_count(1)

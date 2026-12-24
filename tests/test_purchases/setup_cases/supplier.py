@@ -2,6 +2,7 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.navigation import open_suppliers
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import find_list_record
 from tests.test_suppliers.flow_supplier.creation import fill_new_supplier
@@ -11,8 +12,7 @@ def run_prepare_supplier(case, *, additional_products=()):
     base = OrderPage(case.page)
     supplier = "QA-Supplier-" + case.reference
     with allure.step("Yetkazib beruvchini o‘z kodi bilan topish"):
-        base.navigate_to(tab="Склад", name="Поставщики")
-        base.expect_page(heading="Поставщики", url="supplier_list")
+        open_suppliers(base)
         saved = find_list_record(base, "supplier_list", "code", supplier)
     if saved is None:
         fill_new_supplier(case.page, supplier_name=supplier, supplier_code=supplier)

@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_archive
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.test_orders.helpers.navigation import open_order_view
 from tests.shared.amounts import parse_amount
@@ -50,8 +51,7 @@ def prepare_markup(page, baseline, data, directory):
 def _journal(page, oid, client, directory):
     base = OrderPage(page)
     with allure.step(f"Buyurtma {oid} uchun arxivdagi provodkalarni ochish"):
-        base.navigate_to(tab="Продажа", name="Архив заказов")
-        base.expect_page(heading="Архив заказов", url="order_history_list")
+        open_order_archive(base)
         search_order_by_id(page, oid)
         base.grid(oid, client, click=True)
         with page.expect_popup() as popup:

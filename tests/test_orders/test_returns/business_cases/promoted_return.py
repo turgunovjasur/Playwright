@@ -12,6 +12,7 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_returns_list
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.shared.grid_columns import grid_columns
@@ -202,8 +203,7 @@ def _return(case, *, key, goods, bonus, credit, previous_credit, goods_remaining
     from tests.runners.helpers.retry.reconcile import ui_row, confirm_entity
     base = OrderPage(case.page)
     with allure.step("Qaytarishni order IDsi orqali qidirish va TTN bo‘yicha tekshirish"):
-        base.navigate_to(tab="Продажа", name="Возвраты")
-        base.expect_page(heading="Возвраты", url="return_list")
+        open_returns_list(base)
         grid_columns(case.page, {"reference": "Номер товарно-транспортной накладной", "source_id": "ИД заказа"})
         saved = find_list_record(base, "return_list", "order_deal_id", source["id"],
                                  also_match={"delivery_number": reference}, setting_label="ИД заказа")

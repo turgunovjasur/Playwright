@@ -3,6 +3,8 @@
 Room attachment API21 va kirim API23 kontraktlaridan foydalaniladi.
 Biznes order yaratilmaydi, mavjud fixturelar o'chirilmaydi.
 """
+from tests.test_orders.helpers.navigation import save_warehouse
+from tests.shared.navigation import open_warehouses
 from tests.runners.helpers.retry.checkpoints import draft_or_reused_posted
 from copy import deepcopy
 from decimal import Decimal
@@ -62,8 +64,7 @@ def run_prepare_two_warehouses(case, directory):
         before = attached()
         metadata["room_warehouses_before"] = sorted(before)
         with allure.step("1 - Omborlar ro‘yxatini ochish"):
-            base.navigate_to(tab="Склад", name="Склады")
-            base.expect_page(heading="Склады", url="warehouse_list")
+            open_warehouses(base)
         from tests.runners.helpers.retry.reconcile import is_retry, ui_row, allow_absent_ui_write
         existing = find_list_record(base, "warehouse_list", "name", name)
         if existing is None and is_retry():
@@ -77,8 +78,7 @@ def run_prepare_two_warehouses(case, directory):
                 base.input(label="Код", value=code)
                 base.b_input(label="Тип склада", value="Minor", exact=True)
                 base.multiselect(label="Рабочие зоны", value=case.room)
-                base.click(name="Сохранить", exact=True)
-                base.expect_page(heading="Склады", url="warehouse_list")
+                save_warehouse(base)
         with allure.step("4 - Saved ombor IDsi, faol holati va xonadagi membershipni tekshirish"):
             saved = warehouse_by_name(api, name)
             identity = positive_id(saved["warehouse_id"])

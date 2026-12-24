@@ -3,6 +3,7 @@ import re
 
 import allure
 
+from tests.test_orders.helpers.navigation import open_returns_list
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import find_list_record
 from tests.shared.navigation import open_form_from_list
@@ -16,8 +17,7 @@ def run_prepare_reason(case):
     page, base = case.page, OrderPage(case.page)
     reason = {"name": f"QA_RETURN_{case.reference}", "code": f"RET_{case.reference}"}
     with allure.step("1 - Qaytarish ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Возвраты")
-        base.expect_page(heading="Возвраты", url="return_list")
+        open_returns_list(base)
     with allure.step("2 - Qaytarish sabablari katalogini ochish"):
         base.page_link(name="Причины возврата")
         base.expect_page(heading="Причины возврата", url="return_reason_list")

@@ -1,5 +1,6 @@
 import allure
 
+from tests.shared.navigation import open_warehouses
 from tests.shared.authorization import authorization
 from utils.data_store import save_data
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -21,8 +22,7 @@ def run_warehouse(page):
     base = AutoBasePage(page)
 
     with allure.step("1 - Omborlar ro'yxatini ochish"):
-        base.navigate_to(tab="Склад", name="Склады")
-        base.expect_page(heading="Склады", url="warehouse_list")
+        open_warehouses(base)
 
     with allure.step("2 - Asosiy ombor view formasini ochish va tekshirish"):
         base.grid("Основной склад", click=True)

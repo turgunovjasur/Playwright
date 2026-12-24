@@ -1,6 +1,8 @@
 """UI exports used to reconcile a purchase and its warehouse postings."""
 import allure
 
+from tests.shared.report_exports import open_sales_report
+from tests.test_purchases.flows.navigation import open_purchases
 from tests.shared.settlement_reports import check_client_turnover
 from tests.shared.list_search import find_list_record
 from tests.shared.report_exports import dimension, export_rows, records
@@ -85,11 +87,7 @@ def check_purchase_report(case, purchase_id, quantity, amount):
 def check_sale_reports(case, order_id):
     base = OrderPage(case.page)
     with allure.step(f"Sotuv hisoboti · buyurtma {order_id}"):
-        base.navigate_to(tab="Продажа", name="Конструктор отчётов по продажам")
-        base.expect_page(url="trade/rep/mbi/tdeal/order")
-        dimension(base, "Заказ")
-        dimension(base, "ТМЦ")
-        dimension(base, "Количество продажи", "Значение")
+        open_sales_report(base, "Количество продажи")
         rows = records(export_rows(case.page, "Excel"),
                        ("ИД заказа", "ТМЦ", "Сумма со скидкой/наценкой", "Количество продажи"))
         own = [(r["ТМЦ"], r["Количество продажи"], r["Сумма со скидкой/наценкой"])
@@ -107,8 +105,7 @@ def check_warehouse_movements(case):
 
 def supplier_purchase_id(case, supplier, number):
     base = OrderPage(case.page)
-    base.navigate_to(tab="Склад", name="Закупки")
-    base.expect_page(heading="Закупки", url="purchase_list")
+    open_purchases(base)
     record = find_list_record(base, "purchase_list", "supplier_name", supplier, setting_label="Поставщик",
                               also_match={"purchase_number": number})
     case.check("Dalolatnoma uchun xarid ro‘yxatdan topildi", True, bool(record))

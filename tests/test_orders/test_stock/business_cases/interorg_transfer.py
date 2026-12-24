@@ -25,6 +25,11 @@ VIEW = "Межорганизационные перемещения: прием 
 
 
 @contextmanager
+def open_sent_movements(base):
+    base.navigate_to(tab="Склад", name=SEND)
+    base.expect_page(heading=SEND, url="from_movement_list")
+
+
 def receiving_page(browser, case):
     receiver = case.baseline["receiver"]
     branch = str(receiver["code"])
@@ -108,13 +113,11 @@ def check_main(case, qty, stage):
 
 def send_four(case, data):
     base = OrderPage(case.page)
-    base.navigate_to(tab="Склад", name=SEND)
-    base.expect_page(heading=SEND, url="from_movement_list")
+    open_sent_movements(base)
     reference = "M" + case.reference[-8:]
     if not value("interorg_sent"):
         check_main(case, 10, "Yuborishdan oldin")
-        base.navigate_to(tab="Склад", name=SEND)
-        base.expect_page(heading=SEND, url="from_movement_list")
+        open_sent_movements(base)
         with allure.step("Tashkilotlararo jo‘natmaga 4 dona kiritish"):
             open_form_from_list(case.page, heading="Межорганизационное перемещение: отправка (создание)",
                                 url=re.compile(r"from_movement(?:%2[Bb]|\+)add"))

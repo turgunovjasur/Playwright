@@ -10,6 +10,8 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_archive
+from tests.test_orders.helpers.navigation import open_returns_list
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.shared.grid_columns import grid_columns
@@ -23,8 +25,7 @@ NET_LABEL = "Итоговая сумма возврата с учетом общ
 def open_return_from_order(page, *, order_id, client, warehouse, partial=True):
     base = OrderPage(page)
     with allure.step("Arxivdan qaytariladigan orderni aniq ID bilan topish"):
-        base.navigate_to(tab="Продажа", name="Архив заказов")
-        base.expect_page(heading="Архив заказов", url="order_history_list")
+        open_order_archive(base)
         columns = search_order_by_id(page, order_id, fields={"client": "Клиент"})
         row = base.grid(order_id, client, click=True)
         expect(base.grid_cell(row, columns["id"])).to_have_text(order_id)
@@ -61,6 +62,15 @@ def _return_lot_row(page, grid, product, identity):
     return matches[0]
 
 
+def _fill_lot_quantity(base, grid, product, allocation):
+    identity = {k: allocation[k] for k in ("card_code", "expiry_date", "serial_number")}
+    row = _return_lot_row(base.page, grid, product, identity)
+    field = row.locator('[data-smt-col-key="quantity"] input').filter(visible=True)
+    expect(field).to_have_count(1)
+    base.input(locator=field, value=allocation["quantity"], press_tab=True)
+    return row, field
+
+
 def fill_return_items(page, *, product, bonus_product, goods_quantity, bonus_quantity):
     """Allocate requested total across exact source lots, then verify each selected row."""
     base = OrderPage(page)
@@ -89,11 +99,7 @@ def fill_return_items(page, *, product, bonus_product, goods_quantity, bonus_qua
         if remaining:
             raise AssertionError(f"{product}: {goods_quantity} dona so‘raldi, {remaining} dona qaytarish qoldig‘i yetmaydi")
         for index, allocation in enumerate(allocations):
-            identity = {k: allocation[k] for k in ("card_code", "expiry_date", "serial_number")}
-            row = _return_lot_row(page, drawer, product, identity)
-            field = row.locator('[data-smt-col-key="quantity"] input').filter(visible=True)
-            expect(field).to_have_count(1)
-            base.input(locator=field, value=allocation["quantity"], press_tab=True)
+            row, _ = _fill_lot_quantity(base, drawer, product, allocation)
             count_before = rows.count()
             base.click(name="Действия", exact=True, root=row)
             if index + 1 < len(allocations):
@@ -105,11 +111,7 @@ def fill_return_items(page, *, product, bonus_product, goods_quantity, bonus_qua
         grid = page.locator("smt-table:visible").last
         expect(grid.locator(".smt-data-row")).to_have_count(len(allocations))
         for allocation in allocations:
-            identity = {k: allocation[k] for k in ("card_code", "expiry_date", "serial_number")}
-            row = _return_lot_row(page, grid, product, identity)
-            field = row.locator('[data-smt-col-key="quantity"] input').filter(visible=True)
-            expect(field).to_have_count(1)
-            base.input(locator=field, value=allocation["quantity"], press_tab=True)
+            _, field = _fill_lot_quantity(base, grid, product, allocation)
             base.input(locator=field, expect_value=allocation["quantity"])
     with allure.step(f"Bepul bonusdan {bonus_quantity} dona qaytarish"):
         base.tab(name="Акция")
@@ -146,8 +148,7 @@ def finish_return(page, *, reason, reference, net_amount):
 def find_return(page, *, reference, source_id):
     base = OrderPage(page)
     with allure.step("Order IDsi orqali qidirib, aynan kerakli TTNli qaytarishni topish"):
-        base.navigate_to(tab="Продажа", name="Возвраты")
-        base.expect_page(heading="Возвраты", url="return_list")
+        open_returns_list(base)
         columns = search_order_by_id(page, source_id, id_field="order_deal_id", fields={
             "reference": "Номер товарно-транспортной накладной",
         })

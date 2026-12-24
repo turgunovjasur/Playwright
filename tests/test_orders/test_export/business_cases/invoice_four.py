@@ -4,6 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import close_order_view
 from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.flows.mixed_units import select_saved_order
 from tests.test_orders.helpers.flows.price_draft import create_price_draft
@@ -25,8 +26,7 @@ def _invoice_options(case, base, item):
     discount_label = re.compile(r"^\s*Отображать сумму скидки\/наценки\s*$")
     if base.checkbox(label=discount_label, return_value=True):
         enabled.add("сумму скидки/наценки")
-    base.click(name="Закрыть", exact=True)
-    base.expect_page(heading="Заказы", url="order_list")
+    close_order_view(base)
     if not case.page.get_by_role("button", name="Накладные", exact=True).is_visible():
         select_saved_order(case, case.workflow["invoice"], "Заказы")
     return enabled

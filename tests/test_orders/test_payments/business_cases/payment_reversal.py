@@ -6,6 +6,8 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import close_client_payment
+from tests.test_orders.helpers.navigation import open_client_payments
 from tests.test_orders.helpers.navigation import open_order_list
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -19,8 +21,7 @@ from tests.shared.grid_columns import grid_columns
 
 
 def _payments(base):
-    base.navigate_to(tab="Финансы", name="Оплаты от клиентов")
-    base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+    open_client_payments(base)
 
 
 def _select_payment(case, payment, posted):
@@ -84,8 +85,7 @@ def run_payment_reversal(case):
         base.click(name="Сохранить", exact=True)
         base.confirm_biruni("Сохранить?")
         base.expect_page(heading="Оплата от клиента / Создание", url=re.compile(r"cashin(?:\+|%2[bB])add"))
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+        close_client_payment(base)
         _select_payment(case, payment, "Нет")
         payment.update(id=_payment_view(case, payment), state="draft")
         case.checkpoint()
