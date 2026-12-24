@@ -22,8 +22,8 @@ Qidiruv kalitlari: order, order-add, order-list, order-view, product, payment-ty
 ### Order Navigation
 Tags: order, navigation
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`; `tests/smoke/test_life_cycle/flow_order/flow_order_add.py::flow_order_main_page`; `tests/smoke/test_life_cycle/flow_order/order_regression.py::open_saved_order`
+Verified: 2026-12-22
+Source: `tests/test_orders/helpers/flows/order.py::open_new_order`, `tests/test_orders/helpers/flows/mixed_units.py::open_saved`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - Qayerda: `Продажа > Заказы`.
 - URLlar:
   - list: `*/order_list`
@@ -47,17 +47,13 @@ Source: user — 2026-11-27, ombor harakati va real foydalanuvchilarning xaridda
 ### Mavjud Order Flowlar
 Tags: order, flow
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`; `tests/smoke/test_life_cycle/flow_order/flow_order_add.py`; `tests/smoke/test_life_cycle/flow_order/flow_order_view.py`
-- Qayerda: `tests/smoke/test_life_cycle/flow_order/`.
-- Flowlar:
-  - `flow_order_list(page, add=True/find_row/view/edit/status)`
-  - `flow_order_main_page(...)`
-  - `flow_order_product_page(...)`
-  - `flow_order_final_page(...)`
-  - `flow_order_view(page, get_value=...)`
-- Hozirgi inventory yuqoridagi funksiyalar mavjudligini bildiradi; har bir
-  mavjud flow yangi test uchun avtomatik tavsiya degani emas.
+Verified: 2026-12-22
+Source: `tests/test_orders/helpers/flows/order.py`, `tests/test_orders/helpers/flows/settlement.py`, `tests/shared/navigation.py::open_form_from_list`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+
+- [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)dagi buyurtma va to‘lov bir mijozga tegishli. To‘rtta test holatni guruhning `workflow_order` obyekti orqali uzatadi.
+- [Order](../../../tests/test_orders/helpers/flows/order.py)da `open_new_order(page)` ro‘yxatga o‘tadi va [open_form_from_list](../../../tests/shared/navigation.py) orqali formani ochadi. Mijozni `select_order_client`, mahsulotni `select_order_product` tanlaydi.
+- `save_order_by_reference` buyurtmani saqlab, TTN bo‘yicha topadi. `reopen_order_goods` tahrirlash uchun mahsulotlar bosqichini ochadi.
+- [settlement.py](../../../tests/test_orders/helpers/flows/settlement.py)dagi `search_order_by_id` joriy ro‘yxatda ID bo‘yicha qidiradi. `change_order_status` statusni o‘zgartirib, saqlangan qiymatni kartada tekshiradi.
 
 ### Order Settlement Scenario Coverage
 Tags: order, settlement, coverage, test-plan
@@ -73,28 +69,19 @@ Source: user
 
 ### Order flow chegarasi — target architecture
 Tags: order, flow, group, base-page, refactor
-Status: user-reported
-Verified: pending
-Source: user; historical Group A implementation removed 2026-07-31
-- Qayerda: yangi va refactor qilinadigan order group testlari.
-- Qoida: `flow_order_list` order testlari uchun tasdiqlangan umumiy gateway,
-  chunki create/view/edit/status oqimlari order listdan o'tadi. Main/product/
-  final biznes qadamlar testcase ichida `BasePage` bilan ochiq yoziladi.
-- Qoida: `flow_order_prepare_with_contract` kabi product, payment, status va
-  savegacha butun scenario tayyorlaydigan orchestrator flow target pattern
-  emas; u leaf testga qaytariladigan refactor kandidati.
-- Qoida: boshqa order flow faqat ko'p mustaqil testda aynan bir xil majburiy
-  choreography qayta-qayta paydo bo'lsa qoladi. Flow testcase-specific
-  assertion, data yoki `save_data/load_data`ni yashirmaydi.
-- Testda ishlatish: page state/input/grid/view/save uchun mavjud `BasePage`
-  funksiyalaridan foydalan; raw Playwright faqat BasePage qamramagan maxsus
-  interactionda minimal scope bilan qoladi.
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`, [flow ajratish mezonlari](../../write-test/references/project-rules.md#flow-admission-gate)
+
+- [Umumiy amallar](#mavjud-order-flowlar) navigatsiya va takroriy UI qadamlarini bajaradi. Mahsulot, miqdor, to‘lov turi, kutilgan summa va statusni ssenariyning o‘zi belgilaydi.
+- SCN-059 avtomatik to‘lgan maydonlarni va yakuniy summani tekshiradi. SCN-043 importdan keyin har bir buyurtmaning IDsi, sanalari, miqdori va summasini tekshiradi.
+- Yangi testda biznes tekshiruvlari va `save_data` hamda `load_data` chaqiruvlarini testning o‘zida saqlang. UI amallari uchun [mavjud page-object metodlarini](ui-patterns.md#page-object-tanlash) ishlating.
 
 ### Minimal Order Setup Entitylar
 Tags: order, setup
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/test_19_product_usa.py`; `tests/smoke/test_setup/test_23_init_balance.py`; `tests/smoke/test_life_cycle/test_order.py::run_order_basic`
+Verified: 2026-12-22
+Source: `tests/test_setup/test_18_product.py`; `tests/test_setup/test_19_product_usa.py`; `tests/test_setup/test_23_init_balance.py`; `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
 - Client: `natural_client-pw{code}`
 - Room: `room-pw{code}`
 - Robot: `robot-pw{code}`
@@ -103,8 +90,7 @@ Source: `tests/smoke/test_setup/test_18_product.py`; `tests/smoke/test_setup/tes
   - `product-usa-pw{code}` — `Price Type USA-pw{code}`, 1 USD
 - Stock: Setup 23-qadam har ikkala productga 100 donadan boshlang'ich qoldiq
   o‘tkazishni ko‘zlaydi.
-- Lifecycle smoke case tanlaydigan to‘lov turi: `Наличные деньги`
-- Shu case tanlaydigan status: `Черновик`
+- SCN-059 o‘z mahsulotini tayyorlaydi, `Наличные деньги`ni tanlaydi va buyurtmaning boshlang‘ich statusi `Новый` ekanini tekshiradi.
 
 ### Order currency va price type mosligi
 Tags: order, currency, price-type, mobile, validation
@@ -123,11 +109,11 @@ Eski Group A’dagi limit summalari va validatsiya matni [contract reference](co
 ### Contract + Payment Type Order Case
 To‘lov turining auto-fill va manual almashtirish case’i [contract reference](contracts.md#contract--payment-type)da.
 
-### Order Edit Save As New
+### SCN-053 · USD qoralamasini tahrirlash
 Tags: order, edit, status
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/regression/legacy/orders/cases/test_01_create_edit_order.py::run_create_edit_order`
+Verified: 2026-12-22
+Source: `tests/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
 
 - ORD-01 o‘z draft orderini yaratadi, saqlangan ID orqali editni ochadi,
   miqdor, TTN va izohni almashtiradi. Qayta ochishda shu ID, uch dona va
@@ -140,10 +126,11 @@ Konsignatsiya kartasi va uning fieldlari [order-add dossierida](forms/order-add.
 ### Order list view tugmasi
 Tags: order, order-list, view, locator
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list`
-- Helper tanlangan row ichida `Просмотр` yoki `Просмотреть` nomli tugmani kutadi.
-- Testda ishlatish: amount cellni qo'lda bosib global tugma qidirmang. `flow_order_list(page, find_row=<unique client>, view=True)` ishlating; flow ikkala matn variantini qabul qiladi va tugmani tanlangan row ichida qidiradi.
+Verified: 2026-12-22
+Source: `tests/shared/navigation.py`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`, `tests/test_orders/test_imports/business_cases/order_date_import.py::run_order_date_import`
+
+- SCN-059 va SCN-043 [ORDER_VIEW_BUTTON_NAME](../../../tests/shared/navigation.py) orqali `Просмотр` va `Просмотреть` nomlarini qabul qiladi.
+- SCN-059 saqlangan buyurtmani TTN bo‘yicha topib, IDni tekshiradi. SCN-043 da mijozning ikkita qatori bor. Test kerakli qatorni summa bo‘yicha ajratadi, sanani tekshiradi va tugmani shu qator yonidagi amallar panelidan qidiradi. Ochilgan kartadagi ID importdagi IDga mos kelishi kerak.
 
 ### Consignment Edit And Split Case
 B-group tarixiy case’i ikki sana bo‘yicha ajratilgan summalarni tekshirgan. Fixture, chegara va view assertionlari — [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).
@@ -152,10 +139,10 @@ B-group tarixiy case’i ikki sana bo‘yicha ajratilgan summalarni tekshirgan. 
 Tags: order, product, balance, booking, setup
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/regression/test_orders/test_stock/business_cases/cancel_reserve.py::run_cancel_reserve`; `tests/smoke/test_setup/test_23_init_balance.py::run_init_balance`
+Source: `tests/test_orders/test_stock/business_cases/cancel_reserve.py::run_cancel_reserve`; `tests/test_setup/test_23_init_balance.py::run_init_balance`
 
 - Diagnostikada shu mahsulot va ombor uchun mavjud hamda bronlangan miqdorni
-  tekshir. Stock regression case yangi order miqdorini baseline bilan
+  tekshir. Stock testi yangi order miqdorini baseline bilan
   solishtiradi va aynan o‘zi yaratgan order bekor qilingach zaxirani qayta o‘qiydi.
 - Setup oqimida UZS va USD mahsulotlariga kirim beruvchi testcase — `test_23_init_balance`.
   Mahsulot ko‘rinmayotganining aniq sababini qoldiq va order dalili bilan ajrat.
@@ -163,18 +150,16 @@ Source: `tests/regression/test_orders/test_stock/business_cases/cancel_reserve.p
 ### Order ID
 Tags: order, view, data-store
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_life_cycle/flow_order/order_regression.py::open_saved_order`; `tests/regression/legacy/orders/cases/test_01_create_edit_order.py`
-- Qayerda: order view.
-- Locator: `ИД заказа` label textidan yaqin view value olinadi; yangi testlarda raw XPath yozilmaydi.
-- Data: group testcase IDni o'z create→view→edit oqimi ichida ishlatadi; sibling
-  testcase consumeri uchun `data_store.json`ga uzatmaydi.
+Verified: 2026-12-22
+Source: `tests/test_orders/helpers/flows/mixed_units.py::open_saved`; `tests/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`
+- `open_saved` buyurtmani `deal_id` orqali ochadi. `form_view` orqali `ИД заказа`,
+  TTN, mijoz va statusni tekshiradi. ORD-01 tahrirdan keyin ham shu IDni kutadi.
 
 ### Order viewda buyurtma sanasi vaqtni ko'rsatmaydi
 Tags: order, add, view, date
 Status: trace-confirmed
 Verified: 2026-07-31
-Source: `test-results/traces/tests_smoke_test_groups_test_0_grup_test_create_base_order.py__test_create_base_order.zip`
+Source: 2026-07-31 dagi buyurtma yaratish va kartani ochish arxiv trace’i (Git `54f4718a`, ushbu bo‘lim)
 - Qayerda: order add final summary va saqlangandan keyingi `order_view`.
 - Qoida: add/final formadagi `Дата заказа` `DD.MM.YYYY HH:mm`, order viewdagi
   shu label esa faqat `DD.MM.YYYY` ko'rinishida chiqadi.
@@ -184,13 +169,12 @@ Source: `test-results/traces/tests_smoke_test_groups_test_0_grup_test_create_bas
 ### Order List Накладные Reports
 Tags: order, invoice, report, locator
 Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/regression/legacy/orders/cases/test_17_invoice_consistency.py::run_invoice_consistency`
+Verified: 2026-12-22
+Source: `tests/test_orders/test_export/business_cases/invoice_four.py::run_invoice_four`
 
-- ORD-17 o‘zi yaratgan orderning saqlangan miqdor va summasini o‘qiydi,
-  `Накладная № 4 (2012)` HTML reportini ochadi va mahsulot hamda yakuniy
-  summani solishtiradi. Eski B-group’dagi popup/download variantlari —
-  [A va B guruhlarining arxivdagi tekshiruvlari](history.md#order-va-contract-testlarining-eski-qamrovi).
+- SCN-056 (ORD-17) buyurtmani ID bo‘yicha tanlaydi va `Накладная № 4 (2012)`
+  HTML hisobotini ochadi. TTN, mahsulot, miqdor, narx va jami summani tekshiradi.
+  Eski B-group’dagi popup/download variantlari [arxivda](history.md#order-va-contract-testlarining-eski-qamrovi) saqlangan.
 
 ### Custom Invoice Report Template
 Tags: order, invoice, report-template, admin

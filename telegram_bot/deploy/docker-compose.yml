@@ -32,7 +32,7 @@ services:
       dockerfile: telegram_bot/deploy/Dockerfile
     env_file:
       - ../../.env
-    restart: unless-stopped
+    restart: on-failure
     init: true
     read_only: true
     tmpfs:

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 
-from .constants import NIGHTLY_TARGETS
+from .constants import UI_TARGETS
 
 
 def phase_counts(phases):
@@ -39,7 +39,7 @@ def _result_counts(state):
         return summary_counts
     statuses = [str(item.get("status") or "").upper() for item in results]
     failed_events = statuses.count("FAILED")
-    if state.get("target") in NIGHTLY_TARGETS:
+    if state.get("target") in UI_TARGETS:
         # The hook reports pytest setup/teardown errors as failed items.
         # Errors from the final summary are added separately in _result_metrics.
         failed_events -= summary_counts["errors"]

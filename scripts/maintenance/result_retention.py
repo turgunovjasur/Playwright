@@ -64,7 +64,7 @@ def prune_results(results, environment):
         meta = _object(run / "run.json")
         if meta.get("run_id") == run.name:
             runs[run.name] = (run, meta)
-    current = environment.get("REGRESSION_RUN_ID")
+    current = environment.get("SMARTUP_MODULE_RUN_ID")
     old = set(runs) - {current}
     if not old:
         return

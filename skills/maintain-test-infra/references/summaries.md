@@ -16,13 +16,13 @@ Source: `scripts/analysis/analyze_test_result.py`, `scripts/run_tests.py`
   `test-results/system-summary.md/json`ga yoziladi.
 - U failed test, ichki Allure step, source, error turi va dalilga asoslangan
   qisqa sababni jamlaydi.
-- Smoke page'da HTTP 401 ushlangan bo'lsa, Allure `auth-diagnostic`
+- UI page'da HTTP 401 ushlangan bo'lsa, Allure `auth-diagnostic`
   attachmentini o'qib, `LicenseSessionUnauthorized` yoki
   `AuthSessionUnauthorized`ni locator timeoutidan ustun diagnostika qiladi;
   method, querysiz path, status, xavfsiz tanilgan server xabari va UI holatini
   system summary hamda Telegramga uzatadi.
-- `setup-forms` runida Allure `form-monitor.json` attachmentidan umumiy
-  `form_coverage`, `Справочники`/`A2 Admin`/`Продажа` suite kesimi va barcha
+- `forms` runida Allure `form-monitor.json` attachmentidan umumiy
+  `form_coverage`, navbar bo‘yicha natijalar va barcha
   muammoli formalarni chiqaradi. Attachment mavjud bo'lmagan eski natijalarda
   numbered Allure steplari fallback sifatida ishlatiladi.
 - Failed pytest itemda form-monitor attachment bo'lsa, deterministic sabab
@@ -43,12 +43,12 @@ Source: `scripts/analysis/analyze_test_result.py`, `scripts/run_tests.py`
 
 ## AI summary
 
-- AI tahlilining yagona runtime flagi `AI_ANALYSIS`: `1` yoqadi, `0`
-  o'chiradi; boshqa qiymat configuration error hisoblanadi.
-- Lokal va Windows runlarda flag repo rootdagi `.env`dan olinadi. GitHub
-  Actions checkout lokal `.env`ni ko'rmagani uchun scheduled/manual CI ayni
-  nomdagi GitHub Repository Variable (`AI_ANALYSIS`)ni environmentga uzatadi;
-  variable yo'q bo'lsa default `0`.
+Status: code-confirmed
+Verified: 2026-12-24
+Source: `scripts/runner/run_settings.py`, `scripts/allure/report_lifecycle.py`, `scripts/analysis/analyze_test_result.py`, `.github/workflows/run-smartup-suite.yml`
+
+- [Universal runner](../../run-tests/SKILL.md#universal-runner) va alohida modullar uchun [run_config.toml](../../../run_config.toml) ichidagi `[ai]` bo‘limini sozlang. `enabled` 0 yoki 1, `max_cases` musbat butun son, `model` Gemini modelining nomi.
+- Runner analyzerga `AI_ANALYSIS`, `AI_MAX_CASES` va `GEMINI_MODEL`ni uzatadi. Bevosita shell yoki GitHub Actions orqali berilgan qiymatlar ustun. Rejadagi alohida modullar uchun lokal xulosa olinadi. Gemini faqat umumiy natija bo‘yicha ishlaydi.
 - AI faqat deterministic natija `FAILED` bo'lganda chaqiriladi. `PASSED`
   natijada flag `1` bo'lsa ham AI chaqirilmaydi va AI artifact yaratilmaydi.
 - Provider Gemini; model `GEMINI_MODEL` yoki koddagi defaultdan olinadi.

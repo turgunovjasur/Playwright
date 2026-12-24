@@ -183,7 +183,7 @@ Company qatori → Просмотреть → "Безопасность" tab
 Tags: company, setup, locator, wait
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_00_company.py:48`
+Source: `tests/test_setup/test_00_company.py:48`
 - `Компания (создание)` ochilgach `AutoBasePage.input` kod va nomni label orqali to‘ldiradi. `b_input` bilan `Язык` qiymati tekshiriladi va `Маркировка`, `План счетов`, `Банки` shablonlari tanlanadi.
 - `trade` va child modullar `app-project-module` ichida `checkbox(label=...)` orqali tanlanadi. Test saqlashdan oldin barcha child modullarning checked holatini qayta tekshiradi.
 
@@ -218,7 +218,7 @@ Source: `tests/smoke/test_setup/test_00_company.py:48`
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_00_company.py:16`
+Source: `tests/test_setup/test_00_company.py:16`
 - `run_company(page, code)` `AutoBasePage` bilan ishlaydi. Head loginidan keyin `Администрирование → Главное → Компании` yo‘lida kod bo‘yicha qidiradi.
 - Company mavjud bo‘lsa yaratilish bosqichi tashlab o‘tiladi. Har ikki holatda view’dagi `Безопасность` bo‘limiga o‘tib concurrent-session va tegishli policy sozlamalarini qo‘llaydi, keyin `company_code`ni saqlaydi. Keyingi Legal Person admin logini shu company kontekstida ishlaydi.
 

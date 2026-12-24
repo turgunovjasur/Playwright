@@ -1,4 +1,4 @@
-"""Opening a form from a list is safe to repeat before any data is entered."""
+"""Shared navigation from Smartup lists to create and view forms."""
 import re
 
 import allure
@@ -7,6 +7,8 @@ from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.report_safety import safe_text
 from utils.base_pages.page_errors import is_module_load_error
+
+ORDER_VIEW_BUTTON_NAME = re.compile(r"^Просмотр(?:еть)?$")
 
 
 def open_form_from_list(page, *, heading, url, button="Создать", timeout=UI_TIMEOUT_MS):

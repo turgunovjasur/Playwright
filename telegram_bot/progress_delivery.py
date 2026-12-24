@@ -12,13 +12,13 @@ from .bot_messages import report_keyboard
 from .constants import (
     FINAL_DELIVERY_ATTEMPTS,
     FINAL_RETRY_WAIT_BUDGET_SECONDS,
-    MANUAL_SUITE,
+    TARGET_LABELS,
     PROGRESS_EDIT_INTERVAL_SECONDS,
 )
-from .environment import env_value, telegram_enabled
+from .environment import env_value, telegram_enabled, telegram_paused
 from .formatting import now_tashkent, target_label
 from .messages import render_message, render_plain_message
-from .metrics import phase_counts
+from .metrics import _result_metrics, phase_counts
 from .paths import DELIVERY_FILE
 from .progress_state import save_state
 from .telegram_api import (
@@ -94,7 +94,7 @@ def telegram_payload(state, *, message_id=None, plain=False):
         payload["message_id"] = str(message_id)
     if state.get("result") and state.get("report_url"):
         payload["reply_markup"] = json.dumps(report_keyboard(state["report_url"]))
-    elif state.get("target") == MANUAL_SUITE and not state.get("result"):
+    elif state.get("target") in TARGET_LABELS and not state.get("result"):
         run_id = env_value("GITHUB_RUN_ID")
         attempt = env_value("GITHUB_RUN_ATTEMPT")
         if run_id.isdecimal() and attempt.isdecimal():
@@ -218,7 +218,7 @@ def delivery_payload(state, *, status, method, attempts, errors):
         else None
     )
     return {
-        "suite": target_label(str(state.get("target") or "all")),
+        "suite": target_label(str(state.get("target") or "Smartup")),
         "report_url": state.get("report_url", ""),
         "summary": state.get("summary", ""),
         "test_result": str(state.get("result") or ""),
@@ -246,9 +246,15 @@ def delivery_payload(state, *, status, method, attempts, errors):
 
 
 def write_delivery_status(state, delivery):
-    if state.get("target") == MANUAL_SUITE:
-        delivery["run_attempt"] = env_value("GITHUB_RUN_ATTEMPT")
-        delivery["counts"] = phase_counts(state.get("phases", {}).values())
+    delivery["run_attempt"] = env_value("GITHUB_RUN_ATTEMPT")
+    if state.get("phases"):
+        delivery["counts"] = phase_counts(state["phases"].values())
+    else:
+        metrics = _result_metrics(state)
+        delivery["counts"] = {
+            "total": metrics["total"], "passed": metrics["passed"],
+            "failed": metrics["failed_total"], "skipped": metrics["skipped"],
+        }
     state["telegram_delivery"] = delivery
     DELIVERY_FILE.parent.mkdir(parents=True, exist_ok=True)
     DELIVERY_FILE.write_text(
@@ -279,6 +285,8 @@ def write_delivery_status(state, delivery):
 
 
 def deliver_final(state):
+    if telegram_paused():
+        return delivery_payload(state, status="paused", method="none", attempts=0, errors=[])
     if not telegram_enabled():
         result = telegram_error_result(
             "sendMessage",

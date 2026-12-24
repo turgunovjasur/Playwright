@@ -90,7 +90,7 @@ Source: live UI va dedicated Visit runner
 
 Status: live-ui-confirmed
 Verified: 2026-08-28
-Source: live UI; `tests/smoke/test_groups/test_visit_grup/test_02_mobile_order_visit.py`
+Source: live UI; `tests/test_visit/test_02_mobile_order_visit.py`
 
 - Visit viewdagi `Заказы` boshqaruvi ARIA `tab` emas, accessible name'i
   `Заказы` bo'lgan button; `AngularBasePage.click(name="Заказы", exact=True)`
@@ -107,22 +107,20 @@ Source: live UI; `tests/smoke/test_groups/test_visit_grup/test_02_mobile_order_v
 
 ## Flow And Tests
 
-- A2 navigation: `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_navigate.py::navigate_to_a2`.
-- API primitive'lari: `tests/smoke/test_groups/test_visit_grup/flow_visit/base_api.py::BaseAPI`.
+- A2 navigation: `tests/test_visit/flow_visit/flow_navigate.py::navigate_to_a2`.
+- API primitive'lari: `tests/test_visit/flow_visit/base_api.py::BaseAPI`.
 - Takroriy mobile login va filial session flowi:
-  `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_mobile_authorization.py::authorize_mobile`.
+  `tests/test_visit/flow_visit/flow_mobile_authorization.py::authorize_mobile`.
 - Takroriy Visit sync flowi:
-  `tests/smoke/test_groups/test_visit_grup/flow_visit/flow_visit_sync.py::sync_visit`.
-- Form-opening inventory:
-  `tests/smoke/test_forms/inventory/prodaja.py` va
-  `tests/smoke/test_forms/test_a2_angular_forms.py`.
+  `tests/test_visit/flow_visit/flow_visit_sync.py::sync_visit`.
+- Forms-02 menyu yo‘li `tests/test_forms/inventory/prodaja.py`da saqlanadi.
 - Minimal Visit API va Web bosqichlarini bitta scenariyda saqlaydigan leaf:
-  `tests/smoke/test_groups/test_visit_grup/test_01_mobile_visit.py`.
+  `tests/test_visit/test_01_mobile_visit.py`.
 - Orderli Visit API, Web, linked grid va order view bosqichlarini bitta
   scenariyda saqlaydigan leaf:
-  `tests/smoke/test_groups/test_visit_grup/test_02_mobile_order_visit.py`.
+  `tests/test_visit/test_02_mobile_order_visit.py`.
 - Ordersiz va orderli ikkita Allure/pytest scenariyni yig'adigan runner:
-  `tests/smoke/test_groups/test_visit_grup/test_0_visit_runner.py`.
+  `tests/test_visit/test_0_visit_runner.py`.
 
 ## Business Rules
 

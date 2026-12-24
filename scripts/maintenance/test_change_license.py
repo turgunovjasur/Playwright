@@ -9,7 +9,7 @@ if __name__ == "__main__" and not __package__:
     sys.path.insert(0, str(ROOT))
 
 from scripts.runner.api_setup_bridge import validate_api_baseline
-from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.environment import CREATED_COMPANY_PASSWORD, check_requiremants
 from tests.api.helpers.license import license_admin, run_change_license
 from tests.shared.config import load_local_dotenv
 

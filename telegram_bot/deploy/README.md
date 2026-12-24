@@ -43,46 +43,34 @@ database yoki boshqa project volume/networklariga ulanmaydi.
 
 ## Kunlik scheduler
 
-Production scheduling authoritysi GitHub cron emas, shu
-`playwright-ci-bot` containeridir. Bot har kuni `Asia/Tashkent` vaqti bilan
-`06:00`da `daily-smoke.yml` workflowiga `suite=api-regression`, `server=smartup` dispatch
-yuboradi.
+[Bot sozlamalarida](../telegram_ci_config.json) `paused: false` qo‘lda ishga
+tushirishni yoqadi. [UI Setup va Regression](../README.md#ishga-tushirish-va-jadval)
+uchun `/run` orqali server tanlanadi va parol yuboriladi. Kunlik jadval
+o‘chiq (`schedule.enabled: false`, `schedule.module: null`).
 
-Botdagi `/run` kabi, avval API setup bajariladi. U muvaffaqiyatli tugagach
-Order va Purchase regression boshlanadi. Active workflow mavjud bo‘lsa joriy slot skip qilinadi.
-Container `06:00` vaqtida ishlamagan bo‘lsa, o‘tkazib yuborilgan slot keyin
-qoplanmaydi.
-
-Scheduler faqat server `.env`ida yoqiladi:
-
-```dotenv
-HOURLY_SCHEDULE_ENABLED=1
-```
-
-`HOURLY_SCHEDULE_ENABLED` nomi mavjud server sozlamalariga moslik uchun
-saqlangan; u endi kunlik jadvalni yoqadi. JSON'dagi `schedule.hour=6` va
-`schedule.minute=0` ishga tushish vaqtini belgilaydi.
+Avtomatik ishga tushirish uchun `paused`ni `false`, `schedule.enabled`ni
+`true` qiling va `schedule.module`ga bitta modul nomini yozing.
+Bot `run-module.yml`ni har kuni Toshkent vaqti bilan soat 06:00 da chaqiradi
+(`schedule.hour` va `schedule.minute`). Faol ish bo‘lsa, shu vaqt o‘tkazib yuboriladi.
 
 GitHub repository/workflow/ref, ruxsat etilgan serverlar va jadval tafsilotlari
 bot yonidagi `telegram_bot/telegram_ci_config.json`da saqlanadi. Bot, `stop_ci_runs.py`
 va GitHub workflow server manzillarini shu fayldan o'qiydi. JSON yo'li joriy
 terminal katalogiga emas, loader fayli joylashuviga bog'langan.
 
-`.env`da bot uchun faqat `TELEGRAM_BOT_TOKEN`, `TELEGRAM_RUN_PASSWORD`,
-`GITHUB_TOKEN` va `HOURLY_SCHEDULE_ENABLED` kerak. Eski `GITHUB_REPOSITORY`,
-`GITHUB_WORKFLOW_FILE`, `GITHUB_REF`, `ALLOWED_SERVER_URLS`,
-`HOURLY_SCHEDULE_MINUTE`, `HOURLY_SCHEDULE_TIMEZONE`, `HOURLY_SCHEDULE_SERVER`
-environment qiymatlari endi bot konfiguratsiyasiga ta'sir qilmaydi; ulardagi
-custom qiymatlarni deploydan oldin JSON'ga ko'chiring.
+[Bot uchun .env namunasida](.env.example) faqat `TELEGRAM_BOT_TOKEN`,
+`TELEGRAM_RUN_PASSWORD` va `GITHUB_TOKEN` bor. Eski serverda GitHub, server
+yoki jadval sozlamalari environment orqali berilgan bo‘lsa, kerakli qiymatlarni
+deploydan oldin JSON fayliga ko‘chiring.
 
-JSON Git'da saqlanadi va Docker image'ga kiradi. JSON o'zgarganda serverda pull
-va `docker compose -f telegram_bot/deploy/docker-compose.yml -p playwright-ci-bot up -d --build`
-kerak; faqat `restart` yangi image yaratmaydi. CI joblari o'z checkoutidagi
-JSON'ni ishlatadi. JSON'ga token, API key va parol yozilmaydi.
+JSON Git’da saqlanadi va Docker image’ga kiradi. JSON o‘zgarganda serverda
+kodni yangilang va `docker compose -f telegram_bot/deploy/docker-compose.yml -p playwright-ci-bot up -d --build bot`
+orqali botni qayta yig‘ing. Oddiy `restart` eski image’ni ishlatadi.
+CI joblari o‘z checkoutidagi JSON’ni ishlatadi. JSON’ga token, API key va parol yozilmaydi.
 
-Rollbackda `HOURLY_SCHEDULE_ENABLED=0` qilinib faqat Playwright containeri
-recreate qilinadi. GitHub `schedule` triggeri qayta tiklanmaguncha scheduled run
-bo‘lmaydi; server scheduler va GitHub cron bir vaqtda yoqilmaydi.
+Faqat jadvalni o‘chirish uchun `schedule.enabled`ni `false` qilib, botni qayta
+yig‘ing. Botni butunlay pauzaga olish uchun `paused`ni `true` qiling.
+Server jadvali va GitHub cron bir vaqtda yoqilmaydi.
 
 ## Operator buyruqlari
 
@@ -117,11 +105,11 @@ Compose konfiguratsiyasi containerga `0.25 CPU`, `128 MB` RAM, read-only root
 filesystem, `no-new-privileges`, dropped Linux capabilities va log rotation
 chegaralarini beradi.
 
-## API setup va Order va Purchase regression hisobotlari
+## Modul hisobotlari
 
-Botda `/run` → Online yoki Xtrade → run paroli. Bitta CI jobda
-`scripts/run_tests.py api-setup` tasdiqlagan baseline ustida
-`tests/regression/run.py` ishlaydi. Tayyor Allure Telegram tugmasida ochiladi.
+Bot yoqilganda `/run` → modul → Online yoki Xtrade → run paroli tartibi ishlaydi.
+`orders` va `purchases` uchun birinchi bosqich `api-setup`.
+Tanlangan modulning Allure hisobotini Telegram tugmasidan ochish mumkin.
 Brauzer uchun foydalanuvchi `qa`; viewer paroli deploy paytida botning run
 paroliga moslanadi. Run paroli o‘zgarsa viewer hashini ham yangilang.
 

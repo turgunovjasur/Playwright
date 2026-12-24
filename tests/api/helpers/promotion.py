@@ -1,4 +1,4 @@
-"""Create and verify promotions shared by regression scenarios."""
+"""Create and verify promotions shared by business scenarios."""
 
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.core.state import CONTRACTS

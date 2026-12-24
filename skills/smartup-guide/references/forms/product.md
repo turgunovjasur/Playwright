@@ -1,6 +1,6 @@
 # ТМЦ (Product) — yaratish va narx belgilash
 
-Product = **ТМЦ** (Товарно-материальная ценность). Setup smoke testda keyingi
+Product = **ТМЦ** (Товарно-материальная ценность). Setup UI testda keyingi
 order testlari uchun ikkita product yaratiladi:
 
 | Product | Kod | Price type | Narx |
@@ -120,9 +120,9 @@ Live UI probe (2026-07-13) narx grid headerlari: `Название`, `Тип ц�
 
 ### Test
 
-- `tests/smoke/test_setup/test_18_product.py` ichidagi
+- `tests/test_setup/test_18_product.py` ichidagi
   `run_product(page, code, *, save_product_id=False)` UZS productni,
-  `tests/smoke/test_setup/test_19_product_usa.py` ichidagi
+  `tests/test_setup/test_19_product_usa.py` ichidagi
   `run_product_usa(page, code)` esa USD productni yaratib tegishli narxini
   belgilaydi; `run_*` auth qilmaydi.
 - Setup runner **18 - Product UZS** va **19 - Product USD** wrapperlarida bu
@@ -138,7 +138,7 @@ Live UI probe (2026-07-13) narx grid headerlari: `Название`, `Тип ц�
 Tags: product, usd, price-type, setup, order
 Status: live-ui-confirmed
 Verified: 2026-07-30
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `smartup.online` headless
+Source: `tests/test_setup/test_0_setup_runner.py`; `smartup.online` headless
 Setup run `20 passed, 1 deselected`
 
 - `product-usa-pw{code}` / `c_p_usa_pw{code}` yaratildi.
@@ -149,4 +149,4 @@ Setup run `20 passed, 1 deselected`
 
 ## Known Issues
 
-`Установить цены` product listida tanlangan qatorga bog‘langan. View ochiq bo‘lsa, avval `Закрыть` orqali listga qaytiladi. [Product flow](../../../../tests/smoke/test_setup/flow_setup/flow_product.py).
+`Установить цены` product listida tanlangan qatorga bog‘langan. View ochiq bo‘lsa, avval `Закрыть` orqali listga qaytiladi. [Product flow](../../../../tests/test_setup/flow_setup/flow_product.py).

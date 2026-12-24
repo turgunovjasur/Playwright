@@ -2,7 +2,7 @@ name: Notify Telegram owner of CI result
 
 on:
   workflow_run:
-    workflows: ["Daily Smoke, Report and Forms Tests"]
+    workflows: ["Smartup module tests"]
     branches: [main]
     types: [completed]
 
@@ -20,7 +20,7 @@ jobs:
         with:
           github-token: ${{ github.token }}
           run-id: ${{ github.event.workflow_run.id }}
-          pattern: "@(owner-run-${{ github.event.workflow_run.run_attempt }}|api-regression-results-telegram-status)"
+          pattern: "@(owner-run-${{ github.event.workflow_run.run_attempt }}|module-${{ github.event.workflow_run.run_attempt }}-telegram-status)"
           path: ${{ runner.temp }}/owner-notification
 
       - name: Check for a Telegram request on this attempt
@@ -56,4 +56,4 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/owner-notification"
           python -m telegram_bot.owner_notification finished "$dir/owner-run-$ATTEMPT/owner-run.json" \
-            "$dir/api-regression-results-telegram-status/telegram-delivery.json"
+            "$dir/module-$ATTEMPT-telegram-status/telegram-delivery.json"

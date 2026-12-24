@@ -17,7 +17,7 @@ from tests.api.core.client import (
 from tests.api.helpers.license import license_admin, members
 from tests.api.core.qa_environment import require_qa_environment
 from tests.api.core.state import CONTRACTS, SetupState
-from tests.smoke.test_groups.test_visit_grup.flow_visit.base_api import APIRateLimitError, DEFAULT_API_TIMEOUT
+from tests.test_visit.flow_visit.base_api import APIRateLimitError, DEFAULT_API_TIMEOUT
 from utils.api_evidence import record_check, redact
 from utils.http_reporting import public_method
 from utils.report_safety import safe_text

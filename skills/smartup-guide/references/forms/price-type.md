@@ -1,6 +1,6 @@
 # Цены / Narx turi (Price Type) — yaratish
 
-Price type = **Цена** / narx turi. Setup smoke testda ikkita sotuv narxi
+Price type = **Цена** / narx turi. Setup UI testda ikkita sotuv narxi
 yaratiladi va `room-pw{code}` ga biriktiriladi:
 
 | Nomi | Kod | Valyuta | Downstream |
@@ -77,7 +77,7 @@ tekshirish yoki umumiy `BasePage.text("Цена продажи")` false-positive
 Tags: price-type, locator, helper
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_13_price_type_uzb.py:40`; `tests/smoke/test_setup/test_14_price_type_usa.py`
+Source: `tests/test_setup/test_13_price_type_uzb.py:40`; `tests/test_setup/test_14_price_type_usa.py`
 - Setup `Код` va `Название`ni nomlangan inputlar orqali to‘ldiradi. `Рабочие зоны` uchun `multiselect`, `Валюта` uchun `b_input`, `Цена продажи` uchun `radio(expect_checked=True)` ishlatiladi.
 - Legacy add formaning label auditiga tegishli rasm [Screenshot Paths](#screenshot-paths)da.
 
@@ -88,13 +88,13 @@ Source: `tests/smoke/test_setup/test_13_price_type_uzb.py:40`; `tests/smoke/test
 Tags: nps, modal, timeout
 Status: code-confirmed
 Verified: 2026-12-12
-Source: [NPS helperi](../../../../tests/shared/nps_survey.py), [UZS setup](../../../../tests/smoke/test_setup/test_13_price_type_uzb.py) va [USD setup](../../../../tests/smoke/test_setup/test_14_price_type_usa.py).
+Source: [NPS helperi](../../../../tests/shared/nps_survey.py), [UZS setup](../../../../tests/test_setup/test_13_price_type_uzb.py) va [USD setup](../../../../tests/test_setup/test_14_price_type_usa.py).
 
 UZS va USD setup testlari `handle_nps_survey(page, action="submit_10")` orqali
 ixtiyoriy modalni kutadi. Modal kutish vaqtida ochilmasa, setup davom etadi.
 Ochilsa, helper 10 ballni tanlaydi, javobni yuboradi va oyna yopilganini
 tekshiradi. Shu amallardan biri muvaffaqiyatsiz bo‘lsa, test xato beradi.
-Regressiyada shu helperning `action="close"` rejimi modal paydo bo‘lganda uni yopadi.
+Order va Purchase’da shu helperning `action="close"` rejimi modal paydo bo‘lganda uni yopadi.
 
 ## Saqlash
 
@@ -112,8 +112,8 @@ Natijada ikkala price type ham alohida qidirilib, gridda tekshiriladi.
 Tags: price-type, view, id, data-store
 Status: live-ui-confirmed
 Verified: 2026-08-27
-Source: live UI; `tests/smoke/test_setup/test_13_price_type_uzb.py`;
-`tests/smoke/test_setup/test_14_price_type_usa.py`
+Source: live UI; `tests/test_setup/test_13_price_type_uzb.py`;
+`tests/test_setup/test_14_price_type_usa.py`
 
 - Price type view headingi `Цена (просмотр)`, URL patterni
   `anor/mkr/price_type_view?price_type_id=<id>`.
@@ -134,10 +134,10 @@ Room prikreplenie "Тип цены" tabida esa `Акция` narx turi ulanadi �
 
 ### Test
 
-- `tests/smoke/test_setup/test_13_price_type_uzb.py` →
+- `tests/test_setup/test_13_price_type_uzb.py` →
   `run_price_type_uzb(page, code, logger)`; setup zanjiridagi optional
   NPS Survey modalini shu run birinchi qadamda qayta ishlaydi.
-- `tests/smoke/test_setup/test_14_price_type_usa.py` →
+- `tests/test_setup/test_14_price_type_usa.py` →
   `run_price_type_usa(page, code)`.
 - Setup 15-qadam `run_currency` bilan bugungi USD kursini 10000 qilib saqlaydi.
 - UZB, USA va Currency setup runnerda uchta alohida pytest case sifatida collect qilinadi.
@@ -147,7 +147,7 @@ Room prikreplenie "Тип цены" tabida esa `Акция` narx turi ulanadi �
 Tags: price-type, usd, product, setup
 Status: live-ui-confirmed
 Verified: 2026-07-30
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `smartup.online` headless
+Source: `tests/test_setup/test_0_setup_runner.py`; `smartup.online` headless
 Setup run `20 passed, 1 deselected`
 
 - `Price Type USA-pw{code}` faqat yaratilmaydi: USD product setup qadamidagi

@@ -23,11 +23,11 @@
 Tags: legal-person, setup, form, navigation
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py:17`; `tests/smoke/test_setup/test_0_setup_runner.py::test_01_legal_person`
+Source: `tests/test_setup/test_01_legal_person.py:17`; `tests/test_setup/test_0_setup_runner.py::test_01_legal_person`
 - Navigation: `Справочники` -> `Юридические лица` -> `Создать`.
 - URL pattern: `/anor/mr/person/legal_person+add`.
-- Test fayli: `tests/smoke/test_setup/test_01_legal_person.py`.
-- Runner: `tests/smoke/test_setup/test_0_setup_runner.py`, step `01 - Legal Person`.
+- Test fayli: `tests/test_setup/test_01_legal_person.py`.
+- Runner: `tests/test_setup/test_0_setup_runner.py`, step `01 - Legal Person`.
 - Setup chainda alohida Authorization testi yo'q: `run_legal_person` birinchi
   qadamda joriy company admini bilan login qiladi.
 
@@ -73,7 +73,7 @@ Source: live UI
 Tags: legal-person, input, faker
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py:30`
+Source: `tests/test_setup/test_01_legal_person.py:30`
 
 - Joriy setup `Код`ga `c_l_p_pw{code}`, `Полное название`ga Faker kompaniya nomi va `legal_person-pw{code}` suffixini yozadi. Saqlashdan oldin `Статус` belgilanganini tekshiradi.
 - GPS va ixtiyoriy maydonlarning legacy ko‘rinishi [add snapshotida](screenshots/legal-person/legal-person__view-state.json) saqlangan.
@@ -110,7 +110,7 @@ Source: `screenshots/legal-person/legal-person__view-state.json` (add-main-empty
 Tags: legal-person, list, grid, assert
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py:55`
+Source: `tests/test_setup/test_01_legal_person.py:55`
 - Setup listda `grid_controller(search=legal_code)` bilan yozuvni topadi, kod, nom va `Активный`ni bitta qatorda tekshiradi. Tanlangan qatordan `Просмотреть` view’ni ochadi.
 
 ### Legal person view
@@ -118,7 +118,7 @@ Source: `tests/smoke/test_setup/test_01_legal_person.py:55`
 Tags: legal-person, view, assert
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py:58`
+Source: `tests/test_setup/test_01_legal_person.py:58`
 - Test `Юридическое лицо (просмотр)` va `legal_person_view` routeni kutadi. U kod, nom va `Активный`ni `include_input_values=True` bilan tekshiradi va `Закрыть` orqali listga qaytadi. To‘rtta arxiv view tabining tasvirlari yuqorida.
 
 ## Business Rules
@@ -129,7 +129,7 @@ Source: `tests/smoke/test_setup/test_01_legal_person.py:58`
 Tags: legal-person, data-store
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_01_legal_person.py:36`; `tests/smoke/test_setup/test_01_legal_person.py:68`
+Source: `tests/test_setup/test_01_legal_person.py:36`; `tests/test_setup/test_01_legal_person.py:68`
 - Session `code`
 - `legal_person_code`, `legal_person_name`
 
@@ -146,4 +146,4 @@ Source: `tests/smoke/test_setup/test_01_legal_person.py:36`; `tests/smoke/test_s
 
 ## Flow And Tests
 
-`tests/smoke/test_setup/test_01_legal_person.py::run_legal_person` admin loginidan view yopilguncha oqimni bajaradi. Keyingi `test_02_filial.py` saqlangan yuridik shaxsdan foydalanadi.
+`tests/test_setup/test_01_legal_person.py::run_legal_person` admin loginidan view yopilguncha oqimni bajaradi. Keyingi `test_02_filial.py` saqlangan yuridik shaxsdan foydalanadi.

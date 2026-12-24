@@ -1,0 +1,4 @@
+interface:
+  display_name: "Run Smartup Tests"
+  short_description: "Run and analyze Smartup test targets"
+  default_prompt: "Use $run-tests to run the requested Smartup target and summarize the result."

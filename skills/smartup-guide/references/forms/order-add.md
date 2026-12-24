@@ -22,7 +22,7 @@
 ## Quick Lookup
 
 ### URL / Navigation
-- Navigation: `Продажа > Заказы` → `Создать` (yoki list `flow_order_list(page, add=True)`).
+- Navigation: `Продажа > Заказы` → `Создать`. [Formani ochish](#ishlatiladigan-flow-va-test-fayllari).
 - URL: `*/anor/mdeal/order/order+add` (yangi), `*/anor/mdeal/order/order+edit` (edit).
 - Content heading: `Заказ (создание)` / `Заказ (изменение)`.
 - Qadamlar tugmasi: `#anor279-button-next_step` (step 1-2 da "ДАЛЕЕ", oxirgi stepda "СОХРАНИТЬ"),
@@ -51,8 +51,7 @@
   - `#anor279-input-b_input-subfilial_name` — label "Проект", `d.subfilial_name`
   - `#anor279-input-b_input-contract_name` — label "Договор", `d.contract_name`
 - **Auto-fill**: user-pw{code} bilan kirilganda room/robot/client default qiymatlari avtomatik to'ladi
-  (room-pw{code} / robot-pw{code} / natural_client-pw{code}). `check_form=True` shuni `expect(...).to_have_value(...)`
-  bilan tekshiradi (auto-retry — timing barqaror).
+  (room-pw{code} / robot-pw{code} / natural_client-pw{code}). SCN-059 ish zonasida yagona setup mijozi bo‘lsa, shu uchala maydonni `base.b_input(..., expect_value=...)` orqali tekshiradi.
 - b-input search role: input placeholder "Поиск..." → `get_by_role("textbox", name="Поиск")` (substring match) ishlaydi.
 - Date labellar list/forma textida: "Дата заказа" (deal_time), "Дата отгрузки" (delivery_date).
 
@@ -67,7 +66,7 @@
   - Option matni **kombinatsiyalangan**: `"product-pw{code}  Основной склад  Price Type ...  7 000"` —
     product nomi **alohida text node emas**. Shuning uchun `page.get_by_text(product)` page-wide bo'lib bir nechta
     elementga tushadi va dropdown ochilishini kutmaydi → flaky.
-  - Joriy `flow_order_product_page` product gridini `b-pg-grid[name="goods_items"]` bilan chegaralaydi va `Название`ni `base.b_input(..., root=product_grid)`, `Кол-во`ni `base.input(..., root=product_grid)` orqali tanlaydi.
+  - A2 buyurtma testlarida `select_order_product` mahsulotni `Название` orqali qidiradi va variantni narx turi hamda ombor bo‘yicha tanlaydi.
 
 ## Step 3 — Final page
 - Payment type b-input: `d.payment_type_name`, label "Тип оплаты" → `b_input("Тип оплаты", value=...)` (label orqali, id'da typo bor).
@@ -100,11 +99,13 @@
 ## Flow And Tests
 
 ### Ishlatiladigan flow va test fayllari
-- Flowlar: `tests/smoke/test_life_cycle/flow_order/flow_order_add.py` (main/product/final), `flow_order_list.py` (list/add/find_row/view/edit/status).
-- Order yaratish/o‘zgartirish regression case’i: `tests/regression/legacy/orders/cases/test_01_create_edit_order.py`.
-- Group-0 base order:
-  - `tests/smoke/test_groups/test_a_grup/test_01_create_base_order.py`
-  - `tests/smoke/test_groups/test_a_grup/test_0_group_runner.py`
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/test_orders/helpers/flows/order.py::open_new_order`, `tests/test_orders/helpers/flows/order.py::select_order_product`, `tests/test_orders/test_payments/business_cases/client_offset.py::run_create_order`
+
+- [Order](../orders.md#mavjud-order-flowlar) yaratish formasini `open_new_order` orqali ochadi. [open_form_from_list](../../../../tests/shared/navigation.py) tugmani bosadi va yangi sahifani tekshiradi.
+- SCN-053 guruhida `tests/test_orders/test_editing/runners/test_draft_actions_runner.py::test_02_edit_metadata` qoralamani yaratish va tahrirlash uchun `tests/test_orders/test_editing/business_cases/draft_actions.py::run_edit_metadata`ni chaqiradi.
+- [SCN-059](../../../../tests/test_orders/test_payments/business_cases/client_offset.py)da sana, vakil, mijoz, narx, miqdor, boshlang‘ich `Новый` statusi va kartadagi qiymatlar tekshiriladi.
 
 ## Known Issues
 
@@ -116,7 +117,7 @@
 Tags: order, product, grid, locator, base-page
 Status: trace-confirmed
 Verified: 2026-07-31
-Source: `test-results/traces/tests_smoke_test_groups_test_0_grup_test_create_base_order.py__test_create_base_order.zip`
+Source: 2026-07-31 dagi mahsulot jadvali arxiv trace’i (Git `54f4718a`, ushbu bo‘lim)
 - Qayerda: step 1 dan step 2 ga `Далее` orqali o'tilgandan keyingi
   `b-pg-grid[name="goods_items"]`.
 - Qoida: grid screenshot/DOMda paydo bo'lishidan oldingi birinchi immediate

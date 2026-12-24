@@ -1,0 +1,24 @@
+# Telegram /run uses one fresh UI setup for both business modules.
+[setup]
+ui = 1
+api = 0
+new_code = 1
+disable_license_policy = 0
+
+[business]
+orders = 1
+purchases = 1
+visit = 0
+action = 0
+suppliers = 0
+reports = 0
+
+[api]
+business = 0
+methods = 0
+
+[forms]
+enabled = 0
+
+[retry]
+orders = 0

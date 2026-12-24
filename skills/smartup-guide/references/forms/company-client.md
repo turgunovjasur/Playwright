@@ -13,9 +13,7 @@ Qidiruv kalitlari: a2, oauth2, company-client, filial, session, permission, erro
 - [URL va navigation](#url-va-navigation)
 - [Screenshot](#screenshot)
 - [Legacy va A2 filial konteksti](#known-issue-legacy-va-a2-filial-konteksti-alohida-qolishi-mumkin)
-- [A2 filial sinxronlash](#a2angular-filial-sinxronlash-tuzatishi-2026-07-29)
 - [Secretlarni yashirish](#monitoring-screenshotida-oauth-secretlarni-yashirish)
-- [Bootstrap navigatsiyasi](#a2angular-bootstrapda-listni-ikki-marta-ochmaslik)
 
 ## Quick Lookup
 
@@ -46,23 +44,18 @@ Source: `screenshots/company-client/company-client__access-error__desktop-2880x1
 - Arxivlangan failure’da A2 header operatsion filialni ko‘rsatgan. `company_client_list:model` HTTP 403 qaytargan, sahifada `Нет доступа к форме Клиенты OAuth2 сервера для компании` chiqqan va title `Smartup Online` bo‘lib qolgan.
 - 2026-07-27 list-loaded holati alohida menu-based run trace’idan saqlangan. Add va editga yetib borish uchun avval list ochilishi kerak.
 
-#### A2Angular filial sinxronlash tuzatishi (2026-07-29)
-
-Tags: a2-shell, legacy-shell, filial-sync, a2angular
-Status: code-confirmed
-Verified: 2026-11-16
-Source: `tests/smoke/test_forms/test_a2_angular_forms.py:478`; `tests/smoke/test_forms/test_a2_angular_forms.py:565`
-
-- A2Angular avval legacy shellni `Администрирование`ga o‘tkazadi va texnik A2 dashboardga kiradi. Case guruhi ishlashidan **oldin** A2 filialini tanlaydi, keyin menu trackni bajaradi. Eski listni ikki marta ochish oqimi uchun [tarixiy qayd](../history.md#forma-testlarining-eski-qamrovi).
+- Joriy [Forms runneri](../a2-migrated-forms.md#test) uchun inventarda
+  `Администрирование` filiali ko‘rsatilgan. Avvalgi A2 testining filialga
+  o‘tish tartibi [tarixiy qaydda](../history.md#alohida-a2-forma-tekshiruvlari) saqlangan.
 
 #### Monitoring screenshotida OAuth secretlarni yashirish
 Tags: oauth2, client-secret, screenshot, allure, security, forms-runner
 Status: code-confirmed
-Verified: 2026-08-04
+Verified: 2026-12-22
 Source: `utils/screenshot_masking.py`;
-`tests/smoke/smoke_reporting.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/test_a2_angular_forms.py`
+`tests/runners/ui_reporting.py`;
+`tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/inventory/glavnoe.py`
 - Qayerda: company client list yoki uning add/edit holati xato dalili sifatida
   screenshot qilinayotganda.
 - Qoida: `company-client` mask profili forma inventarida explicit beriladi va
@@ -73,27 +66,14 @@ Source: `utils/screenshot_masking.py`;
 - Testda ishlatish: mask kerak bo'lgan company client case definitioniga
   `screenshot_mask: company-client` ber; boshqa formaga shu profilni qo'shma.
 
-#### A2Angular bootstrapda listni ikki marta ochmaslik
-Tags: a2-shell, bootstrap, navigation, duplicate, a2angular
-Status: code-confirmed
-Verified: 2026-08-03
-Source: `tests/smoke/test_forms/test_a2_angular_forms.py`
-- Qayerda: standalone A2Angular boshida legacy shell'dan A2 shellga o'tishda.
-- Qoida: A2 kontekstini tayyorlash uchun OAuth list vaqtincha ochilmaydi;
-  texnik `/a2/trade/intro/dashboard` ochilib filial sinxronlanadi. Shundan
-  keyin company client list real A2 menu track orqali faqat testcase sifatida
-  ochiladi.
-- Testda ishlatish: bootstrap qadamini forma natijasi deb sanama; listning
-  yagona counted navigatsiyasi `run_form_cases()` ichida bo'lsin.
-
 ## Known Locators
 
 A2 inventarida route `biruni/kauth/company_client_list`, title `Клиенты OAuth2 сервера для компании` va tayyorlik komponenti `app-company-client-list`.
 
 ## Flow And Tests
 
-`tests/smoke/test_forms/test_a2_angular_forms.py` admin A2 menu trackini, `tests/smoke/test_forms/inventory/glavnoe.py` esa Главное inventaridagi listni belgilaydi.
+Forms-01 `tests/test_forms/inventory/glavnoe.py`dagi `ADMIN_ONLY_FORMS` orqali ro‘yxatni ochadi. Umumiy runner `tests/test_forms/test_0_forms_runner.py`da.
 
 ## Business Rules
 
-A2Angular admin bo‘limi listni `Администрирование` filialida tekshiradi. List rasmlari uchun `company-client` mask profili inventarda berilgan.
+Forms-01 ro‘yxatni `Администрирование` filialida tekshiradi. List rasmlari uchun `company-client` mask profili inventarda berilgan.

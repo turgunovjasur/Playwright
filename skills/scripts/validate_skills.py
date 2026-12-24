@@ -135,10 +135,13 @@ def check_project_guide(skills: list[Path], errors: list[str]) -> None:
 
 
 def check_stale_paths(errors: list[str]) -> None:
-    stale = "tests/smoke/test_groups/test_0_grup/"
+    retired = ("tests/smoke/", "tests/regression/", "tests.smoke.", "tests.regression.",
+               "daily-smoke.yml", "run-smoke/SKILL.md")
     for path in sorted(SKILLS_ROOT.rglob("*.md")):
-        if stale in path.read_text(encoding="utf-8"):
-            errors.append(f"{relative(path)}: stale repo path -> {stale}")
+        content = path.read_text(encoding="utf-8")
+        for stale in retired:
+            if stale in content:
+                errors.append(f"{relative(path)}: stale repo path -> {stale}")
 
 
 def check_tracked_generated_files(errors: list[str]) -> None:

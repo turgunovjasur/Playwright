@@ -2,11 +2,11 @@
 
 Status: code-confirmed
 Verified: 2026-08-11
-Source: user; `tests/smoke/test_forms/monitoring/checks/title.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/monitoring/checks/core.py`;
-`tests/smoke/test_forms/monitoring/diagnostics/core.py`;
-`tests/smoke/test_forms/monitoring/reporting.py`
+Source: user; `tests/test_forms/monitoring/checks/title.py`;
+`tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/monitoring/checks/core.py`;
+`tests/test_forms/monitoring/diagnostics/core.py`;
+`tests/test_forms/monitoring/reporting.py`
 Contract approval: approved by user
 Implementation: implemented
 
@@ -209,7 +209,7 @@ holatini o'zgartirmaydi.
 Tags: form-monitor, title, legacy, a2, shell, regression
 Status: live-ui-confirmed
 Verified: 2026-08-11
-Source: user-provided PyCharm pytest output for `tests/smoke/test_forms/test_02_prodaja_forms.py::test_prodaja_forms`
+Source: user-provided PyCharm pytest output for `tests/test_forms/test_02_prodaja_forms.py::test_prodaja_forms`
 - Qayerda: `Forms-02 — Продажа` suite'ining legacy va A2 destinationlari.
 - Dalil: barcha 38 forma `PASSED`, top-level pytest natijasi `1 passed`, process
   exit code `0` bo'ldi.
@@ -221,7 +221,7 @@ Source: user-provided PyCharm pytest output for `tests/smoke/test_forms/test_02_
 Tags: form-monitor, title, legacy, locator, false-negative
 Status: code-confirmed
 Verified: 2026-08-11
-Source: `test-results/traces/tests_smoke_test_forms_test_02_prodaja_forms.py__test_prodaja_forms.zip`; `test-results/allure-results/446f8d22-1cb3-4a2c-9422-65b3695114a3-attachment.json`; `tests/smoke/test_forms/monitoring/checks/title.py`
+Source: `test-results/traces/tests_smoke_test_forms_test_02_prodaja_forms.py__test_prodaja_forms.zip`; `test-results/allure-results/446f8d22-1cb3-4a2c-9422-65b3695114a3-attachment.json`; `tests/test_forms/monitoring/checks/title.py`
 - Qayerda: legacy `.subheader` ichidagi ikonka qo'shilgan `h6` forma title'lari.
 - Oldingi xato: `get_by_role("heading", name=<title>, exact=True)` locatori
   ikonkalı legacy headingda expected visible matn mavjud bo'lsa ham resolve
@@ -234,7 +234,7 @@ Source: `test-results/traces/tests_smoke_test_forms_test_02_prodaja_forms.py__te
 Tags: form-monitor, title, legacy, a2, inventory, shell
 Status: code-confirmed
 Verified: 2026-08-11
-Source: `test-results/traces/tests_smoke_test_forms_test_02_prodaja_forms.py__test_prodaja_forms.zip`; `test-results/allure-results/446f8d22-1cb3-4a2c-9422-65b3695114a3-attachment.json`; `tests/smoke/test_forms/monitoring/checks/url.py`; `tests/smoke/test_forms/monitoring/monitor.py`; `tests/smoke/test_forms/monitoring/suite_runner.py`
+Source: `test-results/traces/tests_smoke_test_forms_test_02_prodaja_forms.py__test_prodaja_forms.zip`; `test-results/allure-results/446f8d22-1cb3-4a2c-9422-65b3695114a3-attachment.json`; `tests/test_forms/monitoring/checks/url.py`; `tests/test_forms/monitoring/monitor.py`; `tests/test_forms/monitoring/suite_runner.py`
 - Qayerda: `Forms-02 — Продажа` ichidagi `/a2/`ga ochiladigan oltita direct
   destination.
 - Oldingi xato: suite inventory shellini destination shell authoritysi sifatida
