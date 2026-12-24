@@ -3,15 +3,14 @@ import re
 
 import allure
 
-from tests.test_purchases.flows.navigation import open_purchases
+from tests.test_purchases.flows.navigation import next_purchase_step, open_purchases
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_purchases.flows.expenses import post_expense
-from tests.test_purchases.flows.receipts import guard_submit
+from tests.test_purchases.flows.receipts import guard_submit, start_purchase
 from tests.shared.list_search import search_list_by_field
 from tests.shared.warehouse_reports import material_report
-from tests.shared.navigation import open_form_from_list
 
 
 def check_allocation(base, products, amounts):
@@ -32,7 +31,7 @@ def check_unreceived_draft(case, products, view):
 
 
 def _check_edited_allocation(base, expense, article, products):
-    base.click(name="Далее", exact=True)
+    next_purchase_step(base, "Дополнительные расходы")
     base.grid(expense, article, "3 000")
     check_allocation(base, products, (375, 1500, 1125))
 
@@ -41,7 +40,7 @@ def _open_draft_items(base, invoice):
     base.click(name="Изменить", exact=True)
     base.expect_page(heading="Закупка (изменение)", url=re.compile(r"purchase(?:%2[bB]|\+)edit"))
     base.input(label="Номер счет-фактуры", expect_value=invoice)
-    base.click(name="Далее", exact=True)
+    next_purchase_step(base, "ТМЦ")
 
 
 def _submit_draft(base, action, reference):
@@ -57,20 +56,13 @@ def check_draft_expense(case, products):
     open_purchases(base)
     if not value("draft_created"):
         with allure.step("Uch mahsulotni 1, 2 va 3 donadan qoralamaga kiritish"):
-            open_form_from_list(case.page, heading="Закупка (создание)", url=re.compile(r"purchase(?:%2[bB]|\+)add"),
-                                button="Создать закуп")
-            base.b_input(label="Поставщик", value=supplier)
-            base.input(label="Номер счет-фактуры", value=case.reference)
-            base.checkbox(label="С поступлением на склад", checked=False)
-            base.checkbox(label="Внести дополнительные расходы", checked=True)
-            base.checkbox(label="С поступлением на склад", expect_checked=False)
-            base.click(name="Далее", exact=True)
+            start_purchase(case, supplier, extra_cost=True)
             for index, product in enumerate(products):
                 base.b_input(label="Название", row_index=index, value=product)
                 base.input(label="Номер карточки", row_index=index, value=f"{case.reference}-{index + 1}")
                 base.input(label="Кол-во", row_index=index, value=str(index + 1), press_tab=True)
                 base.input(label="Цена", row_index=index, value="1000", press_tab=True)
-            base.click(name="Далее", exact=True)
+            next_purchase_step(base, "Дополнительные расходы")
         with allure.step("3 000 so‘mni mahsulotlar miqdoriga ko‘ra taqsimlash"):
             search = base.b_input(placeholder="Поиск дополнительного расхода", action="search", search_text=expense)
             search.press("ArrowDown")
@@ -78,7 +70,7 @@ def check_draft_expense(case, products):
             base.grid(expense, article, "3 000")
             base.click(name="Распределить расходы по ТМЦ", exact=True)
             check_allocation(base, products, (500, 1000, 1500))
-            base.click(name="Далее", exact=True)
+            next_purchase_step(base, "Завершение")
             base.input(label="ИТОГО", expect_value="9000")
             base.ui_select(label="Статус", value="Черновик")
             _submit_draft(base, "create_draft", case.reference)
@@ -100,7 +92,7 @@ def check_draft_expense(case, products):
         base.b_input(label="Название", row_index=1, expect_value=products[1])
         base.input(label="Кол-во", row_index=1, value="4", press_tab=True)
         _check_edited_allocation(base, expense, article, products)
-        base.click(name="Далее", exact=True)
+        next_purchase_step(base, "Завершение")
         base.input(label="ИТОГО", expect_value="11000")
         _submit_draft(base, "edit_draft", case.reference)
         base.expect_page(heading="Закупка (просмотр)", url="purchase")
