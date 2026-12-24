@@ -13,12 +13,13 @@ from tests.test_orders.helpers.flows.order import (
     open_order_summary,
     reopen_order_goods,
 )
-from tests.test_orders.helpers.navigation import save_warehouse, order_view_route, OrderPage
-from tests.shared.navigation import open_warehouses, open_form_from_list
+from tests.test_orders.helpers.flows.stock import create_warehouse
+from tests.test_orders.helpers.navigation import order_view_route, OrderPage
+from tests.shared.navigation import open_warehouses
 from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
+from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
 from utils.base_pages import UI_TIMEOUT_MS
 
@@ -27,15 +28,9 @@ def _return_warehouse(base, fixture):
     if fixture["return_warehouse"]:
         return fixture["return_warehouse"]
     name = fixture["return_name"]
-    if is_retry():
-        allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
     open_warehouses(base)
-    open_form_from_list(base.page, heading="Склад (создание)", url="warehouse")
-    base.input(label="Название", value=name)
-    base.input(label="Код", value=name)
-    base.b_input(label="Тип склада", value="Minor")
-    base.multiselect(label="Рабочие зоны", value=fixture["room"])
-    save_warehouse(base)
+    create_warehouse(base.page, name=name, code=name, warehouse_type=fixture["return_warehouse_type"],
+                     room=fixture["room"])
     return name
 
 

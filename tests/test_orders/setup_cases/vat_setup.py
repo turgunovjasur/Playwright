@@ -14,6 +14,7 @@ from tests.api.helpers.operators import staff_role, verify_active_operator, veri
 from tests.api.helpers.prices import price_values, save_price
 from tests.api.helpers.products import measure_id
 from tests.api.helpers.rooms import ensure_room_member, room_rows
+from tests.api.helpers.warehouse_rooms import ensure_minor_warehouse_type
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.setup_cases.vat_stock import check_stock_role, prepare_stock
 
@@ -160,6 +161,8 @@ def _prepare_data(api, state, baseline, *, exchange):
         if len(attached) > 1:
             raise APIError(f"{name}: bir nechta qaytarim ombori topildi")
         fixture.update(swap=prefix + "-Swap", return_name=name, return_warehouse=name if attached else None)
+        if not attached:
+            fixture["return_warehouse_type"] = ensure_minor_warehouse_type(api)
     state.values.update(warehouse_id=warehouse_id, product_id=products["Base"])
     _staff(api, state, stock_role_id=positive_id(baseline.get("role_id")))
     prepare_stock(api, state, baseline, products, WAREHOUSE)

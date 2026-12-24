@@ -10,7 +10,23 @@ from tests.shared.inventory import INVENTORY_VIEW_HEADING
 from tests.shared.tabs import named_tab, reload_read_only_page
 from playwright.sync_api import expect
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS
-from tests.test_orders.helpers.navigation import OrderPage
+from tests.shared.navigation import open_form_from_list
+from tests.runners.helpers.retry.reconcile import allow_absent_ui_write
+from tests.test_orders.helpers.navigation import OrderPage, save_warehouse
+
+
+def create_warehouse(page, *, name, code, warehouse_type, room):
+    """Omborlar ro'yxatidan yangi ombor ochib, ish zonasiga biriktiradi."""
+    base = OrderPage(page)
+    with allure.step("2 - Alohida ombor yaratish formasini ochish"):
+        allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
+        open_form_from_list(page, heading="Склад (создание)", url="warehouse")
+    with allure.step("3 - Ombor turini tanlab, ish zonasiga biriktirish va saqlash"):
+        base.input(label="Название", value=name)
+        base.input(label="Код", value=code)
+        base.b_input(label="Тип склада", value=warehouse_type, exact=True)
+        base.multiselect(label="Рабочие зоны", value=room)
+        save_warehouse(base)
 
 
 def read_stock(case, warehouse, *, product_id=None, lot=None):
