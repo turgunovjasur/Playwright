@@ -1,5 +1,4 @@
 """Admin prepares one ordinary draft in the dedicated 12% VAT branch."""
-import re
 from contextlib import closing
 
 import allure
@@ -11,8 +10,8 @@ from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.state import stable_uuid
 from tests.test_orders.setup_cases.vat_setup import prepare_vat_branch
-from tests.test_orders.test_imports.business_cases.order_date_import import (
-    DATE, FIELDS, QUANTITY, order_import_workbook, submit_order_import,
+from tests.test_orders.helpers.flows.order_import import (
+    QUANTITY, open_order_import, order_import_columns, order_import_workbook, preview_order_import, save_order_import,
 )
 from tests.shared.authorization import dashboard, login
 
@@ -39,37 +38,23 @@ def open_vat_branch(page, baseline, directory, *, exchange=False):
     return fixture
 
 
-@allure.step("Eski «Заказы → Создать → Импорт по датам» orqali 1 dona uchun yangi qoralama saqlash")
+@allure.step("«Заказы → Создать → Импорт» orqali 1 dona uchun yangi qoralama saqlash")
 def prepare_vat_draft(base, fixture, *, checkpoint="vat_draft_id"):
     page = base.page
     open_order_list(base, a2=True)
-    base.action("Импорт по датам", menu="Создать")
-    base.expect_page(heading="Заказ / Импорт", url="trade/tdeal/order/import_many")
-    base.ui_select(label="Статус", expect_value="Черновик")
-    columns = {label: index for index, label in enumerate((*FIELDS, "Тип оплаты"), start=1)}
-    rows = page.locator(".smt-data-row:visible")
-    for label, number in columns.items():
-        name = re.compile(r"^\s*" + re.escape(label) + r"\s*\*?\s*(?:Заполнение.*)?\s*$")
-        row = rows.filter(has=page.locator('[data-smt-col-key="name"]').filter(has_text=name))
-        editor = row.locator('[data-smt-col-key="column_number"] input')
-        editor.fill(str(number))
-        editor.press("Tab")
-    for label in ("Рабочая зона", "Штат", "Клиент", "Склад", "ТМЦ", "Тип оплаты"):
+    # This fixture needs one draft for today, without the multi-date import permission.
+    route = open_order_import(base, by_date=False)
+    record = {**fixture["ids"], QUANTITY: 1, "Тип ТМЦ": "G", "Балансовый": "Y"}
+    columns, start = order_import_columns(base, record)
+    for label in ("Рабочая зона", "Штат", "Клиент", "Склад", "ТМЦ", "Типы оплат"):
         control = page.locator("smt-control").filter(has=page.get_by_text(label, exact=True))
-        control.locator('input[type="radio"][value="id"]').check(force=True)
-    day = base.input(label="Дата доставки по умолчанию", return_value=True)
-    start = int(base.input(label="Начальная строка", return_value=True))
-    record = {**fixture["ids"], QUANTITY: 1, "Тип ТМЦ": "G", "Балансовый": "Y",
-              "Дата и время заказа": day + " 11:30:00", DATE: day}
-    page.locator('main input[type="file"]').set_input_files({
-        "name": f"{checkpoint}.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        "buffer": order_import_workbook(columns, start, [record]),
-    })
-    submit_order_import(base, "Загрузить файл", "import_file")
+        base.radio(label="По ИД", click=True, root=control)
+    content = order_import_workbook(columns, start, [record])
+    preview_order_import(base, route, f"{checkpoint}.xlsx", content)
     preview = page.locator(".smt-data-row:visible").filter(has=page.get_by_text(fixture["goods"], exact=True))
     expect(preview).to_have_count(1)
     base.text(fixture["client"], fixture["price_type"], root=preview)
     order_id = positive_id(preview.locator('[data-smt-col-key="deal_id"]').inner_text().strip())
     value(checkpoint, order_id)
-    submit_order_import(base, "Сохранить", "save")
+    save_order_import(base, route)
     return order_id

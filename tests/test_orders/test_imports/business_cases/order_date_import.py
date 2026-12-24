@@ -1,11 +1,7 @@
 """C01. Eski Заказы → Создать → Импорт по датам, bitta buyurtma sanasi va ikki yetkazish sanasi."""
-from io import BytesIO
 import re
-from urllib.parse import urlsplit
 
 import allure
-from openpyxl import Workbook
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order import client_order_rows
@@ -20,12 +16,11 @@ from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.helpers.flows.mixed_units import check_line
 from tests.test_orders.helpers.flows.order_goods_import import client_order_ids
 from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME
-from utils.base_pages import UI_TIMEOUT_MS
-from utils.report_safety import safe_text
+from tests.test_orders.helpers.flows.order_import import (
+    QUANTITY, open_order_import, order_import_columns, order_import_workbook, preview_order_import, save_order_import,
+)
 
-ROUTE = "trade/tdeal/order/import_many"
 DATE = "Дата доставки"
-QUANTITY = "Количество заказа"
 FIELDS = ("Рабочая зона", "Штат", "Клиент", "Склад", "ИД типа цены", "ТМЦ",
           "Тип ТМЦ", "Балансовый", QUANTITY, "Дата и время заказа", DATE)
 
@@ -33,37 +28,7 @@ FIELDS = ("Рабочая зона", "Штат", "Клиент", "Склад", "
 def _workbook(case, catalog, state, delivery_dates):
     """Joriy ustun raqamlari, identifikator rejimlari va birinchi qatorga mos fayl tuzish."""
     page, base = case.page, OrderPage(case.page)
-    rows = page.locator(".smt-data-row:visible")
-    # A new API-setup operator has no saved Excel mapping. Reserve every
-    # configured column, including optional fields outside this workbook.
-    assigned = rows.locator('[data-smt-col-key="column_number"] input').evaluate_all(
-        "inputs => inputs.map(input => input.value)"
-    )
-    used = {int(raw) for raw in assigned if raw.isdecimal()}
-    free = (n for n in range(1, 16385) if n not in used)
-    columns = {}
-    for label in (*FIELDS, "Тип оплаты"):
-        name_cell = page.locator('[data-smt-col-key="name"]').filter(
-            has_text=re.compile(r"^\s*" + re.escape(label) + r"\s*\*?\s*(?:Заполнение.*)?\s*$")
-        )
-        editor = rows.filter(has=name_cell).locator('[data-smt-col-key="column_number"] input')
-        expect(editor).to_have_count(1)
-        raw = editor.input_value()
-        if label == "Тип оплаты" and not raw:
-            continue
-        if not raw:
-            number = next(free, None)
-            if number is None:
-                raise RetryBlocked("Excel importi uchun bo‘sh ustun qolmagan")
-            raw = str(number)
-            base.input(locator=editor, value=raw, press_tab=True)
-            expect(editor).to_have_value(raw)
-        if not raw.isdecimal() or not 1 <= int(raw) <= 16384 or int(raw) in columns.values():
-            raise RetryBlocked(f"Import ustuni tanlanmagan yoki takrorlangan: {label} = {raw!r}")
-        columns[label] = int(raw)
-    start = int(base.input(label="Начальная строка", return_value=True))
-    if not 1 <= start < 1048576:
-        raise RetryBlocked("Ikkita ma’lumot qatori uchun boshlang‘ich satr yaroqsiz")
+    columns, start = order_import_columns(base, (*FIELDS, "Тип оплаты"), optional=("Тип оплаты",))
     baseline = case.baseline
     ids = {"Рабочая зона": baseline["room_id"], "Штат": baseline["robot_id"], "Клиент": case.client_id,
            "Склад": baseline["warehouse_id"], "ТМЦ": baseline["product_id"]}
@@ -96,55 +61,6 @@ def _workbook(case, catalog, state, delivery_dates):
     records = [{**fields, DATE: delivery, QUANTITY: quantity}
                for delivery, quantity in zip(delivery_dates, (1, 3), strict=True)]
     return order_import_workbook(columns, start, records)
-
-
-def order_import_workbook(columns, start, records):
-    book = Workbook()
-    try:
-        sheet = book.active
-        if start > 1:
-            for label, column in columns.items():
-                sheet.cell(start - 1, column, label)
-        for index, record in enumerate(records):
-            for label, item in record.items():
-                sheet.cell(start + index, columns[label], item)
-        buffer = BytesIO()
-        book.save(buffer)
-        return buffer.getvalue()
-    finally:
-        book.close()
-
-
-def submit_order_import(base, button, action):
-    page = base.page
-    def received(response):
-        return (response.request.method == "POST" and
-                urlsplit(response.url).path.endswith("/" + ROUTE + ":" + action))
-
-    with page.expect_response(received, timeout=UI_TIMEOUT_MS) as pending:
-        base.click(name=button, exact=True)
-        confirm = page.get_by_role("dialog").get_by_role("button", name=re.compile("^да$", re.I))
-        error = page.get_by_role("dialog").filter(has=page.get_by_role("heading", name="Ошибка", exact=True))
-        while not pending.is_done():
-            try:
-                confirm.or_(error).first.wait_for(state="visible", timeout=250)
-            except PlaywrightTimeoutError:
-                continue
-            if error.is_visible():
-                raise AssertionError(f"{button}: {error.inner_text()}")
-            base.confirm_biruni()
-            break
-    response = pending.value
-    if not response.ok:
-        raise AssertionError(f"{button}: HTTP {response.status}")
-    response.finished()
-    if action == "import_file":
-        # A rejected workbook still returns HTTP 200 with no preview rows.
-        preview = response.json()
-        if isinstance(preview, dict) and preview.get("errors"):
-            error = preview["errors"][0]
-            details = safe_text(error.get("items", []))[:500]
-            raise AssertionError(f"Excel importi, {error.get('row_id', '?')}-qator: {details}")
 
 
 def _preview(case):
@@ -190,24 +106,17 @@ def run_order_date_import(case, catalog, directory):
             case.check("Importdan avval alohida klientda buyurtma yo‘q", [], client_order_ids(api, case.client_id))
             require_available(case, 4)
             with allure.step("Eski Заказы ro‘yxatidan sanalar bo‘yicha importni ochish"):
-                base.action("Импорт по датам", menu="Создать")
-                base.expect_page(heading="Заказ / Импорт", url="/a2/" + ROUTE)
-                base.ui_select(label="Статус", expect_value="Черновик")
+                route = open_order_import(base, by_date=True)
                 today = base.input(label="Дата доставки по умолчанию", expect_value=re.compile(r"^\d{2}\.\d{2}\.\d{4}$"),
                                    return_value=True)
                 dates = [today, base.date(today, days=1)]
                 content = _workbook(case, catalog, state, dates)
             with allure.step("Bitta fayldagi 1 va 3 donani ikki yetkazish sanasiga yuklash"):
                 allure.attach(content, name="Ikki yetkazish sanasi", extension="xlsx")
-                page.locator('main input[type="file"]').set_input_files({
-                    "name": "ikki-sana.xlsx", "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    "buffer": content,
-                })
-                expect(page.get_by_role("button", name="Удалить файл", exact=True)).to_be_visible()
-                submit_order_import(base, "Загрузить файл", "import_file")
+                preview_order_import(base, route, "ikki-sana.xlsx", content)
                 orders = _preview(case)
                 prior = value("two_date_import_save", {"dates": dates, "orders": orders})
-                submit_order_import(base, "Сохранить", "save")
+                save_order_import(base, route)
         dates, orders = prior["dates"], prior["orders"]
         for quantity, delivery in zip((1, 3), dates, strict=True):
             identity = orders[str(quantity)]
