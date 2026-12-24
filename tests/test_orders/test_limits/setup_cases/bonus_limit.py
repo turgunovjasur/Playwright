@@ -5,6 +5,7 @@ API faqat tayyorlovga tegishli. Buyurtma va limit sarfi UI orqali tekshiriladi.
 from copy import deepcopy
 from decimal import Decimal
 import json
+from scripts.atomic_files import write_json_atomic
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
@@ -20,9 +21,7 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive]
 
 def persist(data, directory):
     path = directory / "bonus-limit-setup.json"
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    temporary.replace(path)
+    write_json_atomic(path, data)
 
 
 def run_prepare_price(baseline, data, directory):

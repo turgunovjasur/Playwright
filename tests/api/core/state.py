@@ -1,15 +1,15 @@
 """Isolated setup state and parameterized, network-derived request payloads."""
 
-import json
 import os
 from datetime import datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from scripts.atomic_files import write_json_atomic
+from tests.api.core.templates import load_contracts
 from tests.api.core.client import APIError, SmartupAPI, positive_id
 
 
-CONTRACTS = json.loads(Path(__file__).with_name("request_templates.json").read_text(encoding="utf-8"))
+CONTRACTS = load_contracts()
 
 
 class SetupState:
@@ -31,9 +31,7 @@ class SetupState:
     def save(self, **values):
         self.values.update(values)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(self.path)
+        write_json_atomic(self.path, self.values)
 
     def save_id(self, key, value):
         self.save(**{key: positive_id(value)})

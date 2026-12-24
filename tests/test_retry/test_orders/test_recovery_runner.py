@@ -6,9 +6,11 @@ Initial failures are expected evidence; final checks still must pass independent
 from copy import deepcopy
 import allure
 import pytest
+from tests.api.helpers.products import verify_product
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.test_orders.helpers.flows.order import fill_order_reference, select_client_product
 from tests.test_orders.helpers.navigation import open_order_view
-from tests.api.core.client import positive_id, require_fields
+from tests.api.core.client import positive_id
 from tests.api.core.state import CONTRACTS
 from tests.runners.helpers.group_runtime import _context
 from tests.runners.helpers.preparation.models import PreparationSpec, PreparationResult
@@ -42,11 +44,11 @@ def _product(baseline, directory, key, *, interrupt=None, monkeypatch=None):
     try:
         api = state.user()
         def probe(entry):
-            row = exact_row(api, "anor/mr/product/inventory_list:table", "product_id", "code", code)
+            row = exact_row(api, INVENTORY_TABLE, "product_id", "code", code)
             if not row:
                 return PreparationResult("missing")
             identity = positive_id(row["product_id"])
-            require_fields(api.model("anor/mr/product/inventory_view", product_id=identity), name=name, code=code, state="A")
+            verify_product(api, identity, name=name, code=code)
             confirm_entity("product", code, identity, verified=True)
             return PreparationResult("ready", {"product_id": identity, "code": code}, "Exact code bo‘yicha aynan 1 ta TMZ")
         def prepare(entry):

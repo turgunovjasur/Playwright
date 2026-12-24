@@ -11,6 +11,23 @@ import allure
 from tests.api.core.client import APIError, SmartupAPI, positive_id, require_fields
 
 
+LICENSE_TABLE = "biruni/kl/license_list:table_license"
+
+
+def read_licenses(api, statuses, *, sort=None):
+    return api.table(
+        LICENSE_TABLE, ["license_id", "license_name", "status"],
+        filters=["status", "=", list(statuses)], sort=sort,
+    )
+
+
+def read_license_users(api, license_id, fields):
+    return api.table(
+        "biruni/kl/license_user_list:table", fields,
+        data={"license_id": license_id, "attached": "Y", "filter_license_id": None},
+    )
+
+
 @contextmanager
 def license_admin(baseline):
     license_id = positive_id(baseline["license_id"])
@@ -21,16 +38,14 @@ def license_admin(baseline):
         connection.execute("BEGIN IMMEDIATE")
         api.login(f"admin@{baseline['company_code']}", os.environ["COMPANY_PASSWORD"])
         api.use_filial(api.admin_filial_id)
-        row = api.one("biruni/kl/license_list:table_license", ["license_name", "status"],
+        row = api.one(LICENSE_TABLE, ["license_name", "status"],
                       filters=["license_id", "=", license_id])
         require_fields(row, license_name="ERP users", status="A")
         yield api, license_id
 
 
 def members(api, license_id):
-    rows = api.table("biruni/kl/license_user_list:table", ["user_id"],
-                     data={"license_id": license_id, "attached": "Y", "filter_license_id": None})
-    return {str(row["user_id"]) for row in rows}
+    return {str(row["user_id"]) for row in read_license_users(api, license_id, ["user_id"])}
 
 
 def _set_member(api, license_id, user, attached):

@@ -1,4 +1,5 @@
 """TMZ limiti uchun own mahsulot va klient; limitning o‘zi UI tayyorlovidir."""
+from scripts.atomic_files import write_atomic
 from tests.runners.helpers.retry.checkpoints import draft_or_reused_posted
 from copy import deepcopy
 from datetime import datetime
@@ -27,10 +28,8 @@ from tests.test_orders.helpers.flows.stock import read_stock
 def persist(data, directory):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "product-limit-setup.json"
-    temporary = path.with_suffix(".tmp")
     content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    temporary.write_text(content, encoding="utf-8")
-    temporary.replace(path)
+    write_atomic(path, content)
 
 
 def run_prepare_product(baseline, data, directory):

@@ -18,6 +18,7 @@ import re
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
+from scripts.atomic_files import write_json_atomic
 from tests.runners.groups import (
     FLOW_CODES, GROUP_FEATURES, RUNNERS, VERIFICATION_RUNNERS,
     flow_title, legacy_scenario_code, section_title,
@@ -248,9 +249,7 @@ def _backup_write(path, data, backup):
     backup.mkdir(parents=True, exist_ok=True)
     target = backup / path.name
     if not target.exists(): target.write_bytes(path.read_bytes())
-    temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomic(path, data)
 
 
 def prepare_presentation(source, target, *, started_at_ms=None):
@@ -365,7 +364,6 @@ def _identity(full_name):
     module, _, test = full_name.partition("#")
     group = next((g for g in GROUP_FEATURES if module.endswith(f"test_{g}_runner")), None)
     return group, test
-
 
 
 def order_report_section(kind):

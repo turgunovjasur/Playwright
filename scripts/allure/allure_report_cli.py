@@ -12,13 +12,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Mapping, Sequence
 
-if __package__:
-    from .allure_identity import prepare_report_results
-else:
-    from allure_identity import prepare_report_results
-
-
 ROOT = Path(__file__).resolve().parents[2]
+if not __package__:
+    sys.path.insert(0, str(ROOT))
+
+from scripts.allure.allure_identity import prepare_report_results
 
 
 class AllureCliNotInstalled(FileNotFoundError):

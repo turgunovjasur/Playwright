@@ -2,6 +2,7 @@
 import allure
 import pytest
 
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.api.core.client import require_fields
 from tests.api.core.endpoints.products import product_price_import
 from tests.api.core.public_client import check
@@ -20,7 +21,7 @@ def run_product_price_import_unknown_item(api, smartup, qa_code):
         _, _, goods, _ = prepare(smartup)
         price = state.payload("price_type_uzb")["code"]
         filters = ["code", "=", qa_code]
-        table = "anor/mr/product/inventory_list:table"
+        table = INVENTORY_TABLE
         check("Noma’lum kod", setup.table(table, ["product_id"], filters=filters), [])
         rates = [{"price_type_code": price, "price": 12500}]
         items = [{"inventory_code": code, "price_type": rates} for code in (qa_code, goods["code"])]

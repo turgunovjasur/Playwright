@@ -4,6 +4,7 @@ from contextlib import closing
 
 import allure
 
+from tests.api.helpers.license import read_licenses
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.core.state import SetupState
 from tests.api.helpers.bank_account import read_qa_account
@@ -23,8 +24,7 @@ def selected_modules():
 
 
 def _license_id(api, user_id):
-    rows = api.table("biruni/kl/license_list:table_license", ["license_id", "license_name", "status"],
-                     filters=["status", "=", ["A"]])
+    rows = read_licenses(api, ["A"])
     attached = [positive_id(row["license_id"]) for row in rows
                 if row["license_name"] == "ERP users" and row["status"] == "A"
                 and str(user_id) in members(api, row["license_id"])]

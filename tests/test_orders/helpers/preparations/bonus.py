@@ -7,6 +7,8 @@ order yaratish, chegirmani qo'llash va moliyaviy tekshiruvlar UI testlarda qolad
 import json
 from copy import deepcopy
 from pathlib import Path
+from scripts.atomic_files import write_atomic
+from tests.shared.inventory_routes import read_product
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -63,9 +65,7 @@ def prepare_business_promotions(baseline):
     def persist():
         content = json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
         (run_directory / "setup.json").write_text(content, encoding="utf-8")
-        temporary = directory / "setup.json.tmp"
-        temporary.write_text(content, encoding="utf-8")
-        temporary.replace(directory / "setup.json")
+        write_atomic(directory / "setup.json", content)
 
     persist()
     try:
@@ -75,7 +75,7 @@ def prepare_business_promotions(baseline):
                 (metadata["product_id"], metadata["product_name"]),
                 (metadata["bonus_product_id"], metadata["bonus_product_name"]),
             ):
-                model = api.model("anor/mr/product/inventory_view", product_id=product_id)
+                model = read_product(api, product_id)
                 require_fields(model, name=product_name, state="A")
             verify_price(api, metadata["product_id"], metadata["price_type_id"], 7000,
                          message="Setup mahsulotining narxi 7 000 so'm emas")

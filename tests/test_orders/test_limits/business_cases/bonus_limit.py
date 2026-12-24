@@ -9,6 +9,7 @@ from urllib.parse import urlsplit, unquote
 import allure
 import pytest
 from playwright.sync_api import expect
+from scripts.atomic_files import write_atomic
 from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
 from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_order_offers, select_client_product
@@ -29,9 +30,7 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive]
 def _remember(case, directory):
     path = directory / "bonus-limit-chain.json"
     content = json.dumps(case.promotions, ensure_ascii=False, indent=2) + "\n"
-    temp = path.with_suffix(".tmp")
-    temp.write_text(content)
-    temp.replace(path)
+    write_atomic(path, content)
     allure.attach(content, "Umumiy bonus limiti zanjiri", allure.attachment_type.JSON)
 
 

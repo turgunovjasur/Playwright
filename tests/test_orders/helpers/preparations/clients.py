@@ -8,6 +8,7 @@ o'zgartirilmaydi. Yangi klientlar qayta tekshirish uchun saqlanadi.
 import json
 from copy import deepcopy
 from pathlib import Path
+from scripts.atomic_files import write_atomic
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -89,9 +90,7 @@ def prepare_order_client(baseline, *, purpose, kind, directory):
     def persist(stage):
         metadata["stage"] = stage
         text = json.dumps(metadata, ensure_ascii=False, indent=2) + "\n"
-        temporary = directory / "client.json.tmp"
-        temporary.write_text(text, encoding="utf-8")
-        temporary.replace(directory / "client.json")
+        write_atomic(directory / "client.json", text)
         label = CLIENT_TYPES[purpose][0]
         allure.attach(text, f"{label} — {kind}: {stage}", allure.attachment_type.JSON)
 

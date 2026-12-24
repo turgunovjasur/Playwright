@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from decimal import Decimal
 from urllib.parse import urlsplit, unquote, parse_qs
 import allure
+from tests.shared.inventory_routes import INVENTORY_VIEW
 from tests.shared.grid_columns import require_single_page
 from tests.shared.amounts import parse_amount
 from tests.shared.inventory import INVENTORY_VIEW_HEADING
@@ -20,7 +21,7 @@ def read_stock(case, warehouse, *, product_id=None, lot=None):
     # A stock-only setup can use the initial tab. Preserve an open business
     # form by doing its inventory check in the attempt's inventory tab.
     current = urlsplit(primary.url)
-    stock_view = current.path.endswith("/anor/mr/product/inventory_view")
+    stock_view = current.path.endswith("/" + INVENTORY_VIEW)
     target = nullcontext(primary) if primary.url == "about:blank" or stock_view else named_tab(primary, "inventory")
     with target as page:
         return _stock_for_product(page, warehouse, product_id, lot)
@@ -29,7 +30,7 @@ def read_stock(case, warehouse, *, product_id=None, lot=None):
 def _stock_for_product(page, warehouse, product_id, lot):
     observed = {}
     def capture(response):
-        if not unquote(urlsplit(response.url).path).endswith("/anor/mr/product/inventory_view:balances"):
+        if not unquote(urlsplit(response.url).path).endswith(f"/{INVENTORY_VIEW}:balances"):
             return
         try:
             if str(response.request.post_data_json.get("d", {}).get("product_id")) == product_id:
@@ -56,14 +57,14 @@ def _read_stock(page, warehouse, *, product_id, observed, lot):
         raise ValueError("Stock readback uchun baseline product_id raqam bo'lishi kerak")
     with allure.step("Setup mahsuloti viewini aniq ID bilan ochish"):
         current = urlsplit(page.url)
-        same_product = (current.path.endswith("/anor/mr/product/inventory_view")
+        same_product = (current.path.endswith("/" + INVENTORY_VIEW)
                         and parse_qs(current.query).get("product_id") == [product_id])
         balances_open = same_product and page.get_by_text("Доступный остаток", exact=True).first.is_visible()
         if balances_open:
             reload_button = page.locator('main smt-data-table-menu smt-button-group-item[smtvalue="reload"] button').first
             if reload_button.is_visible():
                 def fresh(response):
-                    return (unquote(urlsplit(response.url).path).endswith("/anor/mr/product/inventory_view:balances")
+                    return (unquote(urlsplit(response.url).path).endswith(f"/{INVENTORY_VIEW}:balances")
                             and str(response.request.post_data_json.get("d", {}).get("product_id")) == product_id
                             and response.status == 200)
                 with page.expect_response(fresh, timeout=A2_DOCUMENT_TIMEOUT_MS) as updated:
@@ -73,7 +74,7 @@ def _read_stock(page, warehouse, *, product_id, observed, lot):
                 reload_read_only_page(page, page.url)
                 balances_open = False
         elif not same_product:
-            base.open_route(f"anor/mr/product/inventory_view?product_id={product_id}",
+            base.open_route(f"{INVENTORY_VIEW}?product_id={product_id}",
                             heading=INVENTORY_VIEW_HEADING, timeout=A2_DOCUMENT_TIMEOUT_MS)
     with allure.step("Mahsulotning ombor qoldiqlarini ochish"):
         if not balances_open:

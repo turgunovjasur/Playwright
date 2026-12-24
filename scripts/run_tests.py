@@ -14,10 +14,11 @@ if not __package__:
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from scripts.runner.api_setup_bridge import validate_api_baseline
-from scripts.runner.environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.environment import configure_company, validate_company
 from scripts.runner.run_plan import BUSINESS_TARGETS, load_plan, run_plan, validate_targets
 from scripts.runner.run_settings import apply_settings, describe_settings, load_local_dotenv
 from scripts.validation.validate_page_navigation import validate_runner_navigation
+from scripts.runner.run_settings import enable_setup_flags, env_flag
 from tests.test_orders.groups import VERIFICATION_RUNNERS
 
 
@@ -34,11 +35,6 @@ TARGETS = {
     "suppliers": ("tests/test_suppliers", ""),
     "retry-orders": (VERIFICATION_RUNNERS["recovery"], ""),
 }
-
-
-def env_flag(env, name):
-    """1/0 environment flagida faqat `1` bo'lsa `True` qaytaradi."""
-    return env.get(name, "0") == "1"
 
 
 def command_text(command):
@@ -114,10 +110,11 @@ def main():
     except (OSError, ValueError) as error:
         print(f"Run rejasi xato: {error}", file=sys.stderr)
         return 2
+    enable_setup_flags(
+        env, headless=args.headless, new_code="--new-code" in pytest_extra,
+        disable_license_policy=args.disable_license_policy,
+    )
     for enabled, key in (
-        (args.headless, "HEADLESS"),
-        ("--new-code" in pytest_extra, "NEW_CODE"),
-        (args.disable_license_policy, "DISABLE_LICENSE_POLICY"),
         (args.open_report, "OPEN_REPORT"),
         (args.show_trace, "SHOW_TRACE"),
     ):
@@ -162,20 +159,12 @@ def main():
         )
         return 2
 
-    environment_url = env.get("COMPANY_URL") or env.get("URL") or ""
-    if local_dotenv_exists:
-        company_url_arg = environment_url
-        company_code = env.get("COMPANY_CODE", "")
-    else:
-        company_url_arg = args.url or environment_url
-        company_code = args.company_code or env.get("COMPANY_CODE") or ""
+    cli_options = {} if local_dotenv_exists else vars(args)
+    create_company = configure_company(env, cli_options)
+    company_url_arg = env["COMPANY_URL"]
     disable_license_policy = env_flag(env, "DISABLE_LICENSE_POLICY")
 
-    create_company = company_code == "1"
-    env["COMPANY_CODE"] = company_code
-
     env["SMARTUP_RUNNER"] = "1"
-    env["COMPANY_URL"] = company_url_arg
     if args.clean_results:
         env["CLEAN_ALLURE_RESULTS"] = "1"
     if create_company and (plan or business or (args.target in TARGETS and not TARGETS[args.target][1])):
@@ -185,33 +174,11 @@ def main():
         print("company target faqat COMPANY_CODE=1 bilan ishlaydi", file=sys.stderr)
         return 2
 
-    if create_company:
-        head_email = (
-            env.get("HEAD_ADMIN_EMAIL", "")
-            if local_dotenv_exists
-            else (args.head_email or env.get("HEAD_ADMIN_EMAIL") or "")
-        )
-        head_password = (
-            env.get("HEAD_ADMIN_PASSWORD", "")
-            if local_dotenv_exists
-            else (args.head_password or env.get("HEAD_ADMIN_PASSWORD") or "")
-        )
-        env["HEAD_ADMIN_EMAIL"] = head_email
-        env["HEAD_ADMIN_PASSWORD"] = head_password
-    else:
-        if local_dotenv_exists:
-            company_password = env.get("COMPANY_PASSWORD", "")
-        else:
-            company_password = args.company_password or env.get("COMPANY_PASSWORD") or ""
-        env["COMPANY_PASSWORD"] = company_password
-
     try:
-        check_requiremants(env, cli_options={} if local_dotenv_exists else vars(args))
+        validate_company(env, cli_options)
     except ValueError as error:
         print(str(error), file=sys.stderr)
         return 2
-    if create_company:
-        env["COMPANY_PASSWORD"] = CREATED_COMPANY_PASSWORD
 
     if plan:
         return run_plan(ROOT, plan, env, TARGETS)
@@ -233,7 +200,7 @@ def main():
     if env_flag(env, "HEADLESS"):
         pytest_command.append("--headless")
     pytest_command.extend(["--url", company_url_arg])
-    pytest_command.extend(["--company-code", company_code])
+    pytest_command.extend(["--company-code", env["COMPANY_CODE"]])
     if create_company:
         pytest_command.extend(["--head-email", env["HEAD_ADMIN_EMAIL"]])
         pytest_command.extend(["--head-password", env["HEAD_ADMIN_PASSWORD"]])

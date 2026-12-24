@@ -6,6 +6,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.api.core.client import positive_id, require_fields
 from tests.api.helpers.license import receiver_license
 from tests.api.core.state import SetupState
@@ -66,7 +67,7 @@ def attach_receiver_product(case, branch, directory):
             head.call(route + "$attach", {"sector_id": sector["sector_id"], "product_ids": [product_id]})
         attached = head.one(route + ":inventories", columns, data=query, filters=product_filter)
         require_fields(attached, product_id=product_id, name=case.product)
-        catalog = head.use_filial(filial["filial_id"]).one("anor/mr/product/inventory_list:table",
+        catalog = head.use_filial(filial["filial_id"]).one(INVENTORY_TABLE,
                                                            columns, filters=product_filter)
         case.check(f"{sector['name']} · B katalogidagi tovar", (product_id, case.product),
                    (str(catalog["product_id"]), catalog["name"]))

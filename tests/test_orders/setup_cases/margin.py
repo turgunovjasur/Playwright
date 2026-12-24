@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
+from scripts.atomic_files import write_json_atomic
 from tests.shared.navigation import open_rooms
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
@@ -66,9 +67,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
     def persist(stage):
         margin["stage"] = stage
         path = directory / "margin-setup.json"
-        temporary = path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(margin, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        write_json_atomic(path, margin)
 
     persist("planned")
     try:

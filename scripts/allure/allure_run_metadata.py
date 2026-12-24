@@ -4,6 +4,11 @@ import os
 import sys
 from pathlib import Path
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.atomic_files import write_json_atomic
+
 
 def record_phase(results_dir, phase, exit_code, *, problem=None):
     if not results_dir:
@@ -20,9 +25,7 @@ def record_phase(results_dir, phase, exit_code, *, problem=None):
         problem = reasons.get(exit_code, "Test jarayoni kutilmaganda to‘xtadi")
     errors = [{"message": f"{phase} · {problem} (exit {exit_code})"}] if problem else []
     path = directory / f"smartup-{phase.lower().replace(' ', '-')}-globals.json"
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps({"errors": errors}, ensure_ascii=False), encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomic(path, {"errors": errors}, indent=None, newline=False)
 
 
 def record_module(results_dir, directory, run, exit_code):

@@ -2,6 +2,7 @@
 import allure
 import pytest
 
+from tests.shared.inventory_routes import read_product
 from tests.api.core.client import require_fields
 from tests.api.core.endpoints.products import product_photo_import
 from tests.api.core.public_client import accepted, check
@@ -21,7 +22,7 @@ def run_product_photo_import_save(api, smartup):
         digest = upload_qa_photo(setup)
         item = {"code": goods["code"], "photo": digest}
         accepted(product_photo_import(api, [item]), code=goods["code"])
-        saved = setup.model("anor/mr/product/inventory_view", product_id=goods["id"])
+        saved = read_product(setup, goods["id"])
         require_fields(saved, code=goods["code"])
         check("Biriktirilgan suratlar", len(saved["photos"]), 1)
         check("Fayl SHA qiymati", digest in str(saved["photos"][0]), True)

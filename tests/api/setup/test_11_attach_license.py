@@ -3,6 +3,7 @@
 import allure
 import pytest
 
+from tests.api.helpers.license import read_license_users, read_licenses
 from tests.api.core.client import APIError
 from tests.api.core.setup_reporting import api_setup_case
 from tests.test_setup.flow_setup.flow_license import license_policy_disabled
@@ -20,7 +21,7 @@ def run_attach_license(api_setup):
         pytest.skip("Licensing policy is disabled for the new company")
     with allure.step("1 - Resolve the active ERP users license"):
         api = s.admin(head_filial=True)
-        licenses = api.table("biruni/kl/license_list:table_license", ["license_id", "license_name", "status"], filters=["status", "=", ["A", "P"]], sort=["-created_on"])
+        licenses = read_licenses(api, ["A", "P"], sort=["-created_on"])
         matches = [row for row in licenses if row["license_name"] == "ERP users"]
         if not matches:
             raise APIError("No active ERP users license found")
@@ -30,14 +31,13 @@ def run_attach_license(api_setup):
         if purchased and str(license_id) != str(purchased):
             raise APIError("Newest ERP users license differs from this run's verified purchase")
     with allure.step("2 - Detach current users, matching the UI setup license step"):
-        data = {"license_id": license_id, "attached": "Y", "filter_license_id": None}
-        attached = api.table("biruni/kl/license_user_list:table", ["user_id", "name"], data=data)
+        attached = read_license_users(api, license_id, ["user_id", "name"])
         previous_users = [row["user_id"] for row in attached]
         if previous_users:
             api.call("biruni/kl/license_user_list$detach", {"license_id": license_id, "user_id": previous_users})
     with allure.step("3 - Attach and verify the setup user"):
         api.call("biruni/kl/license_user_list$attach", {"license_id": license_id, "user_id": s["user_id"]})
-        actual = api.table("biruni/kl/license_user_list:table", ["user_id"], data=data)
+        actual = read_license_users(api, license_id, ["user_id"])
         if {str(row["user_id"]) for row in actual} != {str(s["user_id"])}:
             raise APIError("ERP users license was not assigned to the setup user")
         s.save_id("license_id", license_id)

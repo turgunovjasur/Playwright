@@ -3,6 +3,7 @@
 Room attachment API21 va kirim API23 kontraktlaridan foydalaniladi.
 Biznes order yaratilmaydi, mavjud fixturelar o'chirilmaydi.
 """
+from scripts.atomic_files import write_json_atomic
 from tests.test_orders.helpers.navigation import save_warehouse
 from tests.shared.navigation import open_warehouses
 from tests.runners.helpers.retry.checkpoints import draft_or_reused_posted
@@ -37,9 +38,7 @@ def _persist(directory, metadata):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "two-warehouses-setup.json"
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomic(path, metadata)
 
 
 def run_prepare_two_warehouses(case, directory):

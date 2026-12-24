@@ -10,6 +10,7 @@ from pathlib import Path
 import allure
 import pytest
 
+from scripts.atomic_files import write_json_atomic
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.helpers.branches import attach_branch_price_type
 from tests.api.helpers.rooms import attach_to_room, room_rows
@@ -46,9 +47,7 @@ def run_prepare_return_price(baseline, data, directory):
     def persist(stage):
         metadata["stage"] = stage
         path = directory / "return-price-setup.json"
-        temporary = path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        write_json_atomic(path, metadata)
 
     persist("planned")
     try:

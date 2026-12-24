@@ -6,6 +6,7 @@ Consumers still run their saved-model/value assertions. Unknown writes stop.
 import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from utils.license_errors import is_license_denied
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 
@@ -13,7 +14,7 @@ from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 CREATES = {
     "anor/mr/person/natural_person+add$save": ("anor/mrf/client_list:table", "client_id", "name", "first_name"),
     "anor/mr/product/service+add$save": ("anor/mr/product/service_list:table", "product_id", "code", "code"),
-    "anor/mr/product/inventory+add$save": ("anor/mr/product/inventory_list:table", "product_id", "name", "name"),
+    "anor/mr/product/inventory+add$save": (INVENTORY_TABLE, "product_id", "name", "name"),
     "anor/mcg/action+add$save": ("anor/mcg/action_list:table", "action_id", "name", "name"),
     "anor/mkr/price_type+add:save": ("anor/mkr/price_type_list:table", "price_type_id", "name", "name"),
     "anor/mkw/init_balance/init_inventory_balance+add$save": (

@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.etree import ElementTree
+from scripts.atomic_files import write_atomic, write_json_atomic
 
 
 REQUIRED_KEYS = (
@@ -102,9 +103,7 @@ def record_setup_success(root, env, *, started_at, junit_path=None):
         "junit_path": str(junit.resolve()),
         "runner": str(runner.relative_to(root)), "steps": sorted(expected),
     }
-    temporary = manifest_path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(manifest_path)
+    write_json_atomic(manifest_path, manifest, ensure_ascii=True)
     return manifest_path
 
 
@@ -166,9 +165,7 @@ def _ui_setup(root, env, junit, started_at):
             "baseline_sha256": hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest(),
             "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest(),
         }
-        temporary = proof.with_suffix(".tmp")
-        temporary.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(proof)
+        write_json_atomic(proof, record, indent=None, newline=False)
     return data
 
 
@@ -230,7 +227,5 @@ def select_setup_baseline(root, env, *, required_keys=()):
         backups.mkdir(exist_ok=True)
         digest = hashlib.sha256(target.read_bytes()).hexdigest()
         (backups / f"{digest}.json").write_bytes(target.read_bytes())
-    temporary = target.with_suffix(".json.tmp")
-    temporary.write_bytes(contents)
-    temporary.replace(target)
+    write_atomic(target, contents)
     return target

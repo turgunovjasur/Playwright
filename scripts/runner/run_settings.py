@@ -86,3 +86,15 @@ def describe_settings(env, *, setup_target=None):
             values.extend(f"{name}={int(target == setup_target)}" for name, target in SETUP_TARGETS.items())
         values.extend(f"{field}={env[key]}" for field, (key, _) in fields.items())
         print(f"[{section}] " + "  ".join(values))
+
+
+def env_flag(env, name):
+    return env.get(name, "0") == "1"
+
+
+def enable_setup_flags(env, *, headless, new_code, disable_license_policy):
+    for enabled, key in (
+        (headless, "HEADLESS"), (new_code, "NEW_CODE"), (disable_license_policy, "DISABLE_LICENSE_POLICY"),
+    ):
+        if enabled:
+            env[key] = "1"

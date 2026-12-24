@@ -4,6 +4,7 @@ from contextlib import closing, contextmanager
 import allure
 import pytest
 
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.endpoints import warehouse as wh
 from tests.api.core.public_client import (
@@ -83,7 +84,7 @@ def prepare_destination(state, goods):
         admin.call(table + "$attach", {"sector_id": sector, "product_ids": [goods["id"]]})
     with receiver(state) as (target, api):
         setup = target.user()
-        item = setup.one("anor/mr/product/inventory_list:table", columns, filters=item_filter)
+        item = setup.one(INVENTORY_TABLE, columns, filters=item_filter)
         require_fields(item, name=goods["code"], product_id=goods["id"])
         payment = setup.one("anor/mkr/payment_type_list:table", ["code", "state"],
                             filters=["payment_type_id", "=", target["payment_type_id"]])

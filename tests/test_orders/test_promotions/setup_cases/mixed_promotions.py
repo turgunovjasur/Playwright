@@ -1,6 +1,7 @@
 """Majburiy bonus + ixtiyoriy skidka: faqat shu guruhga tegishli API tayyorlovlar."""
 from copy import deepcopy
 import json
+from scripts.atomic_files import write_json_atomic
 from tests.test_orders.helpers.preparations.promotion_prices import (
     create_promotion_price,
     prepare_reward,
@@ -27,9 +28,7 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
 
 def _persist(data, directory):
     path = directory / "mixed-promotions-setup.json"
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomic(path, data)
 
 
 def run_prepare_price(baseline, data, directory):

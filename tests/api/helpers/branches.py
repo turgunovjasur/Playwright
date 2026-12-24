@@ -1,4 +1,5 @@
 """Branch settings shared by the setup and dedicated business test branches."""
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.api.core.client import APIError, positive_id, require_fields
 
 
@@ -8,7 +9,7 @@ BRANCH_ENTITIES = {
     "natural_client": ("anor/mr/person/natural_person_list:table", "person_id"),
     "natural_person": ("anor/mr/person/natural_person_list:table", "person_id"),
     "price_type_uzb": ("anor/mkr/price_type_list:table", "price_type_id"),
-    "product": ("anor/mr/product/inventory_list:table", "product_id"),
+    "product": (INVENTORY_TABLE, "product_id"),
     "robot": ("anor/mrf/robot_list:table", "robot_id"),
     "room": ("anor/mrf/room_list:table", "room_id"),
     "sector": ("anor/mr/sector_list:table", "sector_id"),
