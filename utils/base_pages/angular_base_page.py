@@ -90,6 +90,45 @@ class AngularBasePage(CommonPage):
 
     # ------------------------------------------------------------------------------------------------------------------
 
+    def _editable_headers(self, root, label_pattern):
+        # Route/title can change while the old read-only list is still visible.
+        # Its header is not a field: only editable table rows qualify here.
+        editable_tables = root.locator("smt-table").filter(
+            has=self.page.locator(
+                ".smt-data-row input:not([type='checkbox']):not([type='radio']):not([type='hidden']), "
+                ".smt-data-row textarea"
+            ).filter(visible=True)
+        )
+        return grid_headers(editable_tables).filter(
+            has_text=label_pattern,
+            visible=True,
+        )
+
+    def _editable_cell(self, header, *, row_index=0, row_text=None, timeout=UI_TIMEOUT_MS):
+        key = header.get_attribute("data-smt-col-key", timeout=timeout)
+        if not key:
+            raise AssertionError("Jadval ustunining kaliti topilmadi")
+        rows = header.locator("xpath=ancestor::smt-table[1]").locator(".smt-data-row")
+        if row_text is None:
+            row = rows.nth(row_index)
+        else:
+            row = self._named_grid_row(rows=rows, row_text=row_text, timeout=timeout)
+        cell = row.locator(f'[data-smt-col-key="{key}"]')
+        expect(cell).to_be_visible(timeout=timeout)
+        return cell
+
+    def _named_grid_input(self, *, root, label, row_text):
+        header = self._editable_headers(root, self._label_pattern(label))
+        expect(header).to_have_count(1, timeout=UI_TIMEOUT_MS)
+        cell = self._editable_cell(header, row_text=row_text)
+        return self._text_fields(cell).filter(visible=True)
+
+    @staticmethod
+    def _text_fields(control):
+        return control.locator(
+            "input:not([type='checkbox']):not([type='radio']):not([type='hidden']), textarea"
+        )
+
     def _control(
         self,
         label,
@@ -116,18 +155,7 @@ class AngularBasePage(CommonPage):
             has_text=label_pattern, visible=True,
         ).locator(":scope + smt-control:has(smt-data-select)").filter(visible=True)
         controls = controls.or_(inline_controls).or_(menu_labeled_controls)
-        # Route/title can change while the old read-only list is still visible.
-        # Its header is not a field: only editable table rows qualify here.
-        editable_tables = root.locator("smt-table").filter(
-            has=self.page.locator(
-                ".smt-data-row input:not([type='checkbox']):not([type='radio']):not([type='hidden']), "
-                ".smt-data-row textarea"
-            ).filter(visible=True)
-        )
-        headers = grid_headers(editable_tables).filter(
-            has_text=label_pattern,
-            visible=True,
-        )
+        headers = self._editable_headers(root, label_pattern)
         candidate = controls.or_(headers).first
         expect(candidate).to_be_visible(timeout=timeout)
         # Read from the resolved candidate; count()/is_visible() snapshots can
@@ -136,13 +164,7 @@ class AngularBasePage(CommonPage):
         if is_header:
             header = headers.nth(index)
             expect(header).to_be_visible(timeout=timeout)
-            key = header.get_attribute("data-smt-col-key")
-            table = header.locator("xpath=ancestor::smt-table[1]")
-            cell = table.locator(".smt-data-row").nth(row_index).locator(
-                f'[data-smt-col-key="{key}"]'
-            )
-            expect(cell).to_be_visible(timeout=timeout)
-            return cell
+            return self._editable_cell(header, row_index=row_index, timeout=timeout)
         if row_index:
             raise ValueError("row_index faqat tahrirlanadigan jadval maydoni uchun")
         control = controls.nth(index)
@@ -291,6 +313,7 @@ class AngularBasePage(CommonPage):
         return_value=False,
         index=0,
         row_index=0,
+        row_text=None,
         root=None,
         clear=True,
         press_tab=False,
@@ -300,19 +323,21 @@ class AngularBasePage(CommonPage):
         String expect_value tekshiruvida barcha whitespace e'tiborsiz qoladi;
         regex expect_value o'z holicha ishlatiladi. Biruni-number inputida
         avtomatik value asserti ham formatlashdagi whitespace'ni hisobga olmaydi.
+        row_text berilsa, label bilan nomlangan ustun va aniq matnli
+        yagona qator kesishmasidagi maydon tanlanadi.
         """
         root = self._input_root(
             root=root, locator=locator, label=label,
             ng_model=ng_model, placeholder=placeholder, index=index,
-            row_index=row_index, clear=clear, press_tab=press_tab,
+            row_index=row_index, row_text=row_text, clear=clear, press_tab=press_tab,
             return_value=return_value,
         )
-        if label is not None:
+        if row_text is not None:
+            input_el = self._named_grid_input(root=root, label=label, row_text=row_text)
+            expect(input_el).to_have_count(1, timeout=UI_TIMEOUT_MS)
+        elif label is not None:
             control = self._control(label, index=index, row_index=row_index, root=root)
-            input_el = control.locator(
-                "input:not([type='checkbox']):not([type='radio']):not([type='hidden']), "
-                "textarea"
-            ).first
+            input_el = self._text_fields(control).first
         elif ng_model is not None:
             model_name = str(ng_model)
             short_name = model_name.removeprefix("d.")

@@ -10,7 +10,7 @@ from tests.shared.inventory import (
     enter_inventory_view,
     open_inventory_list,
     open_product_prices,
-    product_price_input,
+    product_price,
     save_product_prices,
     start_inventory_product,
     view_inventory_product,
@@ -69,11 +69,7 @@ def _single_prices(case, product, *, verify):
         open_product_prices(base, product["code"], product["name"])
         base.input(label="ТМЦ", expect_value=product["name"])
         for kind, key in (("UZB", "price_uzs"), ("USA", "price_usd")):
-            field = product_price_input(base, f"Price Type {kind}-pw{case.code}")
-            if verify:
-                base.input(locator=field, expect_value=product[key])
-            else:
-                base.input(locator=field, value=product[key], press_tab=True)
+            product_price(base, f"Price Type {kind}-pw{case.code}", product[key], verify=verify)
     with allure.step("Tekshiruvdan keyin yopish" if verify else "Ikkala narxni saqlash"):
         if verify:
             close_inventory_form(base)

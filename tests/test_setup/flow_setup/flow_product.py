@@ -4,7 +4,7 @@ from tests.shared.inventory import (
     INVENTORY_LIST,
     open_inventory_list,
     open_product_prices,
-    product_price_input,
+    product_price,
     save_product_prices,
     start_inventory_product,
     view_inventory_product,
@@ -58,7 +58,7 @@ def create_product_with_price(
         open_product_prices(base, product_code, product_name)
 
     with allure.step(f"7 - {price_label} narxni saqlash va TMCni ro'yxatda tekshirish"):
-        base.input(locator=product_price_input(base, price_type_name), value=price, press_tab=True)
+        product_price(base, price_type_name, price)
         save_product_prices(base)
         base.grid_controller(search=product_code)
         base.grid(product_code, product_name)

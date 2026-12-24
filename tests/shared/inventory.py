@@ -39,13 +39,10 @@ def open_product_prices(base, code, name):
     base.expect_page(heading="ТМЦ (установка цен)", url="anor/mr/product/product_set_price")
 
 
-def product_price_input(base, price_type):
-    table = base.page.get_by_text("Цена с НДС и акцизом", exact=True).filter(visible=True).locator(
-        "xpath=ancestor::*[self::b-grid or self::b-pg-grid or self::table or self::smt-data-table or self::smt-table][1]"
-    )
-    row = base.grid(price_type, root=table)
-    # This editor's gross-price column follows the purchase cost.
-    return base.grid_cell(row, 4).locator("input:visible")
+def product_price(base, price_type, amount, *, verify=False):
+    """Use the same row and gross price column for writes and readback."""
+    options = {"expect_value": amount} if verify else {"value": amount, "press_tab": True}
+    base.input(label="Цена с НДС и акцизом", row_text=price_type, **options)
 
 
 def save_product_prices(base):

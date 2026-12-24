@@ -201,7 +201,7 @@ class CommonPage:
 
     def _input_root(
         self, *, root, locator, label, ng_model, placeholder, index,
-        row_index, clear, press_tab, return_value,
+        row_index, row_text, clear, press_tab, return_value,
     ):
         self._validate_options(
             'input',
@@ -220,6 +220,13 @@ class CommonPage:
                 "input(): locator, label, ng_model yoki placeholder dan aynan bittasini bering"
             )
 
+        if row_text is not None:
+            if not isinstance(label, str) or not label.strip():
+                raise ValueError("input(): row_text uchun ustun nomi (label) kerak")
+            if not isinstance(row_text, str) or not row_text.strip():
+                raise ValueError("input(): row_text bo‘sh bo‘lmagan matn bo‘lishi kerak")
+            if index or row_index:
+                raise ValueError("input(): row_text bilan index yoki row_index ishlatilmaydi")
         if row_index and label is None:
             raise ValueError("row_index uchun jadval ustuni label bilan berilishi kerak")
         return root
@@ -359,3 +366,9 @@ class CommonPage:
         if return_value:
             return input_el.input_value()
         return input_el
+
+    def _named_grid_row(self, *, rows, row_text, timeout):
+        text = self.page.get_by_text(row_text, exact=True).filter(visible=True)
+        row = rows.filter(has=text, visible=True)
+        expect(row).to_have_count(1, timeout=timeout)
+        return row

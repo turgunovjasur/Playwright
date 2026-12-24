@@ -1273,13 +1273,26 @@ class BasePage(CommonPage):
 
         header = matching_headers[index]
         expect(header).to_be_visible(timeout=min(timeout, 2_000))
-        header_box = header.bounding_box()
-        if header_box is None:
-            raise AssertionError(f"Grid header has no bounding box: {label}")
-
         if row_index:
             grid = grid.locator(".tbl-row:visible").nth(row_index)
             expect(grid).to_be_visible(timeout=timeout)
+        return self._field_under_header(grid, header, label, target=target, timeout=timeout)
+
+    def _named_grid_input(self, *, root, label, row_text):
+        # A visible price editor can coexist with a read-only list underneath.
+        heading = self.page.get_by_text(label, exact=True).filter(visible=True)
+        grid = root.locator("b-pg-grid, b-grid, table").filter(has=heading, visible=True)
+        headers = grid.locator(".tbl-header-cell, :scope > thead > tr > :is(th, td)")
+        header = headers.filter(has_text=self._label_pattern(label), visible=True)
+        expect(header).to_have_count(1, timeout=UI_TIMEOUT_MS)
+        rows = grid.locator(".tbl-row, :scope > tbody > tr")
+        row = self._named_grid_row(rows=rows, row_text=row_text, timeout=UI_TIMEOUT_MS)
+        return self._field_under_header(row, header, label, target="input", timeout=UI_TIMEOUT_MS, unique=True)
+
+    def _field_under_header(self, grid, header, label, *, target, timeout, unique=False):
+        header_box = header.bounding_box()
+        if header_box is None:
+            raise AssertionError(f"Grid header has no bounding box: {label}")
 
         if target == "b-input":
             candidates = grid.locator("b-input:visible")
@@ -1303,6 +1316,7 @@ class BasePage(CommonPage):
         header_right = header_box["x"] + header_box["width"]
         header_bottom = header_box["y"] + header_box["height"]
 
+        match = None
         for candidate_index in range(candidates.count()):
             candidate = candidates.nth(candidate_index)
             box = candidate.bounding_box()
@@ -1310,8 +1324,14 @@ class BasePage(CommonPage):
                 continue
             center_x = box["x"] + box["width"] / 2
             if header_left <= center_x <= header_right and box["y"] >= header_bottom:
-                return candidate
+                if not unique:
+                    return candidate
+                if match is not None:
+                    raise AssertionError(f"Multiple fields under grid header: {label}")
+                match = candidate
 
+        if match is not None:
+            return match
         raise AssertionError(f"Field not found under grid header: {label} (target={target})")
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -1686,6 +1706,7 @@ class BasePage(CommonPage):
         return_value=False,
         index=0,
         row_index=0,
+        row_text=None,
         root=None,
         clear=True,
         press_tab=False,
@@ -1712,14 +1733,19 @@ class BasePage(CommonPage):
         String expect_value tekshiruvida barcha whitespace e'tiborsiz qoladi;
         regex expect_value o'z holicha ishlatiladi. b-number inputida avtomatik
         value asserti ham formatlashdagi whitespace'ni hisobga olmaydi.
+        row_text berilsa, label bilan nomlangan ustun va aniq matnli
+        yagona qator kesishmasidagi maydon tanlanadi.
         """
         root = self._input_root(
             root=root, locator=locator, label=label,
             ng_model=ng_model, placeholder=placeholder, index=index,
-            row_index=row_index, clear=clear, press_tab=press_tab,
+            row_index=row_index, row_text=row_text, clear=clear, press_tab=press_tab,
             return_value=return_value,
         )
-        if label is not None:
+        if row_text is not None:
+            input_el = self._named_grid_input(root=root, label=label, row_text=row_text)
+            expect(input_el).to_have_count(1, timeout=UI_TIMEOUT_MS)
+        elif label is not None:
             input_el = self._field_locator_by_label(label, index=index, row_index=row_index, root=root, target="input")
         elif ng_model is not None:
             input_el = root.locator(
