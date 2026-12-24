@@ -51,6 +51,10 @@ def run_bonus_draft(case, key):
     order = {"id": oid, "reference": case.reference}
     case.workflow[key] = order
     case.checkpoint()
+    _check_original_bonus(case, order)
+
+
+def _check_original_bonus(case, order):
     base = open_saved(case, order)
     base.form_view(label="Сумма заказа", expect_value="4150", remove_spaces=True)
     check_line(case, case.product, case.price_type, quantity=5, price=1000, discount=-850, net=4150)
@@ -85,10 +89,7 @@ def run_list_price_change(case, key):
             _choose_target_price(case, order, target)
             base.confirm_biruni("Изменить типы цен?", button_name="Нет")
             close_order_view(base)
-            open_saved(case, order)
-            base.form_view(label="Сумма заказа", expect_value="4150", remove_spaces=True)
-            check_line(case, case.product, case.price_type, quantity=5, price=1000, discount=-850, net=4150)
-            _saved_bonus(case)
+            _check_original_bonus(case, order)
             verified(cancelled)
         with allure.step("Barcha TMZ uchun yangi narx turini tasdiqlash"):
             _choose_target_price(case, order, target)

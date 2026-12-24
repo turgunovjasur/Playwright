@@ -31,6 +31,12 @@ def check_unreceived_draft(case, products, view):
     OrderPage(case.page).expect_page(heading="Закупка (просмотр)", url="purchase_view")
 
 
+def _check_edited_allocation(base, expense, article, products):
+    base.click(name="Далее", exact=True)
+    base.grid(expense, article, "3 000")
+    check_allocation(base, products, (375, 1500, 1125))
+
+
 def _open_draft_items(base, invoice):
     base.click(name="Изменить", exact=True)
     base.expect_page(heading="Закупка (изменение)", url=re.compile(r"purchase(?:%2[bB]|\+)edit"))
@@ -89,9 +95,7 @@ def check_draft_expense(case, products):
         _open_draft_items(base, case.reference)
         base.b_input(label="Название", row_index=1, expect_value=products[1])
         base.input(label="Кол-во", row_index=1, value="4", press_tab=True)
-        base.click(name="Далее", exact=True)
-        base.grid(expense, article, "3 000")
-        check_allocation(base, products, (375, 1500, 1125))
+        _check_edited_allocation(base, expense, article, products)
         base.click(name="Далее", exact=True)
         base.input(label="ИТОГО", expect_value="11000")
         guard_submit("edit_draft", case.reference)
@@ -106,6 +110,4 @@ def check_draft_expense(case, products):
         for index, (product, quantity) in enumerate(zip(products, (1, 4, 3), strict=True)):
             base.b_input(label="Название", row_index=index, expect_value=product)
             base.input(label="Кол-во", row_index=index, expect_value=str(quantity))
-        base.click(name="Далее", exact=True)
-        base.grid(expense, article, "3 000")
-        check_allocation(base, products, (375, 1500, 1125))
+        _check_edited_allocation(base, expense, article, products)

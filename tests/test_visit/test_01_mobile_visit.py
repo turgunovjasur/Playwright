@@ -4,9 +4,9 @@ from datetime import datetime
 
 import allure
 
+from tests.test_visit.flow_visit.flow_navigate import check_visit_user, login_visit_user
 from tests.test_visit.flow_visit.flow_navigate import find_visit, open_visit
 from tests.test_visit.flow_visit.visit_sync import build_minimal_visit
-from tests.shared.authorization import authorization
 from tests.test_visit.flow_visit.flow_mobile_authorization import authorize_mobile
 from tests.test_visit.flow_visit.flow_visit_sync import sync_visit
 from utils.data_store import load_data, save_data
@@ -56,27 +56,17 @@ def web_verify_minimal_visit(page, visit):
     5. Visit viewdagi asosiy va qo'shimcha qiymatlarni tekshirish.
     6. Visit note'ni tekshirish va server Visit IDni saqlash.
     """
-    with allure.step("3 - Web user sifatida login qilish"):
-        code = load_data("code")
-        authorization(page, who="user", code=code)
-
+    user = login_visit_user(page)
     base = AutoBasePage(page)
-    client_name = f"natural_client-pw{code}"
-    user_person_name = f"natural_person-pw{code}"
-    room_name = f"room-pw{code}"
 
     with allure.step("4 - Visit listda yaratilgan exact Visitni topish"):
-        visit_row, server_visit_id = find_visit(
-            page, note=visit.visit_note, client_name=client_name, room_name=room_name, user_person_name=user_person_name,
-        )
+        visit_row, server_visit_id = find_visit(page, note=visit.visit_note, user=user)
 
     with allure.step("5 - Visit viewdagi asosiy va qo'shimcha qiymatlarni tekshirish"):
         open_visit(page, visit_row, server_visit_id)
         actual_visit_time = base.input(label="Время визита", index=0, return_value=True)
         _require_close_datetime(actual_visit_time, visit.ended_on, field="Visit view vaqti")
-        base.input(label="Рабочая зона", expect_value=room_name)
-        base.input(label="Пользователь", expect_value=user_person_name)
-        base.input(label="Клиент", expect_value=client_name)
+        check_visit_user(base, user)
         base.click(name="Дополнительная информация", role="tab", exact=True)
         actual_begun_on = base.input(label="Начало визита", return_value=True)
         actual_ended_on = base.input(label="Конец визита", return_value=True)
@@ -85,7 +75,7 @@ def web_verify_minimal_visit(page, visit):
 
     with allure.step("6 - Visit note va server Visit IDni saqlash"):
         base.click(name="Примечания", role="tab", exact=True)
-        base.grid(visit.visit_note, user_person_name)
+        base.grid(visit.visit_note, user.user_person_name)
         save_data("visit_id", server_visit_id)
 
     return server_visit_id

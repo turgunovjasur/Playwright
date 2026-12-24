@@ -1,14 +1,11 @@
-from datetime import datetime
-from uuid import uuid4
 
 import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.shared.authorization import authorization
+from tests.test_reports.flow_report.report_helpers import start_admin_report
 from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
 from utils.base_pages import UI_TIMEOUT_MS
-from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -31,12 +28,7 @@ def run_report_integration_three_check(page):
     4. HTML preview hosil qilib, uchta nomlangan sheetni ketma-ket ochish.
     5. EXCEL outputni generate qilib non-empty XLSX downloadni tekshirish.
     """
-    base = AutoBasePage(page)
-    run_suffix = uuid4().hex[:8]
-    month_start = datetime.now().replace(day=1)
-
-    authorization(page, who="admin")
-    base.switch_filial(first_filial=True)
+    base, run_suffix, month_start = start_admin_report(page)
 
     with allure.step("1 - Birinchi operatsion filialda Integration №3 reportini ochish"):
         open_report(base, "integration_three", "Интеграция №3 NEON")

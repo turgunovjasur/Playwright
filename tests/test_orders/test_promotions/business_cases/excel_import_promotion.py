@@ -5,6 +5,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order_goods_import import find_imported_goods_row
 from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.order import open_new_order_goods
 from tests.test_orders.helpers.navigation import order_view_route
@@ -89,9 +90,7 @@ def run_promotion_after_excel_import(case, *, product_code):
         reopen_order_goods(page)
         _eligible_bonus(case)
         base.tab(name="Товар")
-        row = page.locator(".smt-data-row:visible").filter(has_text=case.price_type).filter(has_text="Основной склад")
-        expect(row).to_have_count(1)
-        base.b_input(label="Название", expect_value=case.product)
+        row = find_imported_goods_row(case, base)
         base.click(name="Удалить", exact=True, root=row)
         expect(row).to_have_count(0)
     row = import_goods_row(case, product_code=product_code, quantity=3, order_id=draft["id"])

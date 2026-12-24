@@ -2,6 +2,7 @@ import re
 
 import allure
 
+from tests.shared.navigation import expect_room_attachment, open_room_attachment
 from tests.shared.navigation import open_rooms
 from tests.shared.authorization import authorization
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -59,9 +60,7 @@ def run_room_attachment(page, code):
         open_rooms(base)
 
     with allure.step("3 - Ish zonasining biriktirish sahifasini ochish"):
-        base.grid(room_name, click=True)
-        base.click(name="Прикрепление", exact=True)
-        base.expect_page(heading=f"Рабочая зона (прикрепление): {room_name}", url="room_attachment")
+        open_room_attachment(base, room_name)
 
     with allure.step("4 - To'lov turlarini ulash"):
         _attach_available(base, "Типы оплат", expected_count=4)
@@ -119,7 +118,7 @@ def run_room_attachment(page, code):
                 base.wait_for_loader()
                 if not re.search(r"/room_attachment(?:[?#]|$)", page.url):
                     base.click(name="Закрыть", exact=True)
-                base.expect_page(heading=f"Рабочая зона (прикрепление): {room_name}", url="room_attachment")
+                expect_room_attachment(base, room_name)
                 base.tab(name="Тип цены", section=True)
 
     with allure.step("12 - 'Акция' narx turini roomga ulash va tekshirish"):

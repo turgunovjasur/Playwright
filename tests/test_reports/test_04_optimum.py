@@ -1,12 +1,9 @@
-from datetime import datetime
-from uuid import uuid4
 
 import allure
 import pytest
 
-from tests.shared.authorization import authorization
+from tests.test_reports.flow_report.report_helpers import start_admin_report
 from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
-from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -26,12 +23,7 @@ def run_report_optimum_check(page):
     3. Sozlamani saqlab main formaga qaytishni tekshirish.
     4. Optimum ZIP download nomi va fayl bo'sh emasligini tekshirish.
     """
-    base = AutoBasePage(page)
-    run_suffix = uuid4().hex[:8]
-    month_start = datetime.now().replace(day=1)
-
-    authorization(page, who="admin")
-    base.switch_filial(first_filial=True)
+    base, run_suffix, month_start = start_admin_report(page)
 
     with allure.step("1 - Optimum reporti va period defaultlarini tekshirish"):
         open_report(base, "optimum", "Интеграция OPTIMUM")

@@ -1,5 +1,10 @@
+from dataclasses import dataclass
+
+import allure
 from playwright.sync_api import expect
 
+from utils.data_store import load_data
+from tests.shared.authorization import authorization
 from utils.helper_utils import query_int_from_url
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -26,14 +31,35 @@ def navigate_to_a2(page, tab, path, timeout=A2_NAVIGATION_TIMEOUT, *, name):
 # ----------------------------------------------------------------------------------------------------------------------
 
 
-def find_visit(page, *, note, client_name, room_name, user_person_name):
+@dataclass(frozen=True)
+class VisitUser:
+    code: str
+    client_name: str
+    user_person_name: str
+    room_name: str
+
+
+def login_visit_user(page):
+    with allure.step("3 - Web user sifatida login qilish"):
+        code = load_data("code")
+        authorization(page, who="user", code=code)
+    return VisitUser(code, f"natural_client-pw{code}", f"natural_person-pw{code}", f"room-pw{code}")
+
+
+def check_visit_user(base, user):
+    base.input(label="Рабочая зона", expect_value=user.room_name)
+    base.input(label="Пользователь", expect_value=user.user_person_name)
+    base.input(label="Клиент", expect_value=user.client_name)
+
+
+def find_visit(page, *, note, user):
     base = AutoBasePage(page)
     navigate_to_a2(page, tab="Продажа", name="Визиты", path="trade/tvt/visit_list")
     base.expect_page(heading="Визиты", url="trade/tvt/visit_list")
     base.grid_setting(menu_name="Настройка таблицы", field_name="Примечание к визиту")
     visit_id_index = base.grid_setting(menu_name="Настройка таблицы", field_name="ИД")
-    base.grid_controller(search=client_name)
-    visit_row = base.grid(note, client_name, room_name, user_person_name, "Новый")
+    base.grid_controller(search=user.client_name)
+    visit_row = base.grid(note, user.client_name, user.room_name, user.user_person_name, "Новый")
     server_visit_id = int(base.grid_cell(visit_row, visit_id_index, return_value=True))
     if server_visit_id <= 0:
         raise AssertionError("Web Visit ID musbat integer emas")

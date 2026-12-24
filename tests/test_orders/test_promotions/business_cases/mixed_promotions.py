@@ -19,6 +19,30 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
               allure.feature("Majburiy va ixtiyoriy aksiyalar birga")]
 
 
+def _set_bank_draft(case, base):
+    open_order_summary(case.page)
+    base.b_input(label="Тип оплаты", value=case.promotions["payments"]["bank"]["name"], clear=True)
+    fill_order_reference(base, case.reference, "Черновик")
+
+
+def _toggle_discount(case, base, *, desired):
+    open_promotions_tab(base)
+    promotion_card(case.page, case.promotions["bonus"]["name"])
+    toggle = promotion_card(case.page, case.promotions["discount"]["name"]).get_by_role("switch")
+    base.checkbox(locator=toggle, expect_checked=not desired)
+    base.checkbox(locator=toggle, checked=desired)
+    open_order_summary(case.page)
+    _completion(case, 10, desired)
+
+
+def _check_saved_discount(case, base):
+    open_promotions_tab(base)
+    card = promotion_card(case.page, case.promotions["discount"]["name"])
+    base.checkbox(locator=card.get_by_role("switch"), expect_checked=True)
+    open_order_summary(case.page)
+    _completion(case, 10, True)
+
+
 def _completion(case, quantity, discount_on):
     """Shu faylning pul oracle’i: caller miqdor va tanlovni ochiq beradi."""
     base = AutoBasePage(case.page)
@@ -75,18 +99,10 @@ def run_toggle_discount(case):
             select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="10", press_tab=True)
         with allure.step("2 - Bank to‘lovi, Draft va unique TTNni belgilash"):
-            open_order_summary(page)
-            base.b_input(label="Тип оплаты", value=case.promotions["payments"]["bank"]["name"], clear=True)
-            fill_order_reference(base, case.reference, "Черновик")
+            _set_bank_draft(case, base)
         with allure.step("3 - Majburiy bonusga tegmasdan ixtiyoriy 10%ni yoqish"):
             base.click(name="Назад", exact=True)
-            open_promotions_tab(base)
-            promotion_card(page, case.promotions["bonus"]["name"])
-            toggle = promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch")
-            base.checkbox(locator=toggle, expect_checked=False)
-            base.checkbox(locator=toggle, checked=True)
-            open_order_summary(page)
-            _completion(case, 10, True)
+            _toggle_discount(case, base, desired=True)
         saved_order_id = save_order_by_reference(page, case.reference)
     case.remember_order(saved_order_id)
     order_id = case.orders[-1]
@@ -96,23 +112,14 @@ def run_toggle_discount(case):
         reopen_order_goods(page)
         with allure.step(f"5 - Qayta ochilgan ixtiyoriy skidkani {'yoqish' if desired else 'o‘chirish'}"):
             base.input(label="Кол-во", expect_value="10")
-            open_promotions_tab(base)
-            promotion_card(page, case.promotions["bonus"]["name"])
-            toggle = promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch")
-            base.checkbox(locator=toggle, expect_checked=not desired)
-            base.checkbox(locator=toggle, checked=desired)
-            open_order_summary(page)
-            _completion(case, 10, desired)
+            _toggle_discount(case, base, desired=desired)
         saved = save_edited_order(page, order_id, case.reference)
         case.check("Skidka tanlovi o‘zgarganda order ID", order_id, saved)
         with allure.step("6 - Save’dan keyin summa va majburiy B1 saqlangan"):
             _saved_result(case, 10, desired, 1)
     reopen_order_goods(page)
     with allure.step("7 - Yakuniy reopen: ixtiyoriy tanlov saqlangan, jami 63 000"):
-        open_promotions_tab(base)
-        base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=True)
-        open_order_summary(page)
-        _completion(case, 10, True)
+        _check_saved_discount(case, base)
 
 
 def run_quantity_boundary(case):
@@ -131,9 +138,7 @@ def run_quantity_boundary(case):
             select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="9", press_tab=True)
         with allure.step("2 - Bank to‘lovi bilan A9: 63 000, skidka 0"):
-            open_order_summary(page)
-            base.b_input(label="Тип оплаты", value=case.promotions["payments"]["bank"]["name"], clear=True)
-            fill_order_reference(base, case.reference, "Черновик")
+            _set_bank_draft(case, base)
             _completion(case, 9, False)
         saved_order_id = save_order_by_reference(page, case.reference)
     case.remember_order(saved_order_id)
@@ -144,13 +149,7 @@ def run_quantity_boundary(case):
     with allure.step("4 - 9 dona qayta ochilgan; 10 donaga oshirib ixtiyoriy skidkani tanlash"):
         base.input(label="Кол-во", expect_value="9")
         base.input(label="Кол-во", value="10", press_tab=True)
-        open_promotions_tab(base)
-        promotion_card(page, case.promotions["bonus"]["name"])
-        toggle = promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch")
-        base.checkbox(locator=toggle, expect_checked=False)
-        base.checkbox(locator=toggle, checked=True)
-        open_order_summary(page)
-        _completion(case, 10, True)
+        _toggle_discount(case, base, desired=True)
     saved = save_edited_order(page, order_id, case.reference)
     case.check("9 donadan 10 donaga o‘tganda order ID", order_id, saved)
     with allure.step("5 - A10 saved: skidka 7 000, jami 63 000 va majburiy B1"):
@@ -158,7 +157,4 @@ def run_quantity_boundary(case):
     reopen_order_goods(page)
     with allure.step("6 - 10 dona va ixtiyoriy tanlov qayta ochilganda saqlangan"):
         base.input(label="Кол-во", expect_value="10")
-        open_promotions_tab(base)
-        base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=True)
-        open_order_summary(page)
-        _completion(case, 10, True)
+        _check_saved_discount(case, base)

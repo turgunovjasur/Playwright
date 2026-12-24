@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 from scripts.atomic_files import write_json_atomic
+from tests.shared.navigation import open_room_attachment
 from tests.shared.navigation import open_rooms
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
@@ -169,9 +170,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
             open_rooms(base)
         with allure.step('10 - Aynan test ish zonasining biriktirish formasini ochish'):
             base.grid_controller(search=room_name)
-            base.grid(room_name, click=True)
-            base.click(name="Прикрепление", exact=True)
-            base.expect_page(heading=f"Рабочая зона (прикрепление): {room_name}", url="room_attachment")
+            open_room_attachment(base, room_name)
         base.tab(name="Скидки/наценки", section=True)
         if margin["id"] not in room_before:
             with allure.step("11 - Test chegirmasini ish zonasining Доступные ro'yxatidan biriktirish"):

@@ -2,9 +2,9 @@
 
 import allure
 
+from tests.test_visit.flow_visit.flow_navigate import check_visit_user, login_visit_user
 from tests.test_visit.flow_visit.flow_navigate import find_visit, open_visit
 from tests.test_visit.flow_visit.visit_sync import build_order_visit
-from tests.shared.authorization import authorization
 from tests.test_visit.flow_visit.flow_mobile_authorization import authorize_mobile
 from tests.test_visit.flow_visit.flow_visit_sync import sync_visit
 from utils.data_store import load_data, save_data
@@ -72,41 +72,31 @@ def web_verify_order_visit(page, visit):
     6. Linked order grididagi product va summalarni tekshirish.
     7. Linked order viewdagi asosiy qiymatlarni tekshirish.
     """
-    with allure.step("3 - Web user sifatida login qilish"):
-        code = load_data("code")
-        authorization(page, who="user", code=code)
-
+    user = login_visit_user(page)
     base = AutoBasePage(page)
-    client_name = f"natural_client-pw{code}"
-    user_person_name = f"natural_person-pw{code}"
-    room_name = f"room-pw{code}"
-    robot_name = f"robot-pw{code}"
-    product_name = f"product-pw{code}"
-    price_type_name = f"Price Type UZB-pw{code}"
+    robot_name = f"robot-pw{user.code}"
+    product_name = f"product-pw{user.code}"
+    price_type_name = f"Price Type UZB-pw{user.code}"
 
     with allure.step("4 - Visit listda orderli Visitni unique note orqali topish"):
-        visit_row, server_visit_id = find_visit(
-            page, note=visit.visit_note, client_name=client_name, room_name=room_name, user_person_name=user_person_name,
-        )
+        visit_row, server_visit_id = find_visit(page, note=visit.visit_note, user=user)
         save_data("mobile_order_server_visit_id", server_visit_id)
 
     with allure.step("5 - Orderli Visit viewdagi asosiy qiymatlarni tekshirish"):
         open_visit(page, visit_row, server_visit_id)
-        base.input(label="Рабочая зона", expect_value=room_name)
-        base.input(label="Пользователь", expect_value=user_person_name)
-        base.input(label="Клиент", expect_value=client_name)
+        check_visit_user(base, user)
 
     with allure.step("6 - Linked order grididagi product va summalarni tekshirish"):
         base.tab("Заказы", section=True)
-        order_row = base.grid(product_name, price_type_name, room_name, client_name, "Новый")
+        order_row = base.grid(product_name, price_type_name, user.room_name, user.client_name, "Новый")
         base.grid_cell(order_row, 0, expect_value=price_type_name)
         base.grid_cell(order_row, 1, expect_value=visit.quantity)
         base.grid_cell(order_row, 2, expect_value=visit.price, remove_spaces=True)
         base.grid_cell(order_row, 3, expect_value="0")
         base.grid_cell(order_row, 4, expect_value="0")
         base.grid_cell(order_row, 5, expect_value=visit.price, remove_spaces=True)
-        base.grid_cell(order_row, 6, expect_value=room_name)
-        base.grid_cell(order_row, 7, expect_value=client_name)
+        base.grid_cell(order_row, 6, expect_value=user.room_name)
+        base.grid_cell(order_row, 7, expect_value=user.client_name)
         base.grid_cell(order_row, 8, expect_value="Новый")
 
     with allure.step("7 - Linked order viewdagi asosiy qiymatlarni tekshirish"):
@@ -115,10 +105,10 @@ def web_verify_order_visit(page, visit):
         server_order_id = query_int_from_url(page.url, "deal_id")
         base.form_view(label="ИД заказа", expect_value=str(server_order_id))
         base.form_view(label="Статус", expect_value="Новый")
-        base.form_view(label="Рабочая зона", expect_value=room_name)
+        base.form_view(label="Рабочая зона", expect_value=user.room_name)
         base.form_view(label="Штат", expect_value=robot_name)
-        base.form_view(label="Торговый представитель", expect_value=user_person_name)
-        base.form_view(label="Клиент", expect_value=client_name)
+        base.form_view(label="Торговый представитель", expect_value=user.user_person_name)
+        base.form_view(label="Клиент", expect_value=user.client_name)
         base.form_view(label="Тип оплаты", expect_value="Наличные деньги")
         base.form_view(label="Валюта", expect_value="Узбекский сум")
         base.form_view(label="Сумма заказа", expect_value=visit.price, remove_spaces=True)

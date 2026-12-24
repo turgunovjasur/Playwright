@@ -61,3 +61,13 @@ def open_price_types(base):
 def open_legal_persons(base):
     base.navigate_to(tab="Справочники", name="Юридические лица")
     base.expect_page(heading="Юридические лица", url="legal_person_list")
+
+
+def expect_room_attachment(base, room_name):
+    base.expect_page(heading=f"Рабочая зона (прикрепление): {room_name}", url="room_attachment")
+
+
+def open_room_attachment(base, room_name):
+    base.grid(room_name, click=True)
+    base.click(name="Прикрепление", exact=True)
+    expect_room_attachment(base, room_name)

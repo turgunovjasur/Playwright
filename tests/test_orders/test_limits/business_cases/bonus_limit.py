@@ -10,6 +10,7 @@ import allure
 import pytest
 from playwright.sync_api import expect
 from scripts.atomic_files import write_atomic
+from tests.test_orders.helpers.flows.order import finish_offers
 from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
 from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_order_offers, select_client_product
@@ -134,9 +135,7 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
     # Edit fetches offers while opening, before the user opens the Actions tab.
     with page.expect_response(lambda response: response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith("/order/order+edit:find_extra_data")) as reopened_offers:
         reopen_order_goods(page)
-    case.check("Qayta ochilgan aksiya ro‘yxati yuklash javobi", 200, reopened_offers.value.status)
-    reopened_offers.value.finished()
-    base.wait_for_loader()
+    finish_offers(case, base, reopened_offers, caption="Qayta ochilgan aksiya ro‘yxati yuklash javobi")
     with allure.step("6 - Qayta ochilganda mahsulot, narx turi va bonus saqlangan"):
         base.input(label="Кол-во", expect_value=str(quantity))
         row = page.locator(".smt-data-row:visible").filter(has=page.get_by_text(case.price_type, exact=True))

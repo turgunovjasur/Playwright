@@ -308,6 +308,10 @@ def open_order_offers(case, *, caption):
 
     with page.expect_response(offers_loaded) as offers:
         open_promotions_tab(base)
+    finish_offers(case, base, offers, caption=caption)
+
+
+def finish_offers(case, base, offers, *, caption="Aksiyani hisoblash javobi"):
     case.check(caption, 200, offers.value.status)
     offers.value.finished()
     base.wait_for_loader()
