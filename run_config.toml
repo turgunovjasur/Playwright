@@ -37,6 +37,3 @@ show_trace = 0             # Oxirgi Playwright trace'ni ochish
 enabled = 0                # Yiqilgan testlarni Gemini orqali tahlil qilish
 max_cases = 5
 model = "gemini-2.5-flash-lite"
-
-[integration]
-integration_two_demo = 1   # 1 = lokal XML javobi, 0 = haqiqiy endpoint

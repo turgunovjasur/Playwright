@@ -1,4 +1,3 @@
-import os
 import re
 from contextlib import contextmanager
 from uuid import uuid4
@@ -11,6 +10,11 @@ from tests.test_reports.flow_report.report_helpers import generate_and_verify_do
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
 
+# Report-06 uchun 1 = lokal XML javobi, 0 = Monolith bilan haqiqiy aloqa.
+INTEGRATION_TWO_DEMO = 1
+# Bo‘sh qiymat Smartup’da saqlangan URLni o‘zgartirmaydi.
+INTEGRATION_TWO_XML_URL = "https://integration-two.invalid/xml" if INTEGRATION_TWO_DEMO else ""
+
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
     allure.epic("Report Group"),
@@ -18,10 +22,13 @@ pytestmark = [
     allure.story("Integration Two"),
 ]
 
+
 # The mock stops the two server proxy calls before they can reach an external service.
 @contextmanager
 def _monolith_transport(page):
-    if os.getenv("INTEGRATION_TWO_DEMO", "0") != "1":
+    if type(INTEGRATION_TWO_DEMO) is not int or INTEGRATION_TWO_DEMO not in (0, 1):
+        raise ValueError("INTEGRATION_TWO_DEMO faqat 0 yoki 1 bo‘lishi kerak")
+    if INTEGRATION_TWO_DEMO == 0:
         yield
         return
 
@@ -65,7 +72,7 @@ def run_report_integration_two_check(page):
     with _monolith_transport(page):
         base = AutoBasePage(page)
         run_suffix = uuid4().hex[:8]
-        xml_url = os.getenv("INTEGRATION_TWO_XML_URL", "").strip()
+        xml_url = INTEGRATION_TWO_XML_URL.strip()
 
         authorization(page, who="admin")
 

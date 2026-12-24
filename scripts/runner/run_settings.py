@@ -20,7 +20,6 @@ SETTINGS = {
         "max_cases": ("AI_MAX_CASES", 5),
         "model": ("GEMINI_MODEL", "gemini-2.5-flash-lite"),
     },
-    "integration": {"integration_two_demo": ("INTEGRATION_TWO_DEMO", 1)},
 }
 RUNTIME_KEYS = {key for fields in SETTINGS.values() for key, _ in fields.values()}
 
