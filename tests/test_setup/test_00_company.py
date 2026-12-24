@@ -27,10 +27,12 @@ def run_company(page, code):
     9. Companyni ro'yxatda code bo'yicha tekshirish.
     10. Company viewni ochish.
     11. Security sozlamalarini qo'llash.
-    12. Company code ni data storega saqlash.
+    12. Litsenziya siyosati o'chirilgan bo'lsa, sahifani qayta yuklab, holat saqlanganini tekshirish.
+    13. Company code ni data storega saqlash.
     """
     base = AutoBasePage(page)
     company_code = f"autotest{code}".lower()
+    disable_policy = license_policy_disabled()
 
     with allure.step("1 - admin head profilga kirish"):
         authorization(page, who="head")
@@ -102,10 +104,19 @@ def run_company(page, code):
     with allure.step("11 - Company viewda security sozlamalarini qo'llash"):
         base.click(name="Безопасность", role="tab", exact=True, root="app-company-view")
         base.choice(label="Ограничение количества одновременных сеансов", option="Отключено", root="app-company-security-form")
-        if license_policy_disabled():
+        if disable_policy:
             base.checkbox(label="Политика лицензирования", checked=False, root="app-company-security-form")
+            base.wait_for_loader()
 
-    with allure.step("12 - Company code ni data storega saqlash"):
+    if disable_policy:
+        with allure.step("12 - Sahifani qayta yuklab, litsenziya siyosati o'chiq saqlanganini tekshirish"):
+            company_view_url = page.url
+            page.reload(wait_until="domcontentloaded")
+            base.expect_page(heading="Компания (просмотр)", url=company_view_url)
+            base.click(name="Безопасность", role="tab", exact=True, root="app-company-view")
+            base.checkbox(label="Политика лицензирования", expect_checked=False, root="app-company-security-form")
+
+    with allure.step("13 - Company code ni data storega saqlash"):
         save_data("company_code", company_code)
 
     return company_code
