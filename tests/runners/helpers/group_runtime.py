@@ -9,7 +9,7 @@ from tests.runners.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
 
-from scripts.runner.api_setup_bridge import select_api_baseline, validate_api_baseline
+from scripts.runner.api_setup_bridge import select_setup_baseline, validate_setup_baseline
 from tests.api.helpers.currency import currency_lock
 from tests.runners.helpers.environment import ModuleEnvironmentError
 from tests.test_orders.helpers.reporting import GROUP_FEATURES, order_report_title
@@ -46,14 +46,14 @@ def module_lookup_recovery(monkeypatch, request):
 def api_business_baseline():
     root = Path(__file__).resolve().parents[3]
     try:
-        select_api_baseline(root, os.environ)
+        select_setup_baseline(root, os.environ)
         baseline = load_data_file()
-        verified = validate_api_baseline(root, os.environ)
+        verified = validate_setup_baseline(root, os.environ)
     except (OSError, ValueError, KeyError, TypeError) as error:
-        raise ModuleEnvironmentError("API setup manifesti yoki baseline yaroqsiz; qayta tayyorlash kerak") from error
+        raise ModuleEnvironmentError("Tanlangan Setup ma’lumotlari yoki tasdig‘i yaroqsiz") from error
     if baseline != verified:
         raise ModuleEnvironmentError(
-            "Tasdiqlangan API baseline kerak; avval API setupni muvaffaqiyatli yakunlang"
+            "Ishchi ma’lumotlar tasdiqlangan Setup natijasiga mos emas"
         )
     from tests.runners.helpers.retry.state import ACTIVE, digest, read, write
     journal = ACTIVE.get()
@@ -62,7 +62,7 @@ def api_business_baseline():
         plan = getattr(config, "_retry_plan", {})
         signature = digest(baseline)
         if plan and plan.get("baseline_signature") != signature:
-            raise ModuleEnvironmentError("Retry API baseline dastlabki urinishga mos emas")
+            raise ModuleEnvironmentError("Retry uchun Setup dastlabki urinishga mos emas")
         from tests.runners.helpers.runtime import run_directory
         manifest = run_directory(config) / "retry-manifest.json"
         if manifest.exists():

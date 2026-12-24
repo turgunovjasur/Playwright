@@ -39,6 +39,9 @@ def record_module(results_dir, directory, run, exit_code):
         if missing:
             reasons.append(f"Rejadagi {len(missing)} ta test bajarilmadi")
     record_phase(results_dir, run["suite"].title(), exit_code, problem=". ".join(reasons))
+    pointer = os.environ.get("SMARTUP_PLAN_RESULT_FILE")
+    if pointer:
+        Path(pointer).write_text(str(Path(results_dir).resolve()), encoding="utf-8")
 
 
 if __name__ == "__main__":

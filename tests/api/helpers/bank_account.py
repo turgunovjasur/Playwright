@@ -17,14 +17,19 @@ def _account_number(key):
     return "20208000" + positive_id(key).zfill(12)
 
 
+def qa_account_details(code):
+    return f"QA API18 {code}", _account_number(code)
+
+
 def new_qa_account(api, code):
     """Include the account in the first save. Never rewrite a pre-existing person's card."""
     bank = api.one("anor/mr/person/legal_person+add:banks", ["bank_id", "bank_code", "name"],
                    data={"bank_code": BANK_CODE}, filters=["bank_code", "=", BANK_CODE])
     require_fields(bank, bank_code=BANK_CODE)
+    name, number = qa_account_details(code)
     return {
         "bank_id": positive_id(bank["bank_id"]), "bank_code": BANK_CODE,
-        "bank_account_name": f"QA API18 {code}", "bank_account_code": _account_number(code),
+        "bank_account_name": name, "bank_account_code": number,
         "is_main": "N", "currency_id": currency_id(api, "860"), "state": "A",
     }
 

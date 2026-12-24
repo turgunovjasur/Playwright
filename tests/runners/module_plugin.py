@@ -144,7 +144,9 @@ def pytest_sessionfinish(session, exitstatus):
                     started_at=session.config._smartup_started_at,
                     results_dir=presentation, output_dir=directory,
                 )
-                report_exit = generate_run_report(directory, presentation, dict(os.environ))
+                report_exit = 0
+                if os.environ.get("DEFER_ALLURE_REPORT") != "1":
+                    report_exit = generate_run_report(directory, presentation, dict(os.environ))
                 if report_exit and not session.exitstatus:
                     session.exitstatus = pytest.ExitCode.TESTS_FAILED
             except Exception as error:

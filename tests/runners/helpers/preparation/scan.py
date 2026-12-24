@@ -4,7 +4,7 @@ from pathlib import Path
 import subprocess
 import sys
 import traceback
-from scripts.runner.api_setup_bridge import validate_api_baseline
+from scripts.runner.api_setup_bridge import validate_setup_baseline
 from tests.runners.helpers.runtime import ROOT
 from tests.runners.helpers.retry.state import digest, write
 from tests.runners.helpers.preparation.catalog_price_history import (
@@ -44,7 +44,7 @@ def scan_preparations(plan, directory):
     if not plan.get("preparation_consumers"):
         write(directory / "retry-readiness.json", result)
         return
-    baseline = validate_api_baseline(ROOT, os.environ)
+    baseline = validate_setup_baseline(ROOT, os.environ)
     if digest(baseline) != plan["baseline_signature"]:
         raise ValueError("Retry readiness baseline o‘zgargan")
     state = ModuleSetupState(directory / "readiness-scan-state.json", dict(baseline))

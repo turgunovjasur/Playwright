@@ -75,6 +75,9 @@ def configure_environment(config):
         ):
             if config.getoption(option_name):
                 env[env_name] = "1"
+    if env.get("SMARTUP_PLAN_STAGE"):
+        env["NEW_CODE"] = "1" if env["SMARTUP_PLAN_STAGE"] == env["SMARTUP_PLAN_SETUP"] else "0"
+        env["DEFER_ALLURE_REPORT"] = "1"
     try:
         check_requiremants(env, cli_options=cli_options)
     except ValueError as error:

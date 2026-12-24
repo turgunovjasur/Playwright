@@ -3,6 +3,8 @@ import allure
 from tests.shared.authorization import authorization
 from tests.test_setup.flow_setup.flow_product import create_product_with_price
 from utils.base_pages.auto_base_page import AutoBasePage
+from utils.data_store import save_data
+from utils.helper_utils import query_int_from_url
 
 pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Product")]
 
@@ -20,7 +22,7 @@ def run_product_usa(page, code):
     6. Narx belgilash formasini ochish.
     7. 1 USD narxni saqlash va ro'yxatda tekshirish.
     """
-    create_product_with_price(
+    product_view_url = create_product_with_price(
         page,
         product_name=f"product-usa-pw{code}",
         product_code=f"c_p_usa_pw{code}",
@@ -29,6 +31,7 @@ def run_product_usa(page, code):
         price="1",
         price_label="USD",
     )
+    save_data("product_id_usa", query_int_from_url(product_view_url, "product_id"))
 
 
 # ----------------------------------------------------------------------------------------------------------------------

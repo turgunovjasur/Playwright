@@ -1,0 +1,25 @@
+# Faqat bitta Setup tanlang. 1 = bajariladi, 0 = o'tkazib yuboriladi.
+# Har run yangi QA kodi yaratadi. ERP o'rni yangi foydalanuvchiga o'tishi mumkin.
+# Login, parol va server manzili .env da qoladi.
+[setup]
+ui = 0
+api = 1
+
+[business]
+orders = 1
+purchases = 1
+visit = 1
+action = 0
+suppliers = 0
+reports = 1
+
+[api]
+business = 0
+methods = 0
+
+[forms]
+enabled = 0
+
+# Retry mexanizmini tekshiradigan alohida testlar.
+[retry]
+orders = 0

@@ -3,7 +3,9 @@ import re
 import allure
 from faker import Faker
 
+from tests.api.helpers.bank_account import qa_account_details
 from tests.shared.authorization import authorization
+from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -15,7 +17,7 @@ pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Le
 fake_ru = Faker("ru_RU")
 
 
-def run_legal_person(page, code):
+def run_legal_person(page, code, *, include_bank=False):
     """Testcase: yangi yuridik shaxs (legal person) yaratish.
 
     1. Joriy company admini bilan authorization qilib, session code ni saqlash.
@@ -48,6 +50,11 @@ def run_legal_person(page, code):
             base.input(label="Код", value=legal_code)
             base.input(label="Полное название", value=legal_name)
             base.checkbox(label="Статус", expect_checked=True)
+            if include_bank:
+                name, number = qa_account_details(code)
+                base.tab(name="Расчетный счет")
+                bank = add_settlement_account(page, base, name=name, number=number)
+                base.grid(name, number, bank)
 
         with allure.step("4 - Saqlash va ro'yxatga qaytishni tasdiqlash"):
             base.click(name="Сохранить", exact=True)

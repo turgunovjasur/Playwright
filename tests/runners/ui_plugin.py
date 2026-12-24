@@ -1,9 +1,22 @@
 """UI modullariga xos metadata va setup/group dependency qoidalari."""
 
+import os
+from pathlib import Path
+
 import pytest
 
+from scripts.runner.api_setup_bridge import select_setup_baseline
 from tests.runners import ui_reporting
 from tests.test_setup.setup_errors import SetupDependencyReadyError
+
+ROOT = Path(__file__).resolve().parents[2]
+SETUP_GROUPS = {
+    "visit": ("room_id", "robot_id", "user_person_id", "currency_id_uzb", "payment_type_id"),
+    "Action": ("room_id", "price_type_name_UZB"),
+    "Suppliers": (),
+    "Report": ("price_type_name_UZB",),
+    "Forms": (),
+}
 
 _USER_SETUP_FAILED = False
 _FAILED_UI_GROUPS = {}
@@ -23,6 +36,23 @@ def pytest_collection_modifyitems(items):
             continue
         item._smartup_progress_context = ui_reporting.progress_metadata(item)
         item._smartup_forms_runner = ui_reporting.ui_group_name(item) == "Forms"
+
+
+def pytest_collection_finish(session):
+    """Restore the selected setup once before starting a configured UI module."""
+    if session.config.option.collectonly or not os.environ.get("SMARTUP_PLAN_STAGE"):
+        return
+    groups = {ui_reporting.ui_group_name(item) for item in session.items}
+    selected = groups.intersection(SETUP_GROUPS)
+    if not selected:
+        return
+    if any(Path(item.path).is_relative_to(ROOT / "tests/test_setup") for item in session.items):
+        raise pytest.UsageError("Setup va modulni alohida bajaring.")
+    keys = {key for group in selected for key in SETUP_GROUPS[group]}
+    try:
+        select_setup_baseline(ROOT, os.environ, required_keys=keys)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise pytest.UsageError(f"Joriy Setup ma’lumotlari yaroqsiz: {error}") from error
 
 
 @pytest.hookimpl(tryfirst=True)

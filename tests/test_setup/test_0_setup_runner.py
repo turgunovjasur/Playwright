@@ -3,6 +3,7 @@ import os
 import allure
 import pytest
 
+from tests.test_setup.plan_data import INTEGRATIONS, prepare_module_data, selected_modules
 from tests.test_setup.test_00_company import run_company
 from tests.test_setup.test_01_legal_person import run_legal_person
 from tests.test_setup.test_02_filial import run_filial
@@ -46,7 +47,7 @@ def test_00_company(session_page, code):
 
 @allure.title("01 - Legal Person")
 def test_01_legal_person(session_page, code):
-    run_legal_person(session_page, code)
+    run_legal_person(session_page, code, include_bank=bool(selected_modules() & INTEGRATIONS))
 
 
 @allure.title("02 - Filial")
@@ -165,8 +166,10 @@ def test_23_init_balance(session_page, code):
 
 
 @allure.title("24 - Balance")
-def test_24_balance(session_page, code):
+def test_24_balance(session_page, code, request):
     run_balance(session_page, code)
+    if not request.session.testsfailed:
+        prepare_module_data(code)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

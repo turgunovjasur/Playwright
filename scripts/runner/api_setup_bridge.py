@@ -1,8 +1,4 @@
-"""API setup natijasini tekshirib, modul uchun baseline tanlash.
-
-Faqat to'liq runner muvaffaqiyati tasdiqlangan baseline ko'chiriladi.
-Eski UI baseline zaxiralanadi; secret yoki sessiya ko'chirilmaydi.
-"""
+"""Verify standalone API evidence or the selected setup of a single run plan."""
 
 import ast
 import hashlib
@@ -36,24 +32,28 @@ def _paths(root):
 def _read_baseline(root, env):
     path, _ = _paths(root)
     data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise ValueError("API baseline JSON object bo'lishi kerak")
-    missing = [key for key in REQUIRED_KEYS if data.get(key) in (None, "", {})]
-    if missing:
-        raise ValueError("API setup to'liq emas; yetishmaydi: " + ", ".join(missing))
-    if data.get("suite") != "api_setup":
-        raise ValueError("Bu API setup baseline emas")
-    if data["url"].rstrip("/") != env["COMPANY_URL"].rstrip("/"):
-        raise ValueError("API baseline boshqa serverga tegishli")
-    if str(data["company_code"]) != env["COMPANY_CODE"]:
-        raise ValueError("API baseline boshqa kompaniyaga tegishli")
-    if data["filial_name"] != f"filial-pw{data['code']}":
-        raise ValueError("API baseline code va filial nomi mos emas")
+    _validate_data(data, env, "api_setup")
     return path, data
 
 
-def _expected_steps(root, env):
-    runner = root / "tests/api/setup/test_0_setup_runner.py"
+def _validate_data(data, env, suite):
+    if not isinstance(data, dict):
+        raise ValueError("Setup natijasi JSON object bo‘lishi kerak")
+    missing = [key for key in REQUIRED_KEYS if data.get(key) in (None, "", {})]
+    if missing:
+        raise ValueError("Setup to‘liq emas, yetishmaydi: " + ", ".join(missing))
+    if data.get("suite") != suite:
+        raise ValueError(f"{suite} ma’lumotlari kutilgan")
+    if data["url"].rstrip("/") != env["COMPANY_URL"].rstrip("/"):
+        raise ValueError("Setup boshqa serverga tegishli")
+    if str(data["company_code"]) != env["COMPANY_CODE"]:
+        raise ValueError("Setup boshqa kompaniyaga tegishli")
+    if data["filial_name"] != f"filial-pw{data['code']}":
+        raise ValueError("Setup kodi va filial nomi mos emas")
+
+
+def _expected_steps(root, env, *, ui=False):
+    runner = root / ("tests/test_setup" if ui else "tests/api/setup") / "test_0_setup_runner.py"
     tree = ast.parse(runner.read_text(encoding="utf-8"))
     expected = {node.name for node in tree.body if isinstance(node, ast.FunctionDef)
                 and node.name.startswith("test_")}
@@ -62,30 +62,35 @@ def _expected_steps(root, env):
     return runner, expected
 
 
-def record_setup_success(root, env, *, started_at, junit_path=None):
-    """Yangi JUnitda barcha majburiy API runner qadamlari o'tganini tasdiqlash."""
-    root = Path(root)
-    junit = Path(junit_path).resolve() if junit_path else root / "test-results/api/setup-runner.xml"
+def _verify_steps(root, env, junit, started_at, *, ui=False):
     if junit.stat().st_mtime < started_at:
-        raise ValueError("API setup JUnit natijasi joriy runniki emas")
-    runner, expected = _expected_steps(root, env)
+        raise ValueError("Setup JUnit natijasi joriy runniki emas")
+    runner, expected = _expected_steps(root, env, ui=ui)
     try:
         results = ElementTree.parse(junit).findall(".//testcase")
     except ElementTree.ParseError as error:
-        raise ValueError("API setup JUnit fayli o'qilmaydi") from error
+        raise ValueError("Setup JUnit fayli o‘qilmaydi") from error
     names = [row.attrib.get("name") for row in results]
     if len(names) != len(expected) or set(names) != expected:
-        raise ValueError("API setup runner to'liq bajarilmagan; baseline tanlanmaydi")
+        raise ValueError("Setup to‘liq bajarilmagan")
     host = (urlparse(env["COMPANY_URL"]).hostname or "").lower()
     for row in results:
         name = row.attrib["name"]
         if row.find("failure") is not None or row.find("error") is not None:
-            raise ValueError(f"API setup muvaffaqiyatsiz: {name}")
+            raise ValueError(f"Setup muvaffaqiyatsiz: {name}")
         if row.find("skipped") is not None:
             allowed = name == "test_10_buy_license" and (
                 host == "smartup.online" or host.endswith(".smartup.online"))
             if not allowed:
-                raise ValueError(f"Majburiy API setup qadami bajarilmagan: {name}")
+                raise ValueError(f"Majburiy setup qadami bajarilmagan: {name}")
+    return runner, expected
+
+
+def record_setup_success(root, env, *, started_at, junit_path=None):
+    """Yangi JUnitda barcha majburiy API runner qadamlari o'tganini tasdiqlash."""
+    root = Path(root)
+    junit = Path(junit_path).resolve() if junit_path else root / "test-results/api/setup-runner.xml"
+    runner, expected = _verify_steps(root, env, junit, started_at)
     path, _ = _read_baseline(root, env)
     if path.stat().st_mtime < started_at:
         raise ValueError("API baseline joriy setupda yangilanmagan")
@@ -131,11 +136,44 @@ def validate_api_baseline(root, env):
     return data
 
 
-def select_api_baseline(root, env):
-    """Tasdiqlangan API natijasini umumiy UI storega atomik o'tkazish."""
+def freeze_setup(root, env, work, ui_junit, started_at):
+    """Pin only this run's completed setup before any downstream pytest starts."""
+    if env["SMARTUP_PLAN_SETUP"] == "setup":
+        _verify_steps(root, env, ui_junit, started_at, ui=True)
+        source = root / "test-results/data/data_store.json"
+        data = json.loads(source.read_text(encoding="utf-8"))
+        _validate_data(data, env, "ui_setup")
+    else:
+        data = validate_api_baseline(root, env)
+        source, _ = _paths(root)
+    if source.stat().st_mtime < started_at:
+        raise ValueError("Joriy Setup ma’lumotlari yangilanmagan")
+    snapshot = work / "baseline.json"
+    contents = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
+    snapshot.write_bytes(contents)
+    env.update(SMARTUP_PLAN_BASELINE=str(snapshot), SMARTUP_PLAN_DIGEST=hashlib.sha256(contents).hexdigest())
+
+
+def validate_setup_baseline(root, env):
+    if not env.get("SMARTUP_PLAN_STAGE"):
+        return validate_api_baseline(root, env)
+    contents = Path(env["SMARTUP_PLAN_BASELINE"]).read_bytes()
+    if hashlib.sha256(contents).hexdigest() != env["SMARTUP_PLAN_DIGEST"]:
+        raise ValueError("Joriy Setup nusxasi o‘zgargan")
+    data = json.loads(contents)
+    suite = {"setup": "ui_setup", "api-setup": "api_setup"}[env["SMARTUP_PLAN_SETUP"]]
+    _validate_data(data, env, suite)
+    return data
+
+
+def select_setup_baseline(root, env, *, required_keys=()):
+    """Restore a fresh working copy for the next UI module or retry."""
     root = Path(root)
-    validate_api_baseline(root, env)
-    path, _ = _paths(root)
+    baseline = validate_setup_baseline(root, env)
+    missing = sorted(key for key in required_keys if baseline.get(key) in (None, "", {}))
+    if missing:
+        raise ValueError("Setup ma’lumotlari yetishmaydi: " + ", ".join(missing))
+    contents = json.dumps(baseline, ensure_ascii=False, indent=2).encode("utf-8")
     target = root / "test-results/data/data_store.json"
     target.parent.mkdir(parents=True, exist_ok=True)
     if target.exists():
@@ -144,6 +182,6 @@ def select_api_baseline(root, env):
         digest = hashlib.sha256(target.read_bytes()).hexdigest()
         (backups / f"{digest}.json").write_bytes(target.read_bytes())
     temporary = target.with_suffix(".json.tmp")
-    temporary.write_bytes(path.read_bytes())
+    temporary.write_bytes(contents)
     temporary.replace(target)
     return target

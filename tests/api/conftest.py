@@ -12,7 +12,7 @@ from pathlib import Path
 import allure
 import pytest
 
-from scripts.runner.api_setup_bridge import _expected_steps, record_setup_success, validate_api_baseline
+from scripts.runner.api_setup_bridge import _expected_steps, record_setup_success, validate_setup_baseline
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report
 from tests.api.core.public_client import ExternalAPI, IntegrationState, evidence
@@ -375,7 +375,7 @@ def api_setup(pytestconfig, request):
 # Business and method tests reuse the same verified setup for each case.
 @pytest.fixture
 def api_state(tmp_path):
-    baseline = validate_api_baseline(ROOT, os.environ)
+    baseline = validate_setup_baseline(ROOT, os.environ)
     environment = require_qa_environment(baseline)
     with business_summary_only(), closing(IntegrationState(tmp_path / "context.json", baseline)) as state:
         report = current_case()
