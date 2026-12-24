@@ -222,3 +222,4 @@ def main(*, module_suite):
         report_exit = generate_run_report(directory, results, environment)
         return result or report_exit
     return result
+
