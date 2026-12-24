@@ -136,18 +136,67 @@ def validate_api_baseline(root, env):
     return data
 
 
-def freeze_setup(root, env, work, ui_junit, started_at):
-    """Pin only this run's completed setup before any downstream pytest starts."""
-    if env["SMARTUP_PLAN_SETUP"] == "setup":
-        _verify_steps(root, env, ui_junit, started_at, ui=True)
-        source = root / "test-results/data/data_store.json"
+def _ui_setup(root, env, junit, started_at):
+    # Modules overwrite data_store.json. Keep a separate copy of the complete UI setup.
+    directory = root / "test-results/data"
+    proof = directory / "ui-setup-success.json"
+    if started_at is None:
+        if not proof.is_file():
+            raise ValueError("Tasdiqlangan UI Setup topilmadi. Birinchi marta new_code=1 bilan bajaring.")
+        record = json.loads(proof.read_text(encoding="utf-8"))
+        junit = root / record["junit"]
+        if not junit.resolve().is_relative_to(root / "test-results/plans"):
+            raise ValueError("UI Setup JUnit yo‘li noto‘g‘ri")
+        data = record["baseline"]
+        contents = json.dumps(data, sort_keys=True).encode("utf-8")
+        if (record["baseline_sha256"] != hashlib.sha256(contents).hexdigest()
+                or record["junit_sha256"] != hashlib.sha256(junit.read_bytes()).hexdigest()):
+            raise ValueError("UI Setup dalillari o‘zgargan")
+    else:
+        source = directory / "data_store.json"
+        if source.stat().st_mtime < started_at:
+            raise ValueError("Joriy UI Setup ma’lumotlari yangilanmagan")
         data = json.loads(source.read_text(encoding="utf-8"))
-        _validate_data(data, env, "ui_setup")
+    _verify_steps(root, env, junit, started_at or 0, ui=True)
+    _validate_data(data, env, "ui_setup")
+    if started_at is not None:
+        record = {
+            "junit": str(junit.relative_to(root)),
+            "baseline": data,
+            "baseline_sha256": hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest(),
+            "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest(),
+        }
+        temporary = proof.with_suffix(".tmp")
+        temporary.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
+        temporary.replace(proof)
+    return data
+
+
+def _check_module_data(data, modules):
+    integrations = {"api-business", "api-methods"}
+    required = set()
+    if modules & (integrations | {"orders", "purchases", "retry-orders"}):
+        required.update(("license_id", "sector_id", "measure_id", "role_id", "legal_person_id"))
+    if modules & (integrations | {"orders"}):
+        required.add("receiver")
+    if modules & integrations:
+        required.add("qa_bank_account_id")
+    missing = sorted(key for key in required if not data.get(key))
+    if missing:
+        raise ValueError("Tanlangan modullar uchun new_code=1 bilan Setup kerak. Yetishmaydi: "
+                         + ", ".join(missing))
+
+
+def freeze_setup(root, env, work, ui_junit=None, started_at=None):
+    """Pin the selected new or previously verified setup before any module starts."""
+    if env["SMARTUP_PLAN_SETUP"] == "setup":
+        data = _ui_setup(root, env, ui_junit, started_at)
     else:
         data = validate_api_baseline(root, env)
         source, _ = _paths(root)
-    if source.stat().st_mtime < started_at:
-        raise ValueError("Joriy Setup ma’lumotlari yangilanmagan")
+        if started_at is not None and source.stat().st_mtime < started_at:
+            raise ValueError("Joriy API Setup ma’lumotlari yangilanmagan")
+    _check_module_data(data, set(env["SMARTUP_PLAN_MODULES"].split(",")))
     snapshot = work / "baseline.json"
     contents = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     snapshot.write_bytes(contents)

@@ -1,5 +1,5 @@
 # Faqat bitta Setup tanlang. 1 = bajariladi, 0 = o'tkazib yuboriladi.
-# Har run yangi QA kodi yaratadi. ERP o'rni yangi foydalanuvchiga o'tishi mumkin.
+# Yangi kod yaratilsa, ERP o'rni yangi foydalanuvchiga o'tishi mumkin.
 # Login, parol va server manzili .env da qoladi.
 [setup]
 ui = 0
@@ -23,3 +23,20 @@ enabled = 0
 # Retry mexanizmini tekshiradigan alohida testlar.
 [retry]
 orders = 0
+
+[execution]
+headless = 1                # 1 = brauzer yashirin, 0 = oynada
+new_code = 1                # 1 = yangi Setup, 0 = tasdiqlangan Setup ma'lumotlarini ishlatish
+disable_license_policy = 0  # Faqat alohida yangi kompaniya yaratishda
+
+[report]
+open_report = 1            # Yakuniy Allure hisobotini ochish
+show_trace = 0             # Oxirgi Playwright trace'ni ochish
+
+[ai]
+enabled = 0                # Yiqilgan testlarni Gemini orqali tahlil qilish
+max_cases = 5
+model = "gemini-2.5-flash-lite"
+
+[integration]
+integration_two_demo = 1   # 1 = lokal XML javobi, 0 = haqiqiy endpoint

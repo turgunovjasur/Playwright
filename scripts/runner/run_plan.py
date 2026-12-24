@@ -4,7 +4,6 @@ import shutil
 import subprocess
 import sys
 import time
-import tomllib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
@@ -12,6 +11,7 @@ from uuid import uuid4
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from scripts.runner.api_setup_bridge import freeze_setup
+from scripts.runner.run_settings import SETTINGS, apply_settings, read_config
 
 
 # Execution order is independent of the order of the TOML tables.
@@ -37,10 +37,10 @@ def _check_keys(values, expected, scope):
         raise ValueError(f"{scope} kalit yetishmaydi: {', '.join(missing)}")
 
 
-def load_plan(path):
-    with Path(path).open("rb") as stream:
-        config = tomllib.load(stream)
-    _check_keys(config, SECTIONS, "TOML")
+def load_plan(path, env=None):
+    config = read_config(path)
+    apply_settings(env if env is not None else {}, config)
+    _check_keys({key: value for key, value in config.items() if key not in SETTINGS}, SECTIONS, "TOML")
     selected = []
     for section, targets in SECTIONS.items():
         flags = config[section]
@@ -128,7 +128,11 @@ def run_plan(root, plan, env, targets):
         if qa_environment({"url": env["COMPANY_URL"], "company_code": env["COMPANY_CODE"]}) is None:
             print("API Business va Methods uchun server va QA kompaniyasi mos emas", file=sys.stderr)
             return 2
-    print("Yangi QA kodi yaratiladi. ERP litsenziyasi yangi foydalanuvchiga o‘tishi mumkin.", flush=True)
+    reuse = env["NEW_CODE"] == "0"
+    if reuse:
+        print("Tanlangan Setup ma’lumotlari tekshiriladi. Yangi kod yaratilmaydi.", flush=True)
+    else:
+        print("Yangi QA kodi yaratiladi. ERP litsenziyasi yangi foydalanuvchiga o‘tishi mumkin.", flush=True)
     started = time.time()
     directory = root / "test-results/plans" / uuid4().hex
     results = directory / "allure-results"
@@ -145,11 +149,19 @@ def run_plan(root, plan, env, targets):
         for index, name in enumerate(plan, 1):
             print(f"[{index}/{len(plan)}] {name}", flush=True)
             try:
+                if index == 1 and reuse:
+                    freeze_setup(root, child, work)
+                    print("Saqlangan Setup tasdiqlandi.", flush=True)
+                    if len(plan) == 1:
+                        return 0
+                    continue
                 code = _run_stage(root, name, targets, child, work, directory)
                 if index == 1 and not code:
                     freeze_setup(root, child, work, directory / "setup.xml", started)
             except (OSError, ValueError, KeyError, TypeError) as error:
                 print(f"{name}: {error}", file=sys.stderr)
+                if index == 1 and reuse:
+                    return 2
                 record_phase(results, name, 2, problem="Setup yoki modul natijalarini tasdiqlab bo‘lmadi")
                 code = 2
             status = status or code

@@ -16,7 +16,7 @@ from tempfile import TemporaryDirectory
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT))
-from dotenv import load_dotenv
+from scripts.runner.run_settings import apply_settings, load_local_dotenv
 from scripts.validation.validate_page_navigation import validate_runner_navigation
 from scripts.allure.report_lifecycle import generate_test_summary, _open_report
 from scripts.allure.allure_report_cli import AllureCliNotInstalled, generate_report as generate_allure_report
@@ -167,7 +167,11 @@ def main(*, module_suite):
         parser.error("--order-id faqat bonus_limit resume uchun majburiy")
     if validate_runner_navigation():
         return 2
-    load_dotenv(ROOT / ".env", override=True)
+    load_local_dotenv(os.environ)
+    try:
+        apply_settings(os.environ)
+    except (OSError, ValueError) as error:
+        parser.error(f"Run sozlamalari xato: {error}")
     runners = (selected[args.group],) if args.group else tuple(selected.values())
     command = [sys.executable, "-m", "pytest", *runners,
                f"--maxfail={args.maxfail}", f"--order-retries={args.order_retries}"]

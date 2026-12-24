@@ -7,8 +7,6 @@ import sys
 import time
 from pathlib import Path
 
-from dotenv import dotenv_values
-
 ROOT = Path(__file__).resolve().parents[1]
 if not __package__:
     sys.path.insert(0, str(ROOT))
@@ -18,6 +16,7 @@ from scripts.allure.report_lifecycle import generate_report, generate_test_summa
 from scripts.runner.api_setup_bridge import validate_api_baseline
 from scripts.runner.environment import CREATED_COMPANY_PASSWORD, check_requiremants
 from scripts.runner.run_plan import BUSINESS_TARGETS, load_plan, run_plan, validate_targets
+from scripts.runner.run_settings import apply_settings, describe_settings, load_local_dotenv
 from scripts.validation.validate_page_navigation import validate_runner_navigation
 from tests.test_orders.groups import VERIFICATION_RUNNERS
 
@@ -40,15 +39,6 @@ TARGETS = {
 def env_flag(env, name):
     """1/0 environment flagida faqat `1` bo'lsa `True` qaytaradi."""
     return env.get(name, "0") == "1"
-
-
-def load_local_dotenv(env):
-    env_path = ROOT / ".env"
-    if not env_path.exists():
-        return False
-    values = dotenv_values(env_path, interpolate=False)
-    env.update({key: value for key, value in values.items() if value is not None})
-    return True
 
 
 def command_text(command):
@@ -102,7 +92,7 @@ def parse_args():
         help="Yangi toza Allure report boshlaydi; --clean-results eski alias sifatida ishlaydi.",
     )
     parser.add_argument("--show-trace", action="store_true", help="Oxirgi Playwright trace viewerini ochadi.")
-    parser.add_argument("--dry-run", action="store_true", help="Commandni ko'rsatadi, lekin ishga tushirmaydi.")
+    parser.add_argument("--dry-run", action="store_true", help="Tanlov va ijro sozlamalarini test boshlamasdan ko‘rsatadi.")
     return parser.parse_known_args()
 
 
@@ -111,18 +101,35 @@ def main():
     if args.config is not None and args.target is not None:
         print("--config bilan alohida target berilmaydi", file=sys.stderr)
         return 2
-    plan = None
-    if args.target is None:
-        if pytest_extra:
-            print("TOML rejaga qo‘shimcha pytest parametrlari berilmaydi", file=sys.stderr)
-            return 2
-        try:
-            plan = load_plan(args.config or ROOT / "run_config.toml")
+    env = os.environ.copy()
+    try:
+        plan = None
+        if args.target is None:
+            if pytest_extra:
+                raise ValueError("TOML rejaga qo‘shimcha pytest parametrlari berilmaydi")
+            plan = load_plan(args.config, env)
             validate_targets(ROOT, plan, TARGETS)
-        except (OSError, ValueError) as error:
-            print(f"Run rejasi xato: {error}", file=sys.stderr)
-            return 2
-        print("Run tartibi: " + " → ".join("ui-setup" if name == "setup" else name for name in plan), flush=True)
+        else:
+            apply_settings(env)
+    except (OSError, ValueError) as error:
+        print(f"Run rejasi xato: {error}", file=sys.stderr)
+        return 2
+    for enabled, key in (
+        (args.headless, "HEADLESS"),
+        ("--new-code" in pytest_extra, "NEW_CODE"),
+        (args.disable_license_policy, "DISABLE_LICENSE_POLICY"),
+        (args.open_report, "OPEN_REPORT"),
+        (args.show_trace, "SHOW_TRACE"),
+    ):
+        if enabled:
+            env[key] = "1"
+    if args.dry_run:
+        describe_settings(env)
+    if plan:
+        setup = "ui-setup" if plan[0] == "setup" else "api-setup"
+        if not env_flag(env, "NEW_CODE"):
+            setup += " (saqlangan)"
+        print("Run tartibi: " + " → ".join([setup, *plan[1:]]), flush=True)
         if args.dry_run:
             return 0
     business = args.target in BUSINESS_TARGETS
@@ -131,7 +138,7 @@ def main():
         if args.dry_run or "--list-groups" in pytest_extra or any(
             x == "--locate" or x.startswith("--locate=") for x in pytest_extra
         ):
-            return run(command, os.environ.copy(), dry_run=args.dry_run)
+            return run(command, env, dry_run=args.dry_run)
     elif not plan and args.target not in TARGETS:
         file = Path(args.target.split("::", 1)[0])
         if file.suffix != ".py" or not file.is_file():
@@ -139,7 +146,6 @@ def main():
             return 2
     if not business and validate_runner_navigation():
         return 2
-    env = os.environ.copy()
     local_dotenv_exists = load_local_dotenv(env)
 
     unsupported_ai_flags = [
@@ -150,8 +156,8 @@ def main():
     ]
     if unsupported_ai_flags:
         print(
-            "AI tahlili AI_ANALYSIS=1/0 bilan boshqariladi; yoqish uchun GEMINI_API_KEY kerak. "
-            "AI_MAX_CASES (default 5) va GEMINI_MODEL orqali limit/model tanlanadi.",
+            "run_config.toml ichida [ai] enabled, max_cases va modelni sozlang. "
+            "Tahlil uchun GEMINI_API_KEY kerak.",
             file=sys.stderr,
         )
         return 2
@@ -160,11 +166,10 @@ def main():
     if local_dotenv_exists:
         company_url_arg = environment_url
         company_code = env.get("COMPANY_CODE", "")
-        disable_license_policy = env_flag(env, "DISABLE_LICENSE_POLICY")
     else:
         company_url_arg = args.url or environment_url
         company_code = args.company_code or env.get("COMPANY_CODE") or ""
-        disable_license_policy = args.disable_license_policy or env_flag(env, "DISABLE_LICENSE_POLICY")
+    disable_license_policy = env_flag(env, "DISABLE_LICENSE_POLICY")
 
     create_company = company_code == "1"
     env["COMPANY_CODE"] = company_code
@@ -200,18 +205,6 @@ def main():
             company_password = args.company_password or env.get("COMPANY_PASSWORD") or ""
         env["COMPANY_PASSWORD"] = company_password
 
-    if not local_dotenv_exists:
-        for enabled, name in (
-            (args.headless, "HEADLESS"),
-            ("--new-code" in pytest_extra, "NEW_CODE"),
-            (args.disable_license_policy, "DISABLE_LICENSE_POLICY"),
-        ):
-            if enabled:
-                env[name] = "1"
-    if args.open_report:
-        env["OPEN_REPORT"] = "1"
-    if args.show_trace:
-        env["SHOW_TRACE"] = "1"
     try:
         check_requiremants(env, cli_options={} if local_dotenv_exists else vars(args))
     except ValueError as error:
@@ -235,12 +228,9 @@ def main():
             # Oldingi muvaffaqiyat yangi, qisman runni yashirmasligi kerak.
             (ROOT / "test-results/api/setup-success.json").unlink(missing_ok=True)
 
-    if code_mode:
+    if code_mode and (create_company or env_flag(env, "NEW_CODE")):
         pytest_command.append(code_mode)
-    headless = env_flag(env, "HEADLESS")
-    if not local_dotenv_exists:
-        headless = headless or args.headless
-    if headless:
+    if env_flag(env, "HEADLESS"):
         pytest_command.append("--headless")
     pytest_command.extend(["--url", company_url_arg])
     pytest_command.extend(["--company-code", company_code])

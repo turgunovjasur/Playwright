@@ -245,7 +245,7 @@ def code(request):
     if missing:
         pytest.exit(
             "UI baseline to'liq emas; majburiy metadata yo'q: " + ", ".join(missing) + ". "
-            "Eski IDlar ishlatilmaydi. NEW_CODE=1 bilan to'liq UI setupni bajaring "
+            "Eski IDlar ishlatilmaydi. run_config.toml ichida execution.new_code=1 bilan to‘liq UI setupni bajaring "
             "yoki tasdiqlangan API baseline'ni tanlang.",
             returncode=pytest.ExitCode.USAGE_ERROR,
         )
@@ -256,7 +256,7 @@ def code(request):
             or str(baseline["company_code"]) != expected_company):
         pytest.exit(
             "Saqlangan baseline boshqa server yoki kompaniyaga tegishli. "
-            "Eski IDlar ishlatilmaydi. NEW_CODE=1 bilan to'liq UI setupni bajaring "
+            "Eski IDlar ishlatilmaydi. run_config.toml ichida execution.new_code=1 bilan to‘liq UI setupni bajaring "
             "yoki joriy muhitning tasdiqlangan API baseline'ini tanlang.",
             returncode=pytest.ExitCode.USAGE_ERROR,
         )

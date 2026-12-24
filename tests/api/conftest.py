@@ -361,7 +361,7 @@ def api_setup(pytestconfig, request):
         if not isinstance(values, dict):
             raise pytest.UsageError("API baseline must contain a JSON object")
         if not values or values.get("suite") != "api_setup":
-            raise pytest.UsageError("API baseline missing; use NEW_CODE=1 for the complete API setup")
+            raise pytest.UsageError("API baseline missing. Set execution.new_code=1 in run_config.toml and run API setup.")
         if values.get("url") != url or (company != "1" and values.get("company_code") != company):
             raise pytest.UsageError("Saved API baseline belongs to a different server/company")
     state = SetupState(path, values)
