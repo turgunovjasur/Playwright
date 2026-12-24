@@ -12,7 +12,7 @@ import tempfile
 import threading
 import time
 
-from .constants import EVENT_PREFIX, UI_TARGETS, PROGRESS_EDIT_INTERVAL_SECONDS, BUSINESS_TARGETS
+from .constants import BUSINESS_TARGETS, EVENT_PREFIX, MANUAL_SUITE, PROGRESS_EDIT_INTERVAL_SECONDS, UI_TARGETS
 from .formatting import _utc_now_text, now_tashkent
 from .paths import ROOT
 from .progress_delivery import edit_progress
@@ -30,8 +30,16 @@ def run_phase(command, phase, state):
     def publish(path, *, boundary=False):
         if path.is_file():
             progress.update(json.loads(path.read_text(encoding="utf-8")))
-            module = state.get("target")
-            if phase == "API setup" and module in BUSINESS_TARGETS and module not in phases:
+            target = state.get("target")
+            if phase == "setup" and target == MANUAL_SUITE:
+                pending = os.environ.get("SMARTUP_PLAN_MODULES", "").split(",")
+            elif phase == "API setup" and target in BUSINESS_TARGETS:
+                pending = [target]
+            else:
+                pending = []
+            for module in pending:
+                if module not in BUSINESS_TARGETS or module in phases:
+                    continue
                 from tests.runners.groups import SUITES
                 from tests.test_orders.helpers.reporting import group_test_numbers
 

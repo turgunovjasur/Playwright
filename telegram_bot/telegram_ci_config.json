@@ -16,5 +16,5 @@
     "server": "smartup",
     "module": null
   },
-  "paused": true
+  "paused": false
 }

@@ -6,7 +6,7 @@ import html
 import re
 import time
 
-from .constants import BUSINESS_TARGETS, UI_TARGETS, TARGET_LABELS, AI_CONFIDENCE_LABELS, MAX_MESSAGE_LENGTH, TASHKENT_TZ
+from .constants import BUSINESS_TARGETS, UI_TARGETS, TARGET_LABELS, AI_CONFIDENCE_LABELS, MANUAL_SUITE, MAX_MESSAGE_LENGTH, TASHKENT_TZ
 from .formatting import (
     _clock_text,
     format_duration,
@@ -68,7 +68,7 @@ def _progress_time_lines(state):
 
 
 def _final_result_lines(state):
-    if state.get("target") in BUSINESS_TARGETS:
+    if state.get("target") == MANUAL_SUITE or state.get("target") in BUSINESS_TARGETS:
         lines = [str(state.get("summary") or "")]
         if not state.get("report_url"):
             lines.append("Allure hisoboti mavjud emas. CI bosqichlarini run havolasidan ko‘ring.")
@@ -317,7 +317,7 @@ def render_message(state):
         lines = _ui_progress_lines(state, target)
     elif module_progress:
         lines = [server_host(str(state.get("server") or ""))]
-        if finished and result != "PASSED":
+        if finished and (result != "PASSED" or target == MANUAL_SUITE):
             lines.append(title_line(state))
         lines.extend(_module_progress_lines(state))
         if finished and not state.get("report_url"):

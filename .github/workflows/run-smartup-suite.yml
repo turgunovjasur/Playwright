@@ -30,7 +30,7 @@ jobs:
   suite:
     # Playwright 1.58 provides Chromium and native dependencies for Ubuntu 24.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.target == 'configured' || inputs.target == 'orders' || inputs.target == 'purchases') && 350 || 90 }}
+    timeout-minutes: ${{ (inputs.target == 'ui-regression' || inputs.target == 'configured' || inputs.target == 'orders' || inputs.target == 'purchases') && 350 || 90 }}
     env:
       TEST_SERVER_KEY: ${{ inputs.server_key }}
       TEST_TARGET: ${{ inputs.target }}
@@ -226,6 +226,12 @@ jobs:
             python -u scripts/run_tests.py setup --headless
           fi
 
+      - name: UI Setup, Orders and Purchases
+        id: regression
+        if: inputs.target == 'ui-regression'
+        env: *module_env
+        run: python -u scripts/run_tests.py --config telegram_bot/ui_regression.toml
+
       - name: Run configured plan
         id: plan
         if: inputs.target == 'configured'
@@ -240,7 +246,7 @@ jobs:
 
       - name: Run selected UI module
         id: suite
-        if: inputs.target != 'configured' && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup'
+        if: inputs.target != 'ui-regression' && inputs.target != 'configured' && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup'
         env: *module_env
         run: |
           mkdir -p test-results
@@ -249,7 +255,7 @@ jobs:
             --clean-results --headless -s 2>&1 | tee test-results/ci-test-output.log
 
       - name: Generate Allure report
-        if: ${{ !cancelled() && (steps.browser.outcome == 'failure' || steps.prepare.outcome == 'failure' || steps.api.outcome == 'success' || steps.api.outcome == 'failure' || steps.suite.outcome == 'success' || steps.suite.outcome == 'failure' || steps.plan.outcome == 'success' || steps.plan.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.browser.outcome == 'failure' || steps.prepare.outcome == 'failure' || steps.api.outcome == 'success' || steps.api.outcome == 'failure' || steps.suite.outcome == 'success' || steps.suite.outcome == 'failure' || steps.plan.outcome == 'success' || steps.plan.outcome == 'failure' || steps.regression.outcome == 'success' || steps.regression.outcome == 'failure') }}
         id: report
         env:
           ALLURE_SINGLE_FILE: "0"
@@ -264,7 +270,7 @@ jobs:
             bash scripts/allure/collect_ci_module_results.sh
           elif [[ "$TEST_TARGET" == api-setup ]]; then
             results=test-results/api/allure-results
-          elif [[ "$TEST_TARGET" == configured ]]; then
+          elif [[ "$TEST_TARGET" == configured || "$TEST_TARGET" == ui-regression ]]; then
             shopt -s nullglob
             plans=(test-results/plans/*/allure-results)
             if (( ${#plans[@]} > 1 )); then exit 2; fi
@@ -360,7 +366,9 @@ jobs:
           PY
           )
 
-          if [[ "$TEST_TARGET" == orders || "$TEST_TARGET" == purchases ]]; then
+          if [[ "$TEST_TARGET" == ui-regression ]]; then
+            SUMMARY="UI Setup → Orders → Purchases ($JOB_STATUS)"
+          elif [[ "$TEST_TARGET" == orders || "$TEST_TARGET" == purchases ]]; then
             SUMMARY="API setup: ${API_STATUS}. $TEST_TARGET: ${MODULE_STATUS}."
             if [[ "$BROWSER_STATUS" == failure ]]; then
               SUMMARY="CI runnerda Chromium o‘rnatilmadi. API setup va $TEST_TARGET boshlanmadi."
@@ -372,7 +380,7 @@ jobs:
             --run-code "$RUN_CODE" \
             --summary "$SUMMARY"
 
-          if [[ "$TEST_TARGET" != orders && "$TEST_TARGET" != purchases && "$TEST_TARGET" != api-setup ]]; then
+          if [[ "$TEST_TARGET" != ui-regression && "$TEST_TARGET" != orders && "$TEST_TARGET" != purchases && "$TEST_TARGET" != api-setup ]]; then
             python -m telegram_bot.screenshots
           fi
 
@@ -386,7 +394,7 @@ jobs:
           retention-days: 7
 
       - name: Upload test results
-        if: ${{ always() && inputs.target != 'configured' && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup' && inputs.telegram_reply_route == '' }}
+        if: ${{ always() && inputs.target != 'ui-regression' && inputs.target != 'configured' && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup' && inputs.telegram_reply_route == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}

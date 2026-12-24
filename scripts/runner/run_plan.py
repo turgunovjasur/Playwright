@@ -12,6 +12,7 @@ from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from scripts.runner.api_setup_bridge import freeze_setup
 from scripts.runner.run_settings import SETTINGS, SETUP_TARGETS, apply_settings, read_config
+from telegram_bot.constants import MANUAL_SUITE
 
 
 # Execution order is independent of the order of the TOML tables.
@@ -105,6 +106,9 @@ def _run_stage(root, name, targets, env, work, directory):
     if name == "api-setup":
         (root / "test-results/api/setup-success.json").unlink(missing_ok=True)
     command = _command(name, targets, results, directory)
+    if child.get("GITHUB_ACTIONS") == "true" and child.get("TEST_TARGET") == MANUAL_SUITE:
+        command = [sys.executable, "-u", "-m", "telegram_bot.telegram_progress",
+                   "run", "--phase", name, "--", *command]
     code = subprocess.call(command, cwd=root, env=child)
     merged = directory / "allure-results"
     if pointer.is_file():

@@ -9,6 +9,7 @@ on:
         default: forms
         type: choice
         options:
+          - ui-regression
           - configured
           - api-setup
           - setup

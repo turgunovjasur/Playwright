@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 
+from .constants import MANUAL_SUITE
 from .environment import env_value, telegram_enabled
 from .formatting import _utc_now_text, format_duration, now_tashkent
 from .messages import render_message
@@ -87,6 +88,10 @@ def command_finish(args):
     result = "PASSED" if outcome in passed_values else "FAILED"
     if outcome == "cancelled":
         result = "CANCELLED"
+    if state.get("target") == MANUAL_SUITE:
+        for phase in state.get("phases", {}).values():
+            if phase["outcome"] == "running":
+                phase["outcome"] = "cancelled" if outcome == "cancelled" else "failed"
     for name, variable in (("API setup", "API_STATUS"), (state.get("target"), "MODULE_STATUS")):
         phase = state.get("phases", {}).get(name)
         step_outcome = env_value(variable)

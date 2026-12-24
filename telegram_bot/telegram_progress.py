@@ -34,7 +34,7 @@ def parse_args():
     update.add_argument("--current")
 
     run = subparsers.add_parser("run")
-    run.add_argument("--phase", choices=("API setup", *sorted(BUSINESS_TARGETS)))
+    run.add_argument("--phase", choices=("API setup", "setup", *sorted(BUSINESS_TARGETS)))
     run.add_argument("command", nargs=argparse.REMAINDER)
 
     finish = subparsers.add_parser("finish")

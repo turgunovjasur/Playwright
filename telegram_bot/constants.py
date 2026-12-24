@@ -16,7 +16,9 @@ TELEGRAM_MAX_RETRY_WAIT_SECONDS = 10
 
 TASHKENT_TZ = timezone(timedelta(hours=5))
 
+MANUAL_SUITE = "ui-regression"
 TARGET_LABELS = {
+    MANUAL_SUITE: "UI Setup + Regression",
     "api-setup": "API setup",
     "setup": "UI setup",
     "visit": "Visit",
@@ -29,7 +31,7 @@ TARGET_LABELS = {
 }
 
 BUSINESS_TARGETS = {"orders", "purchases"}
-UI_TARGETS = TARGET_LABELS.keys() - BUSINESS_TARGETS - {"api-setup"}
+UI_TARGETS = TARGET_LABELS.keys() - BUSINESS_TARGETS - {"api-setup", MANUAL_SUITE}
 WORKFLOW_JOB_ORDER = {label: index for index, label in enumerate(TARGET_LABELS.values())}
 DELIVERY_SUITE_ORDER = WORKFLOW_JOB_ORDER
 
