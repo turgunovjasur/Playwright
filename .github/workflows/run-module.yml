@@ -4,11 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: Test module
+        description: Test module (configured reads run_config.toml)
         required: true
         default: forms
         type: choice
         options:
+          - configured
           - api-setup
           - setup
           - visit
@@ -49,6 +50,6 @@ jobs:
       target: ${{ inputs.suite }}
       server_key: ${{ inputs.server }}
       artifact_name: ${{ inputs.suite }}-test-results
-      telegram_progress_message_id: ${{ inputs.telegram_progress_message_id }}
-      telegram_reply_route: ${{ inputs.telegram_reply_route }}
+      telegram_progress_message_id: ${{ inputs.suite != 'configured' && inputs.telegram_progress_message_id || '' }}
+      telegram_reply_route: ${{ inputs.suite != 'configured' && inputs.telegram_reply_route || '' }}
     secrets: inherit

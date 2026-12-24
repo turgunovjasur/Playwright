@@ -30,7 +30,7 @@ jobs:
   suite:
     # Playwright 1.58 provides Chromium and native dependencies for Ubuntu 24.04.
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ (inputs.target == 'orders' || inputs.target == 'purchases') && 350 || 90 }}
+    timeout-minutes: ${{ (inputs.target == 'configured' || inputs.target == 'orders' || inputs.target == 'purchases') && 350 || 90 }}
     env:
       TEST_SERVER_KEY: ${{ inputs.server_key }}
       TEST_TARGET: ${{ inputs.target }}
@@ -113,7 +113,7 @@ jobs:
 
           from telegram_bot.constants import TARGET_LABELS
 
-          if os.environ["TEST_TARGET"] not in TARGET_LABELS:
+          if os.environ["TEST_TARGET"] != "configured" and os.environ["TEST_TARGET"] not in TARGET_LABELS:
               raise SystemExit("Unsupported test module")
           servers = load_public_config()["servers"]
           server_key = os.environ["TEST_SERVER_KEY"]
@@ -124,6 +124,7 @@ jobs:
           PY
 
       - name: Start Telegram progress
+        if: inputs.target != 'configured'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: &notification_chat ${{ steps.reply_chat.outputs.chat_id || (inputs.telegram_reply_route == '' && secrets.TELEGRAM_CHAT_ID) || '' }}
@@ -150,7 +151,7 @@ jobs:
             allure3-history-${{ runner.os }}-${{ inputs.server_key }}-${{ inputs.target }}-
 
       - name: Mark browser install started
-        if: inputs.target != 'api-setup'
+        if: inputs.target != 'api-setup' && inputs.target != 'configured'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
@@ -225,9 +226,21 @@ jobs:
             python -u scripts/run_tests.py setup --headless
           fi
 
+      - name: Run configured plan
+        id: plan
+        if: inputs.target == 'configured'
+        env:
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
+          COMPANY_URL: ${{ env.TEST_SERVER_URL }}
+          COMPANY_CODE: ${{ env.TEST_COMPANY_CODE }}
+          COMPANY_PASSWORD: ${{ env.TEST_COMPANY_PASSWORD }}
+          HEADLESS: "1"
+          DEFER_ALLURE_REPORT: "1"
+        run: python -u scripts/run_tests.py
+
       - name: Run selected UI module
         id: suite
-        if: inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup'
+        if: inputs.target != 'configured' && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup'
         env: *module_env
         run: |
           mkdir -p test-results
@@ -236,7 +249,7 @@ jobs:
             --clean-results --headless -s 2>&1 | tee test-results/ci-test-output.log
 
       - name: Generate Allure report
-        if: ${{ !cancelled() && (steps.browser.outcome == 'failure' || steps.prepare.outcome == 'failure' || steps.api.outcome == 'success' || steps.api.outcome == 'failure' || steps.suite.outcome == 'success' || steps.suite.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.browser.outcome == 'failure' || steps.prepare.outcome == 'failure' || steps.api.outcome == 'success' || steps.api.outcome == 'failure' || steps.suite.outcome == 'success' || steps.suite.outcome == 'failure' || steps.plan.outcome == 'success' || steps.plan.outcome == 'failure') }}
         id: report
         env:
           ALLURE_SINGLE_FILE: "0"
@@ -251,6 +264,11 @@ jobs:
             bash scripts/allure/collect_ci_module_results.sh
           elif [[ "$TEST_TARGET" == api-setup ]]; then
             results=test-results/api/allure-results
+          elif [[ "$TEST_TARGET" == configured ]]; then
+            shopt -s nullglob
+            plans=(test-results/plans/*/allure-results)
+            if (( ${#plans[@]} > 1 )); then exit 2; fi
+            if (( ${#plans[@]} == 1 )); then results=${plans[0]}; fi
           fi
           python scripts/allure/allure_run_metadata.py "$results"
           gate=0
@@ -308,7 +326,7 @@ jobs:
           key: allure3-history-${{ runner.os }}-${{ inputs.server_key }}-${{ inputs.target }}-${{ github.run_id }}
 
       - name: Finalize Telegram progress
-        if: ${{ always() }}
+        if: ${{ always() && inputs.target != 'configured' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
@@ -359,7 +377,7 @@ jobs:
           fi
 
       - name: Upload Telegram delivery status
-        if: ${{ always() }}
+        if: ${{ always() && inputs.target != 'configured' }}
         uses: actions/upload-artifact@v4
         with:
           name: module-${{ github.run_attempt }}-telegram-status
@@ -368,7 +386,7 @@ jobs:
           retention-days: 7
 
       - name: Upload test results
-        if: ${{ always() && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup' && inputs.telegram_reply_route == '' }}
+        if: ${{ always() && inputs.target != 'configured' && inputs.target != 'orders' && inputs.target != 'purchases' && inputs.target != 'api-setup' && inputs.telegram_reply_route == '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}
