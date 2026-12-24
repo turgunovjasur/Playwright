@@ -230,7 +230,12 @@ Toza CI muhitida `orders` yoki `purchases` uchun avval `api-setup`, `visit`,
 `action` yoki `suppliers` uchun `setup` bajariladi. `reports` uchun admin sessiyasida
 faqat CisLink talab qiladigan yuridik shaxs, filial, ish zonasi va UZS narx turi
 tayyorlanadi (UI setup 01, 02, 03 va 13). ERP litsenziyasi o‘zgarmaydi.
-Kompaniya yaratish qadami lokal tanlanadi. [Telegram bot](telegram_bot/README.md) hozir pauzada.
+Kompaniya yaratish qadami lokal tanlanadi.
+
+[Telegram bot](telegram_bot/README.md)da `/run` orqali Online yoki Xtrade serverini
+tanlab, parolni yuboring. `ui-regression` [bot rejasini](telegram_bot/ui_regression.toml)
+ishga tushiradi. UI Setup bir marta bajariladi, keyin Orders va Purchases shu
+ma’lumotlarni ishlatadi. Uchala bosqich uchun bitta Allure hisoboti yaratiladi.
 
 ### Skriptlarni qayerdan topish mumkin?
 

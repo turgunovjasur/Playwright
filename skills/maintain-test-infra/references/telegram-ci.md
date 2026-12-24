@@ -13,18 +13,24 @@
 
 Status: code-confirmed
 Verified: 2026-12-24
-Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/telegram_ci_settings.py`, `telegram_bot/constants.py`, `telegram_bot/telegram_ci_bot.py`, `.github/workflows/run-module.yml`, `.github/workflows/run-smartup-suite.yml`
+Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/handlers.py`, `telegram_bot/constants.py`, `telegram_bot/ui_regression.toml`, `scripts/runner/run_plan.py`, `.github/workflows/run-module.yml`, `.github/workflows/run-smartup-suite.yml`
 
-- [Bot konfiguratsiyasida](../../../telegram_bot/telegram_ci_config.json) `paused: true`
-  bo‘lganda bot so‘rov yubormay yakunlanadi va CI Telegram xabarlari o‘chiriladi.
+- [Bot konfiguratsiyasida](../../../telegram_bot/telegram_ci_config.json) `paused: false`
+  qo‘lda ishga tushirishni yoqadi. `true` bo‘lganda polling va CI Telegram xabarlari o‘chiriladi.
 - Kunlik jadvalni faqat shu JSON boshqaradi. Hozir `schedule.enabled: false` va
   `schedule.module: null`. [Sozlamalarni o‘qish kodi](../../../telegram_bot/telegram_ci_settings.py)
   `schedule.enabled` uchun faqat JSON `true` yoki `false` qiymatini qabul qiladi.
   Avtomatik ishga tushirish uchun `paused: false`, `schedule.enabled: true` va
   `schedule.module`da qo‘llab-quvvatlanadigan bitta modul kerak.
   Jadval Toshkent vaqti bilan soat 06:00 da ishlaydi. O‘tkazib yuborilgan vaqt keyin qoplanmaydi.
-- Bot yoqilganda `/run` → modul → server → run paroli. Manual va avtomatik dispatch umumiy lock ishlatadi.
-  `suite` qiymati `TARGET_LABELS` va workflow ro‘yxatidan olinadi.
+- `/run` → Online yoki Xtrade → parol → `ui-regression`. [Bot](../../../telegram_bot/handlers.py)
+  faqat `MANUAL_SUITE` uchun server tugmasini qabul qiladi. Qo‘lda va jadval bo‘yicha
+  ishga tushirishda bitta umumiy lock ishlatiladi.
+- [Bot rejasi](../../../telegram_bot/ui_regression.toml) uchun [universal runner](../../../scripts/runner/run_plan.py)
+  bitta yangi UI Setup natijasini tekshiradi va Orders → Purchases modullariga uzatadi.
+  Setup tasdiqlanmasa biznes modullari boshlanmaydi. [CI](../../../.github/workflows/run-smartup-suite.yml)
+  uchala bosqichni Telegram’da ko‘rsatadi va bitta Allure hisobotiga birlashtiradi.
+  Forms va Retry bu rejaga kirmaydi.
 - GitHub Actions’da qo‘lda `configured` tanlanganda branchdagi [universal reja](../../run-tests/SKILL.md#universal-runner) ishlaydi.
   Bu tanlov bot menyusi va jadvaliga kirmaydi. Telegram xabarlari va xom natijalar yuklanishi o‘chirilgan.
 - GitHub Actions’da alohida `orders` yoki `purchases` uchun avval `api-setup`,

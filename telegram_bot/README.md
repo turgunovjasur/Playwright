@@ -20,6 +20,7 @@ Telegram bot, kunlik scheduler va CI xabarlariga tegishli kod shu papkada.
 | `summaries.py` | System va AI summary fayllaridan ma'lumot olish |
 | `models.py`, `constants.py`, `paths.py`, `environment.py` | Umumiy turlar, konstantalar, yo'llar va environment helperlari |
 | `telegram_ci_config.json` | GitHub, serverlar va jadvalning maxfiy bo'lmagan sozlamalari |
+| [ui_regression.toml](ui_regression.toml) | `/run` uchun UI Setup → Orders → Purchases |
 | `telegram_ci_settings.py` | JSON konfiguratsiyasini o'qish va tekshirish |
 | `stop_ci_runs.py` | Faol GitHub Actions runlarini to'xtatish CLI'i |
 | `screenshots.py` | CI xatosida umumiy Telegram API orqali screenshot yuborish |
@@ -28,16 +29,21 @@ Telegram bot, kunlik scheduler va CI xabarlariga tegishli kod shu papkada.
 
 ## Ishga tushirish va jadval
 
-[Bot konfiguratsiyasida](telegram_ci_config.json) `paused: true` bo‘lganda bot
-Telegram so‘rovlarini qabul qilmaydi, xabar yubormaydi va CI ishga tushirmaydi.
-Kunlik jadval ham o‘chirilgan (`schedule.enabled: false`, `schedule.module: null`).
+[Bot konfiguratsiyasida](telegram_ci_config.json) qo‘lda ishga tushirish yoqilgan
+(`paused: false`). Kunlik jadval o‘chiq (`schedule.enabled: false`, `schedule.module: null`).
 
-Qo‘lda ishga tushirish uchun `paused` qiymatini `false` qiling. Kunlik jadvalni
-ham yoqish uchun `schedule.module`ga bitta modul nomini yozing va
-`schedule.enabled`ni `true` qiling. Jadval Toshkent vaqti bilan soat 06:00 da ishlaydi.
+1. `/run` yuboring va **Online** yoki **Xtrade** serverini tanlang.
+2. Parolni yuboring. Bot faol run borligini tekshiradi va parol to‘g‘ri bo‘lsa
+   [GitHub Actions](../.github/workflows/run-module.yml)da `ui-regression`ni boshlaydi.
+3. [Bot rejasi](ui_regression.toml) bir marta yangi UI Setup bajaradi. ERP o‘rni
+   yangi QA foydalanuvchisiga o‘tishi mumkin. Setup tasdiqlangach Orders va
+   Purchases ketma-ket ishlaydi. Bot bosqichlarni ko‘rsatadi va yakunda umumiy
+   Allure hisobotiga havola beradi.
 
-Bot qayta yoqilgach `/run` orqali bitta modul, server va parol tanlanadi.
-[GitHub Actions](../.github/workflows/run-module.yml) ham shu modullarni qabul qiladi.
+`configured` [lokal rejani](../run_config.toml) ishlatadi. Bu tanlov va alohida
+modullar GitHub Actions menyusida qoladi. `paused: true` polling va CI xabarlarini
+o‘chiradi. Kunlik jadval [deploy qo‘llanmasida](deploy/README.md#kunlik-scheduler) tavsiflangan.
+
 Repo ildizidan ishga tushirish buyrug‘i quyidagicha.
 
 ```bash

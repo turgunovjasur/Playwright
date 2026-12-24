@@ -16,6 +16,9 @@ Verified: 2026-12-24
 Source: [run_config.toml](../../run_config.toml), [Setup va ijro sozlamalari](../../scripts/runner/run_settings.py), [reja](../../scripts/runner/run_plan.py), [Setup tekshiruvi](../../scripts/runner/api_setup_bridge.py), [UI ma’lumotlari](../../tests/test_setup/plan_data.py)
 
 - Repo ildizida `./run_tests.sh --dry-run` ijro sozlamalari va tanlangan modullarni ko‘rsatadi. U login, pytest va collectionni boshlamaydi.
+- [Telegram `/run`](../maintain-test-infra/references/telegram-ci.md#current-architecture)
+  [alohida reja](../../telegram_bot/ui_regression.toml) ishlatadi. Tarkibini
+  `./run_tests.sh --config telegram_bot/ui_regression.toml --dry-run` bilan tekshiring.
 - `./run_tests.sh` yoki `python scripts/run_tests.py` joriy rejani bajaradi. `--config <fayl.toml>` boshqa to‘liq rejani o‘qiydi. `--open-report` yakuniy Allure hisobotini ochadi.
 - `[setup]` ichida `ui` va `api`dan faqat bittasiga `1` qo‘ying. `new_code` va `disable_license_policy` ham shu bo‘limda. Usul tanlashda faqat `ui` va `api` hisoblanadi. Barcha tanlovlar butun son `0` yoki `1` bo‘lishi kerak.
 - `setup.new_code = 1` tanlangan Setupni bir marta bajaradi. ERP o‘rni yangi QA foydalanuvchisiga o‘tishi mumkin.

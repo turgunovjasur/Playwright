@@ -207,6 +207,14 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 
 ## Superseded runner scope
 
+### Telegram botda modul tanlash
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `7da4b7fe`, `telegram_bot/handlers.py`, `telegram_bot/telegram_ci_config.json`
+Superseded by [Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+- Avval lokal konfiguratsiyada bot pauzada edi. `/run` serverdan oldin modul tanlashni so‘ragan.
+
 ### Setup sozlamalarining oldingi joylashuvi
 Status: superseded
 Observed: 2026-12-24
@@ -778,8 +786,8 @@ Replaced by: `skills/project-guide/references/project-context.md`; `skills/smart
   `tests/flows/` ichida edi. Joriy joylashuv `utils/base_pages/` va
   consumer domaini yonidagi flow papkalari.
 - Old guidance: GitHub cron va eski Setup + buyurtma CI Smoke targeti, pytest
-  `--maxfail=3`. Joriy konfiguratsiyada bot pauzada, modul alohida tanlanadi va
-  `--maxfail=0` ishlatiladi. Audit sanasi deploy/migratsiya sanasi emas.
+  `--maxfail=3`. Joriy [Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+  va modul runnerlari `--maxfail=0` ishlatadi. Audit sanasi deploy/migratsiya sanasi emas.
 
 ### Integration report default load timeouti
 Status: superseded

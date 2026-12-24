@@ -43,9 +43,10 @@ database yoki boshqa project volume/networklariga ulanmaydi.
 
 ## Kunlik scheduler
 
-[Bot sozlamalarida](../telegram_ci_config.json) `paused: true` bo‘lgani uchun
-jarayon so‘rov yubormay yakunlanadi. `schedule.enabled` qiymati `false`,
-`schedule.module` qiymati `null`. Bot jadvalni faqat shu JSON fayldan o‘qiydi.
+[Bot sozlamalarida](../telegram_ci_config.json) `paused: false` qo‘lda ishga
+tushirishni yoqadi. [UI Setup va Regression](../README.md#ishga-tushirish-va-jadval)
+uchun `/run` orqali server tanlanadi va parol yuboriladi. Kunlik jadval
+o‘chiq (`schedule.enabled: false`, `schedule.module: null`).
 
 Avtomatik ishga tushirish uchun `paused`ni `false`, `schedule.enabled`ni
 `true` qiling va `schedule.module`ga bitta modul nomini yozing.
