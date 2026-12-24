@@ -1,7 +1,6 @@
 from playwright.sync_api import expect
 
-from utils.base_pages.grid_headers import first_header_cells
-from utils.base_pages.grid_headers import grid_headers
+from utils.base_pages.grid_headers import first_header_cells, grid_headers
 from utils.base_pages.auto_base_page import AutoBasePage
 
 

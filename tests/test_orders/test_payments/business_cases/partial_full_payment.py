@@ -8,6 +8,9 @@ from tests.test_orders.helpers.flows.order import (
     expect_order_identity,
     fill_cash_order_summary,
     select_client_product,
+    existing_order,
+    open_new_order,
+    save_order_by_reference,
 )
 from tests.test_orders.helpers.flows.settlement_order import (
     allocate_installment,
@@ -23,7 +26,6 @@ from tests.test_orders.helpers.flows.sales_report import check_order_report
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import existing_order, open_new_order, save_order_by_reference
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status,
 )

@@ -4,15 +4,21 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import fill_order_reference
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    allow_order_edit_retry,
+    select_order_client,
+    existing_order,
+    open_new_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
+    select_order_product,
+)
 from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.test_orders.helpers.flows.order import (
-    select_order_client, existing_order, open_new_order, open_order_summary, reopen_order_goods,
-    save_edited_order, save_order_by_reference, select_order_product,
-)
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.date_utils import format_date
 

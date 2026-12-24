@@ -5,12 +5,11 @@ from contextlib import closing
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.api.core.client import APIError, positive_id
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.state import stable_uuid
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.setup_cases.vat_setup import prepare_vat_branch
 from tests.test_orders.test_imports.business_cases.order_date_import import (
     DATE, FIELDS, QUANTITY, order_import_workbook, submit_order_import,

@@ -1,16 +1,21 @@
 """ORD-BIZ-02: boshqa SKUdan bepul bonusning saved/reopen tekshiruvi."""
 import allure
 import pytest
-from tests.test_orders.helpers.flows.bonus_order import bonus_switch
 from tests.test_orders.helpers.flows.bonus_order import (
+    bonus_switch,
     check_bonus_order,
     check_bonus_summary,
     fill_bonus_draft,
     start_bonus_order,
 )
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    open_promotions_tab,
+    existing_order,
+    save_order_by_reference,
+    promotion_card,
+    reopen_order_goods,
+)
 from tests.test_orders.helpers.flows.order_lines import check_free_line
-from tests.test_orders.helpers.flows.order import existing_order, save_order_by_reference, promotion_card, reopen_order_goods
 from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive, allure.epic("Orders"), allure.feature("Order biznes flowlari"), allure.story("Boshqa mahsulot bonusi")]

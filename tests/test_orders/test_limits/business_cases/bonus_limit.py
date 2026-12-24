@@ -10,18 +10,25 @@ import allure
 import pytest
 from playwright.sync_api import expect
 from scripts.atomic_files import write_atomic
-from tests.test_orders.helpers.flows.order import finish_offers
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    finish_offers,
+    open_promotions_tab,
+    fill_cash_order_summary,
+    open_order_offers,
+    select_client_product,
+    existing_order,
+    open_new_order,
+    save_order_by_reference,
+    reopen_order_goods,
+    promotion_card,
+)
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
-from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_order_offers, select_client_product
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
-from tests.test_orders.helpers.flows.order import existing_order, open_new_order, save_order_by_reference, reopen_order_goods, promotion_card
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.test_orders.helpers.flows.order_status import cancel_order
 from utils.base_pages import UI_TIMEOUT_MS
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.preparation.stock_guard import require_available
 

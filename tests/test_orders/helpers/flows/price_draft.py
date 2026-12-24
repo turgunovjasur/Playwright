@@ -4,7 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import open_order_view
+from tests.test_orders.helpers.navigation import open_order_view, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -12,7 +12,6 @@ from tests.test_orders.helpers.discounts import save_discount_draft
 from tests.test_orders.helpers.flows.order import (
     existing_order, open_new_order, open_order_summary, reopen_order_goods, select_client_product,
 )
-from tests.test_orders.helpers.navigation import OrderPage
 
 
 def _check_goods(case, grid, row, columns, expected):

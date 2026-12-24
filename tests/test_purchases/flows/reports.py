@@ -1,11 +1,10 @@
 """UI exports used to reconcile a purchase and its warehouse postings."""
 import allure
 
-from tests.shared.report_exports import open_sales_report
+from tests.shared.report_exports import open_sales_report, dimension, export_rows, records
 from tests.test_purchases.flows.navigation import open_purchases
 from tests.shared.settlement_reports import check_client_turnover
 from tests.shared.list_search import find_list_record
-from tests.shared.report_exports import dimension, export_rows, records
 from tests.shared.warehouse_reports import material_line, material_report, warehouse_movements
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_purchases.flows.receipts import WAREHOUSE

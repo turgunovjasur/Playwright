@@ -8,9 +8,17 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.discounts import promotion_totals
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    open_promotions_tab,
+    expect_order_identity,
+    fill_cash_order_summary,
+    existing_order,
+    select_client_product,
+    open_new_order,
+    promotion_card,
+    save_order_by_reference,
+)
 from tests.test_orders.helpers.flows.order_lines import check_free_line, check_paid_line
-from tests.test_orders.helpers.flows.order import expect_order_identity, fill_cash_order_summary
 from tests.test_orders.helpers.flows.settlement_order import (
     allocate_installment,
     archive_balances,
@@ -20,7 +28,6 @@ from tests.test_orders.helpers.flows.settlement_order import (
     verify_payment_complete,
     verify_posted_payment,
 )
-from tests.test_orders.helpers.flows.order import existing_order, select_client_product, open_new_order, promotion_card, save_order_by_reference
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status,
 )

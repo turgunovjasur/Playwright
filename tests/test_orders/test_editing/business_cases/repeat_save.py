@@ -5,13 +5,18 @@ from dataclasses import replace
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import fill_order_reference
-from tests.test_orders.helpers.flows.order import ORDER_EDIT_SAVE
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    ORDER_EDIT_SAVE,
+    open_order_summary,
+    product_loaded,
+    reopen_order_goods,
+    save_edited_order,
+)
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, start_goods
-from tests.test_orders.helpers.flows.order import open_order_summary, product_loaded, reopen_order_goods, save_edited_order
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.tabs import named_tab
 

@@ -5,8 +5,8 @@ import allure
 from openpyxl import Workbook, load_workbook
 from playwright.sync_api import expect
 
-from tests.shared.inventory import close_inventory_form
 from tests.shared.inventory import (
+    close_inventory_form,
     enter_inventory_view,
     open_inventory_list,
     open_product_prices,

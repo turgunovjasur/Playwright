@@ -4,8 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.shared.navigation import open_legal_persons
-from tests.shared.navigation import open_suppliers
+from tests.shared.navigation import open_legal_persons, open_suppliers
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
 

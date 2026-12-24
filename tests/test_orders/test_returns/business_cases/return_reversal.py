@@ -4,7 +4,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -13,7 +13,6 @@ from tests.test_orders.helpers.flows.returns import (
 )
 from tests.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
 from tests.test_orders.helpers.flows.stock import read_stock
-from tests.test_orders.helpers.navigation import OrderPage
 
 WAREHOUSE = "Основной склад"
 

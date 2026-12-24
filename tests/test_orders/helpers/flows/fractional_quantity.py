@@ -1,13 +1,17 @@
 """KG qatori: abgular 1537–1542, saqlangan sotuv miqdori va summali chegirma."""
 from decimal import Decimal
 
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.test_orders.helpers.flows.order import (
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    product_loaded,
+    reopen_order_goods,
+    save_edited_order,
+)
 from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.discounts import set_line_discount_amount
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, save_draft, start_goods
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, product_loaded, reopen_order_goods, save_edited_order,
-)
 from utils.base_pages.auto_base_page import AutoBasePage
 
 

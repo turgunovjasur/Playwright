@@ -4,15 +4,22 @@ from decimal import Decimal
 import allure
 import pytest
 
-from tests.test_orders.helpers.flows.order import expect_uzs_draft
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    expect_uzs_draft,
+    open_promotions_tab,
+    fill_order_reference,
+    select_client_product,
+    existing_order,
+    open_new_order,
+    open_order_summary,
+    promotion_card,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
+)
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
-from tests.test_orders.helpers.flows.order import fill_order_reference, select_client_product
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index
-from tests.test_orders.helpers.flows.order import (existing_order, open_new_order,
-    open_order_summary, promotion_card, reopen_order_goods, save_edited_order, save_order_by_reference,
-)
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
 

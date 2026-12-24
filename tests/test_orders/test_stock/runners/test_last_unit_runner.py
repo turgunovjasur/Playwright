@@ -1,7 +1,6 @@
 import pytest
 
-from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client, prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, price_setup_case, stock_setup_case,
 )

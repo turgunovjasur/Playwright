@@ -2,8 +2,7 @@
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import open_product_picker
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
+from tests.test_orders.helpers.flows.order import open_product_picker, open_order_summary, reopen_order_goods
 from tests.test_orders.helpers.flows.price_draft import check_edit_price, check_saved_price_draft
 from utils.base_pages.auto_base_page import AutoBasePage
 

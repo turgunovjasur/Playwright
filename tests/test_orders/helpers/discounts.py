@@ -5,15 +5,17 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import expect_uzs_draft
+from tests.test_orders.helpers.flows.order import (
+    expect_uzs_draft,
+    fill_order_reference,
+    open_new_order,
+    save_order_by_reference,
+    select_client_product,
+)
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
-from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
-from tests.test_orders.helpers.flows.order import (
-    open_new_order, save_order_by_reference, select_client_product,
-)
 from utils.base_pages.auto_base_page import AutoBasePage
 
 

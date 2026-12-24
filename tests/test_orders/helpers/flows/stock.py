@@ -4,10 +4,9 @@ from decimal import Decimal
 from urllib.parse import urlsplit, unquote, parse_qs
 import allure
 from tests.shared.inventory_routes import INVENTORY_VIEW
-from tests.shared.grid_columns import require_single_page
+from tests.shared.grid_columns import require_single_page, grid_columns
 from tests.shared.amounts import parse_amount
 from tests.shared.inventory import INVENTORY_VIEW_HEADING
-from tests.shared.grid_columns import grid_columns
 from tests.shared.tabs import named_tab, reload_read_only_page
 from playwright.sync_api import expect
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS

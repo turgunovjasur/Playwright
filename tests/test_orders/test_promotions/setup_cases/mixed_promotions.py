@@ -1,7 +1,11 @@
 """Majburiy bonus + ixtiyoriy skidka: faqat shu guruhga tegishli API tayyorlovlar."""
 from copy import deepcopy
 from scripts.atomic_files import write_json_atomic
-from tests.test_orders.helpers.preparations.resources import finish_preparation
+from tests.test_orders.helpers.preparations.resources import (
+    finish_preparation,
+    resource_ready,
+    resource_status,
+)
 from tests.test_orders.helpers.preparations.promotion_prices import (
     create_promotion_price,
     prepare_reward,
@@ -19,7 +23,6 @@ import pytest
 
 from tests.api.core.client import APIError
 from tests.api.helpers.prices import prices_by_card, room_price_ids
-from tests.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive,

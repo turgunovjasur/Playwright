@@ -5,15 +5,17 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import save_to_order_view
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
-from tests.test_orders.helpers.navigation import open_order_list, open_order_view
+from tests.test_orders.helpers.flows.order import (
+    save_to_order_view,
+    allow_order_edit_retry,
+    open_order_summary,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.reconcile import is_retry
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
 
 

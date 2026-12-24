@@ -4,13 +4,14 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import open_promotions_tab, promotion_card
-from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.test_orders.helpers.flows.order import (
+    open_promotions_tab,
+    promotion_card,
     fill_order_reference,
     open_new_order,
     select_client_product,
 )
+from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.test_orders.helpers.flows.order_lines import check_paid_line
 
 

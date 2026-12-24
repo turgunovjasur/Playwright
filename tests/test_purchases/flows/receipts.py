@@ -6,8 +6,7 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.test_purchases.flows.navigation import open_receipts
-from tests.test_purchases.flows.navigation import open_purchases
+from tests.test_purchases.flows.navigation import open_receipts, open_purchases
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value

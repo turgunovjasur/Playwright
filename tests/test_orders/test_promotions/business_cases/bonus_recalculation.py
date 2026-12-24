@@ -4,18 +4,21 @@ import allure
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.bonus_order import bonus_switch
-from tests.test_orders.helpers.flows.order import open_product_picker
+from tests.test_orders.helpers.flows.order import (
+    open_product_picker,
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+)
 from tests.test_orders.helpers.navigation import close_order_view
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, save_draft, select_saved_order, start_goods,
-)
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, reopen_order_goods, save_edited_order,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
 

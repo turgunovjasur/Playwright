@@ -4,9 +4,8 @@ from xml.etree import ElementTree
 
 import allure
 
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.test_orders.helpers.flows.price_draft import create_price_draft
-from tests.test_orders.helpers.navigation import OrderPage
 
 
 def run_xml_draft(case, catalog, *, key, price):

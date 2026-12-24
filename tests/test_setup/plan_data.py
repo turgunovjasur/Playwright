@@ -4,11 +4,10 @@ from contextlib import closing
 
 import allure
 
-from tests.api.helpers.license import read_licenses
+from tests.api.helpers.license import read_licenses, members
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.core.state import SetupState
 from tests.api.helpers.bank_account import read_qa_account
-from tests.api.helpers.license import members
 from tests.api.helpers.operators import staff_role
 from tests.api.helpers.products import measure_id
 from utils.data_store import data_file, load_data_file

@@ -4,13 +4,11 @@ import re
 from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
-from tests.shared.list_search import search_list_by_field
-from tests.test_orders.helpers.navigation import open_order_list, open_order_view, order_view_route
+from tests.shared.list_search import search_list_by_field, find_list_record
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, order_view_route, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME, open_form_from_list
-from tests.shared.list_search import find_list_record
-from tests.test_orders.helpers.navigation import OrderPage
 from utils.base_pages.angular_base_page import _lookup_query_finished
 
 

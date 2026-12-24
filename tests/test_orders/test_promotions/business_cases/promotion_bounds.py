@@ -5,14 +5,18 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    open_promotions_tab,
+    existing_order,
+    open_order_summary,
+    promotion_card,
+)
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.discounts import save_discount_draft
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, start_goods
-from tests.test_orders.helpers.flows.order import existing_order, open_order_summary, promotion_card
 from tests.test_orders.helpers.flows.order_status import cancel_order, restore_order
 from tests.test_orders.helpers.flows.settlement import change_order_status
 from tests.test_orders.helpers.flows.stock import read_stock

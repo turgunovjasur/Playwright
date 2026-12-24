@@ -7,9 +7,8 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import expect
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
-from utils.base_pages.grid_headers import first_header_cells
+from utils.base_pages.grid_headers import first_header_cells, grid_headers
 from utils.base_pages.common import CommonPage, _UNSET, _whitespace_agnostic_pattern, expect_url, values_list
-from utils.base_pages.grid_headers import grid_headers
 from utils.base_pages import A2_LOADER_APPEARANCE_MS, UI_TIMEOUT_MS
 from utils.date_utils import resolve_date
 from utils.helper_utils import first_non_admin_filial

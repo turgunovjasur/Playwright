@@ -4,14 +4,13 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import open_order_view
+from tests.test_orders.helpers.navigation import open_order_view, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked
 from tests.test_orders.helpers.flows.settlement import DEBTS, change_order_status, debt_table_loaded
-from tests.test_orders.helpers.navigation import OrderPage
 from utils.date_utils import format_date, resolve_date
 
 CURRENCY = "Узбекский сум"

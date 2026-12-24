@@ -2,9 +2,8 @@
 import allure
 import pytest
 
-from tests.api.helpers.reservations import prepare_reserved_order
+from tests.api.helpers.reservations import prepare_reserved_order, check_reservation
 from tests.api.core.reporting import business_case
-from tests.api.helpers.reservations import check_reservation
 from tests.api.helpers.sale import change_status
 
 

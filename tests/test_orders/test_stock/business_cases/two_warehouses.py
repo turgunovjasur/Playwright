@@ -10,20 +10,25 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_goods_for_client
-from utils.base_pages.grid_headers import grid_headers
-from tests.test_orders.helpers.navigation import open_order_list, view_selected_order
-from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import column_index, grid_labels
-from tests.test_orders.helpers.flows.order import (existing_order, saved_quantities, open_new_order,
-    reopen_order_goods, save_edited_order, save_order_by_reference,
+from tests.test_orders.helpers.flows.order import (
+    fill_cash_order_summary,
+    open_goods_for_client,
+    existing_order,
+    saved_quantities,
+    open_new_order,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
     select_order_product,
 )
+from utils.base_pages.grid_headers import grid_headers
+from tests.test_orders.helpers.navigation import open_order_list, view_selected_order, OrderPage
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.order_status import cancel_order
 from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.shared.warehouse_reports import check_report_balances, check_dispatch
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.runners.helpers.retry.checkpoints import reuse, verified, value as retry_value

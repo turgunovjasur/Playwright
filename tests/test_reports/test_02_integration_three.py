@@ -3,8 +3,11 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_reports.flow_report.report_helpers import start_admin_report
-from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
+from tests.test_reports.flow_report.report_helpers import (
+    start_admin_report,
+    generate_and_verify_download,
+    open_report,
+)
 from utils.base_pages import UI_TIMEOUT_MS
 
 pytestmark = [

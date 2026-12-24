@@ -9,7 +9,7 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order import client_order_rows
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.api.core.client import positive_id
@@ -19,7 +19,6 @@ from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.helpers.flows.mixed_units import check_line
 from tests.test_orders.helpers.flows.order_goods_import import client_order_ids
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.report_safety import safe_text

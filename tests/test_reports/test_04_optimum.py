@@ -2,8 +2,11 @@
 import allure
 import pytest
 
-from tests.test_reports.flow_report.report_helpers import start_admin_report
-from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
+from tests.test_reports.flow_report.report_helpers import (
+    start_admin_report,
+    generate_and_verify_download,
+    open_report,
+)
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),

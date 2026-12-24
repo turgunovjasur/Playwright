@@ -21,16 +21,18 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
-from tests.shared.grid_columns import require_single_page
-from tests.test_orders.helpers.navigation import close_client_payment
-from tests.test_orders.helpers.navigation import open_client_payments
-from tests.test_orders.helpers.navigation import open_order_list, open_order_view
+from tests.shared.grid_columns import require_single_page, grid_columns
+from tests.test_orders.helpers.navigation import (
+    close_client_payment,
+    open_client_payments,
+    open_order_list,
+    open_order_view,
+    OrderPage,
+)
 from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import grid_columns
 from tests.shared.navigation import open_form_from_list
 from tests.shared.tabs import in_named_tab, named_tab, reload_read_only_page
 from tests.shared.list_search import find_list_record, search_list_by_field
-from tests.test_orders.helpers.navigation import OrderPage
 
 CURRENCY = "Узбекский сум"
 DEBTS = "anor/mdeal/order/offset/offset_detail_list"

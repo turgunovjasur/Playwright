@@ -12,13 +12,19 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference, open_goods_for_client
-from tests.test_orders.helpers.navigation import open_order_list
-from tests.test_orders.helpers.flows.order import existing_order, select_order_product, open_new_order, save_order_by_reference
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    fill_order_reference,
+    open_goods_for_client,
+    existing_order,
+    select_order_product,
+    open_new_order,
+    save_order_by_reference,
+)
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.test_orders.helpers.flows.stock import read_stock as _read_stock
 from tests.test_orders.helpers.flows.order_status import cancel_order, restore_order
 from tests.test_orders.helpers.flows.settlement import read_settlement
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import value as retry_value, reuse, verified, decimal_map
 

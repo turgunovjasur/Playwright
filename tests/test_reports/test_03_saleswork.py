@@ -3,10 +3,12 @@ import re
 import allure
 import pytest
 
-from tests.test_reports.flow_report.report_helpers import fill_group_template
-from tests.test_reports.flow_report.report_helpers import start_admin_report
 from tests.test_reports.flow_report.report_helpers import (
-    find_report_template, generate_and_verify_download, open_report,
+    fill_group_template,
+    start_admin_report,
+    find_report_template,
+    generate_and_verify_download,
+    open_report,
 )
 
 pytestmark = [

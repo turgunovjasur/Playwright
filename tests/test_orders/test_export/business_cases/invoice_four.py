@@ -4,11 +4,10 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import close_order_view
+from tests.test_orders.helpers.navigation import close_order_view, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.flows.mixed_units import select_saved_order
 from tests.test_orders.helpers.flows.price_draft import create_price_draft
-from tests.test_orders.helpers.navigation import OrderPage
 from utils.base_pages.auto_base_page import AutoBasePage
 
 INVOICE = "Накладная № 4 (2012)"

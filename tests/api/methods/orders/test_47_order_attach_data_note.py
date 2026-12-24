@@ -2,12 +2,11 @@
 import allure
 import pytest
 
-from tests.api.helpers.reservations import prepare_new_order
+from tests.api.helpers.reservations import prepare_new_order, check_reservation
 from tests.api.core.client import require_fields
 from tests.api.core.endpoints.orders import order_attach_data
 from tests.api.core.public_client import accepted
 from tests.api.core.reporting import method_case
-from tests.api.helpers.reservations import check_reservation
 from tests.api.helpers.sale import change_status, verify_order
 
 

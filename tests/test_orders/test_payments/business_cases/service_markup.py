@@ -9,20 +9,21 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import save_to_order_view
-from tests.test_orders.helpers.flows.order import expect_order_identity
-from tests.test_orders.helpers.navigation import open_order_archive
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
-from tests.test_orders.helpers.navigation import open_order_view
+from tests.test_orders.helpers.flows.order import (
+    save_to_order_view,
+    expect_order_identity,
+    allow_order_edit_retry,
+    open_order_summary,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.navigation import open_order_archive, open_order_view, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.state import stable_uuid
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
 from tests.test_orders.helpers.flows.order_services import add_order_services
 from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.setup_cases.margin import run_prepare_margin
 from tests.test_orders.test_payments.setup_cases.markup_operator import prepare_operator, posting_session
 from tests.test_orders.setup_cases.order_services import run_prepare_services

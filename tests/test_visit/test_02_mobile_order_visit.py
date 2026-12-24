@@ -2,8 +2,12 @@
 
 import allure
 
-from tests.test_visit.flow_visit.flow_navigate import check_visit_user, login_visit_user
-from tests.test_visit.flow_visit.flow_navigate import find_visit, open_visit
+from tests.test_visit.flow_visit.flow_navigate import (
+    check_visit_user,
+    login_visit_user,
+    find_visit,
+    open_visit,
+)
 from tests.test_visit.flow_visit.visit_sync import build_order_visit
 from tests.test_visit.flow_visit.flow_mobile_authorization import authorize_mobile
 from tests.test_visit.flow_visit.flow_visit_sync import sync_visit

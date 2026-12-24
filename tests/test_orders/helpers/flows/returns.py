@@ -10,13 +10,10 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import open_order_archive
-from tests.test_orders.helpers.navigation import open_returns_list
+from tests.test_orders.helpers.navigation import open_order_archive, open_returns_list, OrderPage
 from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import column_index, grid_labels
-from tests.shared.grid_columns import grid_columns
+from tests.shared.grid_columns import column_index, grid_labels, grid_columns
 from tests.test_orders.helpers.flows.settlement import search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 
 
 NET_LABEL = "Итоговая сумма возврата с учетом общей скидки/наценки к заказу"

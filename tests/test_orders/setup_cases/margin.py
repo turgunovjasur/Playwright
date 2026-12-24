@@ -13,8 +13,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote, urlsplit
 from scripts.atomic_files import write_json_atomic
-from tests.shared.navigation import open_room_attachment
-from tests.shared.navigation import open_rooms
+from tests.shared.navigation import open_room_attachment, open_rooms, open_form_from_list
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -25,7 +24,6 @@ from tests.api.helpers.rooms import room_rows
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.runners.helpers.environment import authorization
 from tests.shared.list_search import find_list_record
-from tests.shared.navigation import open_form_from_list
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
 

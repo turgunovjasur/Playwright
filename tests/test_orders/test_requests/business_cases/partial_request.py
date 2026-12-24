@@ -1,15 +1,18 @@
 """F06 · Verify the available request quantity in a second order form, without saving it."""
 import allure
 
-from tests.test_orders.helpers.flows.order import fill_order_reference
-from tests.test_orders.helpers.navigation import open_request_report
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    open_new_order,
+    open_order_summary,
+    save_order_by_reference,
+)
+from tests.test_orders.helpers.navigation import open_request_report, OrderPage
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
-from tests.test_orders.helpers.flows.order import open_new_order, open_order_summary, save_order_by_reference
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved
 from tests.test_orders.helpers.flows.order_status import cancel_order
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.test_requests.business_cases.order_request import create_request
 from tests.shared.report_exports import export_rows, records
 from tests.shared.tabs import named_tab

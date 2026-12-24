@@ -10,14 +10,17 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    open_promotions_tab,
+    existing_order,
+    open_order_summary,
+    promotion_card,
+    reopen_order_goods,
+)
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.test_orders.helpers.discounts import (
     check_saved_amounts, open_discount_goods, parse_amount, save_discount_draft,
     set_line_discount_amount, set_order_discount_amount,
-)
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, promotion_card, reopen_order_goods,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
 

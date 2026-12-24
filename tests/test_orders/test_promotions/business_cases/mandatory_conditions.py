@@ -10,12 +10,21 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import finish_offers
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.order import (
+    finish_offers,
+    open_promotions_tab,
+    allow_order_edit_retry,
+    select_order_client,
+    existing_order,
+    select_order_product,
+    open_new_order,
+    save_order_by_reference,
+    save_edited_order,
+    reopen_order_goods,
+    saved_quantities,
+)
 from tests.test_orders.helpers.flows.order_lines import single_order_line
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.shared.grid_columns import column_index
-from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference, save_edited_order, reopen_order_goods, saved_quantities
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available

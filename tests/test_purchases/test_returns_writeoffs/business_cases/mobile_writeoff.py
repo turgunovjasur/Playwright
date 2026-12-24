@@ -2,9 +2,7 @@
 from decimal import Decimal
 
 import allure
-from tests.test_purchases.flows.navigation import open_purchase_writeoffs
-from tests.test_purchases.flows.navigation import open_receipts
-from tests.test_purchases.flows.navigation import open_purchases
+from tests.test_purchases.flows.navigation import open_purchase_writeoffs, open_receipts, open_purchases
 from tests.shared.grid_columns import grid_columns
 from tests.shared.warehouse_reports import check_movement_totals, check_writeoff_report
 from tests.test_purchases.flows.reports import check_material_report

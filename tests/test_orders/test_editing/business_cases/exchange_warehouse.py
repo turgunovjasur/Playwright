@@ -7,19 +7,19 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import expect_order_identity
-from tests.test_orders.helpers.navigation import save_warehouse
-from tests.shared.navigation import open_warehouses
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
-from tests.test_orders.helpers.navigation import order_view_route
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    allow_order_edit_retry,
+    open_order_summary,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.navigation import save_warehouse, order_view_route, OrderPage
+from tests.shared.navigation import open_warehouses, open_form_from_list
 from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
-from tests.shared.navigation import open_form_from_list
 from utils.base_pages import UI_TIMEOUT_MS
 
 

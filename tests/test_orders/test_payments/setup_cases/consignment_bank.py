@@ -4,11 +4,10 @@ import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
-from tests.test_orders.helpers.navigation import open_system_settings
+from tests.test_orders.helpers.navigation import open_system_settings, OrderPage
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
 from utils.base_pages.angular_requests import a2_request_paths
 

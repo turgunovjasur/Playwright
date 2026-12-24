@@ -6,9 +6,12 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.navigation import close_client_payment
-from tests.test_orders.helpers.navigation import open_client_payments
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.navigation import (
+    close_client_payment,
+    open_client_payments,
+    open_order_list,
+    OrderPage,
+)
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.settlement import (
@@ -16,7 +19,6 @@ from tests.test_orders.helpers.flows.settlement import (
 )
 from tests.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
 from tests.test_orders.helpers.flows.stock import read_stock
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
 
 

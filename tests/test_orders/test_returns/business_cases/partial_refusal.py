@@ -6,9 +6,14 @@ from urllib.parse import urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import open_promotions_tab
-from tests.test_orders.helpers.navigation import open_system_settings
-from tests.test_orders.helpers.navigation import open_order_list
+from tests.test_orders.helpers.flows.order import (
+    open_promotions_tab,
+    existing_order,
+    open_order_summary,
+    promotion_card,
+    saved_quantities,
+)
+from tests.test_orders.helpers.navigation import open_system_settings, open_order_list, OrderPage
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -16,14 +21,10 @@ from tests.test_orders.helpers.discounts import (
     open_discount_goods, parse_amount, save_discount_draft,
 )
 from tests.test_orders.helpers.flows.mixed_units import open_saved, select_saved_order
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, promotion_card, saved_quantities,
-)
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status, read_debts, read_settlement,
 )
 from tests.test_orders.helpers.flows.stock import read_stock
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import find_list_record
 from tests.shared.warehouse_reports import check_movement_totals
 

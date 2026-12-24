@@ -2,22 +2,30 @@
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import client_order_rows
-from tests.test_orders.helpers.flows.order import expect_order_identity
-from tests.test_orders.helpers.flows.settlement import request_status_change
-from tests.test_orders.helpers.navigation import open_order_list, open_order_view
+from tests.test_orders.helpers.flows.order import (
+    client_order_rows,
+    expect_order_identity,
+    existing_order,
+    open_new_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
+    select_order_client,
+    select_order_product,
+)
+from tests.test_orders.helpers.flows.settlement import (
+    request_status_change,
+    change_order_status,
+    search_order_by_id,
+)
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, OrderPage
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, select_saved_order, start_goods,
 )
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_new_order, open_order_summary, reopen_order_goods,
-    save_edited_order, save_order_by_reference, select_order_client, select_order_product,
-)
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
-from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
 
 

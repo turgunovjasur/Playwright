@@ -1,9 +1,8 @@
 """Compare the order’s own product lines against the sales report, including drafts."""
 import allure
 
-from tests.shared.report_exports import open_sales_report
+from tests.shared.report_exports import open_sales_report, export_rows, records
 from tests.test_orders.helpers.navigation import OrderPage
-from tests.shared.report_exports import export_rows, records
 
 
 def check_order_report(case, order_id, expected):

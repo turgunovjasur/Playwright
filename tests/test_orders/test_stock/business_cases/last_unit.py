@@ -3,14 +3,18 @@ from contextlib import ExitStack
 
 import allure
 
-from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference
-from tests.test_orders.helpers.navigation import open_order_view
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    fill_order_reference,
+    open_new_order,
+    open_order_summary,
+    select_client_product,
+)
+from tests.test_orders.helpers.navigation import open_order_view, OrderPage
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
-from tests.test_orders.helpers.flows.order import open_new_order, open_order_summary, select_client_product
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.test_orders.helpers.flows.settlement import search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.tabs import named_tab
 
 

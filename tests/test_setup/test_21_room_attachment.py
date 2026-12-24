@@ -2,8 +2,7 @@ import re
 
 import allure
 
-from tests.shared.navigation import expect_room_attachment, open_room_attachment
-from tests.shared.navigation import open_rooms
+from tests.shared.navigation import expect_room_attachment, open_room_attachment, open_rooms
 from tests.shared.authorization import authorization
 from utils.base_pages.auto_base_page import AutoBasePage
 

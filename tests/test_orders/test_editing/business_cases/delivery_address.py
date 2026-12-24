@@ -1,14 +1,18 @@
 """Buyurtmada klientning yetkazish manzili. Abgular 1570–1578."""
 import allure
 
-from tests.test_orders.helpers.flows.order import fill_order_reference
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
+)
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.helpers.flows.mixed_units import open_saved, start_goods
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, reopen_order_goods, save_edited_order, save_order_by_reference,
-)
 from utils.base_pages.auto_base_page import AutoBasePage
 
 FIELD = "Адрес доставки клиента"

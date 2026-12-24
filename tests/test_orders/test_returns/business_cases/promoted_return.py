@@ -12,17 +12,22 @@ import pytest
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.order_lines import single_order_line
-from tests.test_orders.helpers.flows.order import fill_cash_order_summary, open_order_offers
-from tests.test_orders.helpers.navigation import open_returns_list
+from tests.test_orders.helpers.flows.order import (
+    fill_cash_order_summary,
+    open_order_offers,
+    existing_order,
+    open_new_order,
+    promotion_card,
+    save_order_by_reference,
+    select_client_product,
+)
+from tests.test_orders.helpers.navigation import open_returns_list, OrderPage
 from tests.shared.amounts import parse_amount
-from tests.shared.grid_columns import column_index, grid_labels
-from tests.shared.grid_columns import grid_columns
-from tests.test_orders.helpers.flows.order import existing_order, open_new_order, promotion_card, save_order_by_reference, select_client_product
+from tests.shared.grid_columns import column_index, grid_labels, grid_columns
 from tests.test_orders.helpers.flows.returns import _return_lot_row, archive_return, fill_return_items, finish_return, open_return_from_order, open_return_view, save_return_draft
 from tests.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.shared.list_search import find_list_record
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.retry.checkpoints import value as retry_value, reuse, verified
 from tests.runners.helpers.retry.state import RetryBlocked
 

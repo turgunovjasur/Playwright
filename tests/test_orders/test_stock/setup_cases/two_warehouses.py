@@ -4,17 +4,15 @@ Room attachment API21 va kirim API23 kontraktlaridan foydalaniladi.
 Biznes order yaratilmaydi, mavjud fixturelar o'chirilmaydi.
 """
 from scripts.atomic_files import write_json_atomic
-from tests.test_orders.helpers.navigation import save_warehouse
-from tests.shared.navigation import open_warehouses
+from tests.test_orders.helpers.navigation import save_warehouse, OrderPage
+from tests.shared.navigation import open_warehouses, open_form_from_list
 from tests.runners.helpers.retry.checkpoints import draft_or_reused_posted
 from copy import deepcopy
 from decimal import Decimal
 import json
 from pathlib import Path
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
-from tests.shared.navigation import open_form_from_list
 from tests.shared.list_search import find_list_record
-from tests.test_orders.helpers.navigation import OrderPage
 
 import allure
 

@@ -2,11 +2,9 @@
 import allure
 
 from tests.test_orders.helpers.flows.order import expect_order_identity
-from tests.test_orders.helpers.navigation import open_request_report
-from tests.test_orders.helpers.navigation import open_order_view
+from tests.test_orders.helpers.navigation import open_request_report, open_order_view, OrderPage
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.report_exports import export_rows, records
 
 

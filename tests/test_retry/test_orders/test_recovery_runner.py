@@ -8,8 +8,13 @@ import allure
 import pytest
 from tests.api.helpers.products import verify_product
 from tests.shared.inventory_routes import INVENTORY_TABLE
-from tests.test_orders.helpers.flows.order import fill_order_reference, select_client_product
-from tests.test_orders.helpers.navigation import open_order_view
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    select_client_product,
+    open_new_order,
+    save_order_by_reference,
+)
+from tests.test_orders.helpers.navigation import open_order_view, OrderPage
 from tests.api.core.client import positive_id
 from tests.api.core.state import CONTRACTS
 from tests.runners.helpers.group_runtime import _context
@@ -23,8 +28,6 @@ from tests.test_orders.helpers.reporting import (
 )
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog, run_prepare_prices, run_prepare_stock
-from tests.test_orders.helpers.flows.order import open_new_order, save_order_by_reference
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.test_payments.business_cases import partial_full_payment as flow
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive, pytest.mark.order_group("recovery")]

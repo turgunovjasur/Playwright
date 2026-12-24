@@ -4,18 +4,22 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import fill_order_reference
-from tests.test_orders.helpers.navigation import order_view_route
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    existing_order,
+    open_new_order,
+    open_order_summary,
+    product_loaded,
+    save_order_by_reference,
+    select_client_product,
+    select_order_product,
+)
+from tests.test_orders.helpers.navigation import order_view_route, MENU_ROUTES, OrderPage
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.api.core.client import positive_id
 from tests.test_orders.helpers.discounts import set_line_discount_amount
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_new_order, open_order_summary, product_loaded, save_order_by_reference,
-    select_client_product, select_order_product,
-)
 from tests.test_orders.helpers.flows.settlement import search_order_by_id
-from tests.test_orders.helpers.navigation import MENU_ROUTES, OrderPage
 
 
 def open_saved(case, order, *, status="Черновик"):

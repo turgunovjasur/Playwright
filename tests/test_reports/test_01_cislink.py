@@ -5,11 +5,14 @@ from zipfile import ZipFile
 import allure
 import pytest
 
-from tests.test_reports.flow_report.report_helpers import start_admin_report
-from tests.shared.authorization import current_company_code
 from tests.test_reports.flow_report.report_helpers import (
-    DOWNLOAD_DIR, find_report_template, generate_and_verify_download, open_report,
+    start_admin_report,
+    DOWNLOAD_DIR,
+    find_report_template,
+    generate_and_verify_download,
+    open_report,
 )
+from tests.shared.authorization import current_company_code
 from utils.data_store import load_data_file
 
 pytestmark = [

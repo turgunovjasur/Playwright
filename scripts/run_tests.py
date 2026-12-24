@@ -16,9 +16,14 @@ from scripts.allure.report_lifecycle import generate_report, generate_test_summa
 from scripts.runner.api_setup_bridge import validate_api_baseline
 from scripts.runner.environment import configure_company, validate_company
 from scripts.runner.run_plan import BUSINESS_TARGETS, load_plan, run_plan, validate_targets
-from scripts.runner.run_settings import apply_settings, describe_settings, load_local_dotenv
+from scripts.runner.run_settings import (
+    apply_settings,
+    describe_settings,
+    load_local_dotenv,
+    enable_setup_flags,
+    env_flag,
+)
 from scripts.validation.validate_page_navigation import validate_runner_navigation
-from scripts.runner.run_settings import enable_setup_flags, env_flag
 from tests.test_orders.groups import VERIFICATION_RUNNERS
 
 

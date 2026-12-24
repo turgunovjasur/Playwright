@@ -3,9 +3,8 @@ import re
 
 import allure
 
-from tests.shared.authorization import login_filial_admin
+from tests.shared.authorization import login_filial_admin, current_company_code
 from tests.shared.navigation import open_users
-from tests.shared.authorization import current_company_code
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage

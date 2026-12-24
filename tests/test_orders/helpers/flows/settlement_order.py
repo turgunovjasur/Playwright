@@ -2,14 +2,26 @@
 from decimal import Decimal
 from urllib.parse import unquote, urlsplit
 import allure
-from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference
-from tests.test_orders.helpers.flows.settlement import allocate_to_order, post_cashin
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    fill_order_reference,
+    select_order_client,
+    existing_order,
+    open_new_order,
+    select_order_product,
+    save_order_by_reference,
+)
+from tests.test_orders.helpers.flows.settlement import (
+    allocate_to_order,
+    post_cashin,
+    read_settlement,
+    read_debts,
+    change_order_status,
+)
 from tests.runners.helpers.retry.checkpoints import decimal_map, value as retry_value
 from tests.shared.grid_columns import column_index, grid_labels
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
-from tests.test_orders.helpers.flows.order import select_order_client, existing_order, open_new_order, select_order_product, save_order_by_reference
-from tests.test_orders.helpers.flows.settlement import read_settlement, read_debts, change_order_status
 
 
 BALANCE_LABELS = {

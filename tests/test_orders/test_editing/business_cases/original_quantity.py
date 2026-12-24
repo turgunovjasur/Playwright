@@ -1,16 +1,20 @@
 """SCN-042. Eski Orderda tahrirdan keyin boshlang‘ich va joriy miqdor."""
 import allure
 
-from tests.test_orders.helpers.flows.order import allow_order_edit_retry
+from tests.test_orders.helpers.flows.order import (
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    product_loaded,
+    reopen_order_goods,
+    save_edited_order,
+)
 from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, save_draft, start_goods,
-)
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, product_loaded, reopen_order_goods, save_edited_order,
 )
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
 from tests.test_orders.helpers.navigation import OrderPage

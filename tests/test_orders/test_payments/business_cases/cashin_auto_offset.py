@@ -3,9 +3,8 @@ from decimal import Decimal
 
 import allure
 
-from tests.test_orders.helpers.flows.settlement import record_verified_offset
+from tests.test_orders.helpers.flows.settlement import record_verified_offset, post_cashin
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.test_orders.helpers.flows.settlement import post_cashin
 from tests.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
 
 

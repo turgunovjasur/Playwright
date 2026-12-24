@@ -7,16 +7,18 @@ import allure
 from openpyxl import Workbook
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import fill_order_reference
-from tests.test_orders.helpers.flows.order import open_new_order_goods
-from tests.test_orders.helpers.flows.order import open_product_picker
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    open_new_order_goods,
+    open_product_picker,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
+)
 from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.helpers.discounts import save_discount_draft
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, reopen_order_goods,
-)
 from tests.test_orders.helpers.flows.order_goods_import import COLUMNS, client_order_ids, goods_import_settings
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
 from tests.test_orders.helpers.navigation import OrderPage

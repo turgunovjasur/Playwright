@@ -3,8 +3,7 @@ import re
 
 import allure
 
-from tests.test_orders.helpers.navigation import open_returns_list
-from tests.test_orders.helpers.navigation import OrderPage
+from tests.test_orders.helpers.navigation import open_returns_list, OrderPage
 from tests.shared.list_search import find_list_record
 from tests.shared.navigation import open_form_from_list
 
