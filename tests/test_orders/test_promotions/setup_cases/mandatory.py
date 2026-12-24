@@ -5,8 +5,8 @@ Har run o'z narx turlarini oladi: retained majburiy aksiyalar keyingi running
 bazaviy narx turida ishlamaydi. Shared setup narxlari almashtirilmaydi.
 """
 from copy import deepcopy
-import json
 from scripts.atomic_files import write_json_atomic
+from tests.test_orders.helpers.preparations.resources import finish_preparation
 from tests.test_orders.helpers.preparations.promotion_prices import (
     create_promotion_price,
     prepare_reward,
@@ -76,9 +76,7 @@ def run_prepare_prices(baseline, data, directory):
         resource_status(data, 'prices', 'failed')
         raise
     finally:
-        _persist(data, directory)
-        allure.attach(json.dumps(data, ensure_ascii=False), 'Majburiy aksiya tayyorlovi', allure.attachment_type.JSON)
-        state.close()
+        finish_preparation(state, data, directory, persist=_persist, caption='Majburiy aksiya tayyorlovi')
 
 
 def run_prepare_action(baseline, data, directory, kind):
@@ -111,6 +109,4 @@ def run_prepare_action(baseline, data, directory, kind):
         resource_status(data, kind + '_action', 'failed')
         raise
     finally:
-        _persist(data, directory)
-        allure.attach(json.dumps(data, ensure_ascii=False), 'Majburiy aksiya tayyorlovi', allure.attachment_type.JSON)
-        state.close()
+        finish_preparation(state, data, directory, persist=_persist, caption='Majburiy aksiya tayyorlovi')

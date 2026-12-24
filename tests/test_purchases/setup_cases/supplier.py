@@ -37,9 +37,7 @@ def run_prepare_supplier(case, *, additional_products=()):
                 base.tab(name="Доступные")
                 base.grid_controller(search=product)
                 base.grid(product, click=True)
-                base.click(name="Прикрепить", exact=True)
-                base.confirm_biruni("Прикрепить")
-                base.tab(name="Прикрепленные")
+                _attach_selected(base)
                 base.grid_controller(search=product)
             base.grid(product)
         case.workflow["purchase_supplier"] = supplier
@@ -63,8 +61,12 @@ def attach_supplier_to_room(case):
         base.tab(name="Доступные")
         base.grid_controller(search=supplier)
         base.grid(supplier, click=True)
-        base.click(name="Прикрепить", exact=True)
-        base.confirm_biruni("Прикрепить")
-        base.tab(name="Прикрепленные")
+        _attach_selected(base)
         base.grid_controller(search=supplier)
     base.grid(supplier, "Активный")
+
+
+def _attach_selected(base):
+    base.click(name="Прикрепить", exact=True)
+    base.confirm_biruni("Прикрепить")
+    base.tab(name="Прикрепленные")

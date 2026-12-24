@@ -1,6 +1,6 @@
 import allure
 
-from tests.shared.authorization import authorization
+from tests.shared.authorization import login_filial_admin
 from tests.test_setup.flow_setup.flow_natural_person import (
     verify_person_and_read_id,
     close_natural_person_view,
@@ -54,7 +54,5 @@ def run_natural_person_for_client_1(page, code):
 
 @allure.title("Mijoz uchun jismoniy shaxs yaratish")
 def test_natural_person_for_client_1(page, code):
-    base = AutoBasePage(page)
-    authorization(page, who="admin")
-    base.switch_filial(name=f"filial-pw{code}")
+    login_filial_admin(page, code)
     run_natural_person_for_client_1(page, code)

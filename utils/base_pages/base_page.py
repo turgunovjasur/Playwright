@@ -48,22 +48,9 @@ class BasePage(CommonPage):
         Styled radio inputlar ko'rinadigan label/span ostida qolishi mumkin;
         radio tanlash uchun ``radio(label, click=True)`` ishlatiladi.
         """
-        self._validate_options(
-            'click',
-            exact=exact,
-            index=index,
-            timeout=timeout,
+        return self._click(
+            name=name, locator=locator, role=role, exact=exact, index=index, root=root, timeout=timeout,
         )
-        if (name is not None) + (locator is not None) != 1:
-            raise ValueError("click(): name yoki locator dan aynan bittasini bering")
-        if locator is not None:
-            target = self._resolve_root(root).locator(locator) if isinstance(locator, str) else locator
-        else:
-            target = self._resolve_root(root).get_by_role(role, name=name, exact=exact)
-        target = target.nth(index)
-        expect(target).to_be_visible(timeout=timeout)
-        target.click(timeout=timeout)
-        return target
 
     # ------------------------------------------------------------------------------------------------------------------
 
@@ -115,19 +102,15 @@ class BasePage(CommonPage):
         direct = scope.get_by_role('button', name=name, exact=True).filter(visible=True)
         if menu is None or direct.count() == 1:
             expect(direct).to_have_count(1, timeout=timeout)
-            expect(direct).to_be_visible(timeout=timeout)
-            direct.click(timeout=timeout)
+            self._click_visible(target=direct, timeout=timeout)
             return direct
         group = scope.locator('.btn-group:visible').filter(
             has=self.page.get_by_role('button', name=menu, exact=True))
         expect(group).to_have_count(1, timeout=timeout)
         toggle = group.locator('button.dropdown-toggle')
-        expect(toggle).to_be_visible(timeout=timeout)
-        toggle.click(timeout=timeout)
+        self._click_visible(target=toggle, timeout=timeout)
         target = group.get_by_role('link', name=name, exact=True).filter(visible=True)
-        expect(target).to_have_count(1, timeout=timeout)
-        target.click(timeout=timeout)
-        return target
+        return self._click_menu_item(target=target, timeout=timeout)
 
     # ------------------------------------------------------------------------------------------------------------------
 
@@ -1570,8 +1553,7 @@ class BasePage(CommonPage):
                     expect(option).to_have_count(1, timeout=timeout)
                 else:
                     option = option.first
-            expect(option).to_be_visible(timeout=timeout)
-            option.click(timeout=timeout)
+            self._click_visible(target=option, timeout=timeout)
             if stop_after_select:
                 return search
 
@@ -1768,11 +1750,6 @@ class BasePage(CommonPage):
                 expected = _whitespace_agnostic_pattern(expected, exact=True)
         elif isinstance(expected, str):
             expected = _whitespace_agnostic_pattern(expected, exact=True)
-        if expected is not _UNSET:
-            expect(input_el).to_have_value(expected, timeout=UI_TIMEOUT_MS)
-
-        if return_value:
-            return input_el.input_value()
-        return input_el
+        return self._input_result(input_el=input_el, expected=expected, return_value=return_value)
 
     # ------------------------------------------------------------------------------------------------------------------

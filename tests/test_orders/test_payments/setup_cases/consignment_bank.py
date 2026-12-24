@@ -79,6 +79,11 @@ def _open_room(case):
     return _branch_headers(pending.value.request, case.baseline)
 
 
+def _read_room_accounts(case):
+    headers = _open_room(case)
+    return _room_accounts(case, headers, "Y"), _room_accounts(case, headers, "N")
+
+
 def _room_accounts(case, headers, attached):
     rows = _rows(case.page, case.baseline, ROOM_ACCOUNTS, headers,
                  {"room_id": case.baseline["room_id"], "attached": attached},
@@ -99,9 +104,7 @@ def run_prepare_consignment_bank(case):
     if (bank["filial_id"], bank["room_id"], bank["currency_id"]) != tuple(
             str(case.baseline[k]) for k in ("filial_id", "room_id", "currency_id_uzb")):
         raise AssertionError("Saqlangan bank hisobi boshqa filial, xona yoki valyutaga tegishli")
-    headers = _open_room(case)
-    attached = _room_accounts(case, headers, "Y")
-    available = _room_accounts(case, headers, "N")
+    attached, available = _read_room_accounts(case)
     original_attached = set(attached)
 
     def own_id():
@@ -154,9 +157,7 @@ def run_prepare_consignment_bank(case):
         if (len(saved_own) != 1 or len(saved_accounts) != len(previous_accounts) + 1
                 or any(row not in saved_accounts for row in previous_accounts)):
             raise AssertionError("Filial kartasida oldingi hisoblar va bitta yangi hisob tasdiqlanmadi")
-        headers = _open_room(case)
-        attached = _room_accounts(case, headers, "Y")
-        available = _room_accounts(case, headers, "N")
+        attached, available = _read_room_accounts(case)
         identity = own_id()
         if identity not in map(str, saved_own[0]):
             raise AssertionError("Xonadagi hisob IDsi filial kartasidagi yangi hisobga mos kelmadi")

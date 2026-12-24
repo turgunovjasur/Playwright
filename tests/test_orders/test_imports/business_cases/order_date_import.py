@@ -8,6 +8,7 @@ from openpyxl import Workbook
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import client_order_rows
 from tests.test_orders.helpers.navigation import open_order_list
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
@@ -19,7 +20,6 @@ from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.helpers.flows.mixed_units import check_line
 from tests.test_orders.helpers.flows.order_goods_import import client_order_ids
 from tests.test_orders.helpers.navigation import OrderPage
-from tests.shared.list_search import search_list_by_field
 from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.report_safety import safe_text
@@ -214,9 +214,7 @@ def run_order_date_import(case, catalog, directory):
             identity = orders[str(quantity)]
             with allure.step(f"№{identity}: {delivery} uchun {quantity} dona × 1 500 so‘m"):
                 open_order_list(base, a2=True)
-                search_list_by_field(base, "order_list", "person_name", case.client)
-                rows = page.locator("smt-data-table:visible .smt-data-row")
-                expect(rows).to_have_count(2)
+                rows = client_order_rows(case, base, count=2)
                 total = quantity * 1500
                 amount_label = re.compile(r"^" + r"\s*".join(str(total)) + r"$")
                 row = rows.filter(has=page.get_by_text(amount_label))

@@ -7,6 +7,7 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.discounts import promotion_totals
 from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.order_lines import check_free_line, check_paid_line
 from tests.test_orders.helpers.flows.order import expect_order_identity, fill_cash_order_summary
@@ -42,8 +43,7 @@ def run_promoted_order_payment(case):
     7. Bonus uchun qarz chiqmasligi va boshqa qarzlar o'zgarmasligini tekshirish.
     """
     page, base = case.page, AutoBasePage(case.page)
-    gross = Decimal("10") * Decimal(case.promotions["unit_price"])
-    discount = gross * Decimal("0.10")
+    gross, discount = promotion_totals(case, quantity=10, rate="0.10")
     amount = gross - discount
     if amount != Decimal("63000"):
         raise AssertionError("Payment setup narxi 7 000 so'm va skidka 10% bo'lishi kerak")

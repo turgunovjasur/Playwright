@@ -5,8 +5,8 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.bonus_order import bonus_switch
 from tests.test_orders.helpers.flows.order_goods_import import find_imported_goods_row
-from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.order import open_new_order_goods
 from tests.test_orders.helpers.navigation import order_view_route
 from tests.shared.grid_columns import column_index, grid_labels
@@ -15,17 +15,14 @@ from tests.test_orders.helpers.discounts import check_saved_amounts, set_line_di
 from tests.test_orders.helpers.flows.mixed_units import save_draft
 from tests.test_orders.helpers.flows.order_goods_import import import_goods_row
 from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, promotion_card, reopen_order_goods, save_order_by_reference, select_order_product,
+    existing_order, open_order_summary, reopen_order_goods, save_order_by_reference, select_order_product,
 )
 from tests.test_orders.helpers.navigation import OrderPage
 
 
 def _eligible_bonus(case):
     base = OrderPage(case.page)
-    open_promotions_tab(base)
-    card = promotion_card(case.page, case.promotions["bonus"]["name"])
-    base.grid(case.bonus_product, "1", root=card)
-    switch = card.get_by_role("switch")
+    switch = bonus_switch(case, base, quantity=1)
     base.checkbox(locator=switch, expect_checked=False)
     return switch
 

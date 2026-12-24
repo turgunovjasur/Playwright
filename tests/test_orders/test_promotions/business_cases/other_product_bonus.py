@@ -1,6 +1,7 @@
 """ORD-BIZ-02: boshqa SKUdan bepul bonusning saved/reopen tekshiruvi."""
 import allure
 import pytest
+from tests.test_orders.helpers.flows.bonus_order import bonus_switch
 from tests.test_orders.helpers.flows.bonus_order import (
     check_bonus_order,
     check_bonus_summary,
@@ -28,10 +29,7 @@ def run_other_product_bonus(case):
             case, base, quantity=10, bonus_quantity=1, caption="1 - Setup klienti va mahsulotidan 10 dona",
         )
         with allure.step("2 - Faqat boshqa mahsulot bonusini yoqish"):
-            open_promotions_tab(base)
-            bonus = promotion_card(page, case.promotions["bonus"]["name"])
-            base.grid(case.bonus_product, "1", root=bonus)
-            base.checkbox(locator=bonus.get_by_role("switch"), checked=True)
+            base.checkbox(locator=bonus_switch(case, base, quantity=1), checked=True)
             base.checkbox(locator=promotion_card(page, case.promotions["discount"]["name"]).get_by_role("switch"), expect_checked=False)
             check_bonus_summary(case, base, selected=1, total="70000", reopened=False)
             fill_bonus_draft(case, base, discount="0", caption="Faqat bonusli order chegirmasi (so'm)")

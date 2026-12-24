@@ -4,6 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import open_promotions_tab, promotion_card
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.test_orders.helpers.flows.order import (
     fill_order_reference,
@@ -45,3 +46,10 @@ def check_bonus_order(case, base, *, total, quantity, price, total_caption):
     case.check("Saqlangan order jami (so'm)", total, actual)
     check_paid_line(case, base, quantity=quantity, price=price, total=int(total), total_caption=total_caption)
     base.tab(name="Акция")
+
+
+def bonus_switch(case, base, *, quantity):
+    open_promotions_tab(base)
+    card = promotion_card(case.page, case.promotions["bonus"]["name"])
+    base.grid(case.bonus_product, str(quantity), root=card)
+    return card.get_by_role("switch")

@@ -5,6 +5,7 @@ from html import escape
 
 import allure
 
+from tests.shared.failure_steps import failure_steps
 from utils.base_pages.page_reporting import capture_filial
 from utils.report_context import current_test, page_location, remember_page, reporting_note
 
@@ -141,16 +142,7 @@ def record_report(item, report, page):
     state.setdefault("company", os.environ.get("COMPANY_CODE", "Aniqlanmadi"))
     state["outcomes"][report.when] = report.outcome
     if report.failed and "failure" not in state:
-        listener = item.config.pluginmanager.getplugin("allure_listener")
-        result = listener.allure_logger.get_test(None) if listener else None
-        steps = result.steps if result and report.when == "call" else []
-        path = []
-        while steps:
-            failed = next((s for s in reversed(steps) if s.status in {"broken", "failed"}), None)
-            if failed is None:
-                break
-            path.append(failed.name)
-            steps = failed.steps
+        _, path = failure_steps(item, report)
         message = getattr(report.longrepr, "reprcrash", None)
         state["failure"] = {"Bosqich": report.when, "Qadam": " → ".join(path) or item.name,
                             "Sabab": message.message if message else report.longreprtext}

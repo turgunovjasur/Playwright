@@ -5,6 +5,7 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import save_to_order_view
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view
 from tests.shared.amounts import parse_amount
@@ -65,9 +66,7 @@ def run_ordinary_goods_vat(page, baseline, directory):
                 base.input(label="Кол-во", value="2", press_tab=True)
                 open_order_summary(page, expected_total=2240)
                 allow_order_edit_retry(order_id)
-                base.click(name="Сохранить", exact=True)
-                base.confirm_biruni("Сохранить?")
-                base.expect_page(heading="Заказ / Просмотр", url="order_view")
+                save_to_order_view(base)
                 base.form_view(label="ИД заказа", expect_value=order_id)
     with allure.step(f"Eski «Заказы» ro‘yxatidan yana №{order_id} kartasini ochish"):
         final = _read_card(base, order_id, fixture)

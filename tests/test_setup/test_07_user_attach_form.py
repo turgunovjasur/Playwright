@@ -1,8 +1,9 @@
 import allure
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
+from tests.shared.authorization import login_filial_admin
 from tests.shared.navigation import open_users
-from tests.shared.authorization import authorization, current_company_code
+from tests.shared.authorization import current_company_code
 from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("User")]
@@ -91,7 +92,5 @@ def run_user_attach_form(page, code):
 
 @allure.title("Foydalanuvchiga formalar ulash")
 def test_user_attach_form(page, code):
-    base = AutoBasePage(page)
-    authorization(page, who="admin")
-    base.switch_filial(name=f"filial-pw{code}")
+    login_filial_admin(page, code)
     run_user_attach_form(page, code)

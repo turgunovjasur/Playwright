@@ -115,12 +115,15 @@ def verify_archive(case, expected, expected_debts):
         raise AssertionError(f"Archive qarz IDlari/summalari noto'g'ri: {debts}")
 
 
-def post_order_payment(case, order_id, amount):
-    page = case.page
-    payment = {"number": f"{case.reference}-PAY", "order_id": order_id, "state": "pending"}
+def post_order_payment(case, order_id, amount, *, multiple=False):
+    payment = {"number": f"{case.reference}-PAY", "state": "pending"}
+    if not multiple:
+        payment["order_id"] = order_id
     case.payments.append(payment)
     case.checkpoint()
-    payment.update(post_cashin(page, client=case.client, number=payment["number"], amount=amount, order_id=order_id))
+    payment.update(post_cashin(
+        case.page, client=case.client, number=payment["number"], amount=amount, order_id=order_id,
+    ))
     payment["state"] = "posted"
     case.checkpoint()
     return payment

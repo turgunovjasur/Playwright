@@ -5,8 +5,9 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import expect_uzs_draft
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
-from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference
+from tests.test_orders.helpers.flows.order import fill_order_reference
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -68,9 +69,7 @@ def save_discount_draft(case, total, *, payment_type="Наличные день�
 def check_saved_amounts(case, quantity, line_discount, line_total, order_discount, total, bonus=False, *, unit_price=7000):
     """Viewdagi signed chegirmalar va ikki alohida hisoblash bazasini tekshirish."""
     page, base = case.page, AutoBasePage(case.page)
-    expect_order_identity(base, case.orders[-1], case.client)
-    base.form_view(label="Статус", expect_value="Черновик")
-    base.form_view(label="Валюта", expect_value="Узбекский сум")
+    expect_uzs_draft(case, base)
     for label, expected in (("Сумма заказа", total), ("Сумма скидки/наценки на заказ", order_discount)):
         actual = base.form_view(label=label, expect_value=str(expected), return_value=True, remove_spaces=True)
         case.check(f"Saqlangan order: {label}", Decimal(expected), parse_amount(actual))
@@ -96,3 +95,8 @@ def check_saved_amounts(case, quantity, line_discount, line_total, order_discoun
                 raise AssertionError(f"Bonus view ustuni topilmadi yoki takrorlangan: {label}")
             expect(base.grid_cell(row, column_index(labels, label))).to_have_text(str(expected))
             case.check(f"Saqlangan bonus: {label}", Decimal(expected), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
+
+
+def promotion_totals(case, *, quantity, rate):
+    gross = Decimal(quantity) * Decimal(case.promotions["unit_price"])
+    return gross, gross * Decimal(rate)

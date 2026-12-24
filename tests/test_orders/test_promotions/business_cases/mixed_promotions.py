@@ -4,9 +4,10 @@ from decimal import Decimal
 import allure
 import pytest
 
+from tests.test_orders.helpers.flows.order import expect_uzs_draft
 from tests.test_orders.helpers.flows.order import open_promotions_tab
 from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
-from tests.test_orders.helpers.flows.order import expect_order_identity, fill_order_reference, select_client_product
+from tests.test_orders.helpers.flows.order import fill_order_reference, select_client_product
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index
 from tests.test_orders.helpers.flows.order import (existing_order, open_new_order,
@@ -63,9 +64,7 @@ def _saved_result(case, quantity, discount_on, bonus_count):
     page, base = case.page, AutoBasePage(case.page)
     gross = Decimal(quantity) * Decimal("7000")
     discount = gross * Decimal("0.10") if discount_on else Decimal("0")
-    expect_order_identity(base, case.orders[-1], case.client)
-    base.form_view(label="Статус", expect_value="Черновик")
-    base.form_view(label="Валюта", expect_value="Узбекский сум")
+    expect_uzs_draft(case, base)
     base.form_view(label="Тип оплаты", expect_value=case.promotions["payments"]["bank"]["name"])
     case.check("Saqlangan order jami (so‘m)", gross - discount,
                Decimal(base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)))

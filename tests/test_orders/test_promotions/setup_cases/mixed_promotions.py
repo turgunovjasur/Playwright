@@ -1,7 +1,7 @@
 """Majburiy bonus + ixtiyoriy skidka: faqat shu guruhga tegishli API tayyorlovlar."""
 from copy import deepcopy
-import json
 from scripts.atomic_files import write_json_atomic
+from tests.test_orders.helpers.preparations.resources import finish_preparation
 from tests.test_orders.helpers.preparations.promotion_prices import (
     create_promotion_price,
     prepare_reward,
@@ -71,9 +71,7 @@ def run_prepare_price(baseline, data, directory):
         resource_status(data, "price", "failed")
         raise
     finally:
-        _persist(data, directory)
-        allure.attach(json.dumps(data, ensure_ascii=False), "Mixed aksiyalar tayyorlovi", allure.attachment_type.JSON)
-        state.close()
+        finish_preparation(state, data, directory, persist=_persist, caption="Mixed aksiyalar tayyorlovi")
 
 
 def _prepare_action(baseline, data, directory, *, kind):
@@ -108,9 +106,7 @@ def _prepare_action(baseline, data, directory, *, kind):
         resource_status(data, kind, "failed")
         raise
     finally:
-        _persist(data, directory)
-        allure.attach(json.dumps(data, ensure_ascii=False), "Mixed aksiyalar tayyorlovi", allure.attachment_type.JSON)
-        state.close()
+        finish_preparation(state, data, directory, persist=_persist, caption="Mixed aksiyalar tayyorlovi")
 
 
 def run_prepare_mandatory_bonus(baseline, data, directory):

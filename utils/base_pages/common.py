@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from playwright.sync_api import expect
 
+from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.page_diagnostics import expectation_gate
 from utils.base_pages.page_values import expect_text_or_readonly_value
 from utils.date_utils import format_date
@@ -308,8 +309,7 @@ class CommonPage:
 
     def _open_link(self, *, link, timeout):
         expect(link).to_have_count(1, timeout=timeout)
-        expect(link).to_be_visible(timeout=timeout)
-        link.click(timeout=timeout)
+        self._click_visible(target=link, timeout=timeout)
         self.wait_for_loader(timeout=timeout)
         return link
 
@@ -329,3 +329,33 @@ class CommonPage:
         selected_values = [" ".join(option.inner_text(timeout=timeout).split())]
         option.click(timeout=timeout)
         return selected_values
+
+    def _click(self, *, name, locator, role, exact, index, root, timeout):
+        self._validate_options("click", exact=exact, index=index, timeout=timeout)
+        if (name is not None) + (locator is not None) != 1:
+            raise ValueError("click(): name yoki locator dan aynan bittasini bering")
+        if locator is not None:
+            target = self._resolve_root(root).locator(locator) if isinstance(locator, str) else locator
+        else:
+            target = self._role_target(root=self._resolve_root(root), role=role, name=name, exact=exact)
+        return self._click_visible(target=target.nth(index), timeout=timeout)
+
+    def _role_target(self, *, root, role, name, exact):
+        return root.get_by_role(role, name=name, exact=exact)
+
+    def _click_visible(self, *, target, timeout):
+        expect(target).to_be_visible(timeout=timeout)
+        target.click(timeout=timeout)
+        return target
+
+    def _click_menu_item(self, *, target, timeout):
+        expect(target).to_have_count(1, timeout=timeout)
+        target.click(timeout=timeout)
+        return target
+
+    def _input_result(self, *, input_el, expected, return_value):
+        if expected is not _UNSET:
+            expect(input_el).to_have_value(expected, timeout=UI_TIMEOUT_MS)
+        if return_value:
+            return input_el.input_value()
+        return input_el

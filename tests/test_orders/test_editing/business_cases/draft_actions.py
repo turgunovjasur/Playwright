@@ -2,6 +2,7 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import client_order_rows
 from tests.test_orders.helpers.flows.order import expect_order_identity
 from tests.test_orders.helpers.flows.settlement import request_status_change
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view
@@ -18,7 +19,6 @@ from tests.test_orders.helpers.flows.price_draft import check_edit_price
 from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
-from tests.shared.list_search import search_list_by_field
 
 
 TTN = "Номер товарно-транспортной накладной"
@@ -99,9 +99,7 @@ def run_copy_discard(case):
         expect(dialog).to_be_hidden()
         base.expect_page(heading="Заказы", url="order_list")
         cols = grid_columns(page, {"id": "ИД заказа", "client": "Клиент"}, search_name="Клиент")
-        search_list_by_field(base, "order_list", "person_name", case.client)
-        rows = page.locator("smt-data-table:visible .smt-data-row")
-        expect(rows).to_have_count(2)
+        rows = client_order_rows(case, base, count=2)
         ids = set()
         for row in rows.all():
             expect(base.grid_cell(row, cols["client"])).to_have_text(case.client)

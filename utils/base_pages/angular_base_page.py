@@ -173,32 +173,22 @@ class AngularBasePage(CommonPage):
         Styled radio inputlar ko'rinadigan label/span ostida qolishi mumkin;
         radio tanlash uchun ``radio(label, click=True)`` ishlatiladi.
         """
-        self._validate_options(
-            'click',
-            exact=exact,
-            index=index,
-            timeout=timeout,
+        return self._click(
+            name=name, locator=locator, role=role, exact=exact, index=index, root=root, timeout=timeout,
         )
-        if (name is not None) + (locator is not None) != 1:
-            raise ValueError("click(): name yoki locator dan aynan bittasini bering")
-        if locator is not None:
-            target = self._resolve_root(root).locator(locator) if isinstance(locator, str) else locator
-        else:
-            root = self._resolve_root(root)
-            target = root.get_by_role(role, name=name, exact=exact)
-            if role == "tab":
-                matcher = name if isinstance(name, re.Pattern) else (
-                    self._label_pattern(name) if exact else re.compile(re.escape(name))
-                )
-                smt_tabs = root.locator("smt-tab-button:not([role='tab'])").filter(
-                    has_not=self.page.get_by_role("tab")
-                )
-                # A count badge can follow the label inside the same button.
-                label = self.page.locator("button > span.truncate").filter(has_text=matcher)
-                target = target.or_(smt_tabs.filter(has=label)).or_(smt_tabs.filter(has_text=matcher))
-        target = target.nth(index)
-        expect(target).to_be_visible(timeout=timeout)
-        target.click(timeout=timeout)
+
+    def _role_target(self, *, root, role, name, exact):
+        target = super()._role_target(root=root, role=role, name=name, exact=exact)
+        if role == "tab":
+            matcher = name if isinstance(name, re.Pattern) else (
+                self._label_pattern(name) if exact else re.compile(re.escape(name))
+            )
+            smt_tabs = root.locator("smt-tab-button:not([role='tab'])").filter(
+                has_not=self.page.get_by_role("tab")
+            )
+            # A count badge can follow the label inside the same button.
+            label = self.page.locator("button > span.truncate").filter(has_text=matcher)
+            target = target.or_(smt_tabs.filter(has=label)).or_(smt_tabs.filter(has_text=matcher))
         return target
 
     # ------------------------------------------------------------------------------------------------------------------
@@ -237,14 +227,11 @@ class AngularBasePage(CommonPage):
             has=self.page.get_by_role('button', name=menu, exact=True))
         expect(group).to_have_count(1, timeout=timeout)
         toggle = group.locator('button[aria-haspopup="menu"]')
-        expect(toggle).to_be_visible(timeout=timeout)
-        toggle.click(timeout=timeout)
+        self._click_visible(target=toggle, timeout=timeout)
         overlay = self.page.get_by_role('menu').filter(visible=True)
         expect(overlay).to_have_count(1, timeout=timeout)
         target = overlay.get_by_role('menuitem', name=name, exact=True).filter(visible=True)
-        expect(target).to_have_count(1, timeout=timeout)
-        target.click(timeout=timeout)
-        return target
+        return self._click_menu_item(target=target, timeout=timeout)
 
     # ------------------------------------------------------------------------------------------------------------------
 
@@ -364,12 +351,7 @@ class AngularBasePage(CommonPage):
                     expected = _whitespace_agnostic_pattern(expected, exact=True)
         if isinstance(expect_value, str):
             expected = _whitespace_agnostic_pattern(expected, exact=True)
-        if expected is not _UNSET:
-            expect(input_el).to_have_value(expected, timeout=UI_TIMEOUT_MS)
-
-        if return_value:
-            return input_el.input_value()
-        return input_el
+        return self._input_result(input_el=input_el, expected=expected, return_value=return_value)
 
     # ------------------------------------------------------------------------------------------------------------------
 
@@ -714,8 +696,7 @@ class AngularBasePage(CommonPage):
                         1, timeout=max(1, int((deadline - monotonic()) * 1000)))
                 else:
                     option = option.first
-            expect(option).to_be_visible(timeout=timeout)
-            option.click(timeout=timeout)
+            self._click_visible(target=option, timeout=timeout)
             if stop_after_select:
                 return search
             expect(dropdown).to_be_hidden(timeout=timeout)

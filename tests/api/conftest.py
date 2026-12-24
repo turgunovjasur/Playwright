@@ -15,6 +15,7 @@ import pytest
 from scripts.runner.api_setup_bridge import _expected_steps, record_setup_success, validate_setup_baseline
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report
+from tests.shared.failure_steps import failure_steps
 from tests.api.core.public_client import ExternalAPI, IntegrationState, evidence
 from tests.api.core.qa_environment import require_qa_environment
 from tests.api.core.state import SetupState
@@ -272,18 +273,9 @@ def pytest_runtest_makereport(item, call):
 
 
 def _failure_summary(item, call, report):
-    listener = item.config.pluginmanager.getplugin("allure_listener")
-    result = listener.allure_logger.get_test(None) if listener else None
+    result, path = failure_steps(item, report)
     title = result.name if result and result.name else item.name
     phases = {"setup": "Testni tayyorlash", "call": "Testni bajarish", "teardown": "Testni yakunlash"}
-    path = []
-    steps = result.steps if result and report.when == "call" else []
-    while steps:
-        failed = next((step for step in reversed(steps) if step.status in {"failed", "broken"}), None)
-        if failed is None:
-            break
-        path.append(failed.name)
-        steps = failed.steps
     if call.excinfo:
         reason = str(call.excinfo.value) or call.excinfo.typename
     else:

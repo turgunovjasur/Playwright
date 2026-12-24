@@ -4,6 +4,7 @@ import re
 from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
+from tests.shared.list_search import search_list_by_field
 from tests.test_orders.helpers.navigation import open_order_list, open_order_view, order_view_route
 from tests.shared.amounts import parse_amount
 from tests.shared.grid_columns import column_index, grid_labels
@@ -132,8 +133,7 @@ def save_order_by_reference(page, reference, *, from_request=False):
                 return str(row["deal_id"])
             allow_absent_ui_write("anor/mdeal/order/order+add$save", identity={"delivery_number": reference})
     with allure.step("Orderni saqlab ro'yxatga qaytish"):
-        base.click(name="Сохранить", exact=True)
-        base.confirm_biruni("Сохранить?")
+        _confirm_order_save(base)
         base.expect_page(heading="Заказы", url="order_list")
         saved = ui_row(page, "trade/tdeal/order/order_list:table", ["deal_id", "delivery_number"], "delivery_number", reference)
         if not saved:
@@ -181,6 +181,16 @@ def save_order_by_reference(page, reference, *, from_request=False):
         return identity
 
 
+def _confirm_order_save(base):
+    base.click(name="Сохранить", exact=True)
+    base.confirm_biruni("Сохранить?")
+
+
+def save_to_order_view(base):
+    _confirm_order_save(base)
+    base.expect_page(heading="Заказ / Просмотр", url="order_view")
+
+
 def save_edited_order(page, order_id, reference):
     """Viewdan ochilgan edit Save'dan keyin o'sha Viewga qaytadi.
 
@@ -190,9 +200,7 @@ def save_edited_order(page, order_id, reference):
     base = OrderPage(page)
     with allure.step("Tahrirlangan orderni saqlash va o‘sha order viewiga qaytish"):
         base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
-        base.click(name="Сохранить", exact=True)
-        base.confirm_biruni("Сохранить?")
-        base.expect_page(heading="Заказ / Просмотр", url="order_view")
+        save_to_order_view(base)
         base.form_view(label="Номер ТТН", expect_value=reference)
         return base.form_view(label="ИД заказа", expect_value=order_id, return_value=True).strip()
 
@@ -337,3 +345,16 @@ def expect_order_identity(base, order_id, client):
 
 def open_promotions_tab(base):
     base.tab(name=re.compile(r"^Акции"))
+
+
+def client_order_rows(case, base, *, count):
+    search_list_by_field(base, "order_list", "person_name", case.client)
+    rows = case.page.locator("smt-data-table:visible .smt-data-row")
+    expect(rows).to_have_count(count)
+    return rows
+
+
+def expect_uzs_draft(case, base):
+    expect_order_identity(base, case.orders[-1], case.client)
+    base.form_view(label="Статус", expect_value="Черновик")
+    base.form_view(label="Валюта", expect_value="Узбекский сум")

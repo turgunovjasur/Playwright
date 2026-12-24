@@ -1,11 +1,12 @@
 """Bitta klient, ikki order, bitta kirim: exact ID bo'yicha qarzni taqsimlash."""
 from decimal import Decimal
+from tests.test_orders.helpers.flows.settlement_order import post_order_payment
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 import allure
 from tests.shared.settlement_reports import check_client_turnover
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.test_orders.helpers.flows.settlement import (
-    read_settlement, post_cashin, allocate_to_order, verify_order_offset,
+    read_settlement, allocate_to_order, verify_order_offset,
 )
 from tests.test_orders.helpers.flows.mixed_units import open_saved
 from tests.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
@@ -47,10 +48,7 @@ def run_shared_cashin(case):
         if not reuse("multi_before_cashin"):
             verify_balances(case,debt="35000",prepayment="0",debts=debts)
             verified("multi_before_cashin")
-    payment={"number":case.reference+"-PAY","state":"pending"}
-    case.payments.append(payment);case.checkpoint()
-    payment.update(post_cashin(case.page,client=case.client,number=payment["number"],amount=Decimal("40000"),order_id=first))
-    payment["state"]="posted";case.checkpoint()
+    post_order_payment(case, first, Decimal("40000"), multiple=True)
     with allure.step('2 - Bitta 40 000 so‘mlik kirim ikkala order qarzini avtomatik yopmagan'):
         case.check('Test davomida yangi klient uchun yaratilgan kirimlar soni',1,len(case.payments))
         verify_balances(case,debt="35000",prepayment="40000",debts=debts)
@@ -108,13 +106,7 @@ def run_shortfall_payment(case):
     """1. Avtomatik yopilmaydigan kirim. 2. Avans va har bir qarz."""
     first, second = (case.workflow[key]["id"] for key in ("first", "second"))
     with allure.step("1 - 20 500 so‘mlik yagona kirimni o‘tkazish"):
-        payment = {"number": case.reference + "-PAY", "state": "pending"}
-        case.payments.append(payment)
-        case.checkpoint()
-        payment.update(post_cashin(case.page, client=case.client, number=payment["number"],
-                                   amount=Decimal(20500), order_id=first, auto_offset=False))
-        payment["state"] = "posted"
-        case.checkpoint()
+        post_order_payment(case, first, Decimal(20500), multiple=True)
     with allure.step("2 - Ikkala qarz saqlangan, avans yetishmaydi"):
         verify_balances(case, debt=21000, prepayment=20500,
                         debts={first: Decimal(7000), second: Decimal(14000)})

@@ -9,6 +9,7 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import save_to_order_view
 from tests.test_orders.helpers.flows.order import expect_order_identity
 from tests.test_orders.helpers.navigation import open_order_archive
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
@@ -120,9 +121,7 @@ def _save_markup_draft(page, data, directory, fixture):
             page.screenshot(path=directory / "service-preview.png")
             allure.attach(json.dumps(preview), "Yakunlashdagi summa", allure.attachment_type.JSON)
             allow_order_edit_retry(oid)
-            base.click(name="Сохранить", exact=True)
-            base.confirm_biruni("Сохранить?")
-            base.expect_page(heading="Заказ / Просмотр", url="order_view")
+            save_to_order_view(base)
     if status == "Черновик":
         base.form_view(label="ИД заказа", expect_value=oid)
         base.tab(name="Услуга")

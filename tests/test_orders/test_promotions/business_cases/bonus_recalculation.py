@@ -3,7 +3,7 @@
 import allure
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import open_promotions_tab
+from tests.test_orders.helpers.flows.bonus_order import bonus_switch
 from tests.test_orders.helpers.flows.order import open_product_picker
 from tests.test_orders.helpers.navigation import close_order_view
 from tests.test_orders.helpers.flows.order import allow_order_edit_retry
@@ -15,7 +15,7 @@ from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, save_draft, select_saved_order, start_goods,
 )
 from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, promotion_card, reopen_order_goods, save_edited_order,
+    existing_order, open_order_summary, reopen_order_goods, save_edited_order,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -42,10 +42,7 @@ def run_bonus_draft(case, key):
             base.ui_select(label="Скидка/наценка", value="-17")
             expect(row.locator("[data-smt-col-key=margin] input")).to_have_value("-17")
         with allure.step("Eski narx turiga tegishli aksiyadan bir dona bonusni tanlash"):
-            open_promotions_tab(base)
-            card = promotion_card(case.page, case.promotions["bonus"]["name"])
-            base.grid(case.bonus_product, "1", root=card)
-            base.checkbox(locator=card.get_by_role("switch"), checked=True)
+            base.checkbox(locator=bonus_switch(case, base, quantity=1), checked=True)
         oid = save_draft(case, 4150)
     case.remember_order(oid)
     order = {"id": oid, "reference": case.reference}

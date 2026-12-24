@@ -2,7 +2,7 @@ import re
 
 import allure
 
-from tests.shared.authorization import authorization
+from tests.shared.authorization import login_filial_admin
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -70,7 +70,5 @@ def run_robot(page, code):
 
 @allure.title("Xodim (robot) yaratish")
 def test_robot(page, code):
-    base = AutoBasePage(page)
-    authorization(page, who="admin")
-    base.switch_filial(name=f"filial-pw{code}")
+    login_filial_admin(page, code)
     run_robot(page, code)
