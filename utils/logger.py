@@ -89,9 +89,9 @@ class TestLogger:
         self._logger.info("-" * 60)
         if exc_type is not None:
             self.fail(f"Test FAILED: {self.test_name}", exc_val)
-            self._logger.error(f"[RESULT] FAILED")
+            self._logger.error("[RESULT] FAILED")
         else:
-            self._logger.info(f"[RESULT] PASSED")
+            self._logger.info("[RESULT] PASSED")
         self._logger.info("=" * 60)
         self.close()
         return False
@@ -119,7 +119,7 @@ def write_failure_log(test_name, when, longrepr):
         f.write("=" * 60 + "\n")
         f.write(f"TEST NAME : {test_name}\n")
         f.write(f"PHASE     : {when}\n")
-        f.write(f"RESULT    : FAILED\n")
+        f.write("RESULT    : FAILED\n")
         f.write(f"TIME      : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
         f.write("=" * 60 + "\n\n")
         f.write(f"[XATO]\n{longrepr}\n")
