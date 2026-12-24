@@ -2,7 +2,8 @@
 
 [Universal runner](../../scripts/runner/run_plan.py) uchun [run_config.toml](../../run_config.toml)ni
 sozlang va repo ildizida `./run_tests.sh --dry-run` bilan tanlovni ko‘ring.
-`./run_tests.sh` tanlangan UI yoki API tayyorlovini bir marta bajaradi.
+`./run_tests.sh` tanlangan UI yoki API tayyorlovini `execution.new_code = 1` bo‘lsa
+bir marta bajaradi. `0` bo‘lsa saqlangan tayyorlovni tekshiradi.
 Har modul va uning qayta urinishlari shu tayyorlovning tekshirilgan nusxasini oladi.
 
 [Order](../test_orders/run.py) va [Purchase](../test_purchases/run.py) alohida ishlaydi.

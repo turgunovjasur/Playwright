@@ -13,13 +13,15 @@ guruh, fayl yoki test chegarasini saqla. Lokal ijro uchun CI jadvalini o‘zgart
 
 Status: code-confirmed
 Verified: 2026-12-24
-Source: [run_config.toml](../../run_config.toml), [reja](../../scripts/runner/run_plan.py), [Setup tekshiruvi](../../scripts/runner/api_setup_bridge.py), [UI ma’lumotlari](../../tests/test_setup/plan_data.py)
+Source: [run_config.toml](../../run_config.toml), [ijro sozlamalari](../../scripts/runner/run_settings.py), [reja](../../scripts/runner/run_plan.py), [Setup tekshiruvi](../../scripts/runner/api_setup_bridge.py), [UI ma’lumotlari](../../tests/test_setup/plan_data.py)
 
-- Repo ildizida `./run_tests.sh --dry-run` faqat TOML tanlovini ko‘rsatadi. U login, pytest va collectionni boshlamaydi.
+- Repo ildizida `./run_tests.sh --dry-run` ijro sozlamalari va tanlangan modullarni ko‘rsatadi. U login, pytest va collectionni boshlamaydi.
 - `./run_tests.sh` yoki `python scripts/run_tests.py` joriy rejani bajaradi. `--config <fayl.toml>` boshqa to‘liq rejani o‘qiydi. `--open-report` yakuniy Allure hisobotini ochadi.
 - `[setup]` ichida `ui` va `api` kalitlaridan faqat bittasi 1 bo‘lsin. Barcha kalitlar majburiy. Faqat butun son 0 yoki 1 qabul qilinadi. Hammasi o‘chirilgan modullar bilan faqat Setup bajariladi.
 - `[business]` ichidagi `orders`, `purchases`, `visit`, `action`, `suppliers`, `reports` ketma-ket bajariladi. Keyin `[api]` ichidagi `business` va `methods`, `[forms]` ichidagi `enabled`, `[retry]` ichidagi `orders` tekshiriladi. 0 qo‘yilgan modul tashlab ketiladi. Retry kaliti faqat [SCN-015](#order-retry)ga tegishli.
-- Mavjud kompaniyada Setup bir marta yangi kod yaratadi. ERP o‘rni yangi QA foydalanuvchisiga o‘tishi mumkin. Setup muvaffaqiyatsiz yoki to‘liq bo‘lmasa keyingi modullar boshlanmaydi. Server, kompaniya va loginlar `.env` yoki CI muhitidan olinadi.
+- `[execution]` ichida `headless` brauzer oynasini boshqaradi. `new_code = 1` tanlangan Setupni bir marta bajaradi. ERP o‘rni yangi QA foydalanuvchisiga o‘tishi mumkin. `disable_license_policy = 1` faqat alohida yangi kompaniya yaratishda ishlaydi.
+- `new_code = 0` universal rejada avval tasdiqlangan Setupni tekshiradi. UI uchun `test-results/data/ui-setup-success.json` va unga tegishli JUnit, API uchun [API tasdig‘i](#natijani-tekshirish) kerak. Server, kompaniya, Setup turi yoki modulga zarur IDlar mos kelmasa ijro to‘xtaydi. Saqlangan nusxa bo‘lmasa avtomatik yangi Setup boshlanmaydi.
+- `[report]` ichida `open_report` va `show_trace`, `[integration]` ichida `integration_two_demo` sozlanadi. [AI sozlamalari](../maintain-test-infra/references/summaries.md#ai-summary) ham TOML ichida. Server, kompaniya, parollar, API kaliti va XML endpoint `.env` yoki CI muhitida qoladi.
 - UI tanlansa biznes modullari uchun yetishmagan IDlar tekshiriladi. Orders, API Business yoki Methods uchun qabul qiluvchi filial API yordamida tayyorlanadi. API integratsiyalari uchun QA bank hisobi UI orqali qo‘shiladi. Server va kompaniya cheklovi Setup boshlanishidan avval tekshiriladi.
 - Modullar alohida jarayonlarda joriy Setup nusxasini ishlatadi. Natijalar `test-results/plans/<id>/allure-results/`da to‘planadi. [Hisobot qoidalari](../maintain-test-infra/references/reporting.md)ga qarang.
 
@@ -30,7 +32,7 @@ Verified: 2026-12-24
 Source: `scripts/run_tests.py`, `tests/runners/module_cli.py`, `tests/runners/helpers/group_runtime.py`, `scripts/runner/api_setup_bridge.py`
 
 Alohida tanlov uchun `./run_tests.sh <modul>` yoki `python scripts/run_tests.py <modul>` ishlating.
-Aniq target berilganda TOML o‘qilmaydi. [Order](../../tests/test_orders/run.py) va
+Aniq target berilganda TOMLdagi modul tanlovi chetlab o‘tiladi. Ijro sozlamalari saqlanadi. [Order](../../tests/test_orders/run.py) va
 [Purchase](../../tests/test_purchases/run.py) o‘z [guruhlarini](../../tests/runners/groups.py) bajaradi.
 Lokal `.env`, server va kompaniyani tekshiring. Buyurtma va xaridlar uchun
 aynan shu muhitdagi muvaffaqiyatli API tayyorlovi kerak. Tayyor ma’lumot
@@ -69,22 +71,22 @@ plagini bir marta qayta urinadi. Yakuniy [natijani tekshiring](#natijani-tekshir
 `setup`, `company`, `visit`, `reports`, `forms`, `action` va `suppliers` alohida tanlanadi.
 
 Status: code-confirmed
-Verified: 2026-12-15
-Source: `run_tests.sh`, `scripts/run_tests.py::TARGETS`, `tests/shared/config.py`
+Verified: 2026-12-24
+Source: `run_tests.sh`, `scripts/run_tests.py::TARGETS`, `tests/shared/config.py`, `scripts/runner/run_settings.py`
 
 - Mac/Linux’da `./run_tests.sh <target>`, boshqa muhitda `python scripts/run_tests.py <target>`.
   Mac wrapperi uyqu rejimini `caffeinate -i` bilan vaqtincha to‘xtatadi.
 - [Target va bog‘liqliklar](../smartup-guide/references/module-runners.md#runner-qoidasi)
   bo‘yicha tanlang. [Kompaniya rejimi](../smartup-guide/references/testing-debug.md#company-mode-va-birinchi-authorization)
   va [login qiymatlari](../smartup-guide/references/module-runners.md#ui-credentiallari-majburiy)ni tekshiring.
-  Lokal `.env` bo‘lsa server, login va `HEADLESS` qiymatlari undan olinadi.
+  Lokal `.env` bo‘lsa server va login undan olinadi.
   U bo‘lmasa `--url`, `--company-code` va rejimga mos `--company-password`
   yoki `--head-email`, `--head-password` ishlatiladi. Qiymatlarni hisobotga yozmang.
 - Alohida fayl yoki funksiyani Mac’da `caffeinate -i ./.venv/bin/python -m pytest <nodeid> -v`
-  bilan tanlang. Brauzer ko‘rinishi kerak bo‘lsa `HEADLESS=1` yoki `--headless` ishlatmang.
+  bilan tanlang. Brauzer ko‘rinishi uchun `execution.headless = 0` tanlang. CLI flaglari va shell orqali berilgan qiymatlar TOMLdan ustun. Eski `.env`dagi ijro sozlamalari e’tiborga olinmaydi.
 - Lokal Allure natijalari jamlanadi. Yangi hisobot uchun `--new-report`
   (eski nomi `--clean-results`), bevosita pytest uchun `CLEAN_ALLURE_RESULTS=1`.
-  Hisobotni `--open-report` yoki `OPEN_REPORT=1`, trace’ni `--show-trace` ochadi.
+  Hisobotni `--open-report` yoki `report.open_report = 1`, trace’ni `--show-trace` yoki `report.show_trace = 1` ochadi.
 
 ## Natijani tekshirish
 

@@ -207,6 +207,15 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 
 ## Superseded runner scope
 
+### Lokal ijro flaglari
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `c8feeab6` dagi `.env.example`, `tests/shared/config.py` va `scripts/run_tests.py`
+Superseded by [universal runner sozlamalari](../../run-tests/SKILL.md#universal-runner)
+- Oldingi runner brauzer, test kodi, litsenziya, hisobot, trace, AI va Integration Two demo qiymatlarini lokal `.env`dan olgan. Universal reja doim yangi Setup yaratgan.
+- Joriy ijro sozlamalari `run_config.toml`da. Aniq modul tanlansa ham ijro sozlamalari qo‘llanadi.
+
 ### Global smoke/regression scope
 Status: superseded
 Observed: 2026-05

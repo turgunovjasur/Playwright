@@ -53,7 +53,7 @@ Tags: code, data-store
 Status: code-confirmed
 Verified: 2026-12-24
 Source: `tests/conftest.py::code`, `utils/data_store.py::write_data_file`, `scripts/runner/api_setup_bridge.py::freeze_setup`, `tests/shared/config.py`
-- [Universal rejada](../../run-tests/SKILL.md#universal-runner) faqat Setup bosqichi yangi kod yaratadi. UI moduliga kirishda `tests/runners/ui_plugin.py`, Order va Purchase uchun `tests/runners/helpers/group_runtime.py` tasdiqlangan nusxani tanlaydi. Retry va API fixture’lari ham shu nusxaning yaxlitligini tekshiradi.
+- [Universal rejada](../../run-tests/SKILL.md#universal-runner) `execution.new_code = 1` bo‘lganda faqat Setup yangi kod yaratadi. `0` bo‘lsa avvalgi tasdiqlangan nusxa olinadi. UI moduliga kirishda `tests/runners/ui_plugin.py`, Order va Purchase uchun `tests/runners/helpers/group_runtime.py` tasdiqlangan nusxani tanlaydi. Retry va API fixture’lari ham shu nusxaning yaxlitligini tekshiradi.
 - `code` session-scoped. Yakuniy collectionda `code`ga bog‘liq UI setup item tanlangan va `NEW_CODE=1` bo‘lsa, fixture yangi 6 xonali kod oladi. Oldingi data fayli mavjud bo‘lsa, uning baytlarini SHA-256 nomi bilan `baseline-backups/`ga saqlaydi. Yangi baseline `code`, `url`, `company_code`, `suite=ui_setup` bilan boshlanadi.
 - Boshqa holatda fixture saqlangan baseline’ni o‘qiydi. `code`, `url`, `company_code` yetishmasa yoki server/kompaniya joriy konfiguratsiyaga mos kelmasa pytest usage error bilan tugaydi.
 - [Setup zanjiri](module-runners.md#testlar-tartibi-va-vazifasi) shu koddan jismoniy shaxs, room, robot va mahsulot nomlarini yasaydi.
@@ -121,7 +121,7 @@ Source: `tests/test_reports/test_0_reports_runner.py`; `tests/test_reports/test_
 - Integration Two testi admin loginidan keyin `Администрирование` filialini aniq tanlaydi.
 - Integration Two `Тип цены` bo‘sh bo‘lsa birinchi optionni tanlaydi, mavjud qiymat bo‘lsa uni saqlaydi.
 - Download testlarida `generate_and_verify_download(base, button_name, expected_prefix, save_name, expected_suffix=...)` helper ishlatiladi; fayl `test-results/downloads/`ga saqlanadi.
-- Integration Two bo‘sh bo‘lmagan Monolith `User` va HTTP(S) URLni tekshiradi. `INTEGRATION_TWO_XML_URL` berilsa URL maydoniga shu qiymat yoziladi. Faqat `INTEGRATION_TWO_DEMO=1`da server proxy chaqiruvlariga lokal XML javobi beriladi. Download timeoutida helper URL, Biruni alert va screenshotni Allurega biriktirib xato beradi.
+- Integration Two bo‘sh bo‘lmagan Monolith `User` va HTTP(S) URLni tekshiradi. `INTEGRATION_TWO_XML_URL` berilsa URL maydoniga shu qiymat yoziladi. `integration.integration_two_demo = 1` rejimida server proxy chaqiruvlariga lokal XML javobi beriladi. Download timeoutida helper URL, Biruni alert va screenshotni Allurega biriktirib xato beradi.
 
 ### Runner Va Debug Helper Qoidalari
 Tags: runner, debug, modal, data-store

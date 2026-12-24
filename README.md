@@ -108,8 +108,8 @@ python -m playwright install chromium
 
 ### <a id="test-credentiallari"></a>6. Test credentiallarini tayyorlash
 
-Lokal `.env` bo'lsa, sozlamalar undan olinadi. Aks holda CLI yoki environment
-qiymatlari ishlatiladi. Server URL har doim kerak: `COMPANY_URL` yoki `--url <server_url>`.
+Server va kirish ma’lumotlari lokal `.env`dan olinadi. U bo‘lmasa CLI yoki muhit
+qiymatlari ishlatiladi. Server manzilini `COMPANY_URL` yoki `--url <server_url>` orqali bering.
 `URL` environment nomi ham alias sifatida qabul qilinadi; `COMPANY_URL` ustun.
 
 User yaratish, uning parolini tasdiqlash va web/mobile user loginlari bitta
@@ -118,10 +118,8 @@ bering. `check_requiremants()` barcha runlar boshida, jumladan Forms/Report
 uchun ham, bu parolni va ish rejimiga mos credentiallarni tekshiradi.
 Mavjud setup userini ishlatganda uning haqiqiy parolini bering.
 
-Tekshiruv qiymatlarni o'zgartirmaydi; xatolarni birga ko'rsatadi. Server URL
-bo'sh joysiz va oxirida `/`siz yoziladi. Ixtiyoriy boolean flaglar faqat
-`1` yoki `0` qabul qiladi; berilmasa o'chirilgan hisoblanadi. Testlar tekshirilgan
-credentiallarni `os.environ`dan bevosita oladi.
+Server URL bo‘sh joysiz va oxirida `/`siz yoziladi. Ijro sozlamalari
+[run_config.toml](run_config.toml) ichida. Eski `.env`dagi ijro kalitlari e’tiborga olinmaydi.
 
 Mavjud company bilan ishlaganda:
 
@@ -146,15 +144,27 @@ Bu avval head profilga kiradi, keyin company code ni `autotest<test_code>` ko'ri
 Server va loginlar `.env`da qoladi. Reja mavjud kompaniya uchun ishlaydi.
 
 ```bash
-./run_tests.sh --dry-run   # Tartibni tekshirish, hech qanday test boshlanmaydi
-./run_tests.sh --open-report
+./run_tests.sh --dry-run   # Sozlamalar va tartibni tekshirish
+./run_tests.sh
 # Windows
-python scripts/run_tests.py --open-report
+python scripts/run_tests.py
 ```
 
-Har ishga tushirishda tanlangan Setup yangi kod yaratadi va ERP litsenziyasini
-yangi QA foydalanuvchisiga o‘tkazishi mumkin. Setup muvaffaqiyatsiz tugasa, modullar boshlanmaydi.
-Barcha modul kalitlari `0` bo‘lsa, faqat Setup bajariladi.
+| Sozlama | Vazifasi |
+|---|---|
+| `execution.headless` | `1` brauzerni yashiradi, `0` oynada ko‘rsatadi |
+| `execution.new_code` | `1` yangi Setup bajaradi, `0` avval tasdiqlangan Setup ma’lumotlarini ishlatadi |
+| `execution.disable_license_policy` | Faqat alohida yangi kompaniya yaratishda `1` litsenziya siyosatini o‘chiradi |
+| `report.open_report` | `1` yakuniy Allure hisobotini ochadi |
+| `report.show_trace` | `1` oxirgi Playwright trace’ni ochadi |
+| `ai.enabled`, `ai.max_cases`, `ai.model` | Yiqilgan testlar tahlili, musbat sonli limit va Gemini modeli. `GEMINI_API_KEY` faqat `.env` yoki CI secret’da saqlanadi |
+| `integration.integration_two_demo` | `1` lokal XML javobini ishlatadi, `0` haqiqiy xizmatga murojaat qiladi. Manzil `INTEGRATION_TWO_XML_URL`da qoladi |
+
+Yangi Setup ERP litsenziyasini yangi QA foydalanuvchisiga o‘tkazishi mumkin.
+`new_code = 0` bo‘lsa, runner tanlangan UI yoki API Setup turi, server, kompaniya va
+modullar uchun zarur ma’lumotlarni tekshiradi. UI nusxasini yaratish uchun avval
+shu modullar bilan UI rejasini `new_code = 1` holatida muvaffaqiyatli yakunlang.
+Tasdiq yetishmasa runner to‘xtaydi. Barcha modullar o‘chiq bo‘lsa faqat Setup yoki uning tekshiruvi bajariladi.
 
 | Bo‘lim | Tanlanadigan modullar |
 |---|---|
@@ -169,7 +179,9 @@ Har rejaning Allure natijalari `test-results/plans/<id>/allure-results/`da to‘
 Yakuniy hisobot `test-results/allure-report/`da ochiladi.
 
 Boshqa reja uchun `./run_tests.sh --config boshqa.toml` ishlating.
-Aniq modul nomi berilganda TOML o‘qilmaydi va qo‘shimcha Setup bajarilmaydi.
+Aniq modul nomi berilganda faqat shu modul bajariladi. Ijro sozlamalarini alohida
+modul, PyCharm va pytest ham o‘qiydi. CLI flaglari va bevosita shell yoki CI orqali
+berilgan qiymatlar TOML sozlamalaridan ustun. `--dry-run` joriy qiymatlarni ko‘rsatadi.
 
 ```bash
 ./run_tests.sh forms --open-report
@@ -207,11 +219,13 @@ buyurtma yaratish, arxivlash, kirim va mijoz qarzini avans bilan yopishni tekshi
 UI testining fayli yoki `fayl.py::test_nomi` ham tanlanishi mumkin. Bog‘liq biznes
 qadamlarini tegishli guruh orqali bajaring. `--dry-run` buyruqni ko‘rsatadi.
 UI hisobotini yangidan boshlash uchun `--new-report`, oxirgi trace uchun
-`--show-trace` ishlating. Mahalliy `.env` sozlamalari ustun turadi.
-AI xulosasini `AI_ANALYSIS=1` va `GEMINI_API_KEY` orqali yoqish mumkin.
+`--show-trace` ishlating. AI xulosasi uchun `[ai]` bo‘limida `enabled = 1` qo‘ying
+va `GEMINI_API_KEY`ni sozlang.
 
 [GitHub Actions](.github/workflows/run-module.yml) ichida `configured` tanlansa, tanlangan branchdagi
 `run_config.toml` ishlaydi. Bu rejim Telegram xabarisiz bajariladi.
+Toza CI muhitida saqlangan Setup yo‘q, shuning uchun `new_code = 1` kerak.
+GitHub Actions’da brauzer yashirin ishlaydi, hisobot va trace oynasi ochilmaydi.
 Quyidagi qoidalar alohida modul tanlanganda ishlaydi.
 Toza CI muhitida `orders` yoki `purchases` uchun avval `api-setup`, `visit`,
 `action` yoki `suppliers` uchun `setup` bajariladi. `reports` uchun admin sessiyasida
@@ -322,7 +336,7 @@ test-results/
 ├── logs/                    # Muvaffaqiyatsiz testlar uchun log fayllar
 │   └── *.log
 ├── system-summary.md/json   # Har doim yoziladigan tizim xulosasi
-└── ai-summary.md/json       # AI_ANALYSIS=1 + failed testcase mavjud bo'lsa AI holati/xulosasi
+└── ai-summary.md/json       # ai.enabled=1 va yiqilgan test bo‘lsa AI holati/xulosasi
 ```
 
 Allure 2'dagi `allure-report/history → allure-results/history` papka copy

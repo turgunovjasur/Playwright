@@ -94,8 +94,9 @@ Repo rootidan ishga tushirish:
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/setup/test_0_setup_runner.py
 ```
 
-Konfiguratsiya mavjud loyiha tartibida: root `.env` ustun; u bo'lmasa
-`--url`, `--company-code`, `--company-password`, `--new-code` va environment.
+Server va kirish ma’lumotlari repo ildizidagi `.env`dan olinadi. U bo‘lmasa
+`--url`, `--company-code`, `--company-password` va muhit qiymatlari ishlatiladi.
+Ijro sozlamalari [run_config.toml](../../run_config.toml) ichida.
 `USER_PASSWORD` majburiy. To‘liq API setup runneri PyCharm yoki CLI orqali
 ishga tushirilganda avtomatik yangi kod oladi.
 Har bir HTTP chaqiruvining `API request / response` ilovasida URL, headerlar,
@@ -122,7 +123,9 @@ unga bevosita yoki boshqa qadam orqali bog‘liq testlarni skip qiladi va sababi
 yiqilgan test nomini ko‘rsatadi. Mustaqil qadamlar davom etadi. Parallel workerlar bilan
 run qilish qo'llanmaydi.
 
-Yakka qadam uchun `.env`da `NEW_CODE=0` qilib, oldingi API baseline'dan foydalaning:
+Universal rejada `execution.new_code = 0` saqlangan API Setup tasdig‘ini tekshiradi
+va ma’lumot yaratish qadamlarini takrorlamaydi. Yakka qadam uchun ham `[execution]`
+bo‘limida `new_code = 0` qo‘yib, oldingi API ma’lumotidan foydalanish mumkin.
 
 ```bash
 ./.venv/bin/python -m pytest -c tests/api/pytest.ini tests/api/setup/test_24_balance.py
@@ -130,7 +133,7 @@ Yakka qadam uchun `.env`da `NEW_CODE=0` qilib, oldingi API baseline'dan foydalan
 
 Mahsulot qadamlari mavjud exact code’ni qidirib, nomini tekshirgach qayta ishlatadi; bu barcha create qadamlari uchun umumiy deduplication degani emas. Avtomatik server cleanup yo‘q.
 
-To‘liq runner yoki `NEW_CODE=1` bilan tanlangan qadam eski API baseline’ni hash nomi bilan `baseline-backups/`ga saqlab, yangi IDlar to‘plamini boshlaydi. Alohida qadam `NEW_CODE=0` bilan faqat mos server/company baseline’ni qabul qiladi.
+Bevosita to‘liq API runneri yoki `new_code = 1` bilan tanlangan qadam eski API ma’lumotini `baseline-backups/`ga saqlab, yangi IDlar to‘plamini boshlaydi. Alohida qadam `new_code = 0` bilan faqat mos server va kompaniyani qabul qiladi.
 
 ## Aksiyalar setupdan ajratilgan — 04.11.2026
 
@@ -165,7 +168,7 @@ API ma’lumotlarini o‘zi tanlaydi, qo‘lda copy qilish kerak emas. Yoki Orde
 Bu ulanish standart `test-results/api/data_store.json` uchun. Custom
 `--api-data-file` bilan run standart API baseline tasdig‘ini yaratmaydi.
 Eski API runidan faqat data_store/Allure qolgan bo‘lsa, tasdiqni taxminan tiklamang:
-yangi to‘liq API setup kerak (`NEW_CODE=1`); yaratilgan oldingi data o‘chirilmaydi.
+yangi to‘liq API setup kerak (`execution.new_code = 1`). Oldingi ma’lumot o‘chirilmaydi.
 
 ## API setupdan keyin group testlar
 
