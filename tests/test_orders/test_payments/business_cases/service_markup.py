@@ -45,7 +45,7 @@ def prepare_markup(page, baseline, data, directory):
         data["markup_fixture"] = fixture
     with allure.step("QQSli filialda hujjat o‘tkaza oladigan yagona QA operatori"):
         data["markup_operator"] = prepare_operator(local, branch, room, directory)
-    with allure.step("2 - Faqat QA filialida mavjud +20% ustamani tekshirish va biriktirish"):
+    with allure.step("2 - +20% ustamani tayyorlab, faqat QA filiali va ish zonasiga biriktirish"):
         run_prepare_margin(page, local, data, directory, percent="20", markup_branch=(branch, room))
     with allure.step("3 - Alohida xizmatga 1 000 so‘mlik narx belgilash"):
         run_prepare_services(local, data, directory, count=1, unit_price=1000, as_admin=True)

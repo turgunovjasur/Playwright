@@ -5,15 +5,19 @@ from urllib.parse import parse_qs, urlsplit
 ADMIN_FILIAL_NAME = "Администрирование"
 
 
-def setup_license_policy_disabled(baseline):
-    """Faqat UI Setup yaratgan va qayta ochib tekshirgan kompaniyaga tegishli."""
+def is_ui_setup_company(baseline):
+    """UI Setup yaratgan sinov kompaniyasi aynan shu baseline uchun tasdiqlangan."""
     code = str(baseline.get("code", ""))
     return (
         baseline.get("suite") == "ui_setup"
-        and baseline.get("license_policy_disabled") is True
         and re.fullmatch(r"[0-9]{6}", code) is not None
         and baseline.get("company_code") == baseline.get("created_company_code") == f"autotest{code}"
     )
+
+
+def setup_license_policy_disabled(baseline):
+    """Faqat UI Setup yaratgan va qayta ochib tekshirgan kompaniyaga tegishli."""
+    return is_ui_setup_company(baseline) and baseline.get("license_policy_disabled") is True
 
 
 def verified_setup_company(baseline):

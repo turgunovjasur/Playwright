@@ -26,6 +26,7 @@ from tests.runners.helpers.environment import authorization
 from tests.shared.list_search import find_list_record
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
+from utils.helper_utils import is_ui_setup_company
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
               allure.epic("Orders"), allure.feature("Tayyor va qo'lda skidka"),
@@ -43,6 +44,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
     """
     markup = markup_branch is not None
     kind = "M" if markup else "D"
+    label = "Наценка" if markup else "Скидка"
     if percent not in ({"20"} if markup else {"10", "17"}):
         raise ValueError("Order guruhlari uchun kutilmagan chegirma foizi")
     directory = Path(directory)
@@ -78,7 +80,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
             margin["filial_ids_before"] = sorted(filial_before)
             margin["room_ids_before"] = sorted(room_before)
             persist("membership_snapshot")
-        with allure.step("Mavjud faol foizli skidkani tekshirish; foiz kompaniyada yagona"):
+        with allure.step(f"Kompaniyada faol «{label}» {percent}% yozuvini tekshirish"):
             head_api = state.admin(head_filial=True)
             matches = []
             for row in head_api.table("anor/mkr/margin_list:table", ["margin_id", "name"]):
@@ -94,10 +96,10 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                               code=saved["code"], preparation="reused_existing")
                 persist("existing_verified")
             else:
-                if markup:
+                if markup and not is_ui_setup_company(baseline):
                     raise APIError("20% ustama topilmadi. Umumiy katalog o‘zgartirilmadi.")
                 margin["preparation"] = "created_new"
-        if markup and margin["id"] in filial_before and margin["id"] in room_before:
+        if markup and margin.get("id") in filial_before and margin["id"] in room_before:
             margin["status"] = "passed"
             persist("verified")
             return
@@ -109,14 +111,14 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                 base.open_route("anor/mkr/margin_list", heading="Скидки/наценки")
             existing = find_list_record(base, "margin_list", "name", margin["name"])
             if existing is None:
-                with allure.step("4 - Alohida aktiv foizli skidka yaratish"):
+                with allure.step(f"4 - Alohida faol «{label}» {percent}% yozuvini yaratish"):
                     open_form_from_list(base.page, heading="Скидка/наценка (создание)", url=re.compile(r"margin(?:%2[Bb]|\+)add"))
                     base.input(label="Код", value=margin["code"])
                     base.input(label="Название", value=margin["name"])
                     base.input(label="Процент", value=margin["percent"])
-                    base.radio(label="Скидка", expect_checked=True)
+                    base.radio(label=label, click=markup, expect_checked=True)
                     base.checkbox(label="Статус", expect_checked=True)
-                with allure.step('5 - Chegirmani saqlash'):
+                with allure.step(f"5 - «{label}» yozuvini saqlash"):
                     base.click(name="Сохранить", exact=True)
                     base.expect_page(heading="Скидки/наценки", url="anor/mkr/margin_list")
             else:
@@ -129,9 +131,9 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                 persist(margin["preparation"])
                 require_fields(api.model("anor/mkr/margin+edit", margin_id=margin["id"]),
                                margin_id=margin["id"], name=margin["name"], code=margin["code"],
-                               state="A", percent_type="D", percent=percent)
+                               state="A", percent_type=kind, percent=percent)
                 base.grid_controller(search=margin["name"])
-                base.grid(margin["name"], margin["code"], "Скидка", "Активный")
+                base.grid(margin["name"], margin["code"], label, "Активный")
                 persist("margin_verified")
         with allure.step("6 - Test uchun tayyorlangan filialda chegirmalar ro'yxatini ochish"):
             base.switch_filial(name=filial_name)
