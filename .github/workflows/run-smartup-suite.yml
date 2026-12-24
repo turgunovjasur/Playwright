@@ -197,14 +197,14 @@ jobs:
         id: api
         if: inputs.target == 'orders' || inputs.target == 'purchases' || inputs.target == 'api-setup'
         env: &module_env
-          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: &smartup_page_navigation_outcome ${{ steps.navigation.outcome }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: *notification_chat
-          COMPANY_URL: ${{ env.TEST_SERVER_URL }}
-          COMPANY_CODE: ${{ env.TEST_COMPANY_CODE }}
-          COMPANY_PASSWORD: ${{ env.TEST_COMPANY_PASSWORD }}
-          HEADLESS: "1"
-          DEFER_ALLURE_REPORT: "1"
+          COMPANY_URL: &company_url ${{ env.TEST_SERVER_URL }}
+          COMPANY_CODE: &company_code ${{ env.TEST_COMPANY_CODE }}
+          COMPANY_PASSWORD: &company_password ${{ env.TEST_COMPANY_PASSWORD }}
+          HEADLESS: &headless "1"
+          DEFER_ALLURE_REPORT: &defer_allure_report "1"
         run: python -u telegram_bot/telegram_progress.py run --phase "API setup" -- python -u scripts/run_tests.py api-setup
 
       - name: Run selected business module
@@ -236,12 +236,12 @@ jobs:
         id: plan
         if: inputs.target == 'configured'
         env:
-          SMARTUP_PAGE_NAVIGATION_OUTCOME: ${{ steps.navigation.outcome }}
-          COMPANY_URL: ${{ env.TEST_SERVER_URL }}
-          COMPANY_CODE: ${{ env.TEST_COMPANY_CODE }}
-          COMPANY_PASSWORD: ${{ env.TEST_COMPANY_PASSWORD }}
-          HEADLESS: "1"
-          DEFER_ALLURE_REPORT: "1"
+          SMARTUP_PAGE_NAVIGATION_OUTCOME: *smartup_page_navigation_outcome
+          COMPANY_URL: *company_url
+          COMPANY_CODE: *company_code
+          COMPANY_PASSWORD: *company_password
+          HEADLESS: *headless
+          DEFER_ALLURE_REPORT: *defer_allure_report
         run: python -u scripts/run_tests.py
 
       - name: Run selected UI module

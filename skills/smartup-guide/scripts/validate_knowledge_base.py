@@ -7,11 +7,16 @@ import json
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
 
 
 SKILL_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILL_ROOT.parents[1]
+if not __package__:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from skills.scripts.markdown_links import missing_local_links
+
+
 REFERENCES = SKILL_ROOT / "references"
 FORMS = REFERENCES / "forms"
 SCREENSHOTS = FORMS / "screenshots"
@@ -24,7 +29,6 @@ ALLOWED_STATUSES = {
     "live-ui-confirmed",
     "trace-confirmed",
 }
-MARKDOWN_LINK = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
 REPO_PATH = re.compile(
     r"(?<![\w/.-])((?:tests|scripts|utils|skills|data|pages|flows|telegram_bot|\.github)/"
     r"[\w./-]+\.(?:py|sh|json|md|bat|ya?ml))\b"
@@ -64,18 +68,8 @@ def markdown_files() -> list[Path]:
 def check_markdown_links(files: list[Path], errors: list[str]) -> None:
     for path in files:
         text = path.read_text(encoding="utf-8")
-        for match in MARKDOWN_LINK.finditer(text):
-            raw_target = match.group(1).strip().strip("<>")
-            if raw_target.startswith(("http://", "https://", "mailto:", "#")):
-                continue
-            target = unquote(raw_target.split("#", 1)[0])
-            if not target:
-                continue
-            resolved = (path.parent / target).resolve()
-            if not resolved.exists():
-                errors.append(
-                    f"{relative(path)}: broken Markdown link -> {raw_target}"
-                )
+        for raw_target in missing_local_links(path, text):
+            errors.append(f"{relative(path)}: broken Markdown link -> {raw_target}")
 
 
 def check_dossier_index(errors: list[str]) -> None:

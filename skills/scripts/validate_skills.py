@@ -8,11 +8,16 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from urllib.parse import unquote
 
 
 SKILLS_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = SKILLS_ROOT.parent
+if not __package__:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from skills.scripts.markdown_links import missing_local_links
+
+
 ENTRYPOINT_ROOTS = (REPO_ROOT / ".agents" / "skills", REPO_ROOT / ".claude" / "skills")
 SMARTUP_VALIDATOR = SKILLS_ROOT / "smartup-guide" / "scripts" / "validate_knowledge_base.py"
 AGENTS_MD = REPO_ROOT / "AGENTS.md"
@@ -20,7 +25,6 @@ CLAUDE_MD = REPO_ROOT / "CLAUDE.md"
 PROJECT_GUIDE = SKILLS_ROOT / "project-guide" / "SKILL.md"
 DOCS_SUPERPOWERS = REPO_ROOT / "docs" / "superpowers"
 SUPERPOWERS_SDD = REPO_ROOT / ".superpowers" / "sdd"
-MARKDOWN_LINK = re.compile(r"!?\[[^\]]*]\(([^)]+)\)")
 PYTHON_REFERENCE = re.compile(
     r"`((?:scripts|tests|telegram_bot|utils)/(?:\w+/)*\w+\.py)::(\w+)"
 )
@@ -218,15 +222,8 @@ def check_markdown_links(errors: list[str]) -> int:
     for path in files:
         text = path.read_text(encoding="utf-8")
         check_python_references(path, text, symbols, errors)
-        for match in MARKDOWN_LINK.finditer(text):
-            raw_target = match.group(1).strip().strip("<>")
-            if raw_target.startswith(("http://", "https://", "mailto:", "#")):
-                continue
-            target = unquote(raw_target.split("#", 1)[0])
-            if target and not (path.parent / target).resolve().exists():
-                errors.append(
-                    f"{relative(path)}: broken Markdown link -> {raw_target}"
-                )
+        for raw_target in missing_local_links(path, text):
+            errors.append(f"{relative(path)}: broken Markdown link -> {raw_target}")
     return len(files)
 
 
