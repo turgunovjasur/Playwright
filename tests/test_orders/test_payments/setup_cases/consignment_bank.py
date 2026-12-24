@@ -6,6 +6,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from tests.test_orders.helpers.navigation import open_system_settings, OrderPage
 from tests.api.core.client import positive_id
+from tests.api.helpers.bank_account import verified_uzs_account
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
 from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
@@ -80,7 +81,7 @@ def _open_room(case):
 
 def _read_room_accounts(case):
     headers = _open_room(case)
-    return _room_accounts(case, headers, "Y"), _room_accounts(case, headers, "N")
+    return headers, _room_accounts(case, headers, "Y"), _room_accounts(case, headers, "N")
 
 
 def _room_accounts(case, headers, attached):
@@ -103,7 +104,7 @@ def run_prepare_consignment_bank(case):
     if (bank["filial_id"], bank["room_id"], bank["currency_id"]) != tuple(
             str(case.baseline[k]) for k in ("filial_id", "room_id", "currency_id_uzb")):
         raise AssertionError("Saqlangan bank hisobi boshqa filial, xona yoki valyutaga tegishli")
-    attached, available = _read_room_accounts(case)
+    _, attached, available = _read_room_accounts(case)
     original_attached = set(attached)
 
     def own_id():
@@ -131,15 +132,23 @@ def run_prepare_consignment_bank(case):
     if parse_qs(urlsplit(page.url).query).get("person_id") != [bank["filial_id"]]:
         raise AssertionError("Ochilgan yuridik shaxs shu filialga tegishli emas")
     previous_accounts = initial["bank_accounts"]
-    matches = [row for row in previous_accounts if bank["number"] in row or bank["name"] in row]
-    if identity and (len(matches) != 1 or not {identity, bank["number"], bank["name"]} <= set(map(str, matches[0]))):
-        raise AssertionError("Filial kartasida aynan tayyorlangan bank nomi va raqami topilmadi")
-    if not identity and matches:
+    def verify_owner_account(accounts):
+        account_id, bank_name = verified_uzs_account(
+            accounts, name=bank["name"], number=bank["number"], uzs_id=bank["currency_id"],
+        )
+        if account_id != identity or (bank.get("bank_name") and bank["bank_name"] != bank_name):
+            raise AssertionError("Filial kartasidagi bank hisobi yoki bank nomi tayyorlovga mos kelmadi")
+        return bank_name
+
+    if not identity and any(bank["number"] in row or bank["name"] in row for row in previous_accounts):
         raise AssertionError("Filialda shu nom yoki raqamli hisob bor, yangi hisob yaratilmadi")
     base.tab(name="Расчетный счет")
-    if not identity:
+    if identity:
+        # A retry retains the account key but not the failed attempt's workflow data.
+        bank["bank_name"] = verify_owner_account(previous_accounts)
+    else:
         bank["bank_name"] = add_settlement_account(page, base, name=bank["name"], number=bank["number"])
-    if not bank.get("bank_name", "").strip():
+    if not (bank["bank_name"] or "").strip():
         raise AssertionError("MFO bo‘yicha tanlangan bank nomi aniqlanmadi")
     base.grid(bank["name"], bank["number"], bank["bank_name"])
     if not identity:
@@ -152,14 +161,12 @@ def run_prepare_consignment_bank(case):
         base.expect_page(url=ROOM)
         actual = owner_model()
         saved_accounts = actual["bank_accounts"]
-        saved_own = [row for row in saved_accounts if bank["name"] in row and bank["number"] in row]
-        if (len(saved_own) != 1 or len(saved_accounts) != len(previous_accounts) + 1
+        if (len(saved_accounts) != len(previous_accounts) + 1
                 or any(row not in saved_accounts for row in previous_accounts)):
             raise AssertionError("Filial kartasida oldingi hisoblar va bitta yangi hisob tasdiqlanmadi")
-        attached, available = _read_room_accounts(case)
+        headers, attached, available = _read_room_accounts(case)
         identity = own_id()
-        if identity not in map(str, saved_own[0]):
-            raise AssertionError("Xonadagi hisob IDsi filial kartasidagi yangi hisobga mos kelmadi")
+        verify_owner_account(saved_accounts)
     else:
         headers = _open_room(case)
     if not identity or (available | attached)[identity]["currency_name"] != CURRENCY:
