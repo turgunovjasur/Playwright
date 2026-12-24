@@ -17,7 +17,7 @@ from .bot_messages import (
     status_text,
     stop_result_text,
 )
-from .constants import ACTIVE_WORKFLOW_RUN_STATUSES, MANUAL_SUITE, MANUAL_SUITE_LABEL
+from .constants import ACTIVE_WORKFLOW_RUN_STATUSES, MANUAL_SUITE, TARGET_LABELS
 from .models import PendingRun, PendingStop, RunRequest
 from .runs import find_busy_run, start_run
 
@@ -159,8 +159,8 @@ def show_run_start(
             active_store.add_status_message(workflow_run.run_id, chat_id, message_id)
         return
     telegram.send_message(
-        chat_id, f"{MANUAL_SUITE_LABEL} uchun serverni tanlang.",
-        reply_markup=server_keyboard(config, MANUAL_SUITE),
+        chat_id, "UI Setup → Orders → Purchases\n\nServerni tanlang.",
+        reply_markup=server_keyboard(config),
     )
 
 
@@ -356,7 +356,7 @@ def handle_callback(
             return
         _action, suite_key, server_key = parts
         if suite_key != MANUAL_SUITE:
-            telegram.answer_callback(callback_id, "Unknown suite")
+            telegram.answer_callback(callback_id, "Eski tugma. /run orqali qayta boshlang.")
             return
         if server_key not in config.allowed_server_keys or server_key not in config.servers:
             telegram.answer_callback(callback_id, "Server not allowed")
@@ -375,10 +375,11 @@ def handle_callback(
             chat_id,
             message_id,
             (
-                f"🔒 {MANUAL_SUITE_LABEL} · {config.servers[server_key]}\n\n"
-                "Testni run qilish uchun parolni yuboring:"
+                f"🔒 {TARGET_LABELS[suite_key]} · {config.servers[server_key]}\n\n"
+                "Yangi UI Setup, keyin Orders va Purchases bajariladi.\n"
+                "Boshlash uchun parolni yuboring."
             ),
         )
         return
 
-    telegram.answer_callback(callback_id, "Unknown action")
+    telegram.answer_callback(callback_id, "Tugma faol emas. /run orqali qayta boshlang.")

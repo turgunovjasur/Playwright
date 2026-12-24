@@ -6,7 +6,7 @@
 - [Справочники mega-menu inventari](#справочники-legacy-mega-menu-inventari-2026-07-29-live)
 - [Справочники page-link inventari](#справочники-page-link-inventari-2026-07-29-live)
 - [Создать dropdownidagi yashirin formalar](#создать-dropdownidagi-yashirin-formalar-2026-07-29-live)
-- [Form-opening smoke verifikatsiyasi](#справочники-form-opening-smoke-verifikatsiyasi-2026-07-29)
+- [Form-opening UI verifikatsiyasi](#справочники-form-opening-UI-verifikatsiyasi-2026-07-29)
 - [Продажа mega-menu inventari](#продажа-mega-menu-inventari-2026-08-04-live)
 - [Продажа page-link va +add inventari](#продажа-page-link-va-add-inventari-2026-08-04-live)
 - [Склад mega-menu inventari](#склад-mega-menu-inventari-2026-08-11-live)
@@ -14,7 +14,7 @@
 - [Главное mega-menu inventari](#главное-mega-menu-inventari-2026-08-11-live)
 - [Alert bleed-through gipotezasi yopildi](#alert-bleed-through--mexanizm-tasdiqlandi-trigger-hozir-yoq-2026-08-05)
 - [Legacy title check](#legacy-title-check-visible-headingni-exact-talab-qiladi-2026-08-06)
-- [Group-0 moliyaviy sahifalari](#group-0-moliyaviy-sahifalari-2026-07-31-live)
+- [Buyurtma va to‘lov sahifalari](#buyurtma-va-tolov-sahifalari-2026-07-31-live)
 
 Qidiruv kalitlari: legacy, forms, navigation, menu, navbar, page-link, dropdown, filial, administration
 
@@ -43,7 +43,7 @@ birgalikda yoziladi.
 Tags: legacy, menu, navbar, spravochniki, filial, administration, test
 Status: live-ui-confirmed
 Verified: 2026-07-29
-Source: 2026-07-29 live UI inventari (Git `fa8adcf5`); [operatsion menu screenshoti](forms/screenshots/spravochniki-navigation/spravochniki-navigation__operational-menu__desktop-2880x1566.png); `tests/smoke/test_forms/inventory/spravochniki.py`
+Source: 2026-07-29 live UI inventari (Git `fa8adcf5`); [operatsion menu screenshoti](forms/screenshots/spravochniki-navigation/spravochniki-navigation__operational-menu__desktop-2880x1566.png); `tests/test_forms/inventory/spravochniki.py`
 
 - Muhit: `app3.greenwhite.uz/xtrade`, ochiq admin sessiyasi. Taqqoslash
   `Администрирование` va filial ro'yxatidagi birinchi operatsion filialda
@@ -102,7 +102,7 @@ Source: 2026-07-29 live UI inventari (Git `fa8adcf5`); [operatsion menu screensh
 Tags: legacy, menu, page-link, openSibling, filial, administration, test
 Status: live-ui-confirmed
 Verified: 2026-07-29
-Source: 2026-07-29 live UI inventari va uni o‘sha paytda ishlatgan `test_spravochniki_menu_forms.py` (Git `fa8adcf5`); joriy route yozuvlari: `tests/smoke/test_forms/inventory/spravochniki.py`
+Source: 2026-07-29 live UI inventari va uni o‘sha paytda ishlatgan `test_spravochniki_menu_forms.py` (Git `fa8adcf5`); joriy route yozuvlari: `tests/test_forms/inventory/spravochniki.py`
 
 - Foydalanuvchi tasdiqlagan qoida: menu formasi ochilganda yuqori
   `page_links` ham test qamroviga kiradi va birma-bir ochilib, destination
@@ -250,7 +250,7 @@ Source: 2026-07-29 live UI inventari va uni o‘sha paytda ishlatgan `test_sprav
 Tags: legacy, menu, create, dropdown, import, attach, local-code, page-link, filial, test
 Status: live-ui-confirmed
 Verified: 2026-07-29
-Source: 2026-07-29 live UI inventari (Git `fa8adcf5`); [14 ta arxiv tasviri](forms/screenshots/spravochniki-hidden-imports/); `tests/smoke/test_forms/inventory/spravochniki.py`
+Source: 2026-07-29 live UI inventari (Git `fa8adcf5`); [14 ta arxiv tasviri](forms/screenshots/spravochniki-hidden-imports/); `tests/test_forms/inventory/spravochniki.py`
 
 - Foydalanuvchi aniqlashtirgan qoida: list formadagi `Создать` tugmasi
   yonidagi dropdown actionlar ham alohida yashirin formalar hisoblanadi.
@@ -356,16 +356,16 @@ Source: 2026-07-29 live UI inventari (Git `fa8adcf5`); [14 ta arxiv tasviri](for
   - `op-room-import.jpg`
   - `prices-import.jpg`
 
-## `Справочники` form-opening smoke verifikatsiyasi (2026-07-29)
+## `Справочники` form-opening UI verifikatsiyasi (2026-07-29)
 2026-07-29 dagi natija, inventar kesimi va keyingi aktiv qamrov
 [tarixiy run qaydida](history.md#forms-inventari-va-filial-tanlashning-eski-natijalari).
-Joriy Forms-05 leaf — `tests/smoke/test_forms/test_05_spravochniki_forms.py`.
+Joriy Forms-05 leaf — `tests/test_forms/test_05_spravochniki_forms.py`.
 
 ### Vaqtincha qamrovdan chiqarilgan menu parentlari (2026-07-29)
 Tags: spravochniki, test, temporary-exclusion, sellers, telegram
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_forms/inventory/skipped_forms.py::SKIPPED_FORMS`; `tests/smoke/test_forms/monitoring/cases.py`; `tests/smoke/test_forms/test_05_spravochniki_forms.py`
+Source: `tests/test_forms/inventory/skipped_forms.py::SKIPPED_FORMS`; `tests/test_forms/monitoring/cases.py`; `tests/test_forms/test_05_spravochniki_forms.py`
 
 - `Продавцы` va `Публикация в бот` yo‘llari skip registryda sabab bilan turadi.
   Joriy leaf `Дашборд по MML`ni ham skip qatorida sanaydi.
@@ -469,7 +469,7 @@ Source: user; live UI
   tekshirilmaydi. `add_icon=True` support flow/monitor/`base_page` da qoladi,
   lekin Forms-02 da hech qanday case uni ishlatmaydi. Sabab: admin roli
   creation formalarida hujjatni faqat `Черновик` statusida saqlay oladi, shuning
-  uchun bu formalar doimo ogohlantirish beradi va smoke navigatsiya tekshiruvi
+  uchun bu formalar doimo ogohlantirish beradi va UI navigatsiya tekshiruvi
   uchun ma'noli signal bermaydi.
 - Aktiv Forms-02 qamrovi: 26 direct (`BETA` skipdan keyin) + 12 rekursiv
   page-link/cycle = 38 navigation check.
@@ -478,7 +478,7 @@ Source: user; live UI
 Tags: sales, return, add-icon, admin, draft, warning, test
 Status: code-confirmed
 Verified: 2026-08-04
-Source: user; `tests/smoke/test_forms/monitoring/monitor.py`
+Source: user; `tests/test_forms/monitoring/monitor.py`
 
 - Qayerda: `Продажа → Продажа → Возвраты → +add`, canonical path
   `anor/mdeal/return/return+add`.
@@ -544,7 +544,7 @@ Status: trace-confirmed
 Verified: 2026-08-06
 Source: qayta raqamlashdan oldingi Forms-01 `Справочники` va Forms-03
 `Продажа` `--headless` runlari;
-`tests/smoke/test_forms/monitoring/checks/title.py`; user-approved title contract
+`tests/test_forms/monitoring/checks/title.py`; user-approved title contract
 - Trace dalili: hozirgi nomlarda Forms-05 (87 legacy) + Forms-02 (32 legacy) =
   **119 legacy formaning** barchasida visible `role=heading` topilgan.
 - Joriy qoida: `check_title` expected forma nomini visible semantic headinglar
@@ -653,9 +653,9 @@ Source: live UI
 Tags: forms-03, inventory, mixed-shell, runner
 Status: code-confirmed
 Verified: 2026-08-11
-Source: `tests/smoke/test_forms/inventory/sklad.py`;
-`tests/smoke/test_forms/test_03_sklad_forms.py`;
-`tests/smoke/test_forms/test_0_forms_runner.py`
+Source: `tests/test_forms/inventory/sklad.py`;
+`tests/test_forms/test_03_sklad_forms.py`;
+`tests/test_forms/test_0_forms_runner.py`
 
 - Forms-03 shell turiga qarab ajratilmaydi: `Склад` navbaridagi legacy va A2
   formalar bitta navbar suite'da tekshiriladi.
@@ -667,16 +667,13 @@ Source: `tests/smoke/test_forms/inventory/sklad.py`;
   joriy inventarda admin-only forma yo'q.
 - `Инвентаризация КМ` inventarda saqlanadi, ammo umumiy skip registry sabab
   bitta intentional skip bo'lib qoladi.
-- Shu A2 formalar standalone `test_a2_angular_forms.py` inventarida ham bo'lishi
-  mumkin. Bu dublikat xato emas: Forms-03 navbar qamrovini, A2Angular esa barcha
-  navbarlardagi A2 texnologiya qamrovini jamlaydi.
 
 ## `Финансы` mega-menu inventari (2026-08-11 live)
 
 Tags: legacy, a2, menu, navbar, finance, filial, administration, page-link, test
 Status: live-ui-confirmed
 Verified: 2026-08-11
-Source: smartup.online live Chromium UI; tests/smoke/test_forms/inventory/finansy.py
+Source: smartup.online live Chromium UI; tests/test_forms/inventory/finansy.py
 
 - Operatsion filialda 42 ta direct forma bor: `Основное` 13,
   `Денежный поток` 4, `Справочники` 6 va `Отчеты` 19.
@@ -697,9 +694,9 @@ Source: smartup.online live Chromium UI; tests/smoke/test_forms/inventory/finans
 Tags: forms-04, inventory, mixed-shell, runner
 Status: code-confirmed
 Verified: 2026-08-11
-Source: `tests/smoke/test_forms/inventory/finansy.py`;
-`tests/smoke/test_forms/test_04_finansy_forms.py`;
-`tests/smoke/test_forms/test_0_forms_runner.py`
+Source: `tests/test_forms/inventory/finansy.py`;
+`tests/test_forms/test_04_finansy_forms.py`;
+`tests/test_forms/test_0_forms_runner.py`
 
 - Current Forms-04 suite `Финансы` navbarining legacy va A2 navigation
   qamrovini bitta navbar ownershipida bajaradi.
@@ -782,23 +779,22 @@ Source: live UI
 Tags: forms-01, inventory, mixed-shell, runner
 Status: code-confirmed
 Verified: 2026-08-11
-Source: `tests/smoke/test_forms/inventory/glavnoe.py`;
-`tests/smoke/test_forms/test_01_glavnoe_forms.py`;
-`tests/smoke/test_forms/test_0_forms_runner.py`
+Source: `tests/test_forms/inventory/glavnoe.py`;
+`tests/test_forms/test_01_glavnoe_forms.py`;
+`tests/test_forms/test_0_forms_runner.py`
 
 - Aktiv reja 33 ta navigatsiya: operatsion filialda 11 direct + 17
   page-link, `Администрирование`da 4 admin-only direct + 1 page-link.
 - Shell kesimida 31 legacy va 2 A2 case; 33 trace 22 ta unique canonical
   pathni qamraydi.
 - `Настройки интеграции со сторонним ПО` va
-  `Клиенты OAuth2 сервера для компании` standalone A2Angular inventarida ham
-  qoladi; Forms-01 esa ularni `Главное` navbar ownershipi bo'yicha qamraydi.
+  `Клиенты OAuth2 сервера для компании` Forms-01 tarkibida tekshiriladi.
 - Skip registry exact `navbar_tab + menu_item + path` trace'iga scope qilinadi.
   Shu sabab `Справочники → Продавцы` uchun chiqarilgan `Пользователи`,
   `Роли` va ularning nested targetlari `Главное` trace'larini noto'g'ri
   bloklamaydi.
 
-## Group-0 moliyaviy sahifalari (2026-07-31 live)
+## Buyurtma va to‘lov sahifalari (2026-07-31 live)
 
 Tags: legacy, navigation, finance, sales, client-payment, client-offset
 Status: live-ui-confirmed

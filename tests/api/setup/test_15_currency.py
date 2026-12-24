@@ -1,4 +1,4 @@
-"""Regression uchun qo‘lda kiritilgan kursni saqlash va tekshirish."""
+"""Modul uchun qo‘lda kiritilgan kursni saqlash va tekshirish."""
 
 import allure
 import pytest
@@ -11,7 +11,7 @@ pytestmark = pytest.mark.api_setup
 
 
 def run_currency(api_setup):
-    """1 - Save the deterministic manual rate used by the regression baseline
+    """1 - Save the deterministic manual rate used by the business baseline
     2 - Read back today's rate
     """
     s = api_setup

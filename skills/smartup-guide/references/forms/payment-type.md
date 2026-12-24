@@ -97,7 +97,7 @@ Source: live UI — `https://smartup.online/#/<session>/biruni/md/biruni/grid_se
 
 ### Test
 
-- `tests/smoke/test_setup/test_16_payment_type.py` → `run_payment_type(page)`
+- `tests/test_setup/test_16_payment_type.py` → `run_payment_type(page)`
 
 ## Screenshot Paths
 

@@ -26,11 +26,12 @@ formasi.
 
 ## Flow And Tests
 
-- Table helper:
-  `utils/base_pages/base_page.py::BasePage.grid_setting`; Order consumer wrapperi
-  `tests/smoke/test_life_cycle/flow_order/flow_order_list.py::flow_order_list_grid_setting`.
-- Existing lifecycle coverage:
-  `tests/smoke/test_life_cycle/test_order.py::run_order_add_column_order_id`.
+- Order modulida `tests/test_orders/helpers/flows/settlement.py::search_order_by_id`
+  buyurtma IDsi bo‘yicha qidiradi. `tests/shared/grid_columns.py::grid_columns` yetishmagan
+  `ИД заказа` ustunini yoqadi. `tests/shared/list_search.py::search_list_by_field`
+  so‘rovdagi filtrni tekshiradi va kerak bo‘lsa ID orqali qidirishni yoqadi.
+- SCN-053 da `tests/test_orders/test_editing/business_cases/draft_actions.py::run_order_validation`
+  topilgan qatordagi IDni saqlangan buyurtma IDsi bilan solishtiradi.
 - Widget settings uchun alohida avtomatlashtirilgan test 2026-07-31 holatida
   topilmadi.
 
@@ -40,7 +41,7 @@ formasi.
 Tags: order, list, view-setting, grid, column
 Status: live-ui-confirmed
 Verified: 2026-07-31
-Source: live UI; `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`
+Source: live UI
 - Qayerda: `Настройка таблицы: Заказы`.
 - Qoida: default selected fieldlar room, client, staff, order/delivery date,
   currency, amount va status. Qo'shimcha fieldlardan order ID, source,
@@ -75,13 +76,12 @@ Source: live UI
 
 Tags: order, grid-setting, helper, locator, base-page
 Status: code-confirmed
-Verified: 2026-08-27
-Source: `utils/base_pages/base_page.py`; `utils/base_pages/angular_base_page.py`; `tests/smoke/test_life_cycle/flow_order/flow_order_list.py`
+Verified: 2026-12-22
+Source: `utils/base_pages/base_page.py::BasePage.grid_setting`, `utils/base_pages/angular_base_page.py::AngularBasePage.grid_setting`, `tests/test_orders/helpers/flows/settlement.py::search_order_by_id`
 
-- `BasePage.grid_setting(menu_name, field_name, search_name=None)` form-specific
+- `base.grid_setting(menu_name=..., field_name=..., search_name=None)` form-specific
   `#deal_id` locatorisiz `Дополнительные поля`dan ustun qo'shadi va ixtiyoriy
   `Настройки поиска` checkboxini yoqadi.
 - Helper oldindan yoqilgan field/searchni qayta o'zgartirmaydi, saqlagach listga
   qaytadi va `grid_cell` uchun ustun indeksini beradi.
-- Order wrapper tarixiy `colum_name` parametrini consumer compatibility uchun
-  saqlaydi, lekin ichkarida umumiy BasePage helperini chaqiradi.
+- `search_order_by_id` qidiruv sozlamasi saqlangach, ustun indekslarini `grid_columns` orqali qayta o‘qiydi.

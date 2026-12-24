@@ -23,6 +23,9 @@ def generate_test_summary(root_dir, env, *, test_exit, command_text, started_at,
                           results_dir=None, output_dir=None):
     """Explicit kataloglar berilsa summary boshqa run natijalariga tegmaydi."""
     root_dir = Path(root_dir)
+    if env.get("SMARTUP_PLAN_STAGE"):
+        # Analyze failures only once, after all selected modules have finished.
+        env = dict(env, AI_ANALYSIS="0")
     command = [
         sys.executable, str(root_dir / "scripts" / "analysis" / "analyze_test_result.py"),
         "--exit-code", str(test_exit), "--command", command_text,

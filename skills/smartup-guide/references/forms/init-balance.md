@@ -21,7 +21,7 @@
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_23_init_balance.py:35`
+Source: `tests/test_setup/test_23_init_balance.py:35`
 
 | Maydon | Joriy setup amali |
 |---|---|
@@ -40,7 +40,7 @@ Ombor va valyutani tanlagach product kodi bilan row tanlanadi. UZS va USD uchun 
 
 ### Test
 
-- `tests/smoke/test_setup/test_23_init_balance.py`:
+- `tests/test_setup/test_23_init_balance.py`:
   - yagona `run_init_balance(page, code)` `product-pw{code}` uchun 100 dona,
     UZS valyutasida 5000 kirim narxini va `product-usa-pw{code}` uchun 100 dona,
     `Доллар США` valyutasida 1 kirim narxini ketma-ket yaratadi.
@@ -61,7 +61,7 @@ Eski label resolver bo‘yicha user tasdiqlagan `Склад` / `Валюта` al
 Tags: init-balance, product, usd, stock, order
 Status: live-ui-confirmed
 Verified: 2026-07-30
-Source: `tests/smoke/test_setup/test_0_setup_runner.py`; `smartup.online` headless
+Source: `tests/test_setup/test_0_setup_runner.py`; `smartup.online` headless
 Setup run `20 passed, 1 deselected`
 
 - UZS va USD productlar uchun alohida boshlang'ich qoldiq hujjati yaratilib

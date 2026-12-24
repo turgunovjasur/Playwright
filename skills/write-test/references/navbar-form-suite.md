@@ -1,7 +1,7 @@
 # Yangi Navbar Form Suite Qo'llanmasi
 
 Bu reference `Склад`, `Финансы` yoki boshqa Smartup navbar tabidagi barcha
-formalarni bitta Forms smoke suite'ga qo'shishda ishlatiladi.
+formalarni bitta Forms UI suite'ga qo'shishda ishlatiladi.
 
 ## Mundarija
 
@@ -29,7 +29,7 @@ Ishni boshlashdan oldin:
 3. `write-test` — leaf, inventory va runner patterniga amal qil.
 4. Yangi qoida yoki oldingi xato aniqlansa `learn` bilan knowledge-base'ga yoz.
 5. Runner/path/reporting o'zgarsa `maintain-test-infra`ni qo'lla.
-6. Test execution authoritysi va commandlari uchun yagona manba `run-smoke`;
+6. Test execution authoritysi va commandlari uchun yagona manba `run-tests`;
    failure diagnostikasi uchun `debug-test` ishlatiladi.
 
 ## Coverage chegaralari
@@ -62,19 +62,6 @@ Bir canonical forma ikkala filialda ham bo'lsa, navbar suite uni faqat
 operatsion filialda tekshiradi — filiallar orasidagi menu trace ko'rinishi
 farq qilsa ham admin bucketda takrorlanmaydi. Admin-only ro'yxat bo'sh bo'lsa
 admin bucket umuman yozilmaydi.
-
-### A2Angular bilan kesishma
-
-`A2Angular` boshqa coverage o'qi:
-
-- barcha navbarlardagi A2 formalarni jamlaydigan standalone aggregate;
-- Forms runnerga kirmaydi;
-- raqamsiz `test_a2_angular_forms.py` orqali ishlaydi;
-- navbar suite'dagi A2 forma A2Angular inventorysida ham qoladi.
-
-Navbar suite ↔ A2Angular kesishmasi intentional. Operatsion filial ↔ admin
-kesishmasini bir navbar suite ichida ikki marta test qilish esa intentional
-emas.
 
 ## Live inventory yig'ish
 
@@ -110,7 +97,7 @@ coverage'i esa parent/menu/page-link trace'ni ham hisobga oladi.
 Fayl:
 
 ```text
-tests/smoke/test_forms/inventory/<navbar_slug>.py
+tests/test_forms/inventory/<navbar_slug>.py
 ```
 
 Direct forma:
@@ -165,7 +152,7 @@ Admin-only formalar mavjud bo'lsagina ikkinchi bucket qo'shiladi:
 }
 ```
 
-Inventoryni `tests/smoke/test_forms/inventory/__init__.py` registry'siga
+Inventoryni `tests/test_forms/inventory/__init__.py` registry'siga
 `navbar_tab` exact nomi bilan qo'sh.
 
 ## Intentional skip
@@ -173,7 +160,7 @@ Inventoryni `tests/smoke/test_forms/inventory/__init__.py` registry'siga
 Dostup yoki muhit cheklovi bor formani inventorydan o'chirma. Uni:
 
 ```text
-tests/smoke/test_forms/inventory/skipped_forms.py
+tests/test_forms/inventory/skipped_forms.py
 ```
 
 registry'siga canonical path va aniq sabab bilan qo'sh. Definition inventoryda
@@ -189,7 +176,7 @@ navbar orqali ochilganda ham noto'g'ri skip bo'lib qoladi.
 Fayl:
 
 ```text
-tests/smoke/test_forms/test_XX_<navbar_slug>_forms.py
+tests/test_forms/test_XX_<navbar_slug>_forms.py
 ```
 
 Leaf faqat uchta ochiq qadamdan iborat:
@@ -213,11 +200,10 @@ progress_test_id="forms_XX_<navbar_slug>"
 tartibidir. Leaf fayli, `NAVBAR_SUITES` entrysi, `suite_name` va
 `progress_test_id` bir xil raqamda bo'ladi. Yangi suite navbar tartibining
 o'rtasiga tushsa, undan keyingi navbar suite'lar qayta raqamlanadi.
-`A2Angular` bu raqamlashga kirmaydi.
 
 ## Forms runner
 
-`tests/smoke/test_forms/test_0_forms_runner.py` navbar inventorylaridagi har bir
+`tests/test_forms/test_0_forms_runner.py` navbar inventorylaridagi har bir
 active forma va intentional skipni alohida parametrized pytest/Allure itemga
 aylantiradi. Yangi navbar suite `NAVBAR_SUITES`ga Smartup navbar tartibida
 qo'shiladi; forma definitionlari runnerda takrorlanmaydi.
@@ -228,8 +214,6 @@ Har item:
 - `Forms — <Navbar>` feature va `menu_column` story labelini oladi;
 - bitta umumiy module-scoped admin/browser sessionidan foydalanadi;
 - o'z `FormMonitor` lifecycle'i va fail-closed recovery policy'si bilan ishlaydi.
-
-`A2Angular` importi yoki wrapperi Forms runnerga qo'shilmaydi.
 
 ## Documentation
 
@@ -247,7 +231,7 @@ skipped = intentional skip registryga tushgan definitionlar
 
 ## Verifikatsiya
 
-**REQUIRED SUB-SKILL:** test/collection/smoke bajarishdan oldin `run-smoke`
+**REQUIRED SUB-SKILL:** test/collection/UI bajarishdan oldin `run-tests`
 authority qoidasini o'qi. Bu qo'llanma execution ruxsatini takrorlamaydi.
 
 Execution authority bo'lmasa quyidagi statik tekshiruvlar bilan cheklan:
@@ -257,12 +241,12 @@ Execution authority bo'lmasa quyidagi statik tekshiruvlar bilan cheklan:
 - `git diff --check`;
 - knowledge-base validator.
 
-`run-smoke` executionga ruxsat bersa:
+`run-tests` executionga ruxsat bersa:
 
 1. inventory normalization sonlarini;
 2. canonical runner va standalone leaf collectionni;
-3. yangi navbar leaf smoke'ini;
-4. kerak bo'lsa Forms runner va standalone A2Angular'ni
+3. yangi navbar leaf UI'ini;
+4. kerak bo‘lsa umumiy Forms runnerini
 
 tekshir. Failure bo'lsa log, trace, screenshot va Allure artefaktlarini
 `debug-test` bilan tahlil qil.
@@ -278,10 +262,9 @@ tekshir. Failure bo'lsa log, trace, screenshot va Allure artefaktlarini
 - [ ] Inventory registryga navbar qo'shilgan.
 - [ ] Leaf uch qadamli façade patternida.
 - [ ] Forms runner `NAVBAR_SUITES` ro'yxatida yangi navbar bor.
-- [ ] A2Angular Forms runnerga qo'shilmagan.
-- [ ] A2 formalar standalone A2Angular inventorysida ham saqlangan.
+- [ ] A2 forma o‘z navbarining `inventory/` modulida saqlangan.
 - [ ] Docstring, knowledge-base va inventory sonlari sinxron.
-- [ ] `run-smoke` execution authoritysi bajarilgan.
+- [ ] `run-tests` execution authoritysi bajarilgan.
 
 ## Ko'p uchraydigan xatolar
 
@@ -289,10 +272,9 @@ tekshir. Failure bo'lsa log, trace, screenshot va Allure artefaktlarini
 |---|---|
 | Admin/operatsion kesishmasini ikki marta case qilish | Operatsionni saqla, faqat admin-only formalarni admin bucketga qo'sh |
 | Navbar testini legacy va A2ga bo'lish | Barcha shellarni bitta `navbar_tab` suite'da saqla |
-| A2Angular'ni Forms runnerga qo'shish | Uni alohida standalone aggregate sifatida saqla |
 | Bir xil canonical pathli turli user trace'larni o'chirish | Parent va `page_links` farq qilsa alohida case sifatida saqla |
 | Dostup yo'q formani inventorydan o'chirish | Umumiy skip registryga qo'sh |
 | Visible heading yo'q bo'lsa taxminiy `menu_column` yozish | `menu_column=None` ishlat |
 | Canonical runnerga navbar wrapper qo'shish | Navbarni `NAVBAR_SUITES`ga qo'sh; runner formalarni inventorydan parametr qiladi |
 | Leaf ichida monitor orchestrationini takrorlash | `run_legacy_form_monitoring(...)` façade'idan foydalan |
-| Execution authorityni reference'dan taxmin qilish | `run-smoke`ni yagona authority sifatida o'qi |
+| Execution authorityni reference'dan taxmin qilish | `run-tests`ni yagona authority sifatida o'qi |

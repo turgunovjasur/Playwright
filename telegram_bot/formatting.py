@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 
-from .constants import MAX_MESSAGE_LENGTH, TARGET_LABELS, TARGET_SUITE_LABELS, TASHKENT_TZ
+from .constants import MAX_MESSAGE_LENGTH, TARGET_LABELS, TASHKENT_TZ
 
 
 def now_tashkent():
@@ -29,13 +29,13 @@ def server_host(server):
 
 
 def target_label(target):
-    key = (target or "all").strip().lower()
-    return TARGET_LABELS.get(key, key.title() if key else "All")
+    key = (target or "Smartup").strip().lower()
+    return TARGET_LABELS.get(key, key.title() if key else "Smartup")
 
 
 def target_suite_label(target):
-    key = (target or "all").strip().lower()
-    return TARGET_SUITE_LABELS.get(key, target_label(key))
+    key = (target or "Smartup").strip().lower()
+    return target_label(key)
 
 
 def _utc_now_text():

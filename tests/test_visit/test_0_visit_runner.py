@@ -1,0 +1,27 @@
+import allure
+import pytest
+
+from tests.test_visit.test_01_mobile_visit import (
+    run_mobile_visit_check,
+)
+from tests.test_visit.test_02_mobile_order_visit import (
+    run_mobile_order_visit_check,
+)
+
+
+pytestmark = [
+    pytest.mark.ui_group("visit", independent=True),
+    allure.epic("Visit Group"),
+    allure.feature("Visit Group Runner"),
+    allure.story("Mobile API → Web"),
+]
+
+
+@allure.title("Mobile API orqali minimal vizit yaratish va webdan tekshirish")
+def test_visit_01_mobile_visit(group_session_page):
+    run_mobile_visit_check(group_session_page)
+
+
+@allure.title("Mobile API orderli vizitini yaratish va webdan tekshirish")
+def test_visit_02_mobile_visit_with_order(group_session_page):
+    run_mobile_order_visit_check(group_session_page)

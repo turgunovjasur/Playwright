@@ -14,7 +14,7 @@
 Tags: filial, organization, biruni, angularjs, setup
 Status: trace-confirmed
 Verified: 2026-08-13
-Source: user; `tests/smoke/test_setup/test_02_filial.py`;
+Source: user; `tests/test_setup/test_02_filial.py`;
 `test-results/allure-results/d2c3f725-feed-461b-825b-ce19d11f5baa-result.json`
 
 - 2026-08-13 trace’da Filial list/add/view legacy Biruni ko‘rinishida ochilgan.
@@ -41,7 +41,7 @@ Source: user; `tests/smoke/test_setup/test_02_filial.py`;
 Tags: filial, b-input, ng-model, grid, locator
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_02_filial.py:41`; `screenshots/filial/filial__add-fields.json`
+Source: `tests/test_setup/test_02_filial.py:41`; `screenshots/filial/filial__add-fields.json`
 
 - `Название`: oddiy input; setup `AutoBasePage.input(label="Название", ...)`
   ishlatadi.
@@ -58,7 +58,7 @@ Source: `tests/smoke/test_setup/test_02_filial.py:41`; `screenshots/filial/filia
 Tags: filial, view, id, data-store
 Status: live-ui-confirmed
 Verified: 2026-08-27
-Source: live UI; `tests/smoke/test_setup/test_02_filial.py`
+Source: live UI; `tests/test_setup/test_02_filial.py`
 
 - Filial view URL patterni `anor/mr/filial_view?filial_id=<id>`; summary ham
   `filial-pw{code} (<id>)` ko'rinishida IDni ko'rsatadi.
@@ -83,9 +83,9 @@ Source: archived Filial add screenshot/JSON evidence
 
 ## Flow And Tests
 
-- Setup leaf: `tests/smoke/test_setup/test_02_filial.py::run_filial`.
+- Setup leaf: `tests/test_setup/test_02_filial.py::run_filial`.
 - Setup runner item:
-  `tests/smoke/test_setup/test_0_setup_runner.py::test_02_filial`.
+  `tests/test_setup/test_0_setup_runner.py::test_02_filial`.
 - Page object: `utils/base_pages/auto_base_page.py::AutoBasePage`.
 - `AngularBasePage.button()` API nomi `AngularBasePage.click()`ga almashtirilgan;
   `BasePage` va `AngularBasePage` button click metodi bir xil nomlangan.
@@ -95,7 +95,7 @@ Source: archived Filial add screenshot/JSON evidence
 Tags: filial, legal-person, currency, state
 Status: code-confirmed
 Verified: 2026-08-13
-Source: `tests/smoke/test_setup/test_02_filial.py`
+Source: `tests/test_setup/test_02_filial.py`
 
 - Add formda `Название`, `Базовая валюта` va `Юридическое лицо` to'ldiriladi;
   `Статус` default `Активный` holatda qoladi.

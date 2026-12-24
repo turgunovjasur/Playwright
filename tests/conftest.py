@@ -1,4 +1,4 @@
-"""Smoke va regression uchun umumiy pytest fixture va lifecycle hooklari."""
+"""Smartup modullari uchun umumiy pytest fixture va lifecycle hooklari."""
 
 import hashlib
 import os
@@ -13,7 +13,6 @@ from scripts.maintenance.result_retention import prune_results
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report, generate_test_summary, show_trace
 from tests.shared import config as run_config, reporting
-from tests.shared.authorization import authorization
 from tests.shared.browser import browser_context, browser_page, chromium_session
 from tests.shared.forms_shutdown import arm_forms_shutdown
 from utils.base_pages import UI_TIMEOUT_MS
@@ -25,9 +24,9 @@ from utils.report_context import begin_test, end_test
 ROOT_DIR = run_config.ROOT_DIR
 TRACE_DIR = reporting.TRACE_DIR
 
-# API has its own config/options and HTTP-only lifecycle. Run it separately
-# with -c tests/api/pytest.ini; do not include it in the default UI collection.
-collect_ignore = ["api"]
+# API uses its own config. Retry deliberately interrupts real operations.
+# Both suites require an explicit path instead of default UI discovery.
+collect_ignore = ["api", "test_retry"]
 
 # CLI/environment precedence avvalgidek: lokal .env ustun.
 run_config.load_local_dotenv()
@@ -38,7 +37,7 @@ def pytest_addoption(parser):
     smartup = parser.getgroup("smartup")
     smartup.addoption(
         "--order-retries", type=int, choices=(0, 1), default=1,
-        help="Barcha Order regression testlari uchun darhol retry soni: 0 yoki 1",
+        help="Barcha Order testlari uchun darhol retry soni: 0 yoki 1",
     )
     smartup.addoption(
         "--headless",
@@ -89,6 +88,7 @@ def pytest_addoption(parser):
 
 def pytest_configure(config):
     """Run environmentini tekshiradi va Allure metadata fayllarini tayyorlaydi."""
+    config.pluginmanager.import_plugin("tests.runners.ui_plugin")
     config._smartup_started_at = time.time()
     expect.set_options(timeout=UI_TIMEOUT_MS)
     run_info = run_config.configure_environment(config)
@@ -108,8 +108,7 @@ def pytest_collection_modifyitems(config, items):
             item
             for item in items
             if (
-                (Path(str(item.path)).name == "test_0_setup_runner.py"
-                 or item.get_closest_marker("regression_setup") is not None)
+                Path(str(item.path)).name == "test_0_setup_runner.py"
                 and item.name == "test_00_company"
             ) or (
                 Path(str(item.path)).name == "test_00_company.py"
@@ -119,14 +118,6 @@ def pytest_collection_modifyitems(config, items):
         if company_items:
             items[:] = [item for item in items if item not in company_items]
             config.hook.pytest_deselected(items=company_items)
-
-    smoke_setup = any(item.get_closest_marker("user_setup") for item in items)
-    regression_setup = any(item.get_closest_marker("regression_setup") for item in items)
-    if smoke_setup and regression_setup:
-        raise pytest.UsageError(
-            "Smoke va regression setup bitta code/data_store ishlatadi. "
-            "Ularni alohida sessiyalarda ketma-ket run qiling: setup va regression-setup."
-        )
 
 
 def pytest_deselected(items):
@@ -172,7 +163,7 @@ def session_context(session_browser):
     Kim ishlatadi: `session_page` orqali barcha setup runner testlari.
     Nima qaytaradi: login, cookie va holatni saqlaydigan bitta `BrowserContext`.
     """
-    with browser_context(session_browser, Path(TRACE_DIR) / "smoke_trace.zip") as context:
+    with browser_context(session_browser, Path(TRACE_DIR) / "setup_trace.zip") as context:
         yield context
 
 
@@ -193,25 +184,13 @@ def group_session_page(session_browser, request):
     """Bitta runner moduli uchun umumiy context va browser tabini boshqaradi.
 
     Qancha yashaydi: bitta runner moduli davomida (`scope="module"`).
-    Kim ishlatadi: group/form runner testlari va `group_user_page` kabi wrapperlar.
+    Kim ishlatadi: Visit, Report va Forms runnerlari.
     Nima qaytaradi: alohida contextdagi, avtomatik login qilinmagan umumiy `Page`.
     """
     safe_name = request.module.__name__.replace(".", "_")
     with browser_context(session_browser, Path(TRACE_DIR) / f"{safe_name}.zip") as context:
         with browser_page(context) as page:
             yield page
-
-
-@pytest.fixture(scope="module")
-def group_user_page(group_session_page, code):
-    """Runner testlariga oddiy Smartup user sessiyasini beradi.
-
-    Qancha yashaydi: bitta runner moduli davomida (`scope="module"`).
-    Kim ishlatadi: oddiy user huquqi bilan bajariladigan group runner testlari.
-    Nima qaytaradi: user bilan login qilingan o'sha `group_session_page` obyekti.
-    """
-    authorization(group_session_page, who="user", code=code)
-    return group_session_page
 
 
 @pytest.fixture
@@ -235,12 +214,11 @@ def code(request):
     Final tanlov tekshiriladi: -k/-m/node ID orqali setup chiqarib tashlansa
     yangi code yaratilmaydi. Setup + group run bitta session code'ni bo'lishadi.
     """
-    setup_dirs = (ROOT_DIR / "tests/smoke/test_setup", ROOT_DIR / "tests/regression/legacy/setup")
+    setup_dir = ROOT_DIR / "tests/test_setup"
     setup_selected = any(
         "code" in item.fixturenames and (
             item.get_closest_marker("user_setup") is not None
-            or item.get_closest_marker("regression_setup") is not None
-            or any(Path(str(item.path)).is_relative_to(directory) for directory in setup_dirs)
+            or Path(str(item.path)).is_relative_to(setup_dir)
         )
         for item in request.session.items
     )
@@ -267,7 +245,7 @@ def code(request):
     if missing:
         pytest.exit(
             "UI baseline to'liq emas; majburiy metadata yo'q: " + ", ".join(missing) + ". "
-            "Eski IDlar ishlatilmaydi. NEW_CODE=1 bilan to'liq UI setupni bajaring "
+            "Eski IDlar ishlatilmaydi. run_config.toml ichida setup.new_code=1 bilan to‘liq UI setupni bajaring "
             "yoki tasdiqlangan API baseline'ni tanlang.",
             returncode=pytest.ExitCode.USAGE_ERROR,
         )
@@ -278,7 +256,7 @@ def code(request):
             or str(baseline["company_code"]) != expected_company):
         pytest.exit(
             "Saqlangan baseline boshqa server yoki kompaniyaga tegishli. "
-            "Eski IDlar ishlatilmaydi. NEW_CODE=1 bilan to'liq UI setupni bajaring "
+            "Eski IDlar ishlatilmaydi. run_config.toml ichida setup.new_code=1 bilan to‘liq UI setupni bajaring "
             "yoki joriy muhitning tasdiqlangan API baseline'ini tanlang.",
             returncode=pytest.ExitCode.USAGE_ERROR,
         )
@@ -363,7 +341,7 @@ def pytest_sessionfinish(session, exitstatus):
     """Direct pytest summarysini yaratadi va so'ralgan trace/Allure reportni ochadi."""
     config = session.config
     if not config.option.collectonly and not hasattr(config, "workerinput") and not (
-        os.environ.get("REGRESSION_RUN_ID") or getattr(config, "_regression_run_dir", None)
+        os.environ.get("SMARTUP_MODULE_RUN_ID") or getattr(config, "_module_run_dir", None)
     ):
         record_phase(config.option.allure_report_dir, "Pytest", int(exitstatus))
     if run_config.env_flag("SMARTUP_RUNNER"):

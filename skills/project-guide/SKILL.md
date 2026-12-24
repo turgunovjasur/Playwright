@@ -33,7 +33,7 @@ yoki test run qilish ruxsatini yaratmaydi. Faktlar ziddiyatida dalil kuchi:
   `references/forms/<slug>.md`, eski kuzatuv — `references/history.md`.
 - Test yozish, test artifacti va unit-test scope'i: `write-test`.
 - Takrorlanuvchi UI choreography/helper: `new-flow`.
-- Testni ishga tushirish, run log/trace/Allure natijasi: `run-smoke`.
+- Testni ishga tushirish, run log/trace/Allure natijasi: `run-tests`.
 - Kuzatilgan test xatosining root cause'i: `debug-test`.
 - Static sifat va barqarorlik review'i: `review-test`.
 - Runner, CI, Allure lifecycle va reporting infrasi: `maintain-test-infra`.
@@ -47,7 +47,7 @@ Smartup reference ownershipi:
 - settlement coverage — `order-settlement-scenarios.md`;
 - shared modal/grid/locator — `ui-patterns.md`;
 - runtime/fixture/session/data-store — `testing-debug.md`;
-- setup/group topology — `smoke-runner.md`;
+- setup/group topology — `module-runners.md`;
 - navbar Forms suite — `write-test/references/navbar-form-suite.md`.
 
 ## Governance
@@ -58,7 +58,7 @@ Smartup reference ownershipi:
 - `yoz`, `o'zgartir`, `tuzat`, `amalga oshir`, `qoidaga qo'sh` faqat aytilgan
   scope'ni implement qilishga ruxsat beradi; scope'ni kengaytirma.
 - Tahrirdan avval [Git ish tartibi](#git-ish-tartibi) bo‘yicha branch, ish papkasi va o‘zgarishlarni tekshir.
-- Testlarni, collectionni yoki smoke targetni faqat foydalanuvchi aynan
+- Testlarni, collectionni yoki UI targetni faqat foydalanuvchi aynan
   `run qil` desa ishlat; aks holda handoffda `run qilinmadi` de.
 - Secret, token, real credential, email, session code va PII'ni skillga yozma.
   Snapshotning URL, matn va metadata qiymatlarida ham parametrik placeholder ishlat.
@@ -66,6 +66,14 @@ Smartup reference ownershipi:
   `./.venv/bin/python skills/scripts/validate_skills.py`ni ishlat.
 - Escalation kerak bo'lsa xavfsiz, qayta ishlatiladigan `prefix_rule` taklif qil.
 - Uzun inline Python o'rniga workspace scriptidan foydalan.
+
+### Codex ichida Smartup’ga kirish
+
+Status: user-reported
+Verified: 2026-12-22
+Source: user
+
+- Smartup’ni brauzerda tekshirish so‘ralganda Codex ichki brauzeridan foydalan. Server va sinov kompaniyasini tekshir. Kirish kerak bo‘lsa, joriy loyiha papkasidagi `.env` va `tests/shared/authorization.py::authorization`dagi rolga mos hisob bilan o‘zing kir. Foydalanuvchidan mavjud login va parolni qayta so‘rama. Maxfiy qiymatlarni faqat tegishli Smartup kirish formasiga kirit, ularni chat, log yoki hisobotga chiqarma.
 
 ### Git ish tartibi
 
@@ -81,8 +89,8 @@ Source: foydalanuvchi tasdiqlagan Git ish tartibi va vaqtinchalik branchlarni me
 - Tugallangan ishlarni mazmuniga qarab `test:`, `fix:`, `refactor:`, `ci:` yoki `docs:` bilan alohida commit qil. Fayllarni aniq tanla, `git diff --cached --check` va staged diffni tekshir. Maxfiy ma’lumot, lokal natija, skrinshot va avtomatik hisobotlarni commitdan chiqar. Yakunda `git status -sb`ni tekshir.
 - Push va reliz uchun foydalanuvchining amaldagi topshirig‘i doirasida ishlagin. Avval lokal statik tekshiruvlarni, skill o‘zgarsa skill validatorini bajar. GitHub’dagi `dev` himoyasi PR talab qilsa, lokal `dev`da tayyorlangan commitlarni PR uchun alohida masofaviy branchga push qil. `dev`ga PR och va majburiy CI tekshiruvlarini aynan shu commit uchun tekshir.
 - PR birlashtirilishi bilan uning vaqtinchalik manba branchini darhol GitHub’dan va lokalda mavjud bo‘lsa, lokaldan ham o‘chir. Avval har bir nusxada birlashtirilmagan o‘zgarishlar qolmaganini tekshir. O‘chirgach, branch ikkala ro‘yxatdan ham yo‘qolganini tasdiqla. `main`, `dev` va `meros` doimiy branchlar, ularni o‘chirma.
-- `dev`ga birlashtirilgach, reliz uchun tegishli ruxsat bilan Smartup Online’da API setup va Order + Purchase regressionni tekshir. Muvaffaqiyatli natijani aniq `dev` commitiga bog‘la. Xatolarni ham lokal `dev`da tuzat va o‘zgargan kodni qayta tekshir. Barcha majburiy tekshiruvlar o‘tgach `dev`dan `main`ga release PR och.
-- Release PR qo‘shilgach, `main`ning yakuniy commiti tekshirilgan fayllarga mosligini va CI holatini tasdiqla. Toshkent sanasi bo‘yicha `vYYYY.MM.DD` izohli tegini aynan shu commitga qo‘y. Shu kundagi keyingi relizlarga `.1`, `.2` qo‘sh. Oldingi teglarni ko‘chirma. Tegni push qil va GitHub Release’da testlar, tuzatishlar hamda regression natijalarini ko‘rsat.
+- `dev`ga birlashtirilgach, reliz uchun tegishli ruxsat bilan Smartup Online’da API setup, Order va Purchase modullarini alohida tekshir. Muvaffaqiyatli natijani aniq `dev` commitiga bog‘la. Xatolarni ham lokal `dev`da tuzat va o‘zgargan kodni qayta tekshir. Barcha majburiy tekshiruvlar o‘tgach `dev`dan `main`ga release PR och.
+- Release PR qo‘shilgach, `main`ning yakuniy commiti tekshirilgan fayllarga mosligini va CI holatini tasdiqla. Toshkent sanasi bo‘yicha `vYYYY.MM.DD` izohli tegini aynan shu commitga qo‘y. Shu kundagi keyingi relizlarga `.1`, `.2` qo‘sh. Oldingi teglarni ko‘chirma. Tegni push qil va GitHub Release’da testlar, tuzatishlar hamda modul natijalarini ko‘rsat.
 - `dev` va `main` uchun PR, majburiy CI hamda force-push va o‘chirishdan himoyani saqla. PR birlashtirilgach, lokal `dev`ni imkon bo‘lsa `origin/dev`ga fast-forward qil. Ochiq ishlar va qolgan cheklovlarni ayt.
 
 ### Pushdan oldingi CI tekshiruvi

@@ -6,7 +6,7 @@ import pytest
 from utils.base_pages import ROLE_PERMISSIONS_SAVE_TIMEOUT_SECONDS
 from tests.api.core.client import APIError
 from tests.api.core.setup_reporting import api_setup_case
-from tests.smoke.test_setup.test_08_role import ROLE_PERMISSIONS
+from tests.test_setup.test_08_role import ROLE_PERMISSIONS
 
 
 pytestmark = pytest.mark.api_setup

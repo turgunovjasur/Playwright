@@ -29,7 +29,7 @@ Order wizard ichidan ko'p mahsulot tanlash formasi.
 ## Flow And Tests
 
 - Reusable flow: N/A.
-- 2026-07-31 holatida `tests/smoke/` ichida `product_list` uchun alohida
+- 2026-07-31 holatida `tests/` ichida `product_list` uchun alohida
   avtomatlashtirilgan test topilmadi.
 
 ## Business Rules

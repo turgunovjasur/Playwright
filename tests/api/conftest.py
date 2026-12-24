@@ -12,7 +12,7 @@ from pathlib import Path
 import allure
 import pytest
 
-from scripts.runner.api_setup_bridge import _expected_steps, record_setup_success, validate_api_baseline
+from scripts.runner.api_setup_bridge import _expected_steps, record_setup_success, validate_setup_baseline
 from scripts.allure.allure_run_metadata import record_phase
 from scripts.allure.report_lifecycle import generate_report
 from tests.api.core.public_client import ExternalAPI, IntegrationState, evidence
@@ -69,7 +69,7 @@ def pytest_addoption(parser):
 
 
 def _api_suite(arg):
-    """Reject ambiguous targets before setup can overwrite the regression baseline."""
+    """Reject ambiguous targets before setup can overwrite the business baseline."""
     path = Path(str(arg).split("::", 1)[0]).resolve()
     root = ROOT / "tests/api"
     if path.is_relative_to(root / "business") or path.is_relative_to(root / "methods"):
@@ -105,14 +105,14 @@ def pytest_configure(config):
         config.option.allure_report_dir = str(setup_results)
     if config._smartup_run:
         # Integration runs must never clean setup results, overwrite its JUnit,
-        # or invalidate the successful baseline used by regression.
+        # or invalidate the successful baseline used by business tests.
         if config.option.xmlpath and Path(config.option.xmlpath).resolve() == (ROOT / "test-results/api/setup-runner.xml").resolve():
             raise pytest.UsageError("Alohida API testi setup JUnit faylini almashtira olmaydi")
         if not config.option.collectonly and not config.option.xmlpath:
             config.option.xmlpath = str(ROOT / "test-results/api/smartup-integration.xml")
         if Path(config.option.allure_report_dir).resolve() == setup_results.resolve():
             config.option.allure_report_dir = str(ROOT / "test-results/api/smartup-integration-results")
-    # Collection/custom baseline eski regression dalilini almashtirmasin.
+    # Collection/custom baseline eski modul dalilini almashtirmasin.
     if not config.option.collectonly and config._api_default_baseline:
         if not config.pluginmanager.hasplugin("junitxml"):
             raise pytest.UsageError(
@@ -361,7 +361,7 @@ def api_setup(pytestconfig, request):
         if not isinstance(values, dict):
             raise pytest.UsageError("API baseline must contain a JSON object")
         if not values or values.get("suite") != "api_setup":
-            raise pytest.UsageError("API baseline missing; use NEW_CODE=1 for the complete API setup")
+            raise pytest.UsageError("API baseline missing. Set setup.new_code=1 in run_config.toml and run API setup.")
         if values.get("url") != url or (company != "1" and values.get("company_code") != company):
             raise pytest.UsageError("Saved API baseline belongs to a different server/company")
     state = SetupState(path, values)
@@ -375,7 +375,7 @@ def api_setup(pytestconfig, request):
 # Business and method tests reuse the same verified setup for each case.
 @pytest.fixture
 def api_state(tmp_path):
-    baseline = validate_api_baseline(ROOT, os.environ)
+    baseline = validate_setup_baseline(ROOT, os.environ)
     environment = require_qa_environment(baseline)
     with business_summary_only(), closing(IntegrationState(tmp_path / "context.json", baseline)) as state:
         report = current_case()

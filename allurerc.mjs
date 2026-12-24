@@ -10,16 +10,20 @@ export const reportGroupLabel = "smartupGroup";
 const groupBy = [reportGroupLabel, "epic", "feature", "story"];
 // Include archived contracts.* and integrations.* results in the same group.
 const businessPackages = /^(?:tests\.api\.)?(?:business|methods|external|contracts|integrations)\./;
-// Setup and regression both have "test_01_*" cases. Use the module, not
+const moduleLabels = {
+  setup: "UI setup", visit: "Visit", reports: "Reports", forms: "Forms",
+  orders: "Orders", purchases: "Purchases", action: "Action", suppliers: "Suppliers",
+};
+// Setup and Orders both have "test_01_*" cases. Use the module, not
 // the display title, to preserve the same grouping across languages and retries.
 export function reportGroup(test) {
   const moduleName = test.labels.find(({ name }) => name === "package")?.value
     || test.fullName?.split("#")[0] || "";
   if (/^(?:tests\.api\.)?setup\./.test(moduleName)) return "API setup";
-  if (/^tests\.(?:smoke\.test_setup|regression\.legacy\.setup)\./.test(moduleName)) return "UI setup";
-  if (/^tests\.regression\./.test(moduleName)) return "Regression";
+  const module = moduleName.match(/^tests\.test_(\w+)\./)?.[1];
+  if (module && moduleLabels[module]) return moduleLabels[module];
   if (businessPackages.test(moduleName)) return "API Business";
-  return undefined; // Other smoke suites retain their existing hierarchy.
+  return undefined; // Keep the hierarchy defined by the test's Allure labels.
 }
 export const visibleTest = (test) =>
   !["system.test.summary", "ai.test.summary"].includes(test.fullName);
@@ -55,7 +59,7 @@ export default defineConfig({
     browser: {
       name: "Chromium UI",
       variables: { Client: "Playwright Chromium" },
-      matcher: ({ labels }) => hasPackage(labels, /^tests\.(?:smoke|regression)\./),
+      matcher: ({ labels }) => hasPackage(labels, /^tests\.test_\w+\./),
     },
   },
   hideLabels: [

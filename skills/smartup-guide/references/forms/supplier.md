@@ -39,16 +39,15 @@ Source: Xtrade live DOM; `docs/reports/a2-migration-01a0e663/supplier-20260928.m
 ## Flow And Tests
 
 Status: code-confirmed
-Verified: 2026-09-28
-Source: `tests/smoke/test_suppliers/test_01_supplier_purchase_tab.py`
+Verified: 2026-12-22
+Source: `tests/test_suppliers/test_01_supplier_purchase_tab.py::test_supplier_purchase_tab`, `tests/test_suppliers/flow_supplier/creation.py::fill_new_supplier`, `tests/test_purchases/setup_cases/supplier.py::run_prepare_supplier`
 
-- Focused avtotest create → view → purchase tabni tekshiradi; supplierni
-  `finally`da o'chiradi. Noyob legal-person prerequisite diagnostika uchun qoladi.
+- [Alohida UI testi](../../../../tests/test_suppliers/test_01_supplier_purchase_tab.py) yetkazib beruvchini yaratadi, kartasini ochadi va `Закупки` tabini tekshiradi. Test o‘zi yaratgan yetkazib beruvchini `finally`da o‘chiradi. Yuridik shaxs diagnostika uchun qoladi.
 - Standalone wrapper admin auth va `filial-pw<code>`ni talab qiladi; `.env`
   boshqa serverni ko'rsatsa avval muhitni moslash kerak. URL/credential hardcode yo'q.
 - Test yozilgan, **run qilinmagan**; endpoint response predicate'i UI error
   nomidan kelib chiqqan, real pytest executionda tasdiqlanishi kerak.
-- Umumiy smoke runnerga qo'shilmagan; to'liq checklist avtotesti deb hisoblanmaydi.
+- Bu test `suppliers` orqali alohida bajariladi. Purchase ham yetkazib beruvchini yaratishda `fill_new_supplier` funksiyasidan foydalanadi.
 
 ## Business Rules
 

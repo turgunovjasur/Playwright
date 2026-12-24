@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import json
 import os
 
-from .environment import env_value
+from .constants import TARGET_LABELS
 from .models import BotConfig, DailyScheduleConfig
 
 
@@ -29,17 +29,9 @@ def env_required(name, *fallbacks):
 
 
 def load_daily_schedule_config(schedule):
-    # Keep the deployed enable flag compatible; the JSON defines the daily time.
-    enabled_value = env_value("HOURLY_SCHEDULE_ENABLED", "0").lower()
-    if enabled_value in {"1", "true", "yes", "on"}:
-        enabled = True
-    elif enabled_value in {"0", "false", "no", "off"}:
-        enabled = False
-    else:
-        raise ConfigError("HOURLY_SCHEDULE_ENABLED must be boolean")
-
     return DailyScheduleConfig(
-        enabled=enabled,
+        enabled=schedule["enabled"] and schedule["module"] is not None,
+        module=schedule["module"],
         hour=schedule["hour"],
         minute=schedule["minute"],
         timezone_name=schedule["timezone"],
@@ -77,6 +69,8 @@ def load_public_config():
         if not isinstance(config.get(section), dict):
             raise ConfigError(f"telegram_ci_config.json: {section} bo'limi kerak")
 
+    if type(config.get("paused")) is not bool:
+        raise ConfigError("telegram_ci_config.json: paused must be boolean")
     github = config["github"]
     for key in ("repository", "workflow", "ref"):
         value = github.get(key)
@@ -101,6 +95,13 @@ def load_public_config():
             raise ConfigError(f"telegram_ci_config.json: servers.{key} toza HTTPS URL bo'lishi kerak")
 
     schedule = config["schedule"]
+    if type(schedule.get("enabled")) is not bool:
+        raise ConfigError("telegram_ci_config.json: schedule.enabled must be boolean")
+    module = schedule.get("module")
+    if "module" not in schedule or (module is not None and (
+        not isinstance(module, str) or module not in TARGET_LABELS
+    )):
+        raise ConfigError("telegram_ci_config.json: schedule.module must be null or a supported module")
     if type(schedule.get("hour")) is not int or not 0 <= schedule["hour"] <= 23:
         raise ConfigError("telegram_ci_config.json: schedule.hour 0..23 oralig'idagi butun son bo'lishi kerak")
     if type(schedule.get("minute")) is not int or not 0 <= schedule["minute"] <= 59:

@@ -12,43 +12,43 @@
 ## Current architecture
 
 Status: code-confirmed
-Verified: 2026-12-10
-Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
-`.github/workflows/run-smartup-suite.yml`; `telegram_bot/telegram_progress.py`;
-`tests/smoke/progress.py`; `scripts/analysis/analyze_test_result.py`;
-`telegram_bot/scheduler.py`; `telegram_bot/telegram_ci_settings.py`; `telegram_bot/telegram_ci_config.json`
+Verified: 2026-12-24
+Source: `telegram_bot/telegram_ci_config.json`, `telegram_bot/handlers.py`, `telegram_bot/constants.py`, `telegram_bot/ui_regression.toml`, `scripts/runner/run_plan.py`, `.github/workflows/run-module.yml`, `.github/workflows/run-smartup-suite.yml`
 
-- GitHub Actions testlarni bajaradi. Botdagi kunlik jadvalni
-  `HOURLY_SCHEDULE_ENABLED=1` yoqadi (mavjud env nomi saqlangan).
-  Vaqt, vaqt mintaqasi va server botning JSON konfiguratsiyasidan olinadi.
-  Repodagi jadval bo‘yicha har kuni Toshkent vaqti bilan 06:00 da
-  `suite=api-regression`, `server=smartup` uchun dispatch yuboriladi. API setup
-  muvaffaqiyatli tugagach, `tests/regression/run.py` Order va Purchase guruhlarini bajaradi. Faol workflow
-  bo‘lsa slot o‘tkaziladi. O‘tgan slot keyin qoplanmaydi.
-- `all` dispatch `Smoke` va `Report`ni parallel reusable workflow
-  job sifatida boshlaydi. Forms job `if: always()` bilan Smoke tugagach, uning
-  natijasidan qat'i nazar boshlanadi.
-- `Smoke` `scripts/run_tests.py setup-smoke`, `Report`
-  `scripts/run_tests.py group-report`, `Forms` esa `scripts/run_tests.py forms`
-  targetini bajaradi. Har job o'z Telegram progress/final xabari,
-  `test-results`, HTML Allure reporti va artifactiga ega.
-- Telegram botning manual buyruqlari va kunlik scheduler bir processda ishlaydi;
-  manual va scheduled dispatch bitta process-local lock bilan serialize qilinadi.
-  Scheduler exceptioni Telegram polling loopini to'xtatmaydi.
-- Telegram bot manual flowida API setup va regression uchun avval server (`Online` yoki
-  `Xtrade`), so'ng run password authorizationi tanlanadi.
+- [Bot konfiguratsiyasida](../../../telegram_bot/telegram_ci_config.json) `paused: false`
+  qo‘lda ishga tushirishni yoqadi. `true` bo‘lganda polling va CI Telegram xabarlari o‘chiriladi.
+- Kunlik jadvalni faqat shu JSON boshqaradi. Hozir `schedule.enabled: false` va
+  `schedule.module: null`. [Sozlamalarni o‘qish kodi](../../../telegram_bot/telegram_ci_settings.py)
+  `schedule.enabled` uchun faqat JSON `true` yoki `false` qiymatini qabul qiladi.
+  Avtomatik ishga tushirish uchun `paused: false`, `schedule.enabled: true` va
+  `schedule.module`da qo‘llab-quvvatlanadigan bitta modul kerak.
+  Jadval Toshkent vaqti bilan soat 06:00 da ishlaydi. O‘tkazib yuborilgan vaqt keyin qoplanmaydi.
+- `/run` → Online yoki Xtrade → parol → `ui-regression`. [Bot](../../../telegram_bot/handlers.py)
+  faqat `MANUAL_SUITE` uchun server tugmasini qabul qiladi. Qo‘lda va jadval bo‘yicha
+  ishga tushirishda bitta umumiy lock ishlatiladi.
+- [Bot rejasi](../../../telegram_bot/ui_regression.toml) uchun [universal runner](../../../scripts/runner/run_plan.py)
+  bitta yangi UI Setup natijasini tekshiradi va Orders → Purchases modullariga uzatadi.
+  Setup tasdiqlanmasa biznes modullari boshlanmaydi. [CI](../../../.github/workflows/run-smartup-suite.yml)
+  uchala bosqichni Telegram’da ko‘rsatadi va bitta Allure hisobotiga birlashtiradi.
+  Forms va Retry bu rejaga kirmaydi.
+- GitHub Actions’da qo‘lda `configured` tanlanganda branchdagi [universal reja](../../run-tests/SKILL.md#universal-runner) ishlaydi.
+  Bu tanlov bot menyusi va jadvaliga kirmaydi. Telegram xabarlari va xom natijalar yuklanishi o‘chirilgan.
+- GitHub Actions’da alohida `orders` yoki `purchases` uchun avval `api-setup`,
+  `visit`, `action` yoki `suppliers` uchun avval UI `setup` ishlaydi.
+  `forms`, `reports`, `setup` va `api-setup` ham mustaqil tanlanadi.
+  Hisobot tarixi server va modulga bog‘lanadi. `module-<attempt>-telegram-status` yuborish holatini saqlaydi.
 - `/stop` repo bo'yicha `queued`, `waiting`, `pending`, `requested` va
   `in_progress` GitHub Actions runlarini topib, force-cancel qiladi. Buyruq
   `/run` bilan bir xil `TELEGRAM_RUN_PASSWORD` orqali himoyalangan; parol xabari
   tekshiruvdan oldin chatdan best-effort o'chiriladi. Standalone ekvivalenti
   `telegram_bot/stop_ci_runs.py`; u `GITHUB_TOKEN` yoki `GITHUB_PAT` qiymatini environmentdan, repository nomini botning JSON konfiguratsiyasidan oladi.
 - `/status` oxirgi scheduled yoki manual workflow holati va run linki bilan
-  birga GitHub Jobs API'dan Smoke/Report/Forms job holatini ko'rsatadi. Active suite
+  birga GitHub Jobs API'dan tanlangan modul job holatini ko'rsatadi. Active suite
   uchun `RUNNING` va joriy workflow stepi, tugagan suite uchun esa
   `PASSED`/`FAILED`/`SKIPPED` chiqadi. Forma kesimidagi `190/358` singari aniq
   hisoblar runner-local progress state'da qoladi va jonli Telegram progress
   xabarida ko'rsatiladi; `/status` ularni takrorlamaydi.
-- `/status` Smoke/Report/Forms Telegram delivery holati va bot processining oxirgi
+- `/status` tanlangan modul Telegram delivery holati va bot processining oxirgi
   redacted Telegram API xatosini ham ko'rsatadi. Delivery holati katta test
   artifactidan emas, suite yakunida upload qilinadigan alohida kichik
   `*-telegram-status` artifactidan o'qiladi; shu sabab active suite deliverysi
@@ -59,14 +59,12 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
   workflow runlarni ham tekshiradi. Active run bo'lsa yangi manual dispatch
   queue'ga qo'shilmaydi va `Test jarayonda, yangi run boshlanmadi` mazmunidagi
   Telegram xabari bilan rad etiladi.
-- Bot workflow'ni `main` ref va `daily-smoke.yml` bilan dispatch qiladi;
+- Bot workflow'ni `main` ref va `run-module.yml` bilan dispatch qiladi;
   `smartup` va `app3` serverlari alohida secret source ishlatadi.
-- GitHub Actions UI manual dispatchi `api-regression`, `All`, `Smoke`, `Report` yoki `Forms`ni tanlaydi;
-  Telegram bot menyusiga alohida Report tugmasi qo'shilmagan.
 - GitHub status polling vaqtinchalik API/network xatosini retry qiladi; ketma-ket
   5 xatodan keyin failure sifatida chiqaradi.
 - Telegramga ZIP yuborilmaydi; final xabarda qisqa natija va GitHub run linki
-  beriladi, to'liq test natijalari suite'ga mos artifactda saqlanadi.
+  beriladi, tayyor Allure hisobotiga havola beriladi.
 
 ## Progress va final xabar
 
@@ -103,7 +101,7 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
   parolni tekshirish yoki workflow dispatchini to'xtatmaydi. `/status` botning
   joriy/oldingi redacted xatosi bilan birga qolgan cooldown yoki artifactdagi
   Telegram talab qilgan kutish hamda retry vaqtini ko'rsatadi.
-- Pytest progress eventlari `tests/smoke/smoke_reporting.py` va
+- Pytest progress eventlari `tests/runners/ui_reporting.py` va
   `telegram_bot/telegram_progress.py` orqali group/runner/test/title asosida chiqadi;
   har bir event millisekund aniqligidagi UTC timestamp saqlaydi.
 - Canonical Forms runnerda har bir forma alohida pytest/Allure item bo'ladi;
@@ -127,7 +125,7 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 - Final xabarda credential emas, faqat data-store'dagi parametrik run `code`
   `Test data kodi` nomi bilan ko'rsatilishi mumkin; canonical `forms` targetida
   bu qator chiqarilmaydi.
-- Smoke failure tafsiloti log va Allure'dagi faktlardan tuziladi: test nomi,
+- UI failure tafsiloti log va Allure'dagi faktlardan tuziladi: test nomi,
   xato bosqichi, xato turi, sabab va failure vaqti. Taxminiy
   `Ta'sir`/`Yechim` qo'shilmaydi.
 - `AI_ANALYSIS=1` va final natija `FAILED` bo'lsa Gemini tahlili expandable
@@ -141,7 +139,7 @@ Source: `telegram_bot/telegram_ci_bot.py`; `.github/workflows/daily-smoke.yml`;
 ### Telegram final xabar UX talablari
 Status: code-confirmed
 Verified: 2026-08-18
-Source: user; `tests/smoke/progress.py`; `scripts/analysis/analyze_test_result.py`;
+Source: user; `tests/shared/progress.py`; `scripts/analysis/analyze_test_result.py`;
 `telegram_bot/telegram_progress.py`
 - Xato sodir bo'lgan vaqt server loglaridan tegishli yozuvni topish uchun
   Telegram xabarida va failure artifactida aniq saqlanib ko'rsatilishi kerak.
@@ -151,15 +149,15 @@ Source: user; `tests/smoke/progress.py`; `scripts/analysis/analyze_test_result.p
 - User-facing duration qisqartma yoki noaniq `son` bilan emas, to'liq
   `N daqiqa M soniya` ko'rinishida chiqarilsin.
 
-### Smoke va Forms final xabar formatlari
+### UI va Forms final xabar formatlari
 Status: code-confirmed
 Verified: 2026-08-18
 Source: user; `telegram_bot/telegram_progress.py`;
-`tests/smoke/smoke_reporting.py`; `scripts/analysis/analyze_test_result.py`
+`tests/runners/ui_reporting.py`; `scripts/analysis/analyze_test_result.py`
 - To'liq final xabar tartibi: title, server/suite, bo'sh qatordan keyin
-  vaqt/davomiylik va Smoke uchun test data kodi, yana bo'sh qatordan keyin
+  vaqt/davomiylik va UI uchun test data kodi, yana bo'sh qatordan keyin
   natija hisoblari, failed bo'lsa expandable tafsilotlar, oxirida run linki.
-- Smoke `Yakunlandi`, Forms `Tekshirildi` ishlatadi. `Passed`, `Failed`,
+- UI `Yakunlandi`, Forms `Tekshirildi` ishlatadi. `Passed`, `Failed`,
   `Skipped`, mavjud bo'lsa `Tanlanmagan` alohida qatorlarda yoziladi;
   `Xatolik aniqlandi` degan takroriy qator FAILED xabarga qo'shilmaydi.
 - `Skipped` qatorida faqat hisob ko'rsatiladi; skip qilingan test/forma nomlari
@@ -167,7 +165,7 @@ Source: user; `telegram_bot/telegram_progress.py`;
   ichida ko'rsatiladi, pytest collection eventidan olinadi va `00 - Company`
   rendererda hardcode qilinmaydi.
 - `Xato tafsiloti` va `AI tahlili` ikkita mustaqil Telegram expandable
-  blockquote. Har bir field orasida bo'sh qator bor. Smoke tafsiloti `Test
+  blockquote. Har bir field orasida bo'sh qator bor. UI tafsiloti `Test
   nomi`, `Bosqich`, `Xato turi`, `Sabab`, `Xato vaqti`; Forms tafsiloti
   `Forma nomi`, to'liq `User trace`, `Filial` va shu xato maydonlaridan iborat.
 - Forms user trace FormMonitor `track` qiymatidan, fallbackda progressdagi
@@ -175,14 +173,14 @@ Source: user; `telegram_bot/telegram_progress.py`;
 - AI blockida `Kuzatilgan`, `Ehtimoliy sabab`, `Ishonch darajasi` alohida
   bo'sh qatorlar bilan ko'rsatiladi. Forms finalida test data kodi chiqarilmaydi.
 
-### Smoke va Forms progress xabar formatlari
+### UI va Forms progress xabar formatlari
 Status: code-confirmed
 Verified: 2026-08-18
 Source: user; `telegram_bot/telegram_progress.py`;
-`tests/smoke/smoke_reporting.py`
+`tests/runners/ui_reporting.py`
 - `RUNNING` title'da faqat bitta `🟡` status belgisi bo'ladi. Server va suite'dan
   keyingi bo'sh blokda `Vaqt: HH:MM:SS UZT da boshlangan`, `Davomiylik` va
-  Smoke uchun data-store'da joriy qiymat paydo bo'lgach `Test data kodi`
+  UI uchun data-store'da joriy qiymat paydo bo'lgach `Test data kodi`
   ko'rsatiladi; Forms progressida test data kodi chiqarilmaydi.
 - `Jarayon` tanlangan test yoki formalar uchun `bajarildi/jami ta test|forma ·
   foiz` ko'rinishida chiqadi. Tanlangan jami son pytest collection metadata'sidan,
@@ -192,36 +190,9 @@ Source: user; `telegram_bot/telegram_progress.py`;
   deselect nomlari hisobdan keyin qavs ichida ko'rsatiladi. `Failed: 0` bo'lsa
   `Hozirgacha xatolik aniqlanmadi` chiqadi; failed mavjud bo'lsa bu qator
   takrorlanmaydi.
-- `Hozir tekshirilmoqda` blokida Smoke test nomi ko'rsatiladi. Forms uchun
+- `Hozir tekshirilmoqda` blokida UI test nomi ko'rsatiladi. Forms uchun
   forma raqami va qisqa nom, alohida to'liq `User trace` hamda filial
   ko'rsatiladi.
-
-### Legacy `setup-forms` final coverage
-Status: code-confirmed
-Verified: 2026-08-04
-Source: GitHub Actions runs `30528649258`, `30878853396`; `scripts/analysis/analyze_test_result.py`; `telegram_bot/telegram_progress.py`
-- Bu kesim eski birlashtirilgan `setup-forms` runlari va lokal compatibility
-  targetiga tegishli. Joriy CI'da Smoke hamda Forms alohida final xabar oladi;
-  Forms finali Setup metrikasini kutmaydi.
-- Pytest summarydagi `22 passed` forma soni emas: existing-company
-  `setup-forms` runida bu 20 ta Setup case va 2 ta Forms runner case'dan iborat.
-- Shu run logida `Справочники` suite `89/89`, A2 Admin suite `22/22` forma
-  ochgan — jami `111/111`.
-- Birlashtirilgan `setup-forms` final xabari umumiy yakunlangan,
-  passed/failed/skipped case hisoblaridan tashqari `Setup` qadamlar, umumiy
-  Forms muvaffaqiyatli/jami va `Справочники` hamda `A2 Admin` kesimini alohida
-  ko'rsatadi.
-- Forms coverage uchun asosiy manba Allure'dagi versionlangan
-  `form-monitor.json`; markaziy monitor attachmenti bo'lmagan eski runlarda
-  `NNN | Filial: ...` va legacy `NN — ...` Allure steplari fallback bo'ladi.
-- Bitta Forms wrapper ichida bir nechta forma muammosi bo'lsa Telegram faqat
-  birinchi failed stepni emas, monitor payloadidagi barcha `PASSED` bo'lmagan
-  formalarni raqami, holati va sababi bilan ko'rsatadi.
-- Coverage parser joriy parametrized `test_form_case[...]` itemlaridagi beshta
-  navbar identitysini taniydi. Eski result artifactlar uchun
-  `test_forms_04_finansy` va `test_forms_05_spravochniki` wrapperlari hamda
-  `test_forms_04_spravochniki`, `test_forms_01_spravochniki` va
-  `test_forms_02_a2_admin` tarixiy compatibility aliaslari sifatida qoladi.
 
 ## Security
 
@@ -251,8 +222,9 @@ Source: GitHub Actions runs `30528649258`, `30878853396`; `scripts/analysis/anal
 
 ## Hetzner Docker deploy
 
-- To‘liq server topologiyasi, project chegaralari va operator buyruqlari
-  `telegram_bot/deploy/README.md`da hujjatlashtirilgan.
+- Server topologiyasi, project chegaralari va operator buyruqlari
+  [deploy qo‘llanmasida](../../../telegram_bot/deploy/README.md#kunlik-scheduler) berilgan.
+  Bot JSON fayli Docker image’ga kiradi. Jadval o‘zgarganda bot image’ini qayta yig‘ish kerak.
 - QA-Assistant va Namoz bot bilan bir VPSda Playwright CI bot alohida
   `/opt/playwright-ci-bot` katalogi va `playwright-ci-bot` Compose projectida
   ishlaydi. Boshqa projectlarning Compose, network, volume, database yoki

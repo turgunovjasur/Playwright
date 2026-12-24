@@ -64,7 +64,7 @@ Ish tartibini domain fayllariga ko‘chirma.
 - [Order Beta uchun Telegramdagi QA ssenariylari](references/order-beta-telegram-scenarios.md)
 - Order yopish va client settlement scenario coverage:
   [references/order-settlement-scenarios.md](references/order-settlement-scenarios.md)
-- Smoke runner setup zanjiri: [references/smoke-runner.md](references/smoke-runner.md)
+- UI runner setup zanjiri: [references/module-runners.md](references/module-runners.md)
 - Smartup UI, locator, modal, grid patternlari: [references/ui-patterns.md](references/ui-patterns.md)
 - Legacy formalarni foydalanuvchi UI'da topish yo'llari, filial ko'rinishi,
   page-link va dropdown actionlari:

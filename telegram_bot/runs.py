@@ -103,12 +103,12 @@ def monitor_run(
             status, conclusion, _html_url = github.get_run_status(workflow_run.run_id)
             if status == "completed":
                 records = github.delivery_statuses(workflow_run.run_id)
-                report = next((item for item in records if item.get("report_url")), {})
+                report = next((item for item in records if item.get("report_url")), next(iter(records), {}))
                 if report.get("status") not in {"delivered", "recovered", "fallback_sent", "sent_new"}:
-                    keyboard = report_keyboard(report["report_url"]) if report else None
+                    keyboard = report_keyboard(report["report_url"]) if report.get("report_url") else None
                     outcome = (conclusion or "unknown").upper()
-                    text = f"API setup + Regression · {outcome}\n{workflow_run.html_url}"
-                    if not report:
+                    text = f"{report.get('suite') or 'Smartup'} · {outcome}\n{workflow_run.html_url}"
+                    if not report.get("report_url"):
                         text += "\nAllure hisoboti mavjud emas."
                     telegram.send_message(chat_id, text, reply_markup=keyboard)
         except Exception as exc:

@@ -4,9 +4,9 @@ import os
 from pathlib import Path
 
 import pytest
-from dotenv import load_dotenv
 
-from scripts.runner.smoke_environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.environment import CREATED_COMPANY_PASSWORD, check_requiremants
+from scripts.runner.run_settings import apply_settings, load_local_dotenv as load_credentials
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
@@ -19,10 +19,7 @@ _LOCAL_DOTENV_EXISTS = False
 def load_local_dotenv():
     """Repo rootidagi `.env` qiymatlarini lokal pytest run uchun yuklaydi."""
     global _LOCAL_DOTENV_EXISTS
-    env_path = ROOT_DIR / ".env"
-    _LOCAL_DOTENV_EXISTS = env_path.exists()
-    if _LOCAL_DOTENV_EXISTS:
-        load_dotenv(env_path, override=True, interpolate=False)
+    _LOCAL_DOTENV_EXISTS = load_credentials(os.environ)
 
 
 def env_flag(name):
@@ -55,6 +52,10 @@ def configure_environment(config):
     create_company = company_code == "1"
 
     env = os.environ.copy()
+    try:
+        apply_settings(env)
+    except (OSError, ValueError) as error:
+        raise pytest.UsageError(f"Run sozlamalari xato: {error}") from None
     env["COMPANY_URL"] = company_url
     env["COMPANY_CODE"] = company_code
     if create_company:
@@ -68,13 +69,17 @@ def configure_environment(config):
             name.replace("-", "_"): config.getoption(f"--{name}")
             for name in ("company-password", "head-email", "head-password")
         }
-        for option_name, env_name in (
-            ("--headless", "HEADLESS"),
-            ("--new-code", "NEW_CODE"),
-            ("--disable-license-policy", "DISABLE_LICENSE_POLICY"),
-        ):
-            if config.getoption(option_name):
-                env[env_name] = "1"
+    for option_name, env_name in (
+        ("--headless", "HEADLESS"),
+        ("--new-code", "NEW_CODE"),
+        ("--disable-license-policy", "DISABLE_LICENSE_POLICY"),
+    ):
+        if config.getoption(option_name):
+            env[env_name] = "1"
+    if env.get("SMARTUP_PLAN_STAGE"):
+        if env["SMARTUP_PLAN_STAGE"] != env["SMARTUP_PLAN_SETUP"]:
+            env["NEW_CODE"] = "0"
+        env["DEFER_ALLURE_REPORT"] = "1"
     try:
         check_requiremants(env, cli_options=cli_options)
     except ValueError as error:

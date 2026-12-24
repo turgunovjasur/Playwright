@@ -11,13 +11,13 @@ if __package__ in {None, ""}:
 
 import argparse
 
-from .constants import REGRESSION_PHASE
+from .constants import BUSINESS_TARGETS
 from .progress_commands import command_delete, command_finish, command_start, command_update
 from .progress_runner import command_run
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Telegram progress message helper for GitHub Actions smoke runs.")
+    parser = argparse.ArgumentParser(description="Telegram progress message helper for GitHub Actions module runs.")
     subparsers = parser.add_subparsers(dest="action", required=True)
 
     start = subparsers.add_parser("start")
@@ -34,7 +34,7 @@ def parse_args():
     update.add_argument("--current")
 
     run = subparsers.add_parser("run")
-    run.add_argument("--phase", choices=("API setup", REGRESSION_PHASE))
+    run.add_argument("--phase", choices=("API setup", "setup", *sorted(BUSINESS_TARGETS)))
     run.add_argument("command", nargs=argparse.REMAINDER)
 
     finish = subparsers.add_parser("finish")

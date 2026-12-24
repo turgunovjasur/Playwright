@@ -11,7 +11,7 @@ Argument: `$ARGUMENTS` (flow nomi va qisqacha tavsif)
 
 Bu skill [flow ajratish mezonlariga](../write-test/references/project-rules.md#flow-admission-gate) mos takroriy UI amallarini
 egallaydi. Bitta testcase'ning biznes qadamlari va expected resulti `write-test`
-ownerligida qoladi. Testni ishga tushirish `run-smoke` authoritysiga bog'liq.
+ownerligida qoladi. Testni ishga tushirish `run-tests` authoritysiga bog'liq.
 
 ## Flow nima?
 
@@ -20,7 +20,7 @@ Masalan: `authorization`, `navigate_to_menu`, `open_modal` va hokazo.
 
 ## Joylashuv
 
-Flowni consumer domaini yonidagi mavjud `flow_<domain>/` papkasida saqla.
+Flowni shu modulning mavjud `flow_<domain>/` yoki `helpers/flows/` papkasida saqla.
 Setup, Order, Visit va Report uchun joriy yo'llar
 [project-context.md](../project-guide/references/project-context.md#flow-va-page-object-joylashuvi)da.
 
@@ -62,7 +62,7 @@ def <nomi>(page: Page, **kwargs) -> None:
 ## Loyiha Xususiyatlari
 
 ### Order flowlarni qayta ishlatish
-- Order testlari ko'p yoziladi; orderga tegishli takrorlanadigan harakatlar `tests/smoke/test_life_cycle/flow_order/` ichidagi alohida flow funksiyalarga ajratilsin va yangi order case'larda shu flowlardan foydalanilsin.
+- Buyurtma testlarida avval [mavjud Order amallarini](../smartup-guide/references/orders.md#mavjud-order-flowlar) tekshir. Regressionda `tests/test_orders/helpers/flows/`dan, UI va Order va Purchase uchun umumiy navigatsiyada `tests/shared/navigation.py`dan foydalan.
 - Contract testlari loyiha istisnosi: har biri alohida self-contained test faylda yoziladi va `flow_contract` ga ajratilmaydi.
 - Biruni error xabarlari hamma joyda bir xil pattern bilan keladi; error kutish, text tekshirish va modal yopish umumiy flow/helper sifatida ajratilsin.
 - Listlarda kerakli ustun/search yoqilmagan bo'lsa, grid setting orqali ustun va searchni yoqadigan reusable flow yozish mumkin.

@@ -16,7 +16,7 @@ DATE_FORMAT = "%d.%m.%Y"
 
 @contextmanager
 def currency_lock(state, *, refresh=False):
-    """Local regression sessions may share the branch, a refresh needs exclusive access."""
+    """Local business test sessions may share the branch, a refresh needs exclusive access."""
     scope = "|".join((state["url"].rstrip("/"), str(state["company_code"]), str(state["filial_id"])))
     key = sha256(scope.encode()).hexdigest()
     path = Path(gettempdir()) / f"smartup-currency-{key}.lock"
@@ -31,7 +31,7 @@ def currency_lock(state, *, refresh=False):
         except sqlite3.OperationalError as error:
             if error.sqlite_errorcode not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
                 raise
-            raise APIError("Filialda regression yoki kurs yangilanishi davom etmoqda") from error
+            raise APIError("Filialda test yoki kurs yangilanishi davom etmoqda") from error
         yield
 
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timezone
 
-from .constants import GROUP_ORDER, OPERATIONAL_FILIAL_PLACEHOLDER, STATUS_MARK, TASHKENT_TZ
+from .constants import OPERATIONAL_FILIAL_PLACEHOLDER, TASHKENT_TZ
 from .formatting import _clock_text, first_message_line
 from .metrics import (
     _count_line,
@@ -12,46 +12,10 @@ from .metrics import (
     _form_context,
     _forms_results,
     _forms_total,
-    _metric_count,
     _progress_line,
     _result_metrics,
     _result_names,
 )
-
-
-def grouped_result_lines(state):
-    results = [item for item in state.get("results", []) if isinstance(item, dict)]
-    current = str(state.get("current") or "").strip()
-    current_group = str(state.get("current_group") or "").strip()
-    finished = bool(state.get("result"))
-
-    groups = {}
-    seen_order = []
-
-    def bucket(name):
-        if name not in groups:
-            groups[name] = []
-            seen_order.append(name)
-        return groups[name]
-
-    for item in results:
-        group = str(item.get("group") or "Other").strip() or "Other"
-        mark = STATUS_MARK.get(str(item.get("status") or "").upper(), "•")
-        display = str(item.get("display") or item.get("test_id") or "unknown")
-        bucket(group).append(f"{mark} {display}")
-
-    if not finished and current:
-        bucket(current_group or "Other").append(f"⏳ {current}")
-
-    ordered = [g for g in GROUP_ORDER if g in groups]
-    ordered += [g for g in seen_order if g not in GROUP_ORDER]
-
-    lines = []
-    for name in ordered:
-        lines.append("")
-        lines.append(name)
-        lines.extend(groups[name])
-    return lines
 
 
 def _form_context_lines(context):
@@ -209,59 +173,4 @@ def failed_block(state):
         if lines:
             lines.extend(["", ""])
         lines.extend(_failed_entry_lines(failed, issue, is_forms=is_forms))
-    return lines
-
-
-def final_coverage_lines(state):
-    results = [item for item in state.get("results", []) if isinstance(item, dict)]
-    setup_results = [
-        item for item in results if str(item.get("group") or "").strip() == "Setup"
-    ]
-    lines = []
-    if setup_results:
-        setup_statuses = [
-            str(item.get("status") or "").upper() for item in setup_results
-        ]
-        setup_parts = [f"Passed: {setup_statuses.count('PASSED')}"]
-        if setup_statuses.count("FAILED"):
-            setup_parts.append(f"Failed: {setup_statuses.count('FAILED')}")
-        if setup_statuses.count("SKIPPED"):
-            setup_parts.append(f"Skipped: {setup_statuses.count('SKIPPED')}")
-        lines.append(
-            f"Setup: {len(setup_results)} qadam · " + " · ".join(setup_parts)
-        )
-
-    coverage = state.get("form_coverage")
-    if not isinstance(coverage, dict) or not coverage:
-        a2_metrics = state.get("a2_admin_forms")
-        if isinstance(a2_metrics, dict) and a2_metrics:
-            coverage = {
-                **a2_metrics,
-                "suites": {
-                    "a2_admin": {
-                        "label": "A2 Admin",
-                        **a2_metrics,
-                    }
-                },
-            }
-        else:
-            return lines
-
-    checked = _metric_count(coverage, "checked")
-    passed = _metric_count(coverage, "passed")
-    if checked:
-        lines.append(f"Forms: {passed}/{checked} muvaffaqiyatli")
-
-    suites = coverage.get("suites")
-    if isinstance(suites, dict):
-        for key in ("spravochniki", "a2_admin"):
-            metrics = suites.get(key)
-            if not isinstance(metrics, dict):
-                continue
-            suite_checked = _metric_count(metrics, "checked")
-            suite_passed = _metric_count(metrics, "passed")
-            if not suite_checked:
-                continue
-            label = str(metrics.get("label") or key)
-            lines.append(f"  • {label}: {suite_passed}/{suite_checked}")
     return lines

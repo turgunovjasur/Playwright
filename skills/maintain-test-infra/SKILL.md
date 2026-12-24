@@ -1,6 +1,6 @@
 ---
 name: maintain-test-infra
-description: Use when Smartup runner targetlari, smoke config, Telegram CI, GitHub Actions, Allure lifecycle, progress yoki system/AI summary infrasi bilan ishlash kerak bo'lsa.
+description: Use when Smartup runner targetlari, UI config, Telegram CI, GitHub Actions, Allure lifecycle, progress yoki system/AI summary infrasi bilan ishlash kerak bo'lsa.
 ---
 
 # Test Infrani Saqlash
@@ -9,21 +9,26 @@ description: Use when Smartup runner targetlari, smoke config, Telegram CI, GitH
 
 Bu skill runner, collection, CI, Allure lifecycle va reporting subsystemini
 egallaydi. Bitta testning kuzatilgan failure root cause'i — `debug-test`;
-testni ishga tushirish va run summary — `run-smoke`; test artifactini yozish —
+testni ishga tushirish va run summary — `run-tests`; test artifactini yozish —
 `write-test`. Owner skillga havola ruxsat scope'ini kengaytirmaydi.
 
 ## Vazifa turini aniqlash
 
 - [Oqim va runner xaritasi](../project-guide/references/project-context.md)dan boshlang.
-  UI Smoke tanlovi uchun `scripts/run_tests.py` va `tests/smoke/conftest.py`ni,
-  regression uchun `tests/regression/run.py` va `tests/regression/groups.py`ni,
+  [Universal runner](../run-tests/SKILL.md#universal-runner) uchun [run_config.toml](../../run_config.toml)
+  bilan [Setup va ijro sozlamalari](../../scripts/runner/run_settings.py) hamda [modullar tartibi](../../scripts/runner/run_plan.py)ni birga tekshiring.
+  `[setup]` qiymatlari [umumiy sozlamalar](../../tests/shared/config.py) orqali
+  [UI](../../tests/conftest.py) va [API](../../tests/api/conftest.py) fixture’lariga qanday uzatilishini tekshiring.
+  UI tanlovi uchun `scripts/run_tests.py` va `tests/runners/ui_plugin.py`ni,
+  Order va Purchase uchun `tests/runners/module_cli.py` va `tests/runners/groups.py`ni,
   API tayyorlovini tekshirish uchun `scripts/runner/api_setup_bridge.py`ni o‘qing.
-- Telegram bot yoki GitHub Actions → [references/telegram-ci.md](references/telegram-ci.md)ni o'qi.
+- Telegram bot yoki GitHub Actions uchun [Telegram CI qo‘llanmasini](references/telegram-ci.md#current-architecture)
+  o‘qing. Bot pauzasi va kunlik jadvalni [bot konfiguratsiyasida](../../telegram_bot/telegram_ci_config.json) tekshiring.
 - Allure, failure artifact yoki terminal progress → [references/reporting.md](references/reporting.md)ni o'qi.
 - System/Gemini summary → [references/summaries.md](references/summaries.md)ni o'qi.
 - Har qanday infra kod o'zgarishi →
   [unit test qoidasini](../write-test/references/project-rules.md#unit-test-qoshmaslik-va-run-qilmaslik)
-  va `skills/run-smoke/SKILL.md`dagi user-reported execution qoidasini o'qi;
+  va `skills/run-tests/SKILL.md`dagi user-reported execution qoidasini o'qi;
   reference'dagi verification commandlarini ruxsat deb qabul qilma.
 
 ## Ish tartibi

@@ -6,13 +6,13 @@ from datetime import datetime
 import math
 import time
 
-from .constants import TASHKENT_TZ
+from .constants import MANUAL_SUITE, TASHKENT_TZ
 
 
 def help_text():
     return (
-        "/run — serverni tanlang va run parolini yuboring. API setup muvaffaqiyatli "
-        "tugagach Order va Purchase regression testlari boshlanadi. Tayyor Allure hisobotini "
+        "/run — serverni tanlang va parolni yuboring.\n"
+        "UI Setup → Orders → Purchases. Tayyor Allure hisobotini "
         "yakuniy xabardagi tugma orqali oching.\n"
         "/status — oxirgi CI holati. /stop — parol bilan faol runlarni to‘xtatish."
     )
@@ -154,13 +154,12 @@ def report_keyboard(url):
     return {"inline_keyboard": [[{"text": "Allure hisobotini ochish", "url": url}]]}
 
 
-def server_keyboard(config, suite_key):
-    rows = []
-    if "smartup" in config.allowed_server_keys:
-        rows.append([{"text": "Online", "callback_data": f"server:{suite_key}:smartup"}])
-    if "app3" in config.allowed_server_keys:
-        rows.append([{"text": "Xtrade", "callback_data": f"server:{suite_key}:app3"}])
-    return {"inline_keyboard": rows}
+def server_keyboard(config):
+    return {"inline_keyboard": [
+        [{"text": label, "callback_data": f"server:{MANUAL_SUITE}:{key}"}]
+        for key, label in (("smartup", "Online"), ("app3", "Xtrade"))
+        if key in config.allowed_server_keys and key in config.servers
+    ]}
 
 
 def active_run_text(active):

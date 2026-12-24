@@ -41,7 +41,7 @@ Replaced by: <joriy reference heading yoki kod path>
 Status: superseded
 Superseded: 2026-12-15
 Source: Git `8d6c81c2` dagi `skills/` va [9-noyabr ijrolari](evidence/order-settlement-20261109.json)
-Superseded by [Hisob-kitoblar](order-settlement-scenarios.md#order-yopish-va-settlement-ssenariylari), [Order katalogi](../../write-test/references/order-test-coverage.md), [ijro tartibi](../../run-smoke/SKILL.md) va [Forms](../../write-test/references/navbar-form-suite.md#forms-runner).
+Superseded by [Hisob-kitoblar](order-settlement-scenarios.md#order-yopish-va-settlement-ssenariylari), [Order katalogi](../../write-test/references/order-test-coverage.md), [ijro tartibi](../../run-tests/SKILL.md) va [Forms](../../write-test/references/navbar-form-suite.md#forms-runner).
 
 - Eski hisob-kitob jadvalidagi SCN-002 va SCN-005 9-noyabrda mos ravishda
   6/6 va 7/7 o‘tgan. Ular avvalgi raqamlar bilan arxivlangan. Oqimni
@@ -76,8 +76,8 @@ Ilgari Smartup Online uchun yangi ishni yangilangan `dev`dan ochilgan qisqa mudd
 ## Order va contract testlarining eski qamrovi
 
 Status: superseded
-Source: Git `0b229249` dagi `tests/smoke/test_groups/test_A_grup/` va
-`tests/smoke/test_groups/test_B_grup/order_helpers.py`. Eski testlar
+Source: Git `0b229249` dagi `tests/test_A_grup/` va
+`order_helpers.py`. Eski testlar
 `aa0b95d8` o‘zgarishida olib tashlangan. Quyidagilar o‘sha koddagi
 kutilmalar. Joriy serverda qayta bajarilgan run sifatida ishlatilmasin.
 
@@ -111,7 +111,7 @@ kutilmalar. Joriy serverda qayta bajarilgan run sifatida ishlatilmasin.
 
 Status: superseded
 Source: Git `fa8adcf5` dagi `legacy-form-navigation.md` run qaydi va
-`tests/smoke/test_forms/test_spravochniki_menu_forms.py` inventari.
+`test_spravochniki_menu_forms.py` inventari.
 
 - 2026-07-29 qaydida 100/100 yo‘l uchun 256.97 s va 11 ta yo‘l
   chiqarilgach 89/89 uchun 229.90 s ko‘rsatilgan. O‘sha kod 89 ta aktiv
@@ -123,10 +123,39 @@ Source: Git `fa8adcf5` dagi `legacy-form-navigation.md` run qaydi va
   toraytirilgani ko‘rinadi. [Joriy tanlov](a2-migrated-forms.md#legacy-dropdown-linklarini-filial-deb-qabul-qilish-regressiyasi-2026-07-27)
   shell page-objectiga topshiriladi.
 
+### Smoke’dagi buyurtma va hisob-kitob zanjiri
+Status: superseded
+Observed: 2026-07-31
+Superseded: 2026-12-22
+Source: Git `54f4718a` dagi Smoke runneri va 2026-07-31 dagi to‘rtta muvaffaqiyatli test qaydi
+Replaced by: [SCN-059](order-settlement-scenarios.md#scn-059-hisob-kitob-oqimi)
+
+- Eski guruh ID va boshlang‘ich saldoni UI setup fayli orqali uzatgan. Regressionda to‘rtta biznes qadamining bog‘liqliklari runnerda ko‘rsatilgan. Tarixiy natija yangi regression ijrosiga tegishli emas.
+
+### Alohida Order Life Cycle testlari
+Status: superseded
+Observed: 2026-12-22
+Superseded: 2026-12-22
+Source: Git `6255482b` dagi Order Basic va Order Add Column testlari
+Replaced by: [Order guruhlari](../../../tests/test_orders/README.md#migratsiya) va [ID bo‘yicha qidiruv](forms/order-list-view-settings.md#flow-and-tests)
+
+- Eski test 7 000 so‘mlik qoralamada TTNni o‘zgartirib, shu buyurtmani olti
+  bosqichda arxivga o‘tkazgan. Ikkinchi test ID ustuni va qidiruvini yoqqan.
+  Joriy SCN-001 statuslar va SCN-053 tahrirni alohida tekshiradi.
+
+### Smoke’dagi eski Order yordamchilari
+Status: superseded
+Observed: 2026-12-22
+Superseded: 2026-12-22
+Source: Git `2afb89e0` dagi Smoke buyurtmalar ro‘yxati va status oynasi yordamchilari
+Replaced by: [Order amallari va umumiy navigatsiya](orders.md#mavjud-order-flowlar)
+
+- Eski modul ro‘yxatdan yaratish formasini ochish va qator amallarini birlashtirgan. Status oynasini yopganda yordamchi funksiya o‘z izohiga teskari qiymat qaytargan. Joriy regression o‘zgarishdan so‘ng buyurtma kartasidagi statusni tekshiradi.
+
 ## Forma testlarining eski qamrovi
 
 Status: superseded
-Source: Git `b905e216` dagi `tests/smoke/test_setup/test_legal_person.py`,
+Source: Git `b905e216` dagi `test_legal_person.py`,
 `test_natural_person.py`, `test_room.py`; eski forma dossierlarining Git tarixi.
 
 - Legal-person setup oldin owner va director yaratish, region daraxti, GPS,
@@ -178,23 +207,132 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md#local-allure-li
 
 ## Superseded runner scope
 
+### Telegram botda modul tanlash
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `7da4b7fe`, `telegram_bot/handlers.py`, `telegram_bot/telegram_ci_config.json`
+Superseded by [Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+- Avval lokal konfiguratsiyada bot pauzada edi. `/run` serverdan oldin modul tanlashni so‘ragan.
+
+### Setup sozlamalarining oldingi joylashuvi
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `ba0613b0`, `run_config.toml`, `scripts/runner/run_settings.py`
+Superseded by [Universal runner](../../run-tests/SKILL.md#universal-runner)
+- Avval `new_code` va `disable_license_policy` kalitlari `[execution]` bo‘limida bo‘lgan.
+  `[setup]` faqat UI yoki API tanlovini saqlagan.
+
+### Telegram bot jadvalining eski sozlamasi
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `7a19c7d2`, `telegram_bot/telegram_ci_settings.py`
+Superseded by [Telegram CI kunlik jadvali](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+- Eski bot kunlik jadvalni yoqish qiymatini muhit o‘zgaruvchisidan olgan.
+  Vaqt, server va modul JSON faylida saqlangan.
+
+### Report-06 sozlamalari
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `0d321396` dagi `run_config.toml`, `.env.example` va `scripts/runner/run_settings.py`
+Superseded by [Report-06 test sozlamalari](forms/integration-reports.md#endpoint-preconditioni-va-xml-natijalari)
+- Oldingi runner Monolith demo rejimini TOMLdan olgan. XML manzili lokal muhitdan o‘qilgan.
+
+### Lokal ijro flaglari
+Status: superseded
+Observed: 2026-12-24
+Superseded: 2026-12-24
+Source: Git `c8feeab6` dagi `.env.example`, `tests/shared/config.py` va `scripts/run_tests.py`
+Superseded by [universal runner sozlamalari](../../run-tests/SKILL.md#universal-runner)
+- Oldingi runner brauzer, test kodi, litsenziya, hisobot, trace, AI va Integration Two demo qiymatlarini lokal `.env`dan olgan. Universal reja doim yangi Setup yaratgan.
+- Joriy ijro sozlamalari `run_config.toml`da. Aniq modul tanlansa ham ijro sozlamalari qo‘llanadi.
+
 ### Global smoke/regression scope
 Status: superseded
 Observed: 2026-05
 Superseded: 2026-07
 Source: historical smoke skill/reference entries
 Replaced by: `scripts/run_tests.py` target modeli va
-`skills/smartup-guide/references/smoke-runner.md`
+`skills/smartup-guide/references/module-runners.md`
 - Old behavior: runner `--regression` yoki `--scope=regression` orqali global
   mode uzatgan.
-- Current behavior: global scope konfiguratsiyasi yo'q; suite faqat amaldagi
-  smoke targetlari bilan ishlaydi.
+- Current behavior: `scripts/run_tests.py` argumentsiz [TOML rejasini](../../run-tests/SKILL.md#universal-runner) ishlatadi. Aniq modul yoki fayl alohida bajariladi.
+
+### Alohida A2 forma tekshiruvlari
+Status: superseded
+Observed: 2026-12-22
+Superseded: 2026-12-22
+Source: Git `6255482b` dagi A2Angular testi, uning menyu ro‘yxati va modul izohlari
+Replaced by: [Navbar bo‘yicha Forms tekshiruvlari](a2-migrated-forms.md#test)
+
+- Avval bitta A2Angular testi bir nechta menyudagi 23 ta yo‘lni jamlagan.
+  21 tasi faol bo‘lgan, ikkitasi umumiy skip ro‘yxatiga kirgan. Eski
+  `setup-a2-admin` buyrug‘i shu testni UI tayyorlovidan keyin bajargan.
+- Eski test avval `Администрирование` filialiga o‘tib, texnik A2 dashboard
+  orqali filialni sinxronlagan. OAuth klientlari ro‘yxati faqat menyudan
+  ochilgan. Bu tayyorlov joriy Forms runneriga tegishli emas.
+- Quyidagi uch yo‘l alohida test bilan birga qamrovdan chiqarilgan.
+  Ular beshta navbar bo‘limi ro‘yxatiga ko‘chirilmagan.
+
+| Yo‘l | Avvalgi menyu |
+|---|---|
+| `trade/rep/mbi/tmcg/shelf_share` | Торговый маркетинг → Отчеты → Конструктор отчётов по доле на полке |
+| `anor/rep/mbi/mqpf/request` | Оборудование → Дополнительное → Конструктор отчетов по заявкам на оборудование |
+| `biruni/plg/plugin_catalog` | Плагин → Plugin Marketplace (ustunsiz) |
+
+#### Eski A2 ro‘yxatidagi nomzodlar
+
+Quyidagi yo‘llar avvalgi modul izohida reja sifatida ko‘rsatilgan.
+Ularni qayta ishlatishdan oldin tegishli kompaniya va filialda tekshiring.
+
+`Администрирование` filialiga tegishli deb ko'rsatilgan LEAF nomzodlari:
+
+| Path | Hujjatdagi user track |
+|---|---|
+| `biruni/kauth/client_list` | Главное → Дополнительное → Клиенты API/OAuth2 сервера |
+| `biruni/kauth/security_settings` | Главное → Дополнительное → Настройки безопасности |
+| `biruni/md/audit_setting` | Главное → Дополнительное → Настройки истории изменений |
+| `biruni/md/company_list` | Главное → Дополнительное → Компании |
+| `biruni/md/contact_info_setting` | Главное → Дополнительное → Контактная информация |
+| `biruni/md/feedback_list` | Главное → Дополнительное → Фидбеки |
+| `biruni/md/log_list` | Главное → Дополнительное → Логи |
+| `biruni/md/query_executor` | Главное → Дополнительное → Запросы к базе данных |
+| `biruni/md/request_limit_template_list` | Главное → Дополнительное → Шаблоны лимитов |
+| `biruni/ms/announcement_list` | Главное → Админ → Объявления |
+
+Shu listlardan ochiladigan LIST-ACTION nomzodlari:
+
+| Path | Hujjatdagi list → action |
+|---|---|
+| `biruni/kauth/client+add` | Клиенты API/OAuth2 сервера → Создать |
+| `biruni/kauth/client+edit` | Клиенты API/OAuth2 сервера → qator → Изменить |
+| `biruni/md/company_add` | Компании → Создать |
+| `biruni/md/company_edit` | Компании → qator → Изменить |
+| `biruni/md/company_view` | Компании → qator → Просмотр |
+| `biruni/md/request_limit_template+add` | Шаблоны лимитов → Создать |
+| `biruni/md/request_limit_template+edit` | Шаблоны лимитов → qator → Изменить |
+| `biruni/md/request_limit_template_view` | Шаблоны лимитов → qator → Просмотр |
+| `biruni/md/request_limit_template_audit_details` | Шаблоны лимитов → История изменений → detail |
+| `biruni/ms/announcement+add` | Объявления → Создать |
+| `biruni/ms/announcement+copy` | Объявления → qator → Копировать |
+| `biruni/ms/announcement+edit` | Объявления → qator → Изменить |
+
+Operatsion filial LEAF nomzodi: `billing/blda/operational_dashboard` —
+Главное → Основное → Операционный дашборд.
+
+Menyu yo‘li avvalgi ro‘yxatda ko‘rsatilmagan formalar orasida `anor/rep/mbi/mfa/purchase`,
+`biruni/ker/setting+add`, `biruni/ker/setting+edit`,
+`biruni/ker/head_template_list+attach`, `biruni/md/company_audit_info_audit`,
+`biruni/md/company_audit_info_audit_details` bor edi.
 
 ### Forms-03 rejasidagi `+add` creation formalari
 Status: superseded
 Observed: 2026-08-04
 Superseded: 2026-08-04
-Source: user; `tests/smoke/test_forms/test_02_prodaja_menu_forms.py`
+Source: user; `test_02_prodaja_menu_forms.py`
 Replaced by:
 `skills/smartup-guide/references/legacy-form-navigation.md#продажа-page-link-va-add-inventari-2026-08-04-live`
 - Old behavior: Forms-03 rejasiga uchta `+add` ikonka-link case
@@ -208,29 +346,28 @@ Replaced by:
 Status: superseded
 Observed: 2026-08-07
 Superseded: 2026-08-10
-Source: user; eski `tests/smoke/test_forms/test_01_spravochniki_menu_forms.py` va
-`tests/smoke/test_forms/test_02_prodaja_menu_forms.py` strukturasi
-Replaced by: `tests/smoke/test_forms/inventory/` va
-`skills/write-test/references/project-rules.md` → `Form-opening smoke suite arxitekturasi`
+Source: user; eski `test_01_spravochniki_menu_forms.py` va
+`test_02_prodaja_menu_forms.py` strukturasi
+Replaced by: `tests/test_forms/inventory/` va
+`skills/write-test/references/project-rules.md` → `Form-opening UI suite arxitekturasi`
 - Old behavior: har oddiy legacy leaf test barcha literal forma definitionlarini
   o'z faylida saqlar, shu sabab execution va katta ro'yxatlar aralashib ketardi.
 - Current behavior: legacy forma definitionlari navbar modullariga bo'lingan
   markaziy inventory package'ida turadi; leaf faqat o'z `NAVBAR_TAB`i bilan
-  query qiladi. A2Angular migratsiya testi alohida cross-navbar inventory bo'lib
-  qoladi.
+  query qiladi.
 
 ### Leaf-owned legacy Forms orchestrationi
 Status: superseded
 Observed: 2026-08-07
 Superseded: 2026-08-10
 Source: user; eski `run_spravochniki_forms` va `run_prodaja_forms` strukturasi
-Replaced by: `tests/smoke/test_forms/monitoring/suite_runner.py::run_legacy_form_monitoring`
-va `skills/write-test/references/project-rules.md` → `Form-opening smoke suite arxitekturasi`
+Replaced by: `tests/test_forms/monitoring/suite_runner.py::run_legacy_form_monitoring`
+va `skills/write-test/references/project-rules.md` → `Form-opening UI suite arxitekturasi`
 - Old behavior: har legacy leaf login/filial negative handling, menu/section
   loopi, skip attach va `monitor.finish()`ni o'zida takrorlardi.
 - Current behavior: leaf `run_legal_person` kabi admin login, inventory va
   monitoringni raqamlangan uchta ochiq qadamda bajaradi; umumiy filial/menu,
-  skip va monitor lifecycle'i bitta façade'da turadi. A2Angular o'zgarmagan.
+  skip va monitor lifecycle'i bitta façade'da turadi. O‘sha paytda alohida A2 testi saqlangan.
 
 ## Removed Legacy Scenario 1 Catalog
 
@@ -240,7 +377,7 @@ Status: superseded
 Observed: 2026-02
 Superseded: 2026-08-14
 Source: removed `docs/developer_testcases_scenario1.md`; eski `tests/ui/`
-Replaced by: joriy `tests/smoke/test_setup/`, `tests/smoke/test_groups/` va
+Replaced by: joriy `tests/test_setup/`, `tests/` va
 `skills/write-test/references/order-test-coverage.md`
 
 - Old behavior: yo'q qilingan `tests/ui/` va `test_ui_runner.py` asosida 84 ta
@@ -248,7 +385,7 @@ Replaced by: joriy `tests/smoke/test_setup/`, `tests/smoke/test_groups/` va
   saqlangan edi.
 - Current behavior: u katalog current automation coverage yoki current UI truth
   emas. Amaldagi setup/group runnerlar actual coverage source of truth'i;
-  Order regression backlogi alohida canonical coverage reference'da turadi.
+  Order backlogi alohida canonical coverage reference'da turadi.
 
 ## Removed Forms Monitor checklari
 
@@ -274,8 +411,8 @@ Replaced by: `skills/smartup-guide/references/ui-patterns.md` →
 Status: superseded
 Observed: 2026-08-05
 Superseded: 2026-08-10
-Source: user decision; `tests/smoke/test_forms/form_diagnostics/`;
-`tests/smoke/test_forms/form_monitor.py`
+Source: user decision; `tests/test_forms/form_diagnostics/`;
+`form_monitor.py`
 Replaced by: `skills/maintain-test-infra/references/reporting.md` →
 `Forms central monitoring`
 - Old behavior: FormMonitor `[aria-busy=true]`, `img/script/link` resource load
@@ -291,8 +428,8 @@ Replaced by: `skills/maintain-test-infra/references/reporting.md` →
 Status: superseded
 Observed: 2026-08-03
 Superseded: 2026-08-06
-Source: `tests/smoke/test_forms/form_checks/core.py` va eski
-`tests/smoke/test_forms/flow.py`; user-approved title contract
+Source: `core.py` va eski
+`flow.py`; user-approved title contract
 Replaced by: `skills/smartup-guide/references/form-monitor/check-title.md`
 - Old behavior: `settle_form_open()` title transitionini kutar, keyin pure
   snapshot check alohida pass/fail chiqarardi. Legacy heading topilmasa title
@@ -309,9 +446,9 @@ Status: superseded
 Observed: 2026-05
 Superseded: 2026-07-21
 Source: historical smoke run va A-group trace yozuvlari
-Replaced by: `scripts/run_tests.py`, `tests/smoke/test_setup/test_setup_runner.py`
-va `tests/smoke/test_groups/**/test_*_group_runner.py`
-- Old behavior: setup va grouplar `tests/smoke/test_all_runner.py` outer chaini
+Replaced by: `scripts/run_tests.py`, `tests/test_setup/test_0_setup_runner.py`
+va [modul runnerlari](module-runners.md#runner-qoidasi)
+- Old behavior: setup va grouplar `test_all_runner.py` outer chaini
   orqali bitta yoki bir nechta wrapper test sifatida ishga tushirilgan.
 - Old evidence: 2026-05-25 run 21 passed bo'lgan; 2026-07-20 A-group locator
   tuzatishi outer runner orqali tekshirilgan.
@@ -323,18 +460,17 @@ Status: superseded
 Observed: 2026-06
 Superseded: 2026-07
 Source: historical setup structure
-Replaced by: `tests/smoke/test_setup/test_buy_license.py` va
-`tests/smoke/test_setup/test_attach_license.py`
+Replaced by: `tests/test_setup/test_10_buy_license.py` va
+`tests/test_setup/test_11_attach_license.py`
 - Old behavior: license sotib olish va userga ulash bitta
-  `tests/smoke/test_setup/test_license.py` modulida saqlangan.
+  `test_license.py` modulida saqlangan.
 
 ### A2 URL-only diagnostika harnessi
 Status: superseded
 Observed: 2026-07-07
 Superseded: 2026-07-27
-Source: historical `tests/smoke/test_life_cycle/test_a2_new_forms.py`
-Replaced by: `tests/smoke/test_forms/test_a2_admin_menu_forms.py` va
-`tests/smoke/test_forms/test_forms_runner.py`
+Source: Git `66f78a04` dagi `test_a2_new_forms.py`
+Replaced by: `tests/test_forms/test_0_forms_runner.py` va `tests/test_forms/inventory/`
 - Old behavior: 53 ta A2 route `direct`, `via_list` va `skip` modelida URL
   orqali admin/head profillarda diagnostika qilingan.
 - Current behavior: faqat real menu/page-link yo'li yozilgan formalar current
@@ -346,7 +482,7 @@ Status: superseded
 Observed: 2026-07-14..2026-07-21
 Superseded: 2026-07-30
 Source: historical setup va group run natijalari
-Replaced by: `skills/smartup-guide/references/smoke-runner.md` current runner
+Replaced by: `skills/smartup-guide/references/module-runners.md` current runner
 qoidalari
 - Old evidence: compact entity codelari bilan setup 02–19 o'tgan, Init Balance
   warehouse preconditionida to'xtagan.
@@ -409,7 +545,7 @@ Replaced by: `skills/write-test/references/project-rules.md` → `Setup, group v
 - Old behavior: group leaf fayllari raqamsiz, tartib faqat runner wrapper va Allure title ichida yozilar edi.
 - Old behavior: runner fayli group nomini takrorlab `test_<group>_group_runner.py` ko'rinishida bo'lishi mumkin edi.
 - Old behavior: Forms runner `test_forms_runner.py`, Forms leaf modullari raqamsiz edi.
-- Current behavior: setup runner `test_0_setup_runner.py`, group runner `test_0_group_runner.py`, Forms runner `test_0_forms_runner.py`; barcha leaf fayllar runner wrapper raqamiga mos prefix oladi.
+- Current behavior: setup runner `test_0_setup_runner.py`, group runner `test_0_reports_runner.py`, Forms runner `test_0_forms_runner.py`; barcha leaf fayllar runner wrapper raqamiga mos prefix oladi.
 
 ## Removed BasePage helperlari
 
@@ -433,7 +569,7 @@ Replaced by: `skills/smartup-guide/references/ui-patterns.md` →
 Status: superseded
 Observed: 2026-07
 Superseded: 2026-07-30
-Source: `tests/smoke/test_setup/test_change_password.py`; local
+Source: `test_change_password.py`; local
 `scripts/run_tests.py setup --headless` (`20 passed, 1 deselected`)
 Replaced by: `skills/smartup-guide/references/forms/user.md`
 - Old behavior: validation overlay `BasePage.input()` clickini to'sishi
@@ -496,16 +632,15 @@ Replaced by: `skills/smartup-guide/references/a2-migrated-forms.md`;
 - Old behavior: texnik `/a2/trade/intro/dashboard`da project `SFA` ko'rinsa
   ham eski helper `TRADE` triggerini kutib, A2 filial syncini bloklagan;
   birinchi case `TEST_BLOCKED`, qolgan 21 case `NOT_CHECKED` bo'lgan.
-- Current behavior: A2Angular standalone test, joriy `SFA` filial selector
-  kontrakti va company-client sync oqimi current reference'larda saqlanadi.
+- Filialni tanlashning joriy tartibi [Forms qo‘llanmasida](a2-migrated-forms.md#test) keltirilgan.
 
 ### Canonical path exact tengligi va inventory shell authoritysi
 Status: superseded
 Observed: 2026-08-06
 Superseded: 2026-08-11
-Source: user; `tests/smoke/test_forms/monitoring/checks/url.py`;
-`tests/smoke/test_forms/monitoring/monitor.py`;
-`tests/smoke/test_forms/monitoring/suite_runner.py`
+Source: user; `tests/test_forms/monitoring/checks/url.py`;
+`tests/test_forms/monitoring/monitor.py`;
+`tests/test_forms/monitoring/suite_runner.py`
 Replaced by: `skills/smartup-guide/references/form-monitor/check-url.md`;
 `skills/smartup-guide/references/form-monitor/check-title.md`
 - Old behavior: URL check canonical pathni inventory pathga exact tenglashtirar,
@@ -521,10 +656,10 @@ Observed: 2026-08-18
 Superseded: 2026-08-18
 Source: user; user correction
 Replaced by:
-`skills/write-test/references/project-rules.md#user-reported-form-crud-coverage-smoke-testlarda-kengaytiriladi`
+`skills/write-test/references/project-rules.md#user-reported-form-crud-coverage-ui-testlarda-kengaytiriladi`
 - Old behavior: `_edit` va `_view` alohida pytest case bo'lib, har biri `_add`
   orqali o'z recordini yaratishi kerak deb talqin qilingan edi.
-- Current behavior: form-specific smoke testcase o'zi yaratgan record bilan
+- Current behavior: form-specific UI testcase o'zi yaratgan record bilan
   `list -> add/save -> view -> edit/save -> final view` lifecycle'ini boshidan
   oxirigacha bajaradi.
 
@@ -534,12 +669,12 @@ Observed: 2026-08-18
 Superseded: 2026-08-18
 Source: user; user correction
 Replaced by:
-`skills/write-test/references/project-rules.md#user-reported-form-crud-coverage-smoke-testlarda-kengaytiriladi`
+`skills/write-test/references/project-rules.md#user-reported-form-crud-coverage-ui-testlarda-kengaytiriladi`
 - Old behavior: yangi `test_crud_forms` mexanizmi bitta form familyning `list`,
   `add`, `view` va `edit` holatlarini FormMonitor orqali boshqarishi kerak deb
   rejalashtirilgan edi.
 - Current behavior: alohida universal CRUD framework yaratilmaydi; kerakli CRUD
-  qadamlar mavjud yoki yangi form-specific business smoke testlarga qo'shiladi.
+  qadamlar mavjud yoki yangi form-specific business UI testlarga qo'shiladi.
 
 ## Superseded integration report qoidalari
 
@@ -575,9 +710,8 @@ Source: `smartup.online` live Chromium UI
 Replaced by: `skills/smartup-guide/references/forms/integration-reports.md#integration-two--monolith-integration_two`
 - Old behavior: `URL=https` saqlab to'rtta exchange mode uchun XML download
   kutilgan; balance va internal movement modelari qamrab olinmagan.
-- Current behavior: test fake URL yozmaydi; configured HTTP(S) Monolith
-  endpointini precondition sifatida tekshiradi va barcha oltita mode uchun
-  non-empty XML downloadni talab qiladi.
+- Current behavior: [Report-06](forms/integration-reports.md#endpoint-preconditioni-va-xml-natijalari)
+  tanlangan rejimga mos URLni tekshiradi va oltita XML fayl yuklanishini talab qiladi.
 
 ### CisLinkni faqat side-effectsiz forma kontrakti sifatida tekshirish
 Status: superseded
@@ -605,7 +739,7 @@ Replaced by: `skills/smartup-guide/references/ui-patterns.md#select_first-va-sea
 Status: superseded
 Observed: 2026-08-20
 Superseded: 2026-08-20
-Source: user correction; `tests/smoke/test_groups/test_report_grup/test_01_cislink.py`; `test_03_saleswork.py`; `test_05_spot.py`
+Source: user correction; `tests/test_reports/test_01_cislink.py`; `test_03_saleswork.py`; `test_05_spot.py`
 Replaced by: `skills/smartup-guide/references/forms/cislink.md#end-to-end-test-flowi`; `skills/smartup-guide/references/forms/integration-reports.md#saleswork-saleswork`; `skills/smartup-guide/references/forms/integration-reports.md#spot2d-spot`
 - Old behavior: CisLink, SalesWork va Spot2D testlari code'ga tegishli template
   mavjud bo'lsa uni qayta ishlatar, faqat topilmasa yangi template yaratar edi.
@@ -643,24 +777,24 @@ Source: avvalgi `telegram-ci.md` va `testing-debug.md` yozuvlari
 Status: superseded
 Observed: 2026-08
 Superseded: 2026-09-18
-Source: audit oldidan current skill reference'lari; joriy `scripts/runner/smoke_environment.py`, `scripts/run_tests.py`, `pytest.ini`
-Replaced by: `skills/project-guide/references/project-context.md`; `skills/smartup-guide/references/smoke-runner.md`
+Source: audit oldidan current skill reference'lari; joriy `scripts/runner/environment.py`, `scripts/run_tests.py`, `pytest.ini`
+Replaced by: `skills/project-guide/references/project-context.md`; `skills/smartup-guide/references/module-runners.md`
 - Old behavior: `CREATE_COMPANY=1` / `--create-company` create rejimini
   tanlagan; `COMPANY_CODE=0` saqlangan company kodiga sentinel sifatida yozilgan.
   Joriy validator `COMPANY_CODE=0`ni rad etadi; create mode `COMPANY_CODE=1`.
 - Old guidance: page-objectlar `utils/*.py`, domain flowlar
-  `tests/smoke/flows/` ichida edi. Joriy joylashuv `utils/base_pages/` va
+  `tests/flows/` ichida edi. Joriy joylashuv `utils/base_pages/` va
   consumer domaini yonidagi flow papkalari.
-- Old guidance: GitHub cron va `setup-group-0` CI Smoke targeti, pytest
-  `--maxfail=3`. Joriy konfiguratsiyada bot scheduling, `setup-smoke` va
-  `--maxfail=0` ishlatiladi. Audit sanasi deploy/migratsiya sanasi emas.
+- Old guidance: GitHub cron va eski Setup + buyurtma CI Smoke targeti, pytest
+  `--maxfail=3`. Joriy [Telegram CI](../../maintain-test-infra/references/telegram-ci.md#current-architecture)
+  va modul runnerlari `--maxfail=0` ishlatadi. Audit sanasi deploy/migratsiya sanasi emas.
 
 ### Integration report default load timeouti
 Status: superseded
 Observed: 2026-08-24
 Superseded: 2026-09-18
 Source: avvalgi `testing-debug.md` trace-confirmed entrysi
-Replaced by: `tests/smoke/test_groups/test_report_grup/flow_report/report_helpers.py::open_report`
+Replaced by: `tests/test_reports/flow_report/report_helpers.py::open_report`
 - Eski helper `page.goto()`da default `load`ni 20 sekund kutgan; caller
   timeouti faqat keyingi `expect_page()`ga uzatilgan. Trace'da forma allaqachon
   render bo'lgan, ammo navigation timeout bo'lgan. Joriy helper `commit`ni
@@ -682,9 +816,8 @@ Replaced by: `skills/smartup-guide/references/a2-migrated-forms.md#test`
 - 2026-07-27 menu-track runlarida dastlab 20/20, keyin 22/22 (123.45s)
   passed qayd etilgan. 2026-07-29 Forms-02 runlari 22/22 (137.19s va
   reporting verificationda 136.83s) passed bo'lgan.
-- Eski `_check_form`, `navigate_to_a2` va `expect_page(title=...)` tavsiflari
-  joriy A2Angular orchestrationi emas: hozir `FormMonitor` va `run_form_cases`
-  ishlatiladi; title alohida checkda tekshiriladi.
+- Joriy Forms runneri `FormMonitor` va `run_form_cases`dan foydalanadi.
+  Sarlavhani alohida tekshiradi.
 - 2026-07 live title kuzatuvi: PnL title'i `PnL`, shelf-share title'i
   `Конструктор отчётов по доле на полке`. Menyu matni va document title bir
   xil bo'lishi shart emas; joriy qoida title check reference'ida.
@@ -693,7 +826,7 @@ Replaced by: `skills/smartup-guide/references/a2-migrated-forms.md#test`
 Status: superseded
 Observed: 2026-07
 Superseded: 2026-09-18
-Source: avvalgi natural-person dossier; joriy `tests/smoke/test_setup/flow_setup/flow_natural_person.py`
+Source: avvalgi natural-person dossier; joriy `tests/test_setup/flow_setup/flow_natural_person.py`
 Replaced by: `skills/smartup-guide/references/forms/natural-person.md#test-arxitekturasi`
 - Eski `check_natural_person_view` helperi va create ichida list/add ochilishi
   haqidagi tavsif joriy kodga mos emas. Hozir list/create/view/close alohida

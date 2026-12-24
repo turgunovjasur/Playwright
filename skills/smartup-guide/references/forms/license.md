@@ -18,7 +18,7 @@ Source: user; `test-results/allure-results/d9911418-1c48-4e7f-ab31-e5b6ec17f96a-
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/flow_setup/flow_license.py:9`
+Source: `tests/test_setup/flow_setup/flow_license.py:9`
 - Buy va Attach `Главное → Лицензии` yo‘lini `open_admin_licenses()` orqali ochadi. A2’da admin menusi qayta qurilishi kerak bo‘lsa, helper dashboardda filialni almashtiradi va sahifani yangilaydi.
 - `smartup.online` hostida faqat Buy pytest skip qilinadi; Attach server sabab
   skip qilinmaydi va ishlashda davom etadi. `app3.../xtrade` hostida Buy uchun
@@ -40,17 +40,17 @@ Legacy UI’dan arxivlangan holatlar:
 Tags: license, locator, date-picker, grid
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_10_buy_license.py:41`; `tests/smoke/test_setup/test_11_attach_license.py:42`
+Source: `tests/test_setup/test_10_buy_license.py:41`; `tests/test_setup/test_11_attach_license.py:42`
 - Buy musbat balansni matn bo‘yicha tekshiradi. `Плательщик` va `Договор` uchun `b_input`, `Дата начала` uchun `date_picker` ishlatiladi.
 - `Тип лицензии` jadvalida tanlangan qator miqdori beshinchi indeksdagi cell orqali tekshiriladi. Xarid tugmasi `Купить` yoki `Покупка лицензий`; shart tasdig‘i `Да`.
 - Xtrade A2’da `xtrade_license_rows` `smt-table-row` ichida exact `ERP users` matnini topadi.
 
 ## Flow And Tests
 
-- Buy: `tests/smoke/test_setup/test_10_buy_license.py::run_buy_license`.
-- Attach: `tests/smoke/test_setup/test_11_attach_license.py::run_attach_license`.
+- Buy: `tests/test_setup/test_10_buy_license.py::run_buy_license`.
+- Attach: `tests/test_setup/test_11_attach_license.py::run_attach_license`.
 - Runner items: `test_10_buy_license`, `test_11_attach_license`.
-- Shared server/policy guard: `tests/smoke/test_setup/flow_setup/flow_license.py`.
+- Shared server/policy guard: `tests/test_setup/flow_setup/flow_license.py`.
 - UI primitives: `utils/base_pages/auto_base_page.py::AutoBasePage`.
 
 ## Business Rules
@@ -58,7 +58,7 @@ Source: `tests/smoke/test_setup/test_10_buy_license.py:41`; `tests/smoke/test_se
 Tags: license, purchase, attach, dependency
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_10_buy_license.py:96`; `tests/smoke/test_setup/test_11_attach_license.py:42`
+Source: `tests/test_setup/test_10_buy_license.py:96`; `tests/test_setup/test_11_attach_license.py:42`
 
 - Buy sozlangan to‘lovchi va shartnomani tanlaydi, xarid boshlanishidan oldin musbat balansni tekshiradi.
 - `Smartup ERP: Базовый пользователь (Обязательный)` ko'rinsa default `5`

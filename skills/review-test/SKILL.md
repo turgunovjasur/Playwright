@@ -11,22 +11,22 @@ Fayl: `$ARGUMENTS`
 
 Bu skill kod/diffning static sifat review'ini egallaydi va o'z-o'zidan fix
 ruxsati bermaydi. Real log, trace yoki failed run root cause'i kerak bo'lsa
-`debug-test`; testni ishga tushirish kerak bo'lsa `run-smoke`ga handoff qil.
+`debug-test`; testni ishga tushirish kerak bo'lsa `run-tests`ga handoff qil.
 
 ## Review tekshiruv ro'yxati
 
 ### 1. Allure integratsiyasi
-- [ ] Smoke leaf va wrapper uchun `pytestmark` hamda `@allure.title` tekshirildi.
-- [ ] API setup va regressionda [umumiy dekorator](../maintain-test-infra/references/reporting.md#api-setup-va-regressiyada-test-nomlari)
+- [ ] UI leaf va wrapper uchun `pytestmark` hamda `@allure.title` tekshirildi.
+- [ ] API setup, Order va Purchase modullarida [umumiy dekorator](../maintain-test-infra/references/reporting.md#api-setup-va-modullarda-test-nomlari)
   nom va tur beradi. Qo‘shimcha `@allure.title` talab qilinmaydi.
 - [ ] Muhim qadamlar `with allure.step()` bilan ajratilgan
 - [ ] Attach (screenshot, log) kerakli joylarda qo'shilgan
 
 ### 2. Artefakt turini aniqlash
 
-- Smoke leaf — `run_*` va mustaqil `test_*`. Setup va guruh wrapperlari tegishli leaf’ni chaqiradi.
+- UI leaf — `run_*` va mustaqil `test_*`. Setup va guruh wrapperlari tegishli leaf’ni chaqiradi.
 - [Forms](../write-test/references/navbar-form-suite.md#forms-runner) har forma uchun alohida parametr oladi.
-- [Regression](../write-test/SKILL.md#majburiy-invariantlar) uchun registr, tayyorlovlar,
+- [Order va Purchase](../write-test/SKILL.md#majburiy-invariantlar) uchun registr, tayyorlovlar,
   biznes natijasi va shu guruh ichidagi `order_requires` bog‘liqliklarini solishtir.
 - Reusable flow/helper: bir nechta testda ishlatiladigan UI choreography.
 
@@ -91,8 +91,8 @@ Oxirida umumiy baho: `Yaxshi / O'rta / Qayta ko'rib chiqish kerak`
 
 ## Loyiha Xususiyatlari
 
-### Smoke run isolation
-- Setup/group smoke flowlarda har bir `run_*` o'z ro'yxat sahifasiga defensive `navigate_to(...)` qilishi kerak; session/page holatini oldingi qadamdan meros olish flaky dependency hisoblanadi.
+### UI run isolation
+- Setup/group UI flowlarda har bir `run_*` o'z ro'yxat sahifasiga defensive `navigate_to(...)` qilishi kerak; session/page holatini oldingi qadamdan meros olish flaky dependency hisoblanadi.
 
 ### Dalilga asoslangan review
 - Muammo sifatida faqat ko'rilgan kod, test natijasi yoki tegishli Smartup dossierida tasdiqlangan holatni yoz; boshqa testdan olingan taxminni fakt sifatida kiritma.

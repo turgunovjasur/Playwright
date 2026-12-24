@@ -44,7 +44,7 @@ Filialga o'tish va login `test_*` wrapper'da: setup zanjirida sahifa allaqachon 
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_06_user.py:34`
+Source: `tests/test_setup/test_06_user.py:34`
 - `Пользователь (создание)`da `Логин`, `Пароль` inputlari, `Физическое лицо` b-inputi va `Штат` multiselecti to‘ldiriladi. Rol `form_view(label="Роли", expect_value="Админ")` bilan, status `checkbox(label="Статус", expect_checked=True)` bilan tekshiriladi.
 - Saqlangach test bitta qatorda jismoniy shaxsning nomi, to‘liq `user-pw{code}@<company_code>` logini va `Активный`ni tasdiqlaydi.
 
@@ -52,7 +52,7 @@ Source: `tests/smoke/test_setup/test_06_user.py:34`
 Tags: user, view, id, data-store
 Status: live-ui-confirmed
 Verified: 2026-08-27
-Source: live UI; `tests/smoke/test_setup/test_06_user.py`
+Source: live UI; `tests/test_setup/test_06_user.py`
 - View URLida `anor/mr/user_view?user_id=<id>` keladi. Setup `user_id`ni `user_person_id`dan alohida saqlaydi.
 
 ## run_user_attach_form — formalar ulash
@@ -74,7 +74,7 @@ Bu attach pattern faqat shu testga xos, shuning uchun
 Tags: user, grid, locator, setup, mcp
 Status: code-confirmed
 Verified: 2026-07-31
-Source: `tests/smoke/test_setup/test_07_user_attach_form.py:11`; `utils/base_pages/base_page.py::BasePage.click`
+Source: `tests/test_setup/test_07_user_attach_form.py:11`; `utils/base_pages/base_page.py::BasePage.click`
 - screenshot: `references/forms/screenshots/user/user__attach-forms-available-mcp-20260710__desktop-1440x1000.png`
 - sahifa: `Пользователь (просмотр) → Формы → Доступные` (`natural_person-pw{code}` user view).
 - MCP kuzatuv: sahifada bir nechta `b-grid-controller` DOMda qoladi; hidden tab controllerlari visible controllerdan oldin kelishi mumkin. `BasePage.grid_controller()` default selector bilan hidden controllerga tushmasligi uchun visible controllerni ishlatishi kerak.
@@ -92,7 +92,7 @@ Source: `tests/smoke/test_setup/test_07_user_attach_form.py:11`; `utils/base_pag
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_08_role.py:68`
+Source: `tests/test_setup/test_08_role.py:68`
 
 `Главное → Пользователи → Роли` yo‘lida `Админ` qatori tanlanadi. Test `ROLE_PERMISSIONS` ro‘yxatidagi ruxsatlarning har birini label orqali yoqadi. Saqlagach aynan shu rolni qayta ochib, har bir checkboxning checked holatini tekshiradi.
 
@@ -100,14 +100,14 @@ Source: `tests/smoke/test_setup/test_08_role.py:68`
 Tags: role, permissions, onboarding, chat-widget, locator, debug
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_08_role.py:74`
+Source: `tests/test_setup/test_08_role.py:74`
 - Rol ruxsatlarini tanlashdan oldin `hide_ui`ga `#onboarding-launcher`, `.b24-widget-button-popup` va `.b24-widget-button-popup-image` selektorlari beriladi.
 
 ## run_role_attach_form — roliga barcha formalar
 
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_09_role_attach_form.py:35`
+Source: `tests/test_setup/test_09_role_attach_form.py:35`
 
 Test A2 main ichidagi exact `Админ` qatoridan `Просмотреть` orqali view’ni ochib rol nomini tekshiradi. `Формы → Доступ ко всем формам → Разрешить` confirmi bilan birga `role_form_list$access_generate_all` POST javobini kutadi. Shu javob tugab, HTTP muvaffaqiyatli bo‘lgach `Доступные` gridining bo‘shligini tekshiradi.
 
@@ -144,7 +144,7 @@ Parol o'zgartirilmaydi (USER_PASS → USER_PASS), lekin sistem "tasdiqlangan" de
 #### Password-change'dan keyingi majburiy fresh login
 Status: live-ui-confirmed
 Verified: 2026-07-30
-Source: `tests/smoke/test_setup/test_12_change_password.py`; CI trace runs
+Source: `tests/test_setup/test_12_change_password.py`; CI trace runs
 `30413648152`, `30531780519`; local `scripts/run_tests.py setup --headless`
 (`20 passed, 1 deselected`)
 - `change_password:save` muvaffaqiyatli tugagan sessiyada keyingi forma
@@ -159,4 +159,4 @@ Source: `tests/smoke/test_setup/test_12_change_password.py`; CI trace runs
 
 ### Test
 
-Setup leaflari `tests/smoke/test_setup/test_06_user.py`, `tests/smoke/test_setup/test_07_user_attach_form.py`, `tests/smoke/test_setup/test_08_role.py`, `tests/smoke/test_setup/test_09_role_attach_form.py` va `tests/smoke/test_setup/test_12_change_password.py`.
+Setup leaflari `tests/test_setup/test_06_user.py`, `tests/test_setup/test_07_user_attach_form.py`, `tests/test_setup/test_08_role.py`, `tests/test_setup/test_09_role_attach_form.py` va `tests/test_setup/test_12_change_password.py`.

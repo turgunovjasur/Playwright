@@ -13,7 +13,7 @@ from .constants import (
     ACTIVE_WORKFLOW_RUN_STATUSES,
     DELIVERY_SUITE_ORDER,
     WORKFLOW_JOB_ORDER,
-    WORKFLOW_JOB_SUITES,
+    TARGET_LABELS,
 )
 from .models import CancelRunsResult, WorkflowJob, WorkflowRun
 
@@ -264,13 +264,14 @@ class GitHubActionsClient:
             suite = next(
                 (
                     label
-                    for label in WORKFLOW_JOB_SUITES
+                    for label in TARGET_LABELS
                     if name == label or name.startswith(f"{label} /")
                 ),
                 None,
             )
             if suite is None:
                 continue
+            suite = TARGET_LABELS[suite]
             current_step = next(
                 (
                     str(step.get("name") or "")

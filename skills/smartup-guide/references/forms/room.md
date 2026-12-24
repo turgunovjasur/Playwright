@@ -1,6 +1,6 @@
 # Рабочая зона (Room) — yaratish va prikreplenie
 
-Room = **Рабочая зона**. Create test: `tests/smoke/test_setup/test_03_room.py` (`run_room`); attachment test: `tests/smoke/test_setup/test_21_room_attachment.py` (`run_room_attachment`).
+Room = **Рабочая зона**. Create test: `tests/test_setup/test_03_room.py` (`run_room`); attachment test: `tests/test_setup/test_21_room_attachment.py` (`run_room_attachment`).
 
 ## Quick Lookup
 
@@ -17,7 +17,7 @@ Room = **Рабочая зона**. Create test: `tests/smoke/test_setup/test_03
 Tags: room, locator, loader, helper
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_03_room.py:31`; `screenshots/room/room__add-loader__desktop-20260626.json`
+Source: `tests/test_setup/test_03_room.py:31`; `screenshots/room/room__add-loader__desktop-20260626.json`
 - Yaratishda `Создать`dan keyin setup loader va `Рабочая зона (создание)`ni kutadi. `Код` va `Название` alohida nomlangan inputlardan to‘ldiriladi.
 
 #### View URLdan room IDni olish
@@ -25,7 +25,7 @@ Source: `tests/smoke/test_setup/test_03_room.py:31`; `screenshots/room/room__add
 Tags: room, view, id, data-store
 Status: live-ui-confirmed
 Verified: 2026-08-27
-Source: live UI; `tests/smoke/test_setup/test_03_room.py`
+Source: live UI; `tests/test_setup/test_03_room.py`
 
 - Room view URL patterni `anor/mrf/room_view?room_id=<id>`; summary ham
   `room-pw{code} (<id>)` ko'rinishida IDni ko'rsatadi.
@@ -45,7 +45,7 @@ Source: live UI; `tests/smoke/test_setup/test_03_room.py`
 Tags: room, attachment, test, base-page, idempotent
 Status: code-confirmed
 Verified: 2026-11-16
-Source: `tests/smoke/test_setup/test_21_room_attachment.py:40`
+Source: `tests/test_setup/test_21_room_attachment.py:40`
 - `run_room_attachment` user bilan kiradi va room qatoridagi `Прикрепление`dan ochiladi. `AutoBasePage.tab(name=..., section=True)` bo‘limni, `tab(name="Доступные")` va `tab(name="Прикрепленные")` tegishli ro‘yxatni tanlaydi.
 - To‘lov turlari, ombor va kassa uchun available grid bo‘shligi alohida tekshiriladi. Har birida loaderdan keyin attached ro‘yxatdagi nomlar tasdiqlanadi. Client va aksiya narxi uchun kerakli qator borligi tekshiriladi.
 
@@ -54,8 +54,8 @@ Source: `tests/smoke/test_setup/test_21_room_attachment.py:40`
 Tags: room, attachment, warehouse, ownership, data-store
 Status: code-confirmed
 Verified: 2026-08-27
-Source: user; `tests/smoke/test_setup/test_21_room_attachment.py`;
-`tests/smoke/test_setup/test_22_warehouse.py`
+Source: user; `tests/test_setup/test_21_room_attachment.py`;
+`tests/test_setup/test_22_warehouse.py`
 
 - `run_room_attachment` faqat `Основной склад`ni roomga biriktiradi.
 - Warehouse view tekshiruvi va `warehouse_id`ni saqlash Room Attachment ichida

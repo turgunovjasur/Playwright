@@ -78,10 +78,13 @@ Sabab: aksiya order product margin (`MDEAL_PRODUCT_MARGINS`) yozuvlarini yaratga
 
 ## Flow And Tests
 
-### Login / data eslatma
+Status: code-confirmed
+Verified: 2026-12-22
+Source: `tests/test_action/test_01_quantity_discount.py::test_quantity_discount`, `tests/test_action/flow_action/flow_action.py`, `tests/conftest.py::code`
 
-- Aksiya user profil bilan yaratiladi: `user-pw{code}@<company>`, parol USER_PASS. `code` va konkret qiymatlar `data_store.json` dan olinadi (dossierга literal yozilmaydi).
-- `tests/smoke/test_action/test_01_quantity_discount.py` yaratish, saqlangan aksiya IDsi va keyingi Visit uchun aksiya ma’lumotlarini tekshiradi. Umumiy forma amallari `tests/smoke/test_action/flow_action/flow_action.py`da.
+- [Aksiyalar](../../../../tests/test_action/) papkasidagi beshta UI testi `action` orqali alohida ishlaydi. Ular miqdor va summa bo‘yicha chegirma, bonus hamda siklik bonus yaratishni tekshiradi.
+- Testlar tayyor muhitdagi `code` orqali foydalanuvchi profiliga kiradi va `filial-pw<code>`ni tanlaydi.
+- Har bir test aksiyani nomi bilan qidiradi, topilmasa yaratadi. So‘ng ro‘yxatdagi ID, amal qilish sanalari va faol holatini tekshiradi. Forma amallari [flow_action.py](../../../../tests/test_action/flow_action/flow_action.py)da.
 
 ## Screenshot Paths
 
