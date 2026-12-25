@@ -1,0 +1,12 @@
+{
+  "form_slug": "company",
+  "state": "Продукты → Дополнительный доступ, Форма → Заказ / Импорт",
+  "url_pattern": "/biruni/md/company_view?company_id=<company_id>",
+  "viewport": {"width": 1480, "height": 930},
+  "screenshot_pixels": {"width": 1480, "height": 544},
+  "entity": "<company_code>",
+  "created_at": "2026-12-25",
+  "browser": "Playwright Chromium",
+  "dynamic_areas": ["Additional access entries and their count"],
+  "source": "skills/smartup-guide/references/forms/company.md"
+}
