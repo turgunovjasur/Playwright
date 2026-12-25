@@ -76,9 +76,9 @@ def test_02_discount_at_250(workflow_order):
 
 
 @order_report_case(
-    "KG qatori tahririning tarixini tekshirish", kind="Biznes testi",
-    purpose="Buyurtma tarixidan guruh mahsulotining yangilangan qatorini ochish.",
-    expected="«Количество продажи» 1,25 → 2,5 kg, chegirma −125 → −250, jami 1 125 → 2 250 so‘m.",
+    "Zakaz tahririni «Основное» va «ТМЦ»da tekshirish", kind="Biznes testi",
+    purpose="Zakaz summasi bilan birga mahsulotning eski va yangi qiymatlari ham tarixga yozilishini tekshirish.",
+    expected="«Основное»da 2 250 so‘m. «ТМЦ»da «Количество продажи» 1,25 → 2,5 kg, chegirma −125 → −250, jami 1 125 → 2 250 so‘m.",
 )
 @pytest.mark.order_requires("test_02_discount_at_250")
 def test_03_line_history(workflow_order):
