@@ -148,7 +148,7 @@ class CommonPage:
             raise ValueError("grid(): text, state yoki checkbox dan bittasini bering")
 
     def _multiselect_root(
-        self, *, root, label, name, value, remove, select_first,
+        self, *, root, label, name, placeholder, value, remove, select_first,
         clear, return_value, index, close, exact, timeout,
     ):
         self._validate_options(
@@ -166,10 +166,9 @@ class CommonPage:
             raise ValueError("multiselect(): remove needs one chip name and no other selection action")
         if select_first and value is not _UNSET:
             raise ValueError("multiselect(): select_first va value birga berilmaydi")
-        root = self._resolve_root(root)
-        if label is not None and name is not None:
-            raise ValueError("multiselect(): label yoki name dan faqat bittasini bering")
-        return root
+        if sum(source is not None for source in (label, name, placeholder)) != 1:
+            raise ValueError("multiselect(): label, name yoki placeholder dan aynan bittasini bering")
+        return self._resolve_root(root)
 
     def _lookup_options(
         self, *, option_contains, select_first, value, search_text, stop_after_select, return_value,

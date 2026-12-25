@@ -8,11 +8,11 @@ from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
 from tests.runners.helpers.retry.state import RetryBlocked
+from tests.shared.order_import import DATED_IMPORT, DATED_IMPORT_TITLE
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.report_safety import safe_text
 
 
-DATED_IMPORT = "trade/tdeal/order/import_many"
 ORDER_IMPORT = "anor/mdeal/order/import"
 QUANTITY = "Количество заказа"
 
@@ -20,7 +20,7 @@ QUANTITY = "Количество заказа"
 def open_order_import(base, *, by_date):
     if by_date:
         base.action("Импорт по датам", menu="Создать")
-        base.expect_page(heading="Заказ / Импорт", url="/a2/" + DATED_IMPORT)
+        base.expect_page(heading=DATED_IMPORT_TITLE, url="/a2/" + DATED_IMPORT)
     else:
         base.action("Импорт", menu="Создать")
         base.expect_page(heading="Заказ (импорт)", url=ORDER_IMPORT)

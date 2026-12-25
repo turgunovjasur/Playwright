@@ -1182,6 +1182,7 @@ class AngularBasePage(CommonPage):
         value=_UNSET,
         *,
         name=None,
+        placeholder=None,
         expect_value=_UNSET,
         return_value=False,
         clear=False,
@@ -1195,13 +1196,14 @@ class AngularBasePage(CommonPage):
     ):
         """A2 multi-select componentini canonical API bilan boshqaradi.
 
+        Label va formcontrolname bo‘lmasa, placeholder orqali maydonni topadi.
         select_first=True qidiruvni tozalab birinchi ko'rinadigan variantni
         tanlaydi va chipini tekshiradi; value bilan birga berilmaydi.
         remove bitta chipni aniq nomi bo‘yicha olib tashlaydi.
         return_value=True tanlangan chip matnlarini ro'yxat qilib qaytaradi.
         """
         root = self._multiselect_root(
-            root=root, label=label, name=name,
+            root=root, label=label, name=name, placeholder=placeholder,
             value=value, remove=remove, select_first=select_first,
             clear=clear, return_value=return_value, index=index,
             close=close, exact=exact, timeout=timeout,
@@ -1212,7 +1214,9 @@ class AngularBasePage(CommonPage):
         elif name is not None:
             select = root.locator(f'smt-multi-data-select[formcontrolname="{name}"]').nth(index)
         else:
-            raise ValueError("multiselect(): label yoki name berilishi kerak")
+            select = root.get_by_placeholder(placeholder, exact=True).locator(
+                "xpath=ancestor-or-self::smt-multi-data-select[1]"
+            ).nth(index)
 
         expect(select).to_be_visible(timeout=timeout)
         trigger = select.locator("smt-select-trigger").first

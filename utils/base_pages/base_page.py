@@ -1076,6 +1076,7 @@ class BasePage(CommonPage):
         value=_UNSET,
         *,
         name=None,
+        placeholder=None,
         expect_value=_UNSET,
         return_value=False,
         clear=False,
@@ -1092,6 +1093,7 @@ class BasePage(CommonPage):
         Topish (faqat bittasini bering):
           - label="Роли": ko'rinadigan field label orqali (asosiy usul)
           - name="roles": `b-input[name=...]` orqali fallback
+          - placeholder="Поиск...": sarlavhasiz maydonning qidiruv satri orqali
 
         Amal (`b_input()` bilan bir xil parametr uslubi):
           - value="Админ" yoki value=["Админ", ...]: variantlarni tanlaydi
@@ -1112,7 +1114,7 @@ class BasePage(CommonPage):
         close=True: oxirida Escape bilan dropdown yopiladi (keyingi b-input uchun zarur).
         """
         root = self._multiselect_root(
-            root=root, label=label, name=name,
+            root=root, label=label, name=name, placeholder=placeholder,
             value=value, remove=remove, select_first=select_first,
             clear=clear, return_value=return_value, index=index,
             close=close, exact=exact, timeout=timeout,
@@ -1125,10 +1127,12 @@ class BasePage(CommonPage):
         elif name is not None:
             b_input = root.locator(f'b-input[name="{name}"]').nth(index)
         else:
-            raise ValueError("multiselect(): label yoki name berilishi kerak")
+            b_input = root.get_by_placeholder(placeholder, exact=True).locator(
+                "xpath=ancestor-or-self::b-input[1]"
+            ).nth(index)
 
         expect(b_input).to_be_visible(timeout=timeout)
-        search = b_input.locator('input[placeholder="Поиск..."]').first
+        search = b_input.get_by_placeholder(placeholder or "Поиск...", exact=True).first
         multiple = b_input.locator(".multiple").first
         chips = multiple.locator("a.btn")
 
@@ -1150,6 +1154,8 @@ class BasePage(CommonPage):
         selected_values = values_list(value)
         for option_text in selected_values:
             search.click(timeout=timeout)
+            if placeholder is not None:
+                search.fill(option_text, timeout=timeout)
             option = b_input.locator(".hint:visible").get_by_text(option_text, exact=exact).first
             expect(option).to_be_visible(timeout=timeout)
             option.click(timeout=timeout)
