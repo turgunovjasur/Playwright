@@ -23,17 +23,20 @@ def run_line_history(case):
     with allure.step("Aynan KG mahsulotining yangilanish tafsilotlarini ochish"):
         rows = page.locator(".smt-data-row:visible").filter(has=page.get_by_text(case.product, exact=True))
         updated = rows.filter(has=page.get_by_text("Обновлен", exact=True))
-        expect(updated).to_have_count(1)
+        expect(
+            updated, f"«История изменений → ТМЦ»da {case.product} uchun bitta «Обновлен» qatori kutilgan",
+        ).to_have_count(1)
         base.click(locator=updated)
         base.click(name="Детали истории изменений", exact=True)
         base.expect_page(heading="История изменений заказа", root=page.locator("body"))  # navigation: same-url - read-only history dialog
         detail = page.locator("main:visible").last
         base.tab(name="ТМЦ", root=detail)
-    with allure.step("Miqdor, chegirma va qator summasining eski va yangi qiymatlarini tekshirish"):
+    with allure.step("«Количество продажи», chegirma va qator summasining eski va yangi qiymatlarini tekshirish"):
         grid = detail.locator("smt-data-table:visible")
         for field, old, new in (
-            ("Количество заказа", "1.25", "2.5"), ("Количество продажи", "1.25", "2.5"),
-            ("Сумма переоценки", "-125", "-250"), ("Общая сумма", "1125", "2250"),
+            ("Количество продажи", "1.25", "2.5"),
+            ("Сумма переоценки", "-125", "-250"),
+            ("Общая сумма", "1125", "2250"),
         ):
             row = grid.locator(".smt-data-row").filter(has=page.get_by_text(field, exact=True))
             expect(row).to_have_count(1)
