@@ -6,6 +6,7 @@ import allure
 from tests.api.core.client import positive_id, require_fields
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, confirm_entity, one_row, query_payload
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked
+from tests.shared.ui_read import read_ui_json, ui_session
 from utils.base_pages import A2_DOCUMENT_TIMEOUT_MS
 from tests.test_orders.helpers.navigation import OrderPage
 
@@ -17,24 +18,11 @@ def _open_list(case, route, heading):
         with page.expect_response(lambda r: unquote(urlsplit(r.url).path).endswith(endpoint),
                                   timeout=A2_DOCUMENT_TIMEOUT_MS) as loaded:
             OrderPage(page).open_route(route + "_list", heading=heading, timeout=A2_DOCUMENT_TIMEOUT_MS)
-        request = loaded.value.request
-        headers = {k: v for k, v in request.all_headers().items()
-                   if k in {"filial_id", "company_id", "user_id", "project_code", "lang_code", "x-requested-with"}}
+        root, headers = ui_session(loaded.value.request)
         if loaded.value.status != 200 or (headers.get("filial_id"), headers.get("user_id")) != (
                 str(case.baseline["filial_id"]), str(case.baseline["user_id"])):
             raise RetryBlocked("Ro‘yxat guruh filiali va foydalanuvchisida ochilmadi")
-        return request.url.split("/b/", 1)[0] + "/b/", headers
-
-
-def _read(page, session, endpoint, payload):
-    root, headers = session
-    response = page.request.post(root + endpoint, headers=headers, data=payload, max_retries=0)
-    try:
-        if not response.ok:
-            raise RetryBlocked(f"{endpoint}: HTTP {response.status}, saqlangan tayyorlov tasdiqlanmadi")
-        return response.json()
-    finally:
-        response.dispose()
+        return root, headers
 
 
 def _saved_entity(case, *, route, heading, id_key, key, code, fill_form, fields, rooms=None):
@@ -48,7 +36,8 @@ def _saved_entity(case, *, route, heading, id_key, key, code, fill_form, fields,
         query["d"] = {"person_id": ""}  # The contract list requires its person context.
 
     def lookup():
-        return one_row(_read(page, session, route + "_list:table", query), columns, "code", code)
+        result = read_ui_json(page, session, route + "_list:table", query, error=RetryBlocked)
+        return one_row(result, columns, "code", code)
 
     row = lookup()
     journal = ACTIVE.get()
@@ -77,7 +66,7 @@ def _saved_entity(case, *, route, heading, id_key, key, code, fill_form, fields,
 
     with allure.step(f"«{name}» saqlangan modelini ID bo‘yicha qayta o‘qish"):
         identity = positive_id(row[id_key])
-        envelope = _read(page, session, route + "+edit:model", {id_key: identity})
+        envelope = read_ui_json(page, session, route + "+edit:model", {id_key: identity}, error=RetryBlocked)
         if not isinstance(envelope, list) or len(envelope) < 3 or envelope[0] != "(^_^)" or not isinstance(envelope[2], dict):
             raise RetryBlocked(f"{heading}: saqlangan model javobi yaroqsiz")
         model = envelope[2]

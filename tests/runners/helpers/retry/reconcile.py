@@ -7,6 +7,7 @@ import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
 from tests.shared.inventory_routes import INVENTORY_TABLE, SECTOR_INVENTORIES
+from tests.shared.ui_read import ui_headers
 from utils.license_errors import is_license_denied
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 
@@ -304,8 +305,7 @@ def bind_browser(context, journal):
     def guard(route, request):
         endpoint = endpoint_path(request.url)
         journal.ui_root = request.url.split("/b/", 1)[0]
-        journal.ui_headers = {key: value for key, value in request.all_headers().items()
-                              if key.lower() in {"company_id", "filial_id", "user_id", "project_code", "lang_code", "x-requested-with"}}
+        journal.ui_headers = ui_headers(request)
         if _browser_read_only(endpoint, request):
             route.continue_()
             return

@@ -9,6 +9,7 @@ from tests.api.core.client import positive_id
 from tests.api.helpers.bank_account import verified_uzs_account
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
+from tests.shared.ui_read import read_ui_json, ui_headers
 from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
 from utils.base_pages.angular_requests import a2_request_paths
 
@@ -27,8 +28,7 @@ def _matches(response, endpoint):
 
 
 def _branch_headers(request, baseline):
-    headers = {k: v for k, v in request.all_headers().items()
-               if k in {"company_id", "filial_id", "user_id", "lang_code", "project_code", "x-requested-with"}}
+    headers = ui_headers(request)
     if (headers.get("filial_id") != str(baseline["filial_id"]) or headers.get("user_id") != str(baseline["user_id"])
             or headers.get("project_code") != "trade" or not headers.get("company_id")):
         raise AssertionError("Bank tayyorlovida faol filial yoki foydalanuvchi mos kelmadi")
@@ -46,14 +46,9 @@ def _model_object(raw, endpoint):
 def _read(page, baseline, endpoint, headers, data):
     # Finance preferences may include credentials. This unreported read returns only
     # to the caller's memory; do not include response bodies in errors or fixtures.
-    response = page.request.post(baseline["url"].rstrip("/") + "/b/" + endpoint,
-                                 headers=headers, data=data, max_retries=0)
-    try:
-        if response.status != 200:
-            raise RuntimeError(f"{endpoint} HTTP {response.status}")
-        return _model_object(response.json(), endpoint)
-    finally:
-        response.dispose()
+    session = baseline["url"].rstrip("/") + "/b/", headers
+    result = read_ui_json(page, session, endpoint, data, error=RuntimeError)
+    return _model_object(result, endpoint)
 
 
 def _rows(page, baseline, endpoint, headers, data, columns, filters=()):
