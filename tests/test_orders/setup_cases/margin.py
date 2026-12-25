@@ -23,6 +23,7 @@ from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.helpers.rooms import room_rows
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.runners.helpers.environment import authorization
+from tests.runners.helpers.retry.reconcile import endpoint_path
 from tests.shared.list_search import find_list_record
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -31,6 +32,32 @@ from utils.helper_utils import is_ui_setup_company
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
               allure.epic("Orders"), allure.feature("Tayyor va qo'lda skidka"),
               allure.story("Tayyor skidka ma'lumotlari")]
+
+MARGIN_LIST = "anor/mkr/margin_list"
+MARGIN_TABLE = MARGIN_LIST + ":table"
+MARGIN_TITLE = "Скидки/наценки"
+
+
+def _open_margin_list(page, filial_name, filial_id):
+    """Reopen the form in the selected branch, even when both branches share its URL."""
+    base = AutoBasePage(page)
+    base.switch_filial(name=filial_name)
+    # A same-route menu click can refresh only the rows and leave the old
+    # admin actions in place. Load the form and check the table's actual branch.
+    with page.expect_response(
+        lambda r: r.request.method == "POST" and endpoint_path(r.url) == MARGIN_TABLE,
+        timeout=UI_TIMEOUT_MS,
+    ) as loaded:
+        base.open_route(MARGIN_LIST, heading=MARGIN_TITLE)
+    response = loaded.value
+    actual = response.request.header_value("filial_id")
+    if not response.ok or actual != str(filial_id):
+        raise AssertionError(
+            f"«{MARGIN_TITLE}» · {filial_name} uchun filial {filial_id} kutilgan, "
+            f"jadvalda {actual} (HTTP {response.status})"
+        )
+    response.finished()
+    base.wait_for_loader()
 
 
 def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_branch=None):
@@ -74,7 +101,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
     try:
         with allure.step("1 - Filial va xonadagi mavjud skidka IDlarini qayd etish"):
             api = state.admin()
-            filial_before = {positive_id(row["margin_id"]) for row in api.table("anor/mkr/margin_list:table", ["margin_id"])}
+            filial_before = {positive_id(row["margin_id"]) for row in api.table(MARGIN_TABLE, ["margin_id"])}
             room_before = {positive_id(row["margin_id"]) for row in room_rows(
                 api, margin["room_id"], "margin", with_names=False)}
             margin["filial_ids_before"] = sorted(filial_before)
@@ -83,7 +110,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
         with allure.step(f"Kompaniyada faol «{label}» {percent}% yozuvini tekshirish"):
             head_api = state.admin(head_filial=True)
             matches = []
-            for row in head_api.table("anor/mkr/margin_list:table", ["margin_id", "name"]):
+            for row in head_api.table(MARGIN_TABLE, ["margin_id", "name"]):
                 model = head_api.model("anor/mkr/margin+edit", margin_id=positive_id(row["margin_id"]))
                 if model.get("percent_type") == kind and Decimal(str(model["percent"])) == Decimal(percent):
                     matches.append(model)
@@ -103,12 +130,11 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
             margin["status"] = "passed"
             persist("verified")
             return
-        with allure.step("2 - Admin sifatida kirib Администрирование filialini tanlash"):
+        with allure.step("2 - Admin sifatida kirish"):
             authorization(page, who="admin")
-            base.switch_filial(name="Администрирование")
+        with allure.step("3 - «Администрирование»da chegirmalar katalogini ochish"):
+            _open_margin_list(page, "Администрирование", head_api.admin_filial_id)
         if "id" not in margin:
-            with allure.step("3 - Skidkalar katalogini ochish"):
-                base.open_route("anor/mkr/margin_list", heading="Скидки/наценки")
             existing = find_list_record(base, "margin_list", "name", margin["name"])
             if existing is None:
                 with allure.step(f"4 - Alohida faol «{label}» {percent}% yozuvini yaratish"):
@@ -120,12 +146,12 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                     base.checkbox(label="Статус", expect_checked=True)
                 with allure.step(f"5 - «{label}» yozuvini saqlash"):
                     base.click(name="Сохранить", exact=True)
-                    base.expect_page(heading="Скидки/наценки", url="anor/mkr/margin_list")
+                    base.expect_page(heading=MARGIN_TITLE, url=MARGIN_LIST)
             else:
                 margin["preparation"] = "reused_existing"
             with allure.step("Chegirma IDsi va qiymatlarini tekshirish"):
                 api = state.admin(head_filial=True)
-                saved = api.one("anor/mkr/margin_list:table", ["margin_id", "name"],
+                saved = api.one(MARGIN_TABLE, ["margin_id", "name"],
                                 filters=["name", "=", margin["name"]])
                 margin["id"] = positive_id(saved["margin_id"])
                 persist(margin["preparation"])
@@ -136,9 +162,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                 base.grid(margin["name"], margin["code"], label, "Активный")
                 persist("margin_verified")
         with allure.step("6 - Test uchun tayyorlangan filialda chegirmalar ro'yxatini ochish"):
-            base.switch_filial(name=filial_name)
-            base.navigate_to(tab="Справочники", name="Скидки/наценки")
-            base.expect_page(heading="Скидки/наценки", url="anor/mkr/margin_list")
+            _open_margin_list(page, filial_name, margin["filial_id"])
         if margin["id"] not in filial_before:
             with allure.step("7 - Filialga biriktirish katalogini ochish"):
                 base.click(name="Прикрепление", exact=True)
@@ -158,7 +182,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                 base.wait_for_loader()
                 persist("filial_attached")
                 api = state.admin()
-                filial_after = {positive_id(row["margin_id"]) for row in api.table("anor/mkr/margin_list:table", ["margin_id"])}
+                filial_after = {positive_id(row["margin_id"]) for row in api.table(MARGIN_TABLE, ["margin_id"])}
                 margin["filial_ids_after"] = sorted(filial_after)
                 if filial_after != filial_before | {margin["id"]}:
                     raise APIError("Filial skidkalari oldingi IDlar va yangi skidka IDsi yig'indisiga teng emas")
@@ -171,7 +195,7 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
         with allure.step('10 - Aynan test ish zonasining biriktirish formasini ochish'):
             base.grid_controller(search=room_name)
             open_room_attachment(base, room_name)
-        base.tab(name="Скидки/наценки", section=True)
+        base.tab(name=MARGIN_TITLE, section=True)
         if margin["id"] not in room_before:
             with allure.step("11 - Test chegirmasini ish zonasining Доступные ro'yxatidan biriktirish"):
                 base.tab(name="Доступные")
