@@ -14,6 +14,7 @@ Legacy locator fallback yoki API biznes amali yo'q.
 import re
 from contextlib import contextmanager
 from decimal import Decimal
+from types import SimpleNamespace
 from urllib.parse import parse_qs, urlparse, urlencode
 
 import allure
@@ -21,6 +22,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
+from tests.runners.helpers.session_recovery.controller import resolve_table_response
 from tests.shared.grid_columns import require_single_page, grid_columns
 from tests.test_orders.helpers.navigation import (
     close_client_payment,
@@ -46,8 +48,10 @@ def debt_table_loaded(page):
                 and response.request.method == "POST"
                 and "column" in response.request.post_data_json.get("p", {}))
 
-    with page.expect_response(matches) as loaded:
+    loaded = SimpleNamespace()
+    with page.expect_response(matches) as pending:
         yield loaded
+    loaded.value = resolve_table_response(page, pending.value)
     if loaded.value.status != 200:
         raise AssertionError(f"Qarzlar ro‘yxatini yuklash HTTP {loaded.value.status}")
     loaded.value.finished()

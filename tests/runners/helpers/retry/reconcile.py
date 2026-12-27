@@ -54,6 +54,7 @@ READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/servi
                 "anor/mrf/robot+add:roles", "biruni/md/user_form_list:form_table",
                 "biruni/md/role_form_list:form_table",
                 "anor/mr/person/legal_person+edit:name_is_valid",
+                "anor/mdeal/order/change_price_type:price_type",
                 "anor/mdeal/order/order+add$get_last_purchase_prices",
                 "anor/mdeal/order/order+edit$get_last_purchase_prices", "biruni/m$telegram_channel_info",
                 "anor/mkw/purchase/purchase+add:currency_rate",
