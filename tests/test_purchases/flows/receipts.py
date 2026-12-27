@@ -183,15 +183,20 @@ def post_receipt(case, supplier, purchase_number, lot, receipt, *, quantity=10, 
         base.input(label="Склад", expect_value=WAREHOUSE)
         row = base.grid(case.product, lot, str(quantity), "5 000", str(quantity * 5000))
         if expense:
-            # The summary can show just the amount, with the number on the allocation step.
+            # purchase_extra_cost_amount belongs to the purchase. The receipt's
+            # own allocation is in extra_costs, keyed by expense document number.
             grid = case.page.locator("main smt-table:visible, main smt-data-table:visible").first
             labels = grid_labels(grid)
-            label = "Сумма дополнительных расходов"
-            if label in labels:
-                raw = base.grid_cell(row, column_index(labels, label), return_value=True)
-                case.check("Kirimdagi qo‘shimcha xarajat summasi", amount, parse_amount(raw.removeprefix(number + ":")))
+            details = "Дополнительные расходы"
+            if details in labels:
+                raw = base.grid_cell(row, column_index(labels, details), return_value=True)
+                document, _, allocated = raw.partition(":")
+                case.check("Kirimga biriktirilgan xarajat raqami", number, document.strip())
             else:
-                base.grid(case.product, lot, number + ":", str(amount))
+                # In the amount-only layout the allocation step identifies the document.
+                raw = base.grid_cell(row, column_index(labels, "Сумма дополнительных расходов"), return_value=True)
+                allocated = raw.removeprefix(number + ":")
+            case.check("Kirimdagi qo‘shimcha xarajat summasi", amount, parse_amount(allocated))
         status = "Новое" if for_mobile else "Завершено"
         base.ui_select(label="Статус", value=status)
     with allure.step(f"{quantity} donalik kirimni «{status}» holatida saqlash"):
