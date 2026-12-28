@@ -32,7 +32,7 @@ pytestmark = [
 CISLINK_FILES = {f"{name}.txt" for name in "catal gseria gdoc client credit sr wh plname pl plbycl sales order rest proutes eroutes promo disc discfact".split()}
 
 
-def _read_cislink(path, end, price_type, client, manfid):
+def _read_cislink(path, start, end, price_type, client, manfid):
     files = archive_files(path, CISLINK_FILES)
     required = {
         "plname.txt": ("prname", "manfid"), "client.txt": ("clientname", "manfid"),
@@ -58,8 +58,8 @@ def _read_cislink(path, end, price_type, client, manfid):
             for index, row in enumerate(rows, 2):
                 day = datetime.strptime(row[header.index("doc_date")], "%Y%m%d").date()
                 number = row[header.index("doc_number")].strip()
-                if not number or not end - timedelta(days=45) <= day <= end:
-                    raise AssertionError(f"CisLink order.txt, {index}-qator: raqam yoki sana noto‘g‘ri ({day}, davr oxiri {end})")
+                if not number or not start <= day <= end:
+                    raise AssertionError(f"CisLink order.txt, {index}-qator: raqam yoki sana noto‘g‘ri ({day}, davr {start}–{end})")
                 orders[day, number] += 1
     export_summary(counts, details=("order.txt", "sales.txt"), label=f"CisLink {end}")
     return orders
@@ -70,9 +70,9 @@ def run_report_cislink_check(page):
 
     1. Setup baseline'dagi filialda CisLink reportini ochish.
     2. Har bir run uchun setup narx turi bilan yangi template yaratish.
-    3. Main formada template tanlab, period va `До` sanasini sozlash.
+    3. Shablonni tanlab, oxirgi 45 kun va avtomatik `До` sanasini tekshirish.
     4. ZIP tarkibi, setup narxi, mijoz va buyurtma sanalarini tekshirish.
-    5. Davr oxirini surib, ikki eksportdagi umumiy davr buyurtmalarini solishtirish.
+    5. Davrni qo‘lda tanlab, ikki eksportdagi umumiy davr buyurtmalarini solishtirish.
     """
     setup = report_setup("price_type_name_UZB")
     price_type_name = setup["price_type_name_UZB"]
@@ -122,18 +122,21 @@ def run_report_cislink_check(page):
         base.b_input(label="Шаблон", expect_value=template_name)
 
     with allure.step("4 - CisLink TXT fayllari, setup ma’lumotlari va buyurtma sanalari"):
-        with report_request(page, "cislink", setup, dates={"begin_date": today - timedelta(days=45), "end_date": today}, template=template):
+        start = today - timedelta(days=45)
+        with report_request(page, "cislink", setup, dates={"begin_date": start, "end_date": today}, template=template):
             path = generate_and_verify_download(base, "Сформировать", "cislink", f"cislink_pw{run_suffix}.zip", expected_suffix=".zip")
-        orders = _read_cislink(path, today, price_type_name, client, manfid)
+        orders = _read_cislink(path, start, today, price_type_name, client, manfid)
 
     with allure.step("5 - Oxirgi buyurtma kunini chiqarib, umumiy davrdagi buyurtmalarni solishtirish"):
         earlier = max((day for day, _ in orders), default=today) - timedelta(days=1)
-        base.date_picker(label="До", date=earlier)
+        control_start = min(start, earlier)
+        base.radio("Пользовательский период", click=True, expect_checked=True)
+        base.date_picker(label="Начало", date=control_start)
+        base.date_picker(label="Конец", date=earlier)
         base.b_input(label="Шаблон", expect_value=template_name)
-        with report_request(page, "cislink", setup, dates={"end_date": earlier}, template=template):
+        with report_request(page, "cislink", setup, dates={"begin_date": control_start, "end_date": earlier}, template=template):
             path = generate_and_verify_download(base, "Сформировать", "cislink", f"cislink_before_pw{run_suffix}.zip", expected_suffix=".zip")
-        previous = _read_cislink(path, earlier, price_type_name, client, manfid)
-        start = today - timedelta(days=45)
+        previous = _read_cislink(path, control_start, earlier, price_type_name, client, manfid)
         expected = {key: n for key, n in orders.items() if start <= key[0] <= earlier}
         actual = {key: n for key, n in previous.items() if key[0] >= start}
         if expected != actual:

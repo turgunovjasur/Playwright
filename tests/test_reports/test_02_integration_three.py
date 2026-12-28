@@ -99,7 +99,7 @@ def run_report_integration_three_check(page):
     3. Settings rejimida Documents, Balances va Warehouses ustunlari defaultlarini tekshirish.
     4. HTML preview hosil qilib, uchta nomlangan sheetni ketma-ket ochish.
     5. XLSX va preview qatorlarini, sanalarni va har bir qoldiq tenglamasini tekshirish.
-    6. Setup mahsuloti qoldig‘ini material hisoboti bilan solishtirish.
+    6. Material hisobotida jami va band miqdordan erkin qoldiqni hisoblab, NEON bilan solishtirish.
     7. Savdo mavjud bo‘lsa bitta buyurtmani ID bo‘yicha ochib summasini tekshirish.
     """
     setup = report_setup()
@@ -152,11 +152,16 @@ def run_report_integration_three_check(page):
         sales = _sales_by_id(documents, month_start, today)
         allure.attach(f"Hujjat qatorlari {len(documents)}, qoldiq qatorlari {len(stock)}, sotuvlar {len(sales)}", name="NEON qamrovi", attachment_type=allure.attachment_type.TEXT)
 
-    with allure.step("6 - Setup mahsuloti bo‘yicha NEON va material hisoboti qoldiqlarini solishtirish"):
+    with allure.step("6 - NEON qoldig‘ini asosiy ombordagi erkin qoldiq bilan solishtirish"):
         row = material_line(material_report(page, include_empty=True), "Основной склад", product)
-        expected = parse_amount(row["ИТОГО"] or 0)
-        if quantity != expected:
-            raise AssertionError(f"Asosiy omborda NEON qoldig‘i {quantity}, material hisobotida {expected}")
+        physical = parse_amount(row["ИТОГО"] or 0)
+        booked = parse_amount(row["Забронировано"] or 0)
+        available = parse_amount(row["Доступный остаток"] or 0)
+        allure.attach(f"Jami {physical}, band {booked}, erkin {available}, NEON {quantity}", name="Asosiy ombor qoldig‘i", attachment_type=allure.attachment_type.TEXT)
+        if physical - booked != available:
+            raise AssertionError(f"Material hisoboti: jami {physical} − band {booked} ≠ erkin qoldiq {available}")
+        if quantity != available:
+            raise AssertionError(f"Asosiy omborda NEON qoldig‘i {quantity}, material hisobotida erkin qoldiq {available}")
 
     if sales:
         identity = max(sales, key=sales.get)
