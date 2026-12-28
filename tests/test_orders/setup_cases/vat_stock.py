@@ -1,15 +1,13 @@
 """Create opening stock in the test's own branch without buying a license."""
-from contextlib import nullcontext
-
 import allure
 
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.core.state import CONTRACTS
 from tests.api.helpers.license import receiver_license
 from tests.api.helpers.operators import operator_session
 from tests.api.helpers.stock import BALANCES, find_balance, post_balance, save_balance
 from tests.runners.helpers.retry.checkpoints import value
-from tests.test_orders.helpers.discounts import parse_amount
 
 
 QUANTITY = 10
@@ -64,12 +62,8 @@ def prepare_stock(admin, state, baseline, products, warehouse):
     if expected_id and (not previous or positive_id(previous["balance_id"]) != expected_id):
         raise APIError(f"{number}: oldingi kirim IDsi mos kelmadi. Yangi kirim yuborilmadi")
     if previous is None or previous["posted"] != "Y":
-        # The built-in admin may save a draft but cannot post stock. Use the
-        # same temporary QA license handoff as the inter-branch setup.
-        seat = nullcontext()
-        if baseline.get("license_id"):
-            seat = receiver_license(baseline, state.code, state["user_id"])
-        with seat:
+        # The built-in admin may save a draft but cannot post stock.
+        with receiver_license(baseline, state.code, state["user_id"]):
             operator, info = operator_session(state)
             filials = {str(f[0]) for project in info.get("projects", []) if project.get("code") == operator.project_code
                        for f in project.get("filials", []) if f}

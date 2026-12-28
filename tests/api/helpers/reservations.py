@@ -40,3 +40,17 @@ def check_only_order(external, sale, order_id):
         lambda: external.rows(orders.order_export, "order", {"client_codes": [sale["client"]]}), bool,
     )
     check("Noyob mijozning barcha buyurtmalari", [str(row["deal_id"]) for row in rows], [order_id])
+
+
+def prepare_reserved_order(smartup):
+    _, external, _ = smartup
+    prepared, sale = stocked_sale(smartup)
+    order_id = reserve_four(external, prepared, sale)
+    return external, prepared, sale, order_id
+
+
+def prepare_new_order(api, smartup):
+    prepared, sale = stocked_sale(smartup)
+    identity = draft(api, prepared, sale)
+    change_status(api, identity, "B#N")
+    return prepared, sale, identity

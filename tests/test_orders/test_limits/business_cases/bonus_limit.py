@@ -5,32 +5,41 @@ API biznes tekshiruvida ishlatilmaydi. Har saqlash o‘z runner qadamidir.
 """
 from decimal import Decimal
 import json
-import re
 from urllib.parse import urlsplit, unquote
 import allure
 import pytest
 from playwright.sync_api import expect
-from tests.test_orders.helpers.flows.order import select_order_client, existing_order, open_new_order, select_order_product, save_order_by_reference, reopen_order_goods, promotion_card
+from scripts.atomic_files import write_atomic
+from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
+    finish_offers,
+    open_promotions_tab,
+    fill_cash_order_summary,
+    open_order_offers,
+    select_client_product,
+    existing_order,
+    open_new_order,
+    save_order_by_reference,
+    reopen_order_goods,
+    promotion_card,
+)
+from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.test_orders.helpers.flows.order_status import cancel_order
 from utils.base_pages import UI_TIMEOUT_MS
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.preparation.stock_guard import require_available
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive]
 
 
-def _number(value):
-    return Decimal(re.sub(r"\s+", "", str(value)).replace(",", "."))
-
-
 def _remember(case, directory):
     path = directory / "bonus-limit-chain.json"
     content = json.dumps(case.promotions, ensure_ascii=False, indent=2) + "\n"
-    temp = path.with_suffix(".tmp")
-    temp.write_text(content)
-    temp.replace(path)
+    write_atomic(path, content)
     allure.attach(content, "Umumiy bonus limiti zanjiri", allure.attachment_type.JSON)
 
 
@@ -51,12 +60,12 @@ def _counter(case, expected):
         expect(grid).to_have_count(1)
         row = base.grid(case.bonus_product, "Товар", root=grid)
         expect(grid.locator(".smt-data-row")).to_have_count(1)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         observed = []
         for label, value in (("Кол-во выданного бонуса", expected), ("Лимит", 2)):
             if labels.count(label) != 1:
                 raise AssertionError(f"Bonus limitida yagona ustun kerak: {label}; {labels}")
-            actual = _number(base.grid_cell(row, labels.index(label), return_value=True))
+            actual = parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True))
             case.check(f"Umumiy aksiya: {label}", Decimal(value), actual)
             observed.append(actual)
         allure.attach(f"Aksiya ID {action_id} · {case.bonus_product}",
@@ -70,24 +79,17 @@ def _saved_order(case, quantity, status, bonus_expected):
     amount = Decimal(quantity) * Decimal("7000")
     for label, value in (("ИД заказа", case.orders[-1]), ("Клиент", case.client), ("Статус", status), ("Тип оплаты", "Наличные деньги")):
         base.form_view(label=label, expect_value=value)
-    case.check("Saqlangan order summasi", amount, _number(base.form_view(label="Сумма заказа", return_value=True)))
-    grid = page.locator("smt-table:visible").last
-    expect(grid.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.product, case.price_type, "Основной склад", root=grid)
-    labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    case.check("Saqlangan order summasi", amount, parse_amount(base.form_view(label="Сумма заказа", return_value=True)))
+    row, labels = single_order_line(base, case.product, case.price_type, "Основной склад")
     for label, value in (("Количество продажи", quantity), ("Цена", 7000), ("Итого", amount)):
-        case.check(f"Saqlangan mahsulot: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+        case.check(f"Saqlangan mahsulot: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     if not bonus_expected:
-        expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
-        case.check("Saqlangan bonus bo‘limi soni", 0, page.get_by_role("tab", name="Акция", exact=True).count())
+        expect_no_bonus_tab(case, page, "Saqlangan bonus bo‘limi soni")
         return
     base.tab(name="Акция")
-    grid = page.locator("smt-table:visible").last
-    expect(grid.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
-    labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    row, labels = single_order_line(base, case.bonus_product, case.promotions["bonus"]["name"])
     for label, value in (("Количество продажи", 1), ("Цена", 0), ("Итого", 0)):
-        case.check(f"Saqlangan bonus: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+        case.check(f"Saqlangan bonus: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
 
 
 def run_quota_order(case, directory, *, key, quantity, used_before, used_after, bonus_expected, status, initial_stock=False):
@@ -98,8 +100,7 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
     case.price_type = case.promotions["prices"]["quota"]["name"]
     case.checkpoint()
     with allure.step("1 - Oddiy orderlar ro‘yxatidan boshlash"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     identity = existing_order(case)
     if not identity:
         if initial_stock:
@@ -112,38 +113,27 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
         require_available(case, quantity, bonus_quantity=1 if bonus_expected else 0)
         open_new_order(page)
         with allure.step(f"2 - {case.client}: {quantity} dona mahsulot"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            select_order_product(page, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value=str(quantity), press_tab=True)
         with allure.step("3 - Global limitga mos bonus taklifi"):
             # Fresh Add lazily fetches the offers when this tab is opened.
-            with page.expect_response(lambda response: response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith("/order/order+add:find_extra_data")) as offers:
-                base.tab(name=re.compile(r"^Акции"))
-            case.check("Aksiya ro‘yxati yuklash javobi", 200, offers.value.status)
-            offers.value.finished()
-            base.wait_for_loader()
+            open_order_offers(case, caption="Aksiya ro‘yxati yuklash javobi")
             card = page.locator("article").filter(has=page.get_by_text(case.promotions["bonus"]["name"], exact=True))
             if bonus_expected:
                 card = promotion_card(page, case.promotions["bonus"]["name"])
                 base.checkbox(locator=card.get_by_role("switch"), expect_checked=False)
                 row = base.grid(case.bonus_product, "Товар", root=card)
-                headers = [" ".join(v.split()) for v in card.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+                headers = grid_labels(card)
                 if headers.count("Значение") != 1:
                     raise AssertionError(f"Bonus previewda Значение ustuni yagona emas: {headers}")
-                case.check("Limitdan oshmagan taklif: bonus 1", Decimal(1), _number(base.grid_cell(row, headers.index("Значение"), return_value=True)))
+                case.check("Limitdan oshmagan taklif: bonus 1", Decimal(1), parse_amount(base.grid_cell(row, column_index(headers, "Значение"), return_value=True)))
                 base.checkbox(locator=card.get_by_role("switch"), checked=True)
             else:
                 expect(card).to_have_count(0)
                 case.check("Limit tugagach shu aksiya taklifi soni", 0, card.count())
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1 if bonus_expected else 0)
+            expect_selected_promotions(page, 1 if bonus_expected else 0)
         with allure.step("4 - To‘lov turi, summa va saqlash statusi"):
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value=str(quantity * 7000))
-            base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value=status)
+            fill_cash_order_summary(base, total=str(quantity * 7000), discount="0", reference=case.reference, status=status)
         identity = save_order_by_reference(page, case.reference)
     case.remember_order(identity)
     case.promotions["orders"][key] = {"id": identity, "client": case.client, "reference": case.reference, "quantity": quantity, "status": status, "stage": "saved_unverified"}
@@ -153,30 +143,28 @@ def run_quota_order(case, directory, *, key, quantity, used_before, used_after, 
     # Edit fetches offers while opening, before the user opens the Actions tab.
     with page.expect_response(lambda response: response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith("/order/order+edit:find_extra_data")) as reopened_offers:
         reopen_order_goods(page)
-    case.check("Qayta ochilgan aksiya ro‘yxati yuklash javobi", 200, reopened_offers.value.status)
-    reopened_offers.value.finished()
-    base.wait_for_loader()
+    finish_offers(case, base, reopened_offers, caption="Qayta ochilgan aksiya ro‘yxati yuklash javobi")
     with allure.step("6 - Qayta ochilganda mahsulot, narx turi va bonus saqlangan"):
         base.input(label="Кол-во", expect_value=str(quantity))
         row = page.locator(".smt-data-row:visible").filter(has=page.get_by_text(case.price_type, exact=True))
         expect(row).to_have_count(1)
         base.b_input(label="Название", expect_value=case.product)
         base.text(case.price_type, "Основной склад", root=row)
-        base.tab(name=re.compile(r"^Акции"))
+        open_promotions_tab(base)
         base.wait_for_loader()
         reopened_card = page.locator("article").filter(has=page.get_by_text(case.promotions["bonus"]["name"], exact=True))
         if bonus_expected:
             reopened_card = promotion_card(page, case.promotions["bonus"]["name"])
             base.checkbox(locator=reopened_card.get_by_role("switch"), expect_checked=True)
             bonus_row = base.grid(case.bonus_product, "Товар", root=reopened_card)
-            headers = [" ".join(v.split()) for v in reopened_card.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+            headers = grid_labels(reopened_card)
             if headers.count("Значение") != 1:
                 raise AssertionError(f"Qayta ochilgan bonusda Значение ustuni yagona emas: {headers}")
-            case.check("Qayta ochilgan bonus miqdori", Decimal(1), _number(base.grid_cell(bonus_row, headers.index("Значение"), return_value=True)))
+            case.check("Qayta ochilgan bonus miqdori", Decimal(1), parse_amount(base.grid_cell(bonus_row, column_index(headers, "Значение"), return_value=True)))
         else:
             expect(reopened_card).to_have_count(0)
             case.check("Qayta ochilganda tugagan aksiya taklifi soni", 0, reopened_card.count())
-        expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1 if bonus_expected else 0)
+        expect_selected_promotions(page, 1 if bonus_expected else 0)
         base.click(name="Далее", exact=True)
         base.b_input(label="Тип оплаты", expect_value="Наличные деньги")
         base.input(label="ИТОГО", expect_value=str(quantity * 7000))
@@ -195,8 +183,7 @@ def run_release_limit(case, directory):
     case.remember_order(original["id"])
     with allure.step("1 - Order listdan boshlash"):
         base = OrderPage(case.page)
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     if not reuse("bonus_before_cancel"):
         _counter(case, 2)
         verified("bonus_before_cancel")

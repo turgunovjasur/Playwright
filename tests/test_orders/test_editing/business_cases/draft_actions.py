@@ -2,20 +2,31 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    client_order_rows,
+    expect_order_identity,
+    existing_order,
+    open_new_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
+    select_order_client,
+    select_order_product,
+)
+from tests.test_orders.helpers.flows.settlement import (
+    request_status_change,
+    change_order_status,
+    search_order_by_id,
+)
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, OrderPage
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, select_saved_order, start_goods,
 )
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_new_order, open_order_summary, reopen_order_goods,
-    save_edited_order, save_order_by_reference, select_order_client, select_order_product,
-)
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
-from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
-from tests.shared.list_search import search_list_by_field
 
 
 TTN = "Номер товарно-транспортной накладной"
@@ -96,9 +107,7 @@ def run_copy_discard(case):
         expect(dialog).to_be_hidden()
         base.expect_page(heading="Заказы", url="order_list")
         cols = grid_columns(page, {"id": "ИД заказа", "client": "Клиент"}, search_name="Клиент")
-        search_list_by_field(base, "order_list", "person_name", case.client)
-        rows = page.locator("smt-data-table:visible .smt-data-row")
-        expect(rows).to_have_count(2)
+        rows = client_order_rows(case, base, count=2)
         ids = set()
         for row in rows.all():
             expect(base.grid_cell(row, cols["client"])).to_have_text(case.client)
@@ -108,9 +117,8 @@ def run_copy_discard(case):
         copy_id, = ids - {original["id"]}
         case.remember_order(copy_id)
     with allure.step("3. Nusxa kartasini ochish"):
-        base.open_route(f"trade/tdeal/order/order_view?deal_id={copy_id}", heading="Заказ / Просмотр")
-        base.form_view(label="ИД заказа", expect_value=copy_id)
-        base.form_view(label="Клиент", expect_value=case.client)
+        open_order_view(base, copy_id)
+        expect_order_identity(base, copy_id, case.client)
         base.form_view(label="Статус", expect_value="Черновик")
         base.form_view(label="Сумма заказа", expect_value="100", remove_spaces=True)
     reopen_order_goods(page)
@@ -166,17 +174,14 @@ def run_order_validation(case):
         change_order_status(page, identity, current=current, target=target)
         base.form_view(label="Тип оплаты", expect_value="")
     with allure.step("5. Qayta ishlanayotgan buyurtmani ID bo‘yicha topish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         cols = search_order_by_id(page, identity, fields={"status": "Статус"})
         row = base.grid(identity, case.client)
         expect(base.grid_cell(row, cols["id"])).to_have_text(identity)
     for target in ("В ожидании", "Отгружен", "Доставлен", "Архив"):
         with allure.step(f"To‘lov turisiz «{target}»ga o‘tish rad etiladi"):
             expect(base.grid_cell(row, cols["status"])).to_have_text("В обработке")
-            base.click(name="Изменить статус", exact=True, root=row)
-            base.click(name=target, role="menuitem", exact=True)
-            base.confirm_biruni(f"Изменить статус на {target}?")
+            request_status_change(base, row, target)
             base.close_biruni_alert("A02-16-047", "Выберите тип оплаты!", identity)
     with allure.step("6. Rad etilgan urinishlardan keyin shu ID va status saqlangan"):
         open_saved(case, order, status="В обработке").form_view(label="Тип оплаты", expect_value="")

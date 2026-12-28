@@ -11,13 +11,14 @@ from playwright.sync_api import expect
 
 from .reads import (ReadRequest, SessionRecoveryError, dismiss_denied_read, observed_form_read,
                     pending_list_destination, prepare_resume)
+from utils.license_errors import LICENSE_DENIAL
 from tests.runners.helpers.environment import ModuleEnvironmentError
 from utils.base_pages.angular_page_errors import MODEL_ALERT, check_observed_error, finish_model_recovery
 
 
 ACTIVE_SESSIONS = WeakKeyDictionary()
 AUTH_TIMEOUT = 30_000
-LICENSE_DENIAL = 'Нет лицензии для входа в систему!'
+LOCK_PASSWORD = 'app-session-lock input:is([type="password"], [placeholder="Пароль"])'
 
 
 def _draft_values(page, *, list_reload=False):
@@ -65,12 +66,13 @@ class SessionRecovery:
         self.lookup = None
         self.grid_settings = None
         self.rejected = []
-        self.successful = set()
+        self.successful = {}
+        self.resumed_tables = {}
         self.completed_forms = {}
         self.failure = None
         self.recovering = False
         self.lock = page.locator('app-session-lock')
-        self.password_input = self.lock.locator('input[type="password"], input[placeholder="Пароль"]').filter(visible=True)
+        self.password_input = page.locator(LOCK_PASSWORD).filter(visible=True)
 
     def capture(self, response):
         address = urlsplit(response.url)
@@ -87,23 +89,30 @@ class SessionRecovery:
                 if previous is None or started > previous[1]:
                     self.completed_forms[address.path] = ReadRequest.from_response(response), started
             if self.recovering and '/biruni/s$log_in' not in address.path:
-                self.successful.add(ReadRequest.from_response(response))
+                self.successful[ReadRequest.from_response(response)] = response
 
     def event(self, status, **details):
         self.record({'kind': 'ui_session_lock', 'status': status,
                      'attempt': self.attempts, 'business_requests_replayed': 0, **details})
 
-    def handle_pending_lock(self):
+    def handle_pending_lock(self, *, wait_for_prompt=False):
         # evaluate()/is_visible() do not trigger Playwright's locator handler.
         # A web-first assertion does, using the same single owner as UI actions.
         if not self.rejected or self.recovering:
             return
         if not self.password_input.is_visible():
             # A model load error may render a frame before the session lock.
-            if not (any(urlsplit(r.url).path.endswith(':model') for r in self.rejected)
-                    and self.page.locator(MODEL_ALERT).first.is_visible()):
+            if not wait_for_prompt and not (
+                any(urlsplit(r.url).path.endswith(':model') for r in self.rejected)
+                and self.page.locator(MODEL_ALERT).first.is_visible()
+            ):
                 return
-            self.password_input.wait_for(state='visible', timeout=AUTH_TIMEOUT)
+            # A locator wait can trigger the handler, which closes the prompt
+            # before the wait can see it. Observe the DOM until the assertion can run.
+            self.page.wait_for_function(
+                'selector => [...document.querySelectorAll(selector)].some(el => el.checkVisibility({visibilityProperty: true}))',
+                arg=LOCK_PASSWORD, timeout=AUTH_TIMEOUT,
+            )
         expect(self.password_input).to_be_hidden(timeout=AUTH_TIMEOUT)
 
     def unlock(self, _locator):
@@ -142,7 +151,7 @@ class SessionRecovery:
             plan = None
         # A list populating its rows adds unchecked selection boxes. Preserve
         # search, filters, selected rows, and all editable form inputs.
-        list_read = plan is not None and plan.kind in {'list_reload', 'table'}
+        list_read = plan is not None and plan.kind in {'list_reload', 'table', 'list_preferences'}
         before_values = _draft_values(self.page, list_reload=list_read)
         initial_grid = (plan is not None and plan.kind == 'none' and bool(batch)
                         and urlsplit(before_url).path.endswith('/a2/anor/mdeal/order/offset/offset_detail_list')
@@ -197,6 +206,13 @@ class SessionRecovery:
             raise SessionRecoveryError('Qayta kirish yoki o‘qishni tiklash vaqtida yana 401 qaytdi')
         if self.page.url != expected_url:
             raise SessionRecoveryError('O‘qishni tiklashda sahifa o‘zgardi')
+        if list_read:
+            for denied in batch:
+                request = ReadRequest.from_response(denied)
+                resumed = self.successful.get(request)
+                if (request in reads and request.path.endswith(':table') and resumed is not None
+                        and resumed.request.timing['startTime'] > denied.request.timing['startTime']):
+                    self.resumed_tables[denied] = resumed
         del self.rejected[:len(batch)]
         self.recovering = False
         self.event('recovered', user_id=self.user_id, resumed_read=plan.kind)
@@ -267,6 +283,17 @@ class SessionRecovery:
             raise ModuleEnvironmentError(f"Sessiya parolini tasdiqlash HTTP {login.value.status} bilan rad etildi")
         if login.value.status != 200:
             raise SessionRecoveryError(f'Parol tasdig‘i HTTP {login.value.status} bilan tugadi')
+
+
+def resolve_table_response(page, response):
+    """A response waiter can finish before the next UI action handles the lock."""
+    controller = ACTIVE_SESSIONS.get(page)
+    if controller is None or response.status != 401 or response.text().strip() != LICENSE_DENIAL:
+        return response
+    if response in controller.rejected:
+        controller.handle_pending_lock(wait_for_prompt=True)
+    # Only the exact denied response can be replaced after verified recovery.
+    return controller.resumed_tables.get(response, response)
 
 
 @contextmanager

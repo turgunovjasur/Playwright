@@ -35,7 +35,13 @@ def load_local_dotenv(env):
     path = ROOT / ".env"
     if not path.exists():
         return False
+    # The parent has already resolved the Head profile into the verified new company.
+    created = env.get("SMARTUP_PLAN_CREATED_COMPANY")
+    pinned_company = (created and created == env.get("COMPANY_CODE")
+                      and env.get("SMARTUP_PLAN_BASELINE") and env.get("SMARTUP_PLAN_STAGE"))
     for key, value in dotenv_values(path, interpolate=False).items():
+        if pinned_company and key in {"COMPANY_CODE", "COMPANY_PASSWORD", "HEAD_ADMIN_EMAIL", "HEAD_ADMIN_PASSWORD"}:
+            continue
         if value is not None and key not in RUNTIME_KEYS and not key.startswith("SMARTUP_PLAN_"):
             env[key] = value
     return True
@@ -86,3 +92,15 @@ def describe_settings(env, *, setup_target=None):
             values.extend(f"{name}={int(target == setup_target)}" for name, target in SETUP_TARGETS.items())
         values.extend(f"{field}={env[key]}" for field, (key, _) in fields.items())
         print(f"[{section}] " + "  ".join(values))
+
+
+def env_flag(env, name):
+    return env.get(name, "0") == "1"
+
+
+def enable_setup_flags(env, *, headless, new_code, disable_license_policy):
+    for enabled, key in (
+        (headless, "HEADLESS"), (new_code, "NEW_CODE"), (disable_license_policy, "DISABLE_LICENSE_POLICY"),
+    ):
+        if enabled:
+            env[key] = "1"

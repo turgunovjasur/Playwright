@@ -6,6 +6,12 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import (
+    close_client_payment,
+    open_client_payments,
+    open_order_list,
+    OrderPage,
+)
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.settlement import (
@@ -13,13 +19,11 @@ from tests.test_orders.helpers.flows.settlement import (
 )
 from tests.test_orders.helpers.flows.settlement_order import create_and_archive, verify_balances
 from tests.test_orders.helpers.flows.stock import read_stock
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
 
 
 def _payments(base):
-    base.navigate_to(tab="Финансы", name="Оплаты от клиентов")
-    base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+    open_client_payments(base)
 
 
 def _select_payment(case, payment, posted):
@@ -68,8 +72,7 @@ def run_payment_reversal(case):
     page, base = case.page, OrderPage(case.page)
     amount = Decimal(14000)
     with allure.step("1 - Mijozning yagona qarzi va sotuvdan keyingi qoldiq"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         verify_balances(case, debt=0, prepayment=0, debts={})
         source = create_and_archive(case, key="order", quantity=2, amount=amount, through_delivery=True)
         debts = {source: amount}
@@ -84,8 +87,7 @@ def run_payment_reversal(case):
         base.click(name="Сохранить", exact=True)
         base.confirm_biruni("Сохранить?")
         base.expect_page(heading="Оплата от клиента / Создание", url=re.compile(r"cashin(?:\+|%2[bB])add"))
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+        close_client_payment(base)
         _select_payment(case, payment, "Нет")
         payment.update(id=_payment_view(case, payment), state="draft")
         case.checkpoint()

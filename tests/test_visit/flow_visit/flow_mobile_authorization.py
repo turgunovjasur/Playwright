@@ -7,6 +7,7 @@ from time import sleep
 from typing import Callable
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
+from tests.test_visit.flow_visit.values import positive_int
 from tests.shared.authorization import current_company_code
 from utils.data_store import load_data, save_data
 from utils.report_context import record_api_context
@@ -57,14 +58,7 @@ class MobileAuthorization:
 
 
 def _positive_int(value, *, field_name):
-    """Qiymatni musbat integerga aylantirib qaytaradi."""
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError) as exc:
-        raise APIError(f"Mobile API {field_name} integer emas") from exc
-    if parsed <= 0:
-        raise APIError(f"Mobile API {field_name} musbat integer emas")
-    return parsed
+    return positive_int(value, f"Mobile API {field_name}", error=APIError)
 
 
 def _validate_device_code(value):

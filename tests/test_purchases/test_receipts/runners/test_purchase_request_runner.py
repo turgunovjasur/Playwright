@@ -1,13 +1,13 @@
 """SCN-033 · Xarid so‘rovidan shu partiya sotuvi va mijoz qarzigacha."""
 import pytest
 
+from tests.test_purchases.setup_cases.supplier import prepare_group_supplier
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, price_setup_case,
 )
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog, run_prepare_prices
 from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_purchases.test_receipts.business_cases.purchase_request import purchase_request, sell_received_lot
-from tests.test_purchases.setup_cases.supplier import run_prepare_supplier
 
 GROUP = "purchase_request"
 pytestmark = [
@@ -28,8 +28,7 @@ def test_000_catalog(business_baseline, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires("test_000_catalog")
 def test_01_prepare_supplier(purchase_case):
-    with purchase_case(GROUP) as case:
-        run_prepare_supplier(case)
+    prepare_group_supplier(purchase_case, GROUP)
 
 
 @price_setup_case

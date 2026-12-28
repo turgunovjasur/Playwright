@@ -5,12 +5,19 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
+    open_promotions_tab,
+    existing_order,
+    open_order_summary,
+    promotion_card,
+)
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.discounts import save_discount_draft
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, start_goods
-from tests.test_orders.helpers.flows.order import existing_order, open_order_summary, promotion_card
 from tests.test_orders.helpers.flows.order_status import cancel_order, restore_order
 from tests.test_orders.helpers.flows.settlement import change_order_status
 from tests.test_orders.helpers.flows.stock import read_stock
@@ -24,7 +31,7 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
         if not first:
             base.click(name="Назад", exact=True)
             if previous:
-                base.tab(name=re.compile("^Акции"))
+                open_promotions_tab(base)
                 base.checkbox(locator=promotion_card(page, name).get_by_role("switch"), checked=False)
             base.tab(name="Товар")
         base.input(label="Кол-во", value=str(quantity), press_tab=True)
@@ -32,7 +39,7 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
         base.input(label="Сумма скидки/наценки", expect_value="0")
     with allure.step(f"{name} uchun bonus {bonus} dona, chegirma {discount} USD"):
         base.click(name="Назад", exact=True)
-        base.tab(name=re.compile("^Акции"))
+        open_promotions_tab(base)
         base.wait_for_loader()
         if bonus or discount:
             card = promotion_card(page, name)
@@ -44,14 +51,13 @@ def _check_choice(case, name, *, quantity, bonus, discount, previous, first):
             base.checkbox(locator=toggle, checked=True)
         else:
             expect(page.locator("article").filter(has=page.get_by_text(name, exact=True))).to_have_count(0)
-        expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(int(bool(bonus or discount)))
+        expect_selected_promotions(page, int(bool(bonus or discount)))
         open_order_summary(page, expected_total=gross - discount)
         base.input(label="Сумма скидки/наценки", expect_value=str(-discount))
         summary = page.locator("smt-table:visible").filter(has_text="Общее кол-во")
         quantities = base.grid("Общее кол-во", root=summary)
-        headers = summary.locator(".smt-grid-header [data-smt-col-key]")
-        labels = [text.strip() for text in headers.all_text_contents()]
-        expect(base.grid_cell(quantities, labels.index("Акция"))).to_have_text(
+        labels = grid_labels(summary)
+        expect(base.grid_cell(quantities, column_index(labels, "Акция"))).to_have_text(
             re.compile(rf"^\s*Кол-во\s*:\s*{bonus}\s*$")
         )
 
@@ -70,9 +76,9 @@ def _check_saved(case, order, name, quantity, bonus, discount):
     grid = case.page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.bonus_product, name, "Основной склад", root=grid)
-    headers = [label.strip() for label in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     for label, value in (("Количество продажи", str(bonus)), ("Цена", "0"), ("Итого", "0")):
-        expect(base.grid_cell(row, headers.index(label))).to_have_text(value)
+        expect(base.grid_cell(row, column_index(headers, label))).to_have_text(value)
 
 
 def _draft(case, key, checks):

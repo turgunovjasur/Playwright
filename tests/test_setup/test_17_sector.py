@@ -2,6 +2,7 @@ import re
 
 import allure
 
+from tests.shared.inventory import open_inventory_list
 from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -22,8 +23,7 @@ def run_sector(page, code):
     sector_name = f"sector-pw{code}"
     base = AutoBasePage(page)
     with allure.step("1 - TMC ro'yxatini ochish"):
-        base.navigate_to(tab="Справочники", name="ТМЦ")
-        base.expect_page(heading="ТМЦ", url="anor/mr/product/inventory_list")
+        open_inventory_list(base)
 
     with allure.step("2 - TMC to'plamlari ro'yxatini ochish"):
         base.click(name="Наборы ТМЦ", role="link")

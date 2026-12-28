@@ -147,8 +147,14 @@ def import_goods_row(case, *, product_code, quantity, order_id=None):
         expect(preview).to_have_count(1)
         base.click(name="Добавить выбранные поля", exact=True, root=modal)
         expect(heading).to_be_hidden()
-        row = page.locator(".smt-data-row:visible").filter(has_text=case.price_type).filter(has_text="Основной склад")
-        expect(row).to_have_count(1)
-        base.b_input(label="Название", expect_value=case.product)
+        row = find_imported_goods_row(case, base)
         base.input(label="Кол-во", expect_value=str(quantity))
+    return row
+
+
+def find_imported_goods_row(case, base):
+    page = case.page
+    row = page.locator(".smt-data-row:visible").filter(has_text=case.price_type).filter(has_text="Основной склад")
+    expect(row).to_have_count(1)
+    base.b_input(label="Название", expect_value=case.product)
     return row

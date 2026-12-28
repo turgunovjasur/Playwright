@@ -1,18 +1,25 @@
 """F02. Both tabs see the same unit before either confirmed save reaches Smartup."""
 from contextlib import ExitStack
+import re
 
 import allure
 
-from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    fill_order_reference,
+    open_new_order,
+    open_order_summary,
+    select_client_product,
+)
+from tests.test_orders.helpers.navigation import open_order_view, OrderPage
+from tests.runners.helpers.retry.reconcile import is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
-from tests.test_orders.helpers.flows.order import open_new_order, open_order_summary, select_client_product
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.test_orders.helpers.flows.settlement import search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.tabs import named_tab
 
 
-SAVE = "anor/mdeal/order/order+add$save"
+SAVE = re.compile(r"/b/anor/mdeal/order/order(?:\+|%2[Bb])add(?:\$|%24)save(?:\?.*)?$")
 
 
 def _prepare(page, case, client, reference):
@@ -22,44 +29,45 @@ def _prepare(page, case, client, reference):
     base.input(label="Кол-во", value="1", press_tab=True)
     open_order_summary(page, expected_total=7000)
     base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-    base.input(label="Номер товарно-транспортной накладной", value=reference)
-    base.ui_select(label="Статус", value="Новый")
+    fill_order_reference(base, reference, "Новый")
     base.click(name="Сохранить", exact=True)
 
 
 def _submit_pair(pages):
-    # Keep both requests in the browser until both real UI confirmations.
-    # fallback() still goes through the suite's normal write guard and journal.
-    pending, arrivals = [], []
+    # Both carts share one context. A page-level URL callback intercepts even
+    # the winner's list navigation while the page routes are being removed.
+    context = pages[0].context
+    pending, arrivals = [], {}
 
     def hold(route):
-        arrivals.append(route.request)
+        request = route.request
+        if request.method != "POST" or request.frame.page not in pages:
+            return route.fallback()
+        if request.frame.page in arrivals:
+            route.abort()
+            raise AssertionError("Bitta oynadan takroriy saqlash so‘rovi keldi")
+        arrivals[request.frame.page] = request
         pending.append(route)
-        if len(pending) == 2:
-            pair = pending[:]
-            pending.clear()
-            for request in pair:
-                request.fallback()
-
-    def save_url(url):
-        return endpoint_path(url) == SAVE
+        if len(arrivals) == len(pages):
+            # Release once, through the runner's existing write guard and journal.
+            while pending:
+                pending.pop(0).fallback()
 
     def save_response(response):
-        return response.request.method == "POST" and save_url(response.url)
+        return response.request.method == "POST" and SAVE.search(response.url) is not None
 
     with ExitStack() as stack:
-        for page in pages:
-            page.route(save_url, hold)
-            stack.callback(page.unroute, save_url, hold)
+        context.route(SAVE, hold)
+        stack.callback(context.unroute, SAVE, hold)
         try:
             with ExitStack() as events:
                 responses = [events.enter_context(page.expect_response(save_response)) for page in pages]
                 for page in pages:
                     OrderPage(page).confirm_biruni("Сохранить?")
         finally:
-            for request in pending:
-                request.abort()
-    if len(arrivals) != 2 or any(item.value.request not in arrivals for item in responses):
+            for route in pending:
+                route.abort()
+    if any(item.value.request != arrivals.get(page) for page, item in zip(pages, responses)):
         raise AssertionError("Ikkala saqlash so‘rovi birgalikda yuborilmadi")
     return [result.value for result in responses]
 
@@ -104,9 +112,8 @@ def run_last_unit(case):
             search_order_by_id(current, oid)
             base.grid(oid, clients[winner], "Новый")
         with allure.step("4 - Yangi buyurtmaning mijozini, summasini va ombor rezervini tasdiqlash"):
-            base.open_route(f"trade/tdeal/order/order_view?deal_id={oid}", heading="Заказ / Просмотр")
-            base.form_view(label="ИД заказа", expect_value=oid)
-            base.form_view(label="Клиент", expect_value=clients[winner])
+            open_order_view(base, oid)
+            expect_order_identity(base, oid, clients[winner])
             base.form_view(label="Номер ТТН", expect_value=references[winner])
             base.form_view(label="Сумма заказа", expect_value="7000", remove_spaces=True)
             base.grid(case.product, case.price_type, "Основной склад")

@@ -5,19 +5,23 @@ from decimal import Decimal
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    save_to_order_view,
+    allow_order_edit_retry,
+    open_order_summary,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, OrderPage
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
-from tests.test_orders.helpers.navigation import OrderPage
+from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
 
 
 def _read_card(base, order_id, fixture):
-    base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
-    base.open_route(f"trade/tdeal/order/order_view?deal_id={positive_id(order_id)}", heading="Заказ / Просмотр")
+    open_order_list(base, a2=True)
+    open_order_view(base, positive_id(order_id))
     for label, expected in (("ИД заказа", order_id), ("Клиент", fixture["client"]),
                             ("Статус", "Черновик"), ("Кем создан", "Admin")):
         base.form_view(label=label, expect_value=expected)
@@ -63,11 +67,8 @@ def run_ordinary_goods_vat(page, baseline, directory):
                 base.input(label="Кол-во", expect_value="1")
                 base.input(label="Кол-во", value="2", press_tab=True)
                 open_order_summary(page, expected_total=2240)
-                if is_retry():
-                    allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order_id})
-                base.click(name="Сохранить", exact=True)
-                base.confirm_biruni("Сохранить?")
-                base.expect_page(heading="Заказ / Просмотр", url="order_view")
+                allow_order_edit_retry(order_id)
+                save_to_order_view(base)
                 base.form_view(label="ИД заказа", expect_value=order_id)
     with allure.step(f"Eski «Заказы» ro‘yxatidan yana №{order_id} kartasini ochish"):
         final = _read_card(base, order_id, fixture)

@@ -1,14 +1,14 @@
-from datetime import datetime
-from uuid import uuid4
 
 import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.shared.authorization import authorization
-from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
+from tests.test_reports.flow_report.report_helpers import (
+    start_admin_report,
+    generate_and_verify_download,
+    open_report,
+)
 from utils.base_pages import UI_TIMEOUT_MS
-from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -22,6 +22,14 @@ REPORT_RENDER_TIMEOUT = UI_TIMEOUT_MS
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+def _check_display_options(base, index, *extra):
+    for label in ("Отображать штрих-код", "Отображать артикул код", "Отображать единицу измерения"):
+        base.checkbox(label=label, expect_checked=True, index=index)
+    for label in extra:
+        base.checkbox(label=label, expect_checked=True)
+    base.checkbox(label="Отображать идентификатор раздела Б", expect_checked=True, index=index)
+
+
 def run_report_integration_three_check(page):
     """Testcase: Integration №3 HTML preview va XLSX downloadini tekshirish.
 
@@ -31,12 +39,7 @@ def run_report_integration_three_check(page):
     4. HTML preview hosil qilib, uchta nomlangan sheetni ketma-ket ochish.
     5. EXCEL outputni generate qilib non-empty XLSX downloadni tekshirish.
     """
-    base = AutoBasePage(page)
-    run_suffix = uuid4().hex[:8]
-    month_start = datetime.now().replace(day=1)
-
-    authorization(page, who="admin")
-    base.switch_filial(first_filial=True)
+    base, run_suffix, month_start = start_admin_report(page)
 
     with allure.step("1 - Birinchi operatsion filialda Integration №3 reportini ochish"):
         open_report(base, "integration_three", "Интеграция №3 NEON")
@@ -49,20 +52,10 @@ def run_report_integration_three_check(page):
 
     with allure.step("3 - Settings ustunlari va nomlash defaultlarini tekshirish"):
         base.tab("Настройки", section=True)
-        base.checkbox(label="Отображать штрих-код", expect_checked=True, index=0)
-        base.checkbox(label="Отображать артикул код", expect_checked=True, index=0)
-        base.checkbox(label="Отображать единицу измерения", expect_checked=True, index=0)
-        base.checkbox(label="Отображать цену реализации", expect_checked=True)
-        base.checkbox(label="Отображать цену поставки", expect_checked=True)
-        base.checkbox(label="Отображать идентификатор раздела Б", expect_checked=True, index=0)
+        _check_display_options(base, 0, "Отображать цену реализации", "Отображать цену поставки")
         base.radio("Полное название", expect_checked=True)
         base.radio("Альтернативное название", expect_checked=False)
-        base.checkbox(label="Отображать штрих-код", expect_checked=True, index=1)
-        base.checkbox(label="Отображать артикул код", expect_checked=True, index=1)
-        base.checkbox(label="Отображать единицу измерения", expect_checked=True, index=1)
-        base.checkbox(label="Отображать сумму остатков на начало", expect_checked=True)
-        base.checkbox(label="Отображать сумму остатков на конец", expect_checked=True)
-        base.checkbox(label="Отображать идентификатор раздела Б", expect_checked=True, index=1)
+        _check_display_options(base, 1, "Отображать сумму остатков на начало", "Отображать сумму остатков на конец")
         # base.checkbox(label="Отображать кол-во прихода на склад", expect_checked=True)
         # base.checkbox(label="Отображать кол-во ухода со склада", expect_checked=True)
         base.checkbox(label="Отображать название склада", expect_checked=True)

@@ -5,12 +5,12 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, save_draft, start_goods
 from tests.test_orders.helpers.flows.order import product_loaded
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.grid_columns import grid_columns
 from tests.shared.list_search import search_list_by_field
 
@@ -38,8 +38,7 @@ def run_bulk_ttn(case):
             open_saved(case, order)
     case.check("Uch xil buyurtma", 3, len({draft["id"] for draft in drafts}))
     with allure.step("2 - Birinchi va ikkinchi qoralamani belgilash"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         grid_columns(page, {"id": "ИД заказа", "client": "Клиент"})
         search_list_by_field(base, "order_list", "person_name", case.client)
         expect(page.locator("smt-data-table:visible .smt-data-row")).to_have_count(3)

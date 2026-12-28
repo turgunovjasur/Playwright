@@ -18,6 +18,26 @@ from .constants import (
 from .models import CancelRunsResult, WorkflowJob, WorkflowRun
 
 
+_SUITE_EVENTS = ("schedule", "workflow_dispatch")
+
+
+def _parse_run(item, *, details=False, default_status=""):
+    run_id = item.get("id")
+    html_url = item.get("html_url")
+    if not isinstance(run_id, int) or not isinstance(html_url, str):
+        return None
+    if not details:
+        return WorkflowRun(run_id=run_id, html_url=html_url)
+    conclusion = item.get("conclusion")
+    return WorkflowRun(
+        run_id=run_id,
+        html_url=html_url,
+        status=str(item.get("status") or default_status),
+        conclusion=str(conclusion) if conclusion is not None else None,
+        event=str(item.get("event") or ""),
+    )
+
+
 class GitHubActionsClient:
     def __init__(self, token, repository, workflow, ref):
         self.repository = repository
@@ -64,25 +84,28 @@ class GitHubActionsClient:
 
         return self.find_new_run(started_at)
 
+    def _get_items(self, url, key, **params):
+        response = self.session.get(url, params=params, timeout=30)
+        response.raise_for_status()
+        return response.json().get(key, [])
+
+    def _workflow_runs(self, *, event=None, per_page="20"):
+        url = f"https://api.github.com/repos/{self.repository}/actions/workflows/{self.workflow}/runs"
+        params = {"branch": self.ref}
+        if event is not None:
+            params["event"] = event
+        return self._get_items(url, "workflow_runs", **params, per_page=per_page)
+
     def find_active_run(self):
         """Scheduled yoki manual workflow hozir active bo'lsa qaytaradi."""
-        url = f"https://api.github.com/repos/{self.repository}/actions/workflows/{self.workflow}/runs"
-        response = self.session.get(
-            url,
-            params={"branch": self.ref, "per_page": "20"},
-            timeout=30,
-        )
-        response.raise_for_status()
-        runs = response.json().get("workflow_runs", [])
-        for item in runs:
-            if str(item.get("event", "")) not in {"schedule", "workflow_dispatch"}:
+        for item in self._workflow_runs():
+            if item.get("event") not in _SUITE_EVENTS:
                 continue
             if str(item.get("status", "")) in {"", "completed"}:
                 continue
-            run_id = item.get("id")
-            html_url = item.get("html_url")
-            if isinstance(run_id, int) and isinstance(html_url, str):
-                return WorkflowRun(run_id=run_id, html_url=html_url)
+            run = _parse_run(item)
+            if run is not None:
+                return run
         return None
 
     def active_runs(self):
@@ -92,29 +115,13 @@ class GitHubActionsClient:
         for status in ACTIVE_WORKFLOW_RUN_STATUSES:
             page = 1
             while True:
-                response = self.session.get(
-                    url,
-                    params={"status": status, "per_page": "100", "page": str(page)},
-                    timeout=30,
+                items = self._get_items(
+                    url, "workflow_runs", status=status, per_page="100", page=str(page)
                 )
-                response.raise_for_status()
-                items = response.json().get("workflow_runs", [])
                 for item in items:
-                    run_id = item.get("id")
-                    html_url = item.get("html_url")
-                    if not isinstance(run_id, int) or not isinstance(html_url, str):
-                        continue
-                    runs_by_id[run_id] = WorkflowRun(
-                        run_id=run_id,
-                        html_url=html_url,
-                        status=str(item.get("status") or status),
-                        conclusion=(
-                            str(item.get("conclusion"))
-                            if item.get("conclusion") is not None
-                            else None
-                        ),
-                        event=str(item.get("event") or ""),
-                    )
+                    run = _parse_run(item, details=True, default_status=status)
+                    if run is not None:
+                        runs_by_id[run.run_id] = run
                 if len(items) < 100:
                     break
                 page += 1
@@ -155,22 +162,13 @@ class GitHubActionsClient:
         return WorkflowRun(run_id=None, html_url=self.workflow_url)
 
     def latest_matching_run(self, earliest):
-        url = f"https://api.github.com/repos/{self.repository}/actions/workflows/{self.workflow}/runs"
-        response = self.session.get(
-            url,
-            params={"branch": self.ref, "event": "workflow_dispatch", "per_page": "10"},
-            timeout=30,
-        )
-        response.raise_for_status()
-        runs = response.json().get("workflow_runs", [])
-        for item in runs:
+        for item in self._workflow_runs(event="workflow_dispatch", per_page="10"):
             created_at = parse_github_time(str(item.get("created_at", "")))
             if created_at is None or created_at < earliest:
                 continue
-            run_id = item.get("id")
-            html_url = item.get("html_url")
-            if isinstance(run_id, int) and isinstance(html_url, str):
-                return WorkflowRun(run_id=run_id, html_url=html_url)
+            run = _parse_run(item)
+            if run is not None:
+                return run
         return None
 
     def get_run(self, run_id):
@@ -184,39 +182,17 @@ class GitHubActionsClient:
         return str(data.get("status", "")), data.get("conclusion"), str(data.get("html_url", self.workflow_url))
 
     def latest_run(self):
-        url = f"https://api.github.com/repos/{self.repository}/actions/workflows/{self.workflow}/runs"
-        response = self.session.get(
-            url,
-            params={"branch": self.ref, "per_page": "20"},
-            timeout=30,
-        )
-        response.raise_for_status()
-        runs = response.json().get("workflow_runs", [])
-        for item in runs:
-            event = str(item.get("event") or "")
-            if event not in {"schedule", "workflow_dispatch"}:
+        for item in self._workflow_runs():
+            if item.get("event") not in _SUITE_EVENTS:
                 continue
-            run_id = item.get("id")
-            html_url = item.get("html_url")
-            if isinstance(run_id, int) and isinstance(html_url, str):
-                return WorkflowRun(
-                    run_id=run_id,
-                    html_url=html_url,
-                    status=str(item.get("status") or ""),
-                    conclusion=(
-                        str(item.get("conclusion"))
-                        if item.get("conclusion") is not None
-                        else None
-                    ),
-                    event=event,
-                )
+            run = _parse_run(item, details=True)
+            if run is not None:
+                return run
         return None
 
     def delivery_statuses(self, run_id):
         url = f"https://api.github.com/repos/{self.repository}/actions/runs/{run_id}/artifacts"
-        response = self.session.get(url, params={"per_page": "100"}, timeout=30)
-        response.raise_for_status()
-        artifacts = response.json().get("artifacts", [])
+        artifacts = self._get_items(url, "artifacts", per_page="100")
         statuses = []
         for artifact in artifacts:
             name = str(artifact.get("name") or "")
@@ -256,10 +232,8 @@ class GitHubActionsClient:
 
     def suite_jobs(self, run_id):
         url = f"https://api.github.com/repos/{self.repository}/actions/runs/{run_id}/jobs"
-        response = self.session.get(url, params={"per_page": "100"}, timeout=30)
-        response.raise_for_status()
         jobs = []
-        for item in response.json().get("jobs", []):
+        for item in self._get_items(url, "jobs", per_page="100"):
             name = str(item.get("name") or "")
             suite = next(
                 (

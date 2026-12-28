@@ -1,6 +1,6 @@
 """Opening inventory documents. Callers decide when a save or post is safe."""
+from tests.api.core.state import send_contract
 from tests.api.core.client import APIError, require_fields
-from tests.api.core.state import CONTRACTS
 
 
 BALANCES = "anor/mkw/init_balance/init_inventory_balance_list"
@@ -25,7 +25,7 @@ def opening_balance(state, number, quantity, *, contract="init_balance_uzb", war
 
 
 def save_balance(api, payload, *, contract="init_balance_uzb"):
-    api.call(CONTRACTS[contract]["endpoint"], payload)
+    send_contract(api, contract, payload)
 
 
 def balance_by_number(api, number):

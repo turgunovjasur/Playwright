@@ -62,3 +62,25 @@ def check_requiremants(env=None, cli_options=None):
 
     if errors:
         raise ValueError("Run sozlamalarida xato:\n- " + "\n- ".join(errors))
+
+
+def configure_company(env, options):
+    """Callers pass no overrides when a local dotenv owns the credentials."""
+    def value(key, *names):
+        return options.get(key) or next((env[name] for name in names if env.get(name)), "")
+
+    env["COMPANY_URL"] = value("url", "COMPANY_URL", "URL")
+    env["COMPANY_CODE"] = value("company_code", "COMPANY_CODE")
+    create_company = env["COMPANY_CODE"] == "1"
+    if create_company:
+        env["HEAD_ADMIN_EMAIL"] = value("head_email", "HEAD_ADMIN_EMAIL")
+        env["HEAD_ADMIN_PASSWORD"] = value("head_password", "HEAD_ADMIN_PASSWORD")
+    else:
+        env["COMPANY_PASSWORD"] = value("company_password", "COMPANY_PASSWORD")
+    return create_company
+
+
+def validate_company(env, options):
+    check_requiremants(env, cli_options=options)
+    if env.get("COMPANY_CODE") == "1":
+        env["COMPANY_PASSWORD"] = CREATED_COMPANY_PASSWORD

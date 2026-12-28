@@ -10,9 +10,7 @@ filialda ham borligi sabab takroran tekshirilmaydi.
 import allure
 import pytest
 
-from tests.shared.authorization import authorization
-from tests.test_forms.inventory import get_legacy_form_buckets
-from tests.test_forms.monitoring.suite_runner import run_legacy_form_monitoring
+from tests.test_forms.monitoring.suite_runner import run_navbar_suite
 
 
 pytestmark = [
@@ -38,23 +36,10 @@ def run_glavnoe_forms(page, *, progress_test_id, terminal_reporter=None, checks=
     2. ``Главное`` markaziy forma inventorysini olish.
     3. Inventoryni filiallar bo'yicha monitoring qilib, to'liq natijani qaytarish.
     """
-    with allure.step("1 - Company admini bilan authorization"):
-        authorization(page, who="admin")
-
-    with allure.step("2 - Главное forma inventorysini olish"):
-        form_buckets = get_legacy_form_buckets(NAVBAR_TAB)
-
-    with allure.step("3 - Главное formalarini markaziy monitoring qilish"):
-        return run_legacy_form_monitoring(
-            page,
-            suite_name="Forms-01 — Главное",
-            progress_test_id=progress_test_id,
-            navbar_tab=NAVBAR_TAB,
-            form_buckets=form_buckets,
-            terminal_reporter=terminal_reporter,
-            checks=checks,
-            diagnostics=diagnostics,
-        )
+    return run_navbar_suite(
+        page, suite_name='Forms-01 — Главное', navbar_tab=NAVBAR_TAB, progress_test_id=progress_test_id,
+        terminal_reporter=terminal_reporter, checks=checks, diagnostics=diagnostics,
+    )
 
 
 # ----------------------------------------------------------------------------------------------------------------------

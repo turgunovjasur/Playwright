@@ -77,6 +77,10 @@ def _shell_from_url(url, fallback=None):
     return fallback if not url else None
 
 
+def _completed_checks(**checks):
+    return {name: result for name, result in checks.items() if result is not None}
+
+
 class FormMonitor:
     """Forma suite'ini boshidan oxirigacha kuzatuvchi markaziy xizmat."""
 
@@ -548,9 +552,10 @@ class FormMonitor:
             "ready_required": False,
             "ready_visible": False,
         }
-        precomputed_checks = {"loader": loader_check}
-        if url_check is not None:
-            precomputed_checks["url"] = url_check
+        precomputed_checks = _completed_checks(
+            url=url_check,
+        )
+        precomputed_checks.update({"loader": loader_check})
         checks = self._case_checks(case, state, precomputed_checks=precomputed_checks, stop_after="loader")
         result = self._failure_result(case=case, stage="validation", exc=loader_check["detail"], started_at=started_at, test_started=True, test_completed=True, state=state, checks=checks)
         self._attach_case_evidence(result, case=case)
@@ -589,11 +594,11 @@ class FormMonitor:
             "ready_required": False,
             "ready_visible": False,
         }
-        precomputed_checks = {"application_error": application_error_check}
-        if url_check is not None:
-            precomputed_checks["url"] = url_check
-        if loader_check is not None:
-            precomputed_checks["loader"] = loader_check
+        precomputed_checks = _completed_checks(
+            url=url_check,
+            loader=loader_check,
+        )
+        precomputed_checks.update({"application_error": application_error_check})
         checks = self._case_checks(
             case,
             state,
@@ -651,13 +656,12 @@ class FormMonitor:
             "content_ready": False,
             "loader_visible": False,
         }
-        precomputed_checks = {"content_ready": content_ready_check}
-        if url_check is not None:
-            precomputed_checks["url"] = url_check
-        if loader_check is not None:
-            precomputed_checks["loader"] = loader_check
-        if application_error_check is not None:
-            precomputed_checks["application_error"] = application_error_check
+        precomputed_checks = _completed_checks(
+            url=url_check,
+            loader=loader_check,
+            application_error=application_error_check,
+        )
+        precomputed_checks.update({"content_ready": content_ready_check})
         checks = self._case_checks(
             case,
             state,
@@ -706,15 +710,13 @@ class FormMonitor:
             "content_ready": True,
             "loader_visible": False,
         }
-        precomputed_checks = {"title": title_check}
-        if url_check is not None:
-            precomputed_checks["url"] = url_check
-        if loader_check is not None:
-            precomputed_checks["loader"] = loader_check
-        if application_error_check is not None:
-            precomputed_checks["application_error"] = application_error_check
-        if content_ready_check is not None:
-            precomputed_checks["content_ready"] = content_ready_check
+        precomputed_checks = _completed_checks(
+            url=url_check,
+            loader=loader_check,
+            application_error=application_error_check,
+            content_ready=content_ready_check,
+        )
+        precomputed_checks.update({"title": title_check})
         checks = self._case_checks(
             case,
             state,
@@ -835,17 +837,13 @@ class FormMonitor:
                                 raise AssertionError(title_check_result["detail"])
 
                         state = self._capture_state(case)
-                        precomputed_checks = {}
-                        if url_check_result is not None:
-                            precomputed_checks["url"] = url_check_result
-                        if loader_check_result is not None:
-                            precomputed_checks["loader"] = loader_check_result
-                        if application_error_check_result is not None:
-                            precomputed_checks["application_error"] = application_error_check_result
-                        if content_ready_check_result is not None:
-                            precomputed_checks["content_ready"] = content_ready_check_result
-                        if title_check_result is not None:
-                            precomputed_checks["title"] = title_check_result
+                        precomputed_checks = _completed_checks(
+                            url=url_check_result,
+                            loader=loader_check_result,
+                            application_error=application_error_check_result,
+                            content_ready=content_ready_check_result,
+                            title=title_check_result,
+                        )
                         checks = self._case_checks(
                             case,
                             state,

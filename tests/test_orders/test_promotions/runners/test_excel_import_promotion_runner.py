@@ -2,10 +2,10 @@
 
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.test_promotions.business_cases.excel_import_promotion import (
     run_direct_entry_control, run_promotion_after_excel_import, run_saved_excel_bonus,
 )
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case,
 )
@@ -51,8 +51,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="excel-import", kind="promotion", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="excel-import", kind="promotion", directory=module_case_dir,
     )
 
 

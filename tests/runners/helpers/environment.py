@@ -1,6 +1,7 @@
 """Explicit shared-environment failures; ordinary UI/business failures stay local."""
 
 from urllib.parse import unquote, urlsplit
+from utils.license_errors import LICENSE_DENIAL
 
 
 class ModuleEnvironmentError(RuntimeError):
@@ -23,8 +24,7 @@ def environment_failure(error):
 
 def is_license_denial(error, endpoint):
     status = f"POST {endpoint}: HTTP 401"
-    reason = "Нет лицензии для входа в систему!"
-    return str(error) in {f"{status} — {reason}", f"{status} ({reason})"}
+    return str(error) in {f"{status} — {LICENSE_DENIAL}", f"{status} ({LICENSE_DENIAL})"}
 
 
 def classify_login_error(error):

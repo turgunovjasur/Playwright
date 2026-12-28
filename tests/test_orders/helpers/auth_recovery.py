@@ -11,6 +11,9 @@ from pathlib import Path
 
 import allure
 
+from tests.api.helpers.license import members, read_licenses
+from tests.api.helpers.operators import verify_active_operator
+from utils.helper_utils import setup_license_policy_disabled
 from tests.api.core.client import APIError, SmartupAPI
 from tests.api.core.state import SetupState
 from tests.runners.helpers.session_recovery import recover_session
@@ -36,9 +39,13 @@ def verify_license(baseline, directory):
     state = SetupState(Path(directory) / "auth-check-state.json", dict(baseline))
     try:
         api = state.admin(head_filial=True)
-        rows = api.table("biruni/kl/license_list:table_license",
-                         ["license_id", "license_name", "status"],
-                         filters=["status", "=", ["A", "P"]])
+        if setup_license_policy_disabled(baseline):
+            verify_active_operator(api, baseline["user_id"], baseline["code"])
+            event = {"kind": "operator_check", "user_id": str(baseline["user_id"]),
+                     "license_policy_disabled": True}
+            _record(directory, event)
+            return event
+        rows = read_licenses(api, ["A", "P"])
         matches = [row for row in rows
                    if str(row["license_id"]) == str(baseline["license_id"])
                    and row["license_name"] == "ERP users" and row["status"] == "A"]
@@ -46,11 +53,7 @@ def verify_license(baseline, directory):
                  "user_id": str(baseline["user_id"]),
                  "active": len(matches) == 1, "attached": False}
         if matches:
-            users = api.table("biruni/kl/license_user_list:table", ["user_id"],
-                             data={"license_id": baseline["license_id"],
-                                   "attached": "Y", "filter_license_id": None})
-            event["attached"] = str(baseline["user_id"]) in {
-                str(row["user_id"]) for row in users}
+            event["attached"] = str(baseline["user_id"]) in members(api, baseline["license_id"])
         _record(directory, {"kind": "license_check", **event})
         if not event["active"] or not event["attached"]:
             raise ModuleEnvironmentError("Test user litsenziyasi faol emas yoki userdan uzilgan. "
@@ -92,7 +95,7 @@ class ModuleSetupState(SetupState):
                     _record(directory, {"kind": recovery_kind, "status": "observed",
                                         "endpoint": "biruni/m:session"})
                     verify_license(self.values, directory)
-                    step = "Faol litsenziya tasdiqlandi — ayni cookie bilan bir marta qayta kirish"
+                    step = "Kirish shartlari tekshirildi — ayni cookie bilan bir marta qayta kirish"
                 else:
                     raise
                 with allure.step(step):
@@ -114,7 +117,6 @@ class ModuleSetupState(SetupState):
             self.clients.pop("user", None)
             classify_login_error(error)
             raise
-
 
 
 def order_session_recovery(page, baseline, directory, *, on_authenticated=None):

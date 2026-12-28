@@ -3,7 +3,8 @@ import re
 
 import allure
 
-from tests.shared.authorization import authorization, current_company_code
+from tests.shared.authorization import login_filial_admin, current_company_code
+from tests.shared.navigation import open_users
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -30,8 +31,7 @@ def run_user(page, code):
     """
     base = AutoBasePage(page)
     with allure.step("1 - Foydalanuvchilar ro'yxatiga o'tish"):
-        base.navigate_to(tab="Главное", name="Пользователи")
-        base.expect_page(heading="Пользователи", url="anor/mr/user_list")
+        open_users(base)
 
     user_email = f"user-pw{code}@{current_company_code()}"
     existing = find_list_record(base, "user_list", "login", user_email)
@@ -69,7 +69,5 @@ def run_user(page, code):
 
 @allure.title("Foydalanuvchi yaratish")
 def test_user(page, code):
-    base = AutoBasePage(page)
-    authorization(page, who="admin")
-    base.switch_filial(name=f"filial-pw{code}")
+    login_filial_admin(page, code)
     run_user(page, code)

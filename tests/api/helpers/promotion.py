@@ -1,14 +1,14 @@
 """Create and verify promotions shared by business scenarios."""
 
+from tests.api.core.state import send_contract
 from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.core.state import CONTRACTS
 
 
 PROMOTION_TABLE = "anor/mcg/action_list:table"
 
 
 def save_promotion(api, contract, payload):
-    api.call(CONTRACTS[contract]["endpoint"], payload)
+    send_contract(api, contract, payload)
 
 
 def promotion_by_name(api, name, *extra_columns):

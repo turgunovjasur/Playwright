@@ -13,7 +13,7 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive, pytest.mark.order_
 
 @order_report_case(
     "QQSli filialda 1 000 so‘mlik xizmat va 20% ustama", kind="Tayyorlov",
-    purpose="Maxsus QA filialida xizmat narxini va mavjud ustamaning ish zonasiga biriktirilganini tekshirish.",
+    purpose="Maxsus QA filialida xizmat narxini va ustamaning ish zonasiga biriktirilganini tekshirish.",
     expected="QQS 12%, xizmat 1 000 so‘m, faol ustama +20%.",
 )
 @pytest.mark.order_requires()

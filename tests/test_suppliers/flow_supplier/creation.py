@@ -4,6 +4,7 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.navigation import open_legal_persons, open_suppliers
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -12,14 +13,12 @@ def fill_new_supplier(page, *, supplier_name, supplier_code):
     """Yuridik shaxsni tekshiradi va yetkazib beruvchi kartasini saqlashga tayyorlaydi."""
     base = AutoBasePage(page)
     with allure.step("Supplier uchun yuridik shaxsni kod bo‘yicha qidirish"):
-        base.navigate_to(tab="Справочники", name="Юридические лица")
-        base.expect_page(heading="Юридические лица", url="legal_person_list")
+        open_legal_persons(base)
         person = find_list_record(base, "legal_person_list", "code", supplier_code)
         if person and person["name"] != supplier_name:
             raise AssertionError(f"{supplier_code}: saqlangan yuridik shaxs nomi mos kelmadi")
     with allure.step("Поставщики ro‘yxatiga qaytish"):
-        base.navigate_to(tab="Склад", name="Поставщики")
-        base.expect_page(heading="Поставщики", url="supplier_list")
+        open_suppliers(base)
     with allure.step("2 - Supplier yaratish formasini ochish"):
         base.click(name="Создать", exact=True)
         base.expect_page(heading="Поставщик (создание)", url=re.compile(r"anor/mkw/supplier(?:\+|%2[bB])add(?:[?#]|$)"))

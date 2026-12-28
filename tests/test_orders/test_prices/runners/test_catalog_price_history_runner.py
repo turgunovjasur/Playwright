@@ -1,11 +1,11 @@
 """Katalog narxi o‘zgarganda eski va yangi orderning narxini solishtirish."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.helpers.flows.price_draft import create_price_draft
 
 from tests.test_orders.helpers.preparations.change_catalog_price import run_change_catalog_price
 from tests.test_orders.test_prices.business_cases.catalog_price_history import run_original_and_picker
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, stock_setup_case,
 )
@@ -46,8 +46,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="catalog-price", kind="history", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="catalog-price", kind="history", directory=module_case_dir,
     )
 
 

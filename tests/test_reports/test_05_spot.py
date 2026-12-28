@@ -1,14 +1,15 @@
 import re
-from uuid import uuid4
 
 import allure
 import pytest
 
-from tests.shared.authorization import authorization
 from tests.test_reports.flow_report.report_helpers import (
-    find_report_template, generate_and_verify_download, open_report,
+    fill_group_template,
+    start_admin_report,
+    find_report_template,
+    generate_and_verify_download,
+    open_report,
 )
-from utils.base_pages.auto_base_page import AutoBasePage
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -28,12 +29,8 @@ def run_report_spot_check(page):
     3. Har bir run uchun yangi template required maydon va fayl kontrakti bilan yaratish.
     4. Template tanlanganini va Spot2D ZIP downloadini tekshirish.
     """
-    base = AutoBasePage(page)
-    run_suffix = uuid4().hex[:8]
+    base, run_suffix, _ = start_admin_report(page)
     template_name = f"Spot2D-pw{run_suffix}"
-
-    authorization(page, who="admin")
-    base.switch_filial(first_filial=True)
 
     with allure.step("1 - Spot2D reporti va period defaultlarini tekshirish"):
         open_report(base, "spot", re.compile(r"^\s*Spot2D\(\d+\)\s*$"))
@@ -54,8 +51,7 @@ def run_report_spot_check(page):
         if find_report_template(base, "spot_template_list", "Шаблоны Spot2D", template_name) is None:
             base.click(name="Добавить", exact=True)
             base.expect_page(heading="Шаблон Spot2D (создание)", root=page)  # navigation: same-url - A2 opens creation in a nested drawer.
-            base.input(label="Название", value=template_name)
-            base.b_input(label="Продуктовое направление", value="Группа")
+            fill_group_template(base, template_name)
             base.checkbox(label="Подтипы характеристик", expect_checked=True)
             base.checkbox(label="Активный", expect_checked=True, root=page.get_by_role("main").last)
             base.text("Файл : delivery", "Файл : stocks", "Файл : clients", "Файл : receive", "Файл : warehouse", root=page)

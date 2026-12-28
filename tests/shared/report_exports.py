@@ -119,3 +119,15 @@ def dimension(base, field, kind="Строка"):
     base.click(name=field, exact=True)
     base.click(locator=base.page.get_by_text(kind, exact=True).filter(visible=True))
     base.click(name=field, exact=True)
+
+
+def open_sales_report(base, *measures, include_drafts=False):
+    base.navigate_to(tab="Продажа", name="Конструктор отчётов по продажам")
+    base.expect_page(url="trade/rep/mbi/tdeal/order")
+    if include_drafts:
+        # Removing the default archive filter also includes drafts.
+        dimension(base, "Статус", "Фильтр")
+    dimension(base, "Заказ")
+    dimension(base, "ТМЦ")
+    for field in measures:
+        dimension(base, field, "Значение")

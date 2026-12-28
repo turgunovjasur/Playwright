@@ -1,4 +1,5 @@
 """Order guruhlarining SCN kodi, biznes nomi va bajarilish tartibi."""
+from tests.shared.group_index import GroupIndex
 
 FLOW_CATALOG = {
     # Check single-client defaults before other groups attach their customers.
@@ -55,10 +56,7 @@ FLOW_CATALOG = {
     "payment_reversal": ("S4-F8", "SCN-057 · Hisob-kitob va mijoz kirimini bekor qilish"),
     "return_reversal": ("S9-F4", "SCN-058 · Qaytarishni ikki marta arxivlash va qoralamaga tiklash"),
 }
-GROUP_FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
 
-VERIFICATION_RUNNERS = {"recovery": "tests/test_retry/test_orders/test_recovery_runner.py"}
-GROUP_NAMES = tuple(group for group in GROUP_FEATURES if group not in VERIFICATION_RUNNERS)
 
 # CLI kaliti, Allure nomi va guruhga tegishli ssenariylar.
 CATEGORIES = {
@@ -77,18 +75,11 @@ CATEGORIES = {
     "purchase_to_return": ("Xariddan qaytarishgacha", ("purchase_to_return",)),
     "products": ("Mahsulotlar va narxlar", ("product_catalog",)),
 }
-CATEGORY_BY_GROUP = {group: key for key, (_, groups) in CATEGORIES.items() for group in groups}
-
-
-def order_epic(group):
-    return CATEGORIES[CATEGORY_BY_GROUP[group]][0]
-
-
-def runner_path(group):
-    directory = "tests/test_orders"
-    if group != "purchase_to_return":
-        directory += f"/test_{CATEGORY_BY_GROUP[group]}"
-    return f"{directory}/runners/test_{group}_runner.py"
-
-
+_index = GroupIndex("tests/test_orders", FLOW_CATALOG, CATEGORIES, top_level=("purchase_to_return",))
+CATEGORY_BY_GROUP = _index.category_by_group
+GROUP_FEATURES = _index.features
+VERIFICATION_RUNNERS = {"recovery": "tests/test_retry/test_orders/test_recovery_runner.py"}
+GROUP_NAMES = tuple(group for group in GROUP_FEATURES if group not in VERIFICATION_RUNNERS)
+order_epic = _index.epic
+runner_path = _index.runner_path
 GROUP_RUNNERS = tuple(runner_path(group) for group in GROUP_NAMES)

@@ -57,6 +57,12 @@ def _monolith_transport(page):
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+def _select_period_export(base, label):
+    base.radio(label=label, click=True, expect_checked=True)
+    base.date_picker(label="Начало периода", date="today")
+    base.date_picker(label="Конец периода", date="today")
+
+
 def run_report_integration_two_check(page):
     """Testcase: Monolith settings va oltita exchange mode XML faylini tekshirish.
 
@@ -113,9 +119,7 @@ def run_report_integration_two_check(page):
             generate_and_verify_download(base, "Генерировать", None, f"integration_two_import_order_pw{run_suffix}.xml", expected_suffix=".xml")
 
         with allure.step("4 - Export order XML downloadini tekshirish"):
-            base.radio(label="Экспорт заказа", click=True, expect_checked=True)
-            base.date_picker(label="Начало периода", date="today")
-            base.date_picker(label="Конец периода", date="today")
+            _select_period_export(base, "Экспорт заказа")
             generate_and_verify_download(base, "Генерировать", None, f"integration_two_export_order_pw{run_suffix}.xml", expected_suffix=".xml")
 
         with allure.step("5 - Export status XML downloadini tekshirish"):
@@ -123,22 +127,16 @@ def run_report_integration_two_check(page):
             generate_and_verify_download(base, "Генерировать", None, f"integration_two_export_status_pw{run_suffix}.xml", expected_suffix=".xml")
 
         with allure.step("6 - Export balance XML downloadini tekshirish"):
-            base.radio(label="Экспорт остатков", click=True, expect_checked=True)
-            base.date_picker(label="Начало периода", date="today")
-            base.date_picker(label="Конец периода", date="today")
+            _select_period_export(base, "Экспорт остатков")
             generate_and_verify_download(base, "Генерировать", None, f"integration_two_export_balance_pw{run_suffix}.xml", expected_suffix=".xml")
 
         with allure.step("7 - Export input XML downloadini tekshirish"):
-            base.radio(label="Экспорт приходов", click=True, expect_checked=True)
-            base.date_picker(label="Начало периода", date="today")
-            base.date_picker(label="Конец периода", date="today")
+            _select_period_export(base, "Экспорт приходов")
             base.multiselect(label="Исключение по организациям (только для экспорта приходов)", select_first=True)
             generate_and_verify_download(base, "Генерировать", None, f"integration_two_export_input_pw{run_suffix}.xml", expected_suffix=".xml")
 
         with allure.step("8 - Export internal movement XML downloadini tekshirish"):
-            base.radio(label="Экспорт внутренних перемещений", click=True, expect_checked=True)
-            base.date_picker(label="Начало периода", date="today")
-            base.date_picker(label="Конец периода", date="today")
+            _select_period_export(base, "Экспорт внутренних перемещений")
             generate_and_verify_download(base, "Генерировать", None, f"integration_two_export_movement_pw{run_suffix}.xml", expected_suffix=".xml")
 
 # ----------------------------------------------------------------------------------------------------------------------

@@ -6,13 +6,16 @@ Consumers still run their saved-model/value assertions. Unknown writes stop.
 import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
+from tests.shared.inventory_routes import INVENTORY_TABLE, SECTOR_INVENTORIES
+from tests.shared.ui_read import ui_headers
+from utils.license_errors import is_license_denied
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 
 # These table/column contracts are already used by the preparation tests.
 CREATES = {
     "anor/mr/person/natural_person+add$save": ("anor/mrf/client_list:table", "client_id", "name", "first_name"),
     "anor/mr/product/service+add$save": ("anor/mr/product/service_list:table", "product_id", "code", "code"),
-    "anor/mr/product/inventory+add$save": ("anor/mr/product/inventory_list:table", "product_id", "name", "name"),
+    "anor/mr/product/inventory+add$save": (INVENTORY_TABLE, "product_id", "name", "name"),
     "anor/mcg/action+add$save": ("anor/mcg/action_list:table", "action_id", "name", "name"),
     "anor/mkr/price_type+add:save": ("anor/mkr/price_type_list:table", "price_type_id", "name", "name"),
     "anor/mkw/init_balance/init_inventory_balance+add$save": (
@@ -41,9 +44,17 @@ READ_ACTIONS.update({"items", "rooms", "inventory_products", "payment_type", "pe
                      "announcements", "notifications", "plugin_session", "extensions", "ui_pages",
                      "load_grid_data", "load_user_large_setting", "save_user_large_setting", "gen_delivery_date"})
 READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/service+add:measures",
+                SECTOR_INVENTORIES, "biruni/m:load_user_setting",
+                "trade/tdeal/order/order_view:header_audits", "trade/tdeal/order/order_view:product_audits",
+                "anor/mkw/purchase/purchase+add:coa_template_info", "anor/mkw/purchase/purchase+add:origins",
+                "anor/mkw/input/input+add:purchases", "anor/mkw/input/input+add:purchase_items",
+                "anor/mkw/input/input+add:extra_costs",
+                "anor/mkw/extra_cost+add:articles", "anor/mkw/extra_cost+add:corr_templates",
+                "anor/mkw/extra_cost+add:template_info", "anor/mkw/extra_cost+add:origins",
                 "anor/mrf/robot+add:roles", "biruni/md/user_form_list:form_table",
                 "biruni/md/role_form_list:form_table",
                 "anor/mr/person/legal_person+edit:name_is_valid",
+                "anor/mdeal/order/change_price_type:price_type",
                 "anor/mdeal/order/order+add$get_last_purchase_prices",
                 "anor/mdeal/order/order+edit$get_last_purchase_prices", "biruni/m$telegram_channel_info",
                 "anor/mkw/purchase/purchase+add:currency_rate",
@@ -295,8 +306,7 @@ def bind_browser(context, journal):
     def guard(route, request):
         endpoint = endpoint_path(request.url)
         journal.ui_root = request.url.split("/b/", 1)[0]
-        journal.ui_headers = {key: value for key, value in request.all_headers().items()
-                              if key.lower() in {"company_id", "filial_id", "user_id", "project_code", "lang_code", "x-requested-with"}}
+        journal.ui_headers = ui_headers(request)
         if _browser_read_only(endpoint, request):
             route.continue_()
             return
@@ -339,7 +349,7 @@ def bind_browser(context, journal):
                 acknowledged = response.status == 200 and response.text().strip() == ""
                 login_denied = (endpoint == "anor/mdeal/order/order+add$save"
                                 and response.status == 401
-                                and response.text().strip() == "Нет лицензии для входа в систему!")
+                                and is_license_denied(response.status, response.text()))
                 journal.complete(key, http_status=response.status, empty_success=acknowledged,
                                  login_denied=login_denied)
             except Exception:

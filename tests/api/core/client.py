@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
+from utils.license_errors import is_license_denied
 from tests.test_visit.flow_visit.base_api import APIError, BaseAPI
 from utils.api_evidence import record_check
 from utils.report_safety import safe_text
@@ -146,7 +147,7 @@ class LicenseSessionDenied(APIError):
 
 
 def license_session_denied(response):
-    return response.status_code == 401 and response.text.strip() == "Нет лицензии для входа в систему!"
+    return is_license_denied(response.status_code, response.text)
 
 
 def _http_error(response, endpoint):

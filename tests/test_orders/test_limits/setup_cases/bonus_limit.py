@@ -4,14 +4,18 @@ API faqat tayyorlovga tegishli. Buyurtma va limit sarfi UI orqali tekshiriladi.
 """
 from copy import deepcopy
 from decimal import Decimal
-import json
+from scripts.atomic_files import write_json_atomic
+from tests.test_orders.helpers.preparations.resources import (
+    finish_preparation,
+    resource_ready,
+    resource_status,
+)
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 import allure
 import pytest
 from tests.api.core.client import APIError, require_fields
 from tests.api.helpers.prices import create_price_type, prices_by_card, room_price_ids, save_price, verify_price_type
 from tests.api.helpers.promotion import promotion_id, save_promotion, verify_promotion, verify_promotion_scope
-from tests.test_orders.helpers.preparations.resources import resource_ready, resource_status
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.helpers.preparations.clients import prepare_order_client
 
@@ -20,9 +24,7 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive]
 
 def persist(data, directory):
     path = directory / "bonus-limit-setup.json"
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
-    temporary.replace(path)
+    write_json_atomic(path, data)
 
 
 def run_prepare_price(baseline, data, directory):
@@ -56,9 +58,7 @@ def run_prepare_price(baseline, data, directory):
         resource_status(data, "price", "failed")
         raise
     finally:
-        persist(data, directory)
-        allure.attach(json.dumps(data, ensure_ascii=False), "Umumiy bonus limiti tayyorlovi", allure.attachment_type.JSON)
-        state.close()
+        finish_preparation(state, data, directory, persist=persist, caption="Umumiy bonus limiti tayyorlovi")
 
 
 def run_prepare_client(baseline, data, directory, kind):
@@ -104,6 +104,4 @@ def run_prepare_action(baseline, data, directory):
         resource_status(data, "bonus", "failed")
         raise
     finally:
-        persist(data, directory)
-        allure.attach(json.dumps(data, ensure_ascii=False), "Umumiy bonus limiti tayyorlovi", allure.attachment_type.JSON)
-        state.close()
+        finish_preparation(state, data, directory, persist=persist, caption="Umumiy bonus limiti tayyorlovi")

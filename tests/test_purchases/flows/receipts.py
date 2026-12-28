@@ -6,7 +6,9 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
-from tests.shared.grid_columns import grid_columns
+from tests.test_purchases.flows.navigation import next_purchase_step, open_receipts, open_purchases
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_columns, grid_labels
 from tests.runners.helpers.retry.checkpoints import value
 from tests.runners.helpers.retry.reconcile import ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -48,12 +50,34 @@ def guard_submit(document, reference):
     value(key, reference)
 
 
+def start_purchase(case, supplier, *, with_receipt=False, order=None, payment_type=None, extra_cost=False):
+    """Fill the purchase header from the list and advance to its inventory lines."""
+    base = OrderPage(case.page)
+    open_form_from_list(case.page, heading="Закупка (создание)", url=re.compile(r"purchase(?:%2[Bb]|\+)add"),
+                        button="Создать закуп")
+    base.b_input(label="Валюта", expect_value="Узбекский сум")
+    if order:
+        order_label = re.compile(r"^\s*(?:Основание\s*·\s*)?Заказ на закупку\s*\*?\s*$", re.IGNORECASE)
+        base.b_input(label=order_label, search_text=order, exact=False, stop_after_select=True)
+    else:
+        base.b_input(label="Поставщик", value=supplier)
+    if payment_type:
+        base.b_input(label="Тип оплаты", value=payment_type)
+    base.input(label="Номер счет-фактуры", value=case.reference)
+    base.checkbox(label="С поступлением на склад", checked=with_receipt)
+    if with_receipt:
+        select_warehouse(base)
+    if extra_cost:
+        base.checkbox(label="Внести дополнительные расходы", checked=True)
+        base.checkbox(label="С поступлением на склад", expect_checked=with_receipt)
+    next_purchase_step(base, "ТМЦ")
+
+
 def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quantity=10, payment_type=None,
                   status="Завершено"):
     page, base = case.page, OrderPage(case.page)
     with allure.step("Xaridlar ro‘yxatini ochish"):
-        base.navigate_to(tab="Склад", name="Закупки")
-        base.expect_page(heading="Закупки", url="purchase_list")
+        open_purchases(base)
     number = value("purchase_number")
     if not number and value("purchase_submit") == case.reference:
         # Submit may have succeeded before the filtered list was read.
@@ -71,21 +95,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
         base.grid(number, supplier, status, str(quantity * 5000))
         return number
     with allure.step("Xarid yaratish va ombor qabul usulini belgilash"):
-        open_form_from_list(page, heading="Закупка (создание)", url=re.compile(r"purchase(?:%2[Bb]|\+)add"),
-                            button="Создать закуп")
-        base.b_input(label="Валюта", expect_value="Узбекский сум")
-        if order:
-            order_label = re.compile(r"^\s*(?:Основание\s*·\s*)?Заказ на закупку\s*\*?\s*$", re.IGNORECASE)
-            base.b_input(label=order_label, search_text=order, exact=False, stop_after_select=True)
-        else:
-            base.b_input(label="Поставщик", value=supplier)
-        if payment_type:
-            base.b_input(label="Тип оплаты", value=payment_type)
-        base.input(label="Номер счет-фактуры", value=case.reference)
-        base.checkbox(label="С поступлением на склад", checked=with_receipt)
-        if with_receipt:
-            select_warehouse(base)
-        base.click(name="Далее", exact=True)
+        start_purchase(case, supplier, with_receipt=with_receipt, order=order, payment_type=payment_type)
         if order:
             base.b_input(label="Название", expect_value=case.product)
             base.input(label="Номер карточки", expect_value=lot)
@@ -96,7 +106,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
             base.input(label="Номер карточки", value=lot)
             base.input(label="Кол-во", value=str(quantity), press_tab=True)
             base.input(label="Цена", value="5000", press_tab=True)
-        base.click(name="Далее", exact=True)
+        next_purchase_step(base, "Завершение")
         base.text("Статья расходов для услуги", "Провести")
         if status != "Завершено":
             base.ui_select(label="Статус", value=status)
@@ -115,7 +125,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
         row = base.grid(supplier, status)
         expect(base.grid_cell(row, columns["supplier"])).to_have_text(supplier)
         total = base.grid_cell(row, columns["total"], return_value=True, remove_spaces=True)
-        case.check("Saqlangan xarid summasi", Decimal(quantity * 5000), Decimal(total.replace(",", ".")))
+        case.check("Saqlangan xarid summasi", Decimal(quantity * 5000), parse_amount(total))
         number = base.grid_cell(row, columns["number"], return_value=True).strip()
         case.check("Xarid raqami mavjud", True, bool(number))
         value("purchase_number", number)
@@ -125,8 +135,7 @@ def post_purchase(case, supplier, lot, *, with_receipt=False, order=None, quanti
 def open_receipt(case, *, number=None, extra_cost=False):
     base = OrderPage(case.page)
     with allure.step("Ombor kirimlari ro‘yxatini ochish"):
-        base.navigate_to(tab="Склад", name="Поступления ТМЦ на склад")
-        base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
+        open_receipts(base)
     with allure.step("Kirim yaratish formasida asosiy omborni tanlash"):
         with lookup_prefill(case.page, "input+add:warehouses") as candidates:
             open_form_from_list(case.page, heading="Поступление ТМЦ на склад (создание)",
@@ -136,8 +145,20 @@ def open_receipt(case, *, number=None, extra_cost=False):
         select_warehouse(base, candidates)
         if extra_cost:
             base.checkbox(label="Внести дополнительные расходы", checked=True)
-        base.click(name="Далее", exact=True)
+        # Some receipt forms already show the purchase picker on the first step.
+        if not case.page.get_by_placeholder("Поиск закупки", exact=True).is_visible():
+            base.click(name="Далее", exact=True)
         base.text("Документ закупки")
+
+
+def allocate_expense(base, number, article, amount):
+    """Select the expense and distribute it across the current document's items."""
+    search = base.b_input(placeholder="Поиск дополнительного расхода", action="search", search_text=number)
+    # The sticky footer overlaps the only result at desktop height.
+    search.press("ArrowDown")
+    search.press("Enter")
+    base.grid(number, article, str(amount))
+    base.click(name="Распределить расходы по ТМЦ", exact=True)
 
 
 def post_receipt(case, supplier, purchase_number, lot, receipt, *, quantity=10, remaining=10, expense=None,
@@ -151,24 +172,31 @@ def post_receipt(case, supplier, purchase_number, lot, receipt, *, quantity=10, 
         base.input(label="Поставщик", expect_value=supplier)
         row = base.grid(case.product, lot)
         base.input(placeholder=f"{remaining} / 10", root=row, value=str(quantity), press_tab=True)
-        base.click(name="Далее", exact=True)
+        next_purchase_step(base, "Дополнительные расходы" if expense else "Завершение")
         if expense:
             number, article, amount = expense
-            search = base.b_input(placeholder="Поиск дополнительного расхода", action="search", search_text=number)
-            # The sticky footer overlaps the only result at desktop height.
-            # Select by keyboard, then verify the document, article and amount in the row.
-            search.press("ArrowDown")
-            search.press("Enter")
-            base.grid(number, article, str(amount))
-            base.click(name="Распределить расходы по ТМЦ", exact=True)
-            base.text("Распределение дополнительного расхода № " + number)
-            base.click(name="Далее", exact=True)
+            allocate_expense(base, number, article, amount)
+            base.text(re.compile(rf"Распределение\s*(?:дополнительного расхода\s*№|·)\s*{re.escape(number)}(?!\d)"))
+            next_purchase_step(base, "Завершение")
         base.text("Статус", "Завершить")
-        if expense:
-            base.grid(case.product, lot, number + ":", str(amount))
         base.input(label="Номер", expect_value=receipt)
         base.input(label="Склад", expect_value=WAREHOUSE)
-        base.grid(case.product, lot, str(quantity), "5 000", str(quantity * 5000))
+        row = base.grid(case.product, lot, str(quantity), "5 000", str(quantity * 5000))
+        if expense:
+            # purchase_extra_cost_amount belongs to the purchase. The receipt's
+            # own allocation is in extra_costs, keyed by expense document number.
+            grid = case.page.locator("main smt-table:visible, main smt-data-table:visible").first
+            labels = grid_labels(grid)
+            details = "Дополнительные расходы"
+            if details in labels:
+                raw = base.grid_cell(row, column_index(labels, details), return_value=True)
+                document, _, allocated = raw.partition(":")
+                case.check("Kirimga biriktirilgan xarajat raqami", number, document.strip())
+            else:
+                # In the amount-only layout the allocation step identifies the document.
+                raw = base.grid_cell(row, column_index(labels, "Сумма дополнительных расходов"), return_value=True)
+                allocated = raw.removeprefix(number + ":")
+            case.check("Kirimdagi qo‘shimcha xarajat summasi", amount, parse_amount(allocated))
         status = "Новое" if for_mobile else "Завершено"
         base.ui_select(label="Статус", value=status)
     with allure.step(f"{quantity} donalik kirimni «{status}» holatida saqlash"):

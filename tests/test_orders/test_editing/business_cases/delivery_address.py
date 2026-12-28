@@ -1,12 +1,18 @@
 """Buyurtmada klientning yetkazish manzili. Abgular 1570–1578."""
 import allure
 
-from tests.test_orders.helpers.flows.sales_report import check_order_report
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.flows.mixed_units import open_saved, start_goods
 from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, reopen_order_goods, save_edited_order, save_order_by_reference,
+    fill_order_reference,
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
 )
+from tests.test_orders.helpers.flows.sales_report import check_order_report
+from tests.runners.helpers.retry.reconcile import is_retry
+from tests.test_orders.helpers.flows.mixed_units import open_saved, start_goods
 from utils.base_pages.auto_base_page import AutoBasePage
 
 FIELD = "Адрес доставки клиента"
@@ -41,8 +47,7 @@ def run_save_first_address(case):
             base.b_input(label=FIELD, value=first["address_short"], lookup_route=":person_addresses")
             _check_fields(base, first)
             base.b_input(label="Тип оплаты", value="Перечисление")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
             identity = save_order_by_reference(page, case.reference)
     case.remember_order(identity)
     case.workflow["address_order"] = order = {"id": identity, "reference": case.reference}
@@ -66,8 +71,7 @@ def run_change_address(case, *, clear):
             else:
                 base.b_input(label=FIELD, value=target["address_short"], lookup_route=":person_addresses")
                 _check_fields(base, target)
-            if is_retry():
-                allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order["id"]})
+            allow_order_edit_retry(order["id"])
             save_edited_order(case.page, order["id"], order["reference"])
     with allure.step("Saqlangan tanlov, mo‘ljal va to‘liq manzilni qayta ochib tekshirish"):
         _check_fields(_open_summary(case, order), target)

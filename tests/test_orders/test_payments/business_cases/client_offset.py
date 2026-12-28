@@ -6,11 +6,11 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.helpers.flows.mixed_units import check_line
 from tests.test_orders.helpers.flows.order import (
     existing_order, open_new_order, open_order_summary, save_order_by_reference,

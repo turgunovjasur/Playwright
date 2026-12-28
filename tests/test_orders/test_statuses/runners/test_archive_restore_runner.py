@@ -1,12 +1,12 @@
 """Arxivdan tiklash va bekor qilish."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.helpers.flows.mixed_units import run_mixed_draft
 from tests.test_orders.test_statuses.business_cases.archive_restore import (
     check_stock, run_archive, run_cancel, run_forward, run_restore,
 )
 from tests.test_orders.setup_cases.mixed_unit_prices import run_mixed_prices
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     order_report_case, stock_setup_case,
 )
@@ -52,8 +52,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="archive_restore", kind="restore", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="archive_restore", kind="restore", directory=module_case_dir,
     )
 
 

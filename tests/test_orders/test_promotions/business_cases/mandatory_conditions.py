@@ -10,9 +10,22 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference, save_edited_order, reopen_order_goods, saved_quantities
+from tests.test_orders.helpers.flows.order import (
+    finish_offers,
+    open_promotions_tab,
+    allow_order_edit_retry,
+    select_order_client,
+    existing_order,
+    select_order_product,
+    open_new_order,
+    save_order_by_reference,
+    save_edited_order,
+    reopen_order_goods,
+    saved_quantities,
+)
+from tests.test_orders.helpers.flows.order_lines import single_order_line
+from tests.shared.grid_columns import column_index
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from utils.base_pages.auto_base_page import AutoBasePage
 from tests.runners.helpers.preparation.stock_guard import require_available
 
@@ -29,28 +42,28 @@ def _saved_result(case, quantity, payment, action):
     base.form_view(label='Тип оплаты', expect_value=payment)
     base.form_view(label='Сумма заказа', expect_value=amount, remove_spaces=True)
     case.check('Saqlangan order summasi', Decimal(amount), Decimal(base.form_view(label='Сумма заказа', return_value=True, remove_spaces=True)))
-    goods = page.locator('smt-table:visible').last
-    expect(goods.locator('.smt-data-row')).to_have_count(1)
-    row = base.grid(case.product, root=goods)
-    labels = [' '.join(v.split()) for v in goods.locator('.smt-grid-header [data-smt-col-key]').all_text_contents()]
+    row, labels = single_order_line(base, case.product)
     # View initial_quantity = Количество заказа; editable quantity = Количество продажи.
     # Source: captured order_view translation + order.html collectData r.quantity=row.full_quant.
-    expect(base.grid_cell(row, labels.index('Количество продажи'))).to_have_text(str(quantity))
+    expect(base.grid_cell(row, column_index(labels, 'Количество продажи'))).to_have_text(str(quantity))
     case.check('Saqlangan joriy mahsulot miqdori (dona)', Decimal(quantity),
-               Decimal(base.grid_cell(row, labels.index('Количество продажи'), return_value=True, remove_spaces=True)))
-    expect(base.grid_cell(row, labels.index('Цена'))).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
+               Decimal(base.grid_cell(row, column_index(labels, 'Количество продажи'), return_value=True, remove_spaces=True)))
+    expect(base.grid_cell(row, column_index(labels, 'Цена'))).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
     if action is None:
         expect(page.get_by_role('tab', name='Акция', exact=True)).to_have_count(0)
         case.check('Saqlangan bonus bo‘limi soni', 0, page.get_by_role('tab', name='Акция', exact=True).count())
         return
     base.tab(name='Акция')
-    grid = page.locator('smt-table:visible').last
-    expect(grid.locator('.smt-data-row')).to_have_count(1)
-    row = base.grid(case.bonus_product, action['name'], root=grid)
-    labels = [' '.join(v.split()) for v in grid.locator('.smt-grid-header [data-smt-col-key]').all_text_contents()]
+    row, labels = single_order_line(base, case.bonus_product, action['name'])
     for label, value in (('Количество продажи', '1'), ('Цена', '0'), ('Итого', '0')):
-        expect(base.grid_cell(row, labels.index(label))).to_have_text(value)
-        case.check(f'Bonus: {label}', Decimal(value), Decimal(base.grid_cell(row, labels.index(label), return_value=True, remove_spaces=True)))
+        expect(base.grid_cell(row, column_index(labels, label))).to_have_text(value)
+        case.check(f'Bonus: {label}', Decimal(value), Decimal(base.grid_cell(row, column_index(labels, label), return_value=True, remove_spaces=True)))
+
+
+def _check_goods_price(case, price):
+    goods_row = case.page.locator('.smt-data-row').filter(has=case.page.get_by_text(price['name'], exact=True))
+    expect(goods_row).to_have_count(1)
+    expect(goods_row.locator('[data-smt-col-key=price]')).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
 
 
 def run_pair(case, price_kind, payment_kind, expected_action):
@@ -75,9 +88,7 @@ def run_pair(case, price_kind, payment_kind, expected_action):
         with allure.step(f'2 - 10 dona; narx turi {price["name"]}; dona narxi 7 000'):
             select_order_product(case.page, case.product, price['name'])
             base.input(label='Кол-во', value='10', press_tab=True)
-            goods_row = case.page.locator('.smt-data-row').filter(has=case.page.get_by_text(price['name'], exact=True))
-            expect(goods_row).to_have_count(1)
-            expect(goods_row.locator('[data-smt-col-key=price]')).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
+            _check_goods_price(case, price)
         with allure.step('3 - Yakunlash bosqichi va payment tanlash'):
             base.click(name='Далее', exact=True)
             base.b_input(label='Тип оплаты', value=payment['name'], clear=True)
@@ -86,7 +97,7 @@ def run_pair(case, price_kind, payment_kind, expected_action):
             base.ui_select(label='Статус', value='Черновик')
         with allure.step('Majburiy aksiyalarni ochish; bonusni qo‘lda yoqmasdan qayta hisoblash'):
             base.click(name='Назад', exact=True)
-            base.tab(name=re.compile(r'^Акции'))
+            open_promotions_tab(base)
             if action is not None:
                 base.text(action['name'])
             base.tab(name='Товар')
@@ -108,14 +119,17 @@ def run_pair(case, price_kind, payment_kind, expected_action):
         base.input(label='ИТОГО', expect_value='70000')
 
 
+def _prepare_bank_order(case):
+    run_pair(case, 'bank', 'bank', 'bank')
+    return AutoBasePage(case.page), case.promotions, case.orders[-1]
+
+
 def run_payment_change(case):
     """1. Bank/P1 bilan saqlangan B1 order.
     2. Terminalga o'tish, ogohlantirishda Ha: saved bonus0.
     3. Bankka qaytish: saved B1, jami 70 000 va o'sha order ID.
     """
-    run_pair(case, 'bank', 'bank', 'bank')
-    base, data = AutoBasePage(case.page), case.promotions
-    original_id = case.orders[-1]
+    base, data, original_id = _prepare_bank_order(case)
     with allure.step('7 - Paymentni Terminalga almashtirib eski bonusni olib tashlash'):
         base.b_input(label='Тип оплаты', value=data['payments']['terminal']['name'], clear=True, stop_after_select=True)
         base.confirm_biruni(PAYMENT_MISMATCH)
@@ -174,12 +188,9 @@ def run_threshold(case):
                 with case.page.expect_response(recalculated) as offers:
                     base.input(label='Кол-во', value=str(quantity), press_tab=True)
                     base.click(name='Далее', exact=True)
-                case.check('Aksiyani hisoblash javobi', 200, offers.value.status)
-                offers.value.finished()
-                base.wait_for_loader()
+                finish_offers(case, base, offers)
                 base.input(label='ИТОГО', expect_value=str(quantity * 7000))
-            if is_retry():
-                allow_absent_ui_write('anor/mdeal/order/order+edit$save', identity={'deal_id': original_id})
+            allow_order_edit_retry(original_id)
             saved_id = save_edited_order(case.page, original_id, case.reference)
             case.check(f'{quantity} dona holatida order ID', original_id, saved_id)
         with allure.step(f'{quantity} dona saqlanganda bonus va jami'):
@@ -196,9 +207,7 @@ def run_price_change(case):
     Payment Bank va narx 7 000 saqlanadi; faqat narx turi o'zgaradi.
     Har bosqich bir xil order IDga saqlanadi va view/editdan tekshiriladi.
     """
-    run_pair(case, 'bank', 'bank', 'bank')
-    base, data = AutoBasePage(case.page), case.promotions
-    original_id = case.orders[-1]
+    base, data, original_id = _prepare_bank_order(case)
     with allure.step('7 - Narx turini almashtirish uchun tovarlar bosqichini ochish'):
         base.click(name='Назад', exact=True)
         base.text('Название', 'Кол-во')
@@ -223,17 +232,13 @@ def run_price_change(case):
                     # Acknowledge it before interacting with the underlying form.
                     with allure.step('Narx o‘zgargani uchun «Акция изменена!» xabarini tekshirish va yopish'):
                         base.close_biruni_alert('H02-ANOR279-009', 'Акция изменена!')
-                goods_row = case.page.locator('.smt-data-row').filter(has=case.page.get_by_text(price['name'], exact=True))
-                expect(goods_row).to_have_count(1)
-                expect(goods_row.locator('[data-smt-col-key=price]')).to_have_text(re.compile(r'^\s*7\s*000\s*$'))
+                _check_goods_price(case, price)
                 base.input(label='Кол-во', expect_value='10')
                 case.price_type = price['name']
                 case.checkpoint()
             base.click(name='Далее', exact=True)
         with allure.step('Yangi narx turi bo‘yicha aksiya hisoblanishini kutish'):
-            case.check('Aksiyani hisoblash javobi', 200, offers.value.status)
-            offers.value.finished()
-            base.wait_for_loader()
+            finish_offers(case, base, offers)
         with allure.step('Bank payment va 70 000 jami saqlangan yakunlash bosqichi'):
             base.b_input(label='Тип оплаты', expect_value=data['payments']['bank']['name'])
             base.input(label='ИТОГО', expect_value='70000')

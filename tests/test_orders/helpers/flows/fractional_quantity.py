@@ -1,12 +1,17 @@
 """KG qatori: abgular 1537–1542, saqlangan sotuv miqdori va summali chegirma."""
 from decimal import Decimal
 
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount, set_line_discount_amount
-from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, save_draft, start_goods
 from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, product_loaded, reopen_order_goods, save_edited_order,
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    product_loaded,
+    reopen_order_goods,
+    save_edited_order,
 )
+from tests.shared.amounts import parse_amount
+from tests.test_orders.helpers.discounts import set_line_discount_amount
+from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, save_draft, start_goods
 from utils.base_pages.auto_base_page import AutoBasePage
 
 
@@ -39,8 +44,7 @@ def run_rescale(case):
         base.input(label="Скидка/наценка", expect_value="-100")
         base.input(label="Кол-во", value="2.5", press_tab=True)
         open_order_summary(case.page, expected_total="2250")
-        if is_retry():
-            allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order["id"]})
+        allow_order_edit_retry(order["id"])
         save_edited_order(case.page, order["id"], order["reference"])
     open_saved(case, order)
     base.form_view(label="Сумма заказа", expect_value="2250", remove_spaces=True)

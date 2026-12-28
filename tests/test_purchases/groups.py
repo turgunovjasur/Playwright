@@ -1,4 +1,5 @@
 """Purchase groups and their runner paths."""
+from tests.shared.group_index import GroupIndex
 
 GROUP = "purchase_receipts"
 FEATURE = "SCN-030 · Avtomatik va qisman ombor kirimi"
@@ -11,7 +12,7 @@ FLOW_CATALOG = {
     "purchase_writeoff": ("S15-F2", "SCN-035 · Bojxonadagi xarid bo‘yicha hisobdan chiqarish"),
     "purchase_draft": ("S17-F2", "SCN-036 · Xarid qoralamasida xarajatni saqlash va qayta taqsimlash"),
 }
-FEATURES = {group: title for group, (_, title) in FLOW_CATALOG.items()}
+
 CATEGORIES = {
     "receipts": ("Purchase + ombor kirimi", ("purchase_receipts", "purchase_request")),
     "returns_writeoffs": (
@@ -20,14 +21,8 @@ CATEGORIES = {
     "payments": ("Purchase + yetkazib beruvchiga to‘lov", ("supplier_payment",)),
     "expenses": ("Purchase + qo‘shimcha xarajat va tannarx", ("landed_cost", "purchase_draft")),
 }
-CATEGORY_BY_GROUP = {group: key for key, (_, groups) in CATEGORIES.items() for group in groups}
-
-
-def purchase_epic(group):
-    return CATEGORIES[CATEGORY_BY_GROUP[group]][0]
-
-
-RUNNERS = {
-    group: f"tests/test_purchases/test_{CATEGORY_BY_GROUP[group]}/runners/test_{group}_runner.py"
-    for group in FEATURES
-}
+_index = GroupIndex("tests/test_purchases", FLOW_CATALOG, CATEGORIES)
+CATEGORY_BY_GROUP = _index.category_by_group
+FEATURES = _index.features
+purchase_epic = _index.epic
+RUNNERS = {group: _index.runner_path(group) for group in FEATURES}

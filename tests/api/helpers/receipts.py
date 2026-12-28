@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import allure
 
+from tests.shared.inventory_routes import read_product
 from tests.api.core.client import APIError, LicenseSessionDenied, positive_id, require_fields
 from tests.api.core.endpoints import warehouse as wh
 from tests.api.core.public_client import IntegrationSession, check, evidence, exported, import_one, now
@@ -15,7 +16,7 @@ from tests.api.helpers.warehouse_rooms import ensure_warehouses
 def create_goods(state, setup, code, supplier, **extra):
     item = state.send(setup, "product", name=code, code=code, supplier_id=[supplier], **extra)
     product = {"id": positive_id(item["product_id"]), "code": code}
-    require_fields(setup.model("anor/mr/product/inventory_view", product_id=product["id"]),
+    require_fields(read_product(setup, product["id"]),
                    code=code, state="A")
     return product
 

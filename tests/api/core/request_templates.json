@@ -159,19 +159,13 @@
     "source_request_index": 1326
   },
   "price_type_usa": {
-    "endpoint": "anor/mkr/price_type+add:save",
-    "payload": {
+    "variant_of": "price_type_uzb",
+    "source_request_index": 1378,
+    "overrides": {
       "name": "Price Type USA-pw{code}",
       "currency_id": "{currency_id}",
-      "with_card": "N",
-      "state": "A",
-      "code": "c_p_t_usa_pw{code}",
-      "price_type_kind": "S",
-      "room_ids": [
-        "{room_id}"
-      ]
-    },
-    "source_request_index": 1378
+      "code": "c_p_t_usa_pw{code}"
+    }
   },
   "currency_rate": {
     "endpoint": "anor/mk/currency_view$add_rate",
@@ -223,78 +217,21 @@
     "source_request_index": 1864
   },
   "product_usa": {
-    "endpoint": "anor/mr/product/inventory+add$save",
-    "payload": {
+    "variant_of": "product",
+    "source_request_index": 2006,
+    "overrides": {
       "name": "product-usa-pw{code}",
-      "is_new_inventory": "N",
-      "measure_id": "{measure_id}",
-      "state": "A",
-      "code": "c_p_usa_pw{code}",
-      "group_type_id": {},
-      "photos": [],
-      "barcodes": [],
-      "files": [],
-      "sector_id": [
-        "{sector_id}"
-      ],
-      "inventory_kinds": [
-        "G"
-      ],
-      "supplier_id": [],
-      "marking_measures": [],
-      "gtins": [],
-      "breakage_id": [],
-      "comment_id": []
-    },
-    "source_request_index": 2006
+      "code": "c_p_usa_pw{code}"
+    }
   },
   "natural_client": {
-    "endpoint": "anor/mr/person/natural_person+add$save",
-    "payload": {
-      "-project_code": "trade",
-      "-filial_id": "{filial_id}",
-      "gender": "M",
-      "state": "A",
-      "regions": [],
-      "last_name": null,
+    "variant_of": "natural_person",
+    "source_request_index": 2211,
+    "overrides": {
       "first_name": "natural_client-pw{code}",
-      "middle_name": null,
       "code": "c_n_c_pw{code}",
-      "birthday": null,
-      "passport_number": null,
-      "passport_series": null,
-      "passport_digits": null,
-      "region_id": null,
-      "address": null,
-      "post_address": null,
-      "legal_person_id": null,
-      "legal_person_name": null,
-      "responsible_person_id": null,
-      "responsible_person_name": null,
-      "tin": null,
-      "latlng": null,
-      "telegram": null,
-      "email": null,
-      "web": null,
-      "note": null,
-      "rooms": [],
-      "person_type_id": {},
-      "person_type_name": {},
-      "files": [],
-      "contracts": [],
-      "addresses": [],
-      "telegram_users": [],
-      "bank_accounts": [],
-      "photo_sha": null,
-      "is_supplier": "N",
-      "is_client": "Y",
-      "is_employee": "N",
-      "room_ids": [],
-      "delivery_working_days": null,
-      "delivery_time_window_start": null,
-      "delivery_time_window_end": null
-    },
-    "source_request_index": 2211
+      "is_client": "Y"
+    }
   },
   "init_balance_uzb": {
     "endpoint": "anor/mkw/init_balance/init_inventory_balance+add$save",
@@ -317,24 +254,14 @@
     "source_request_index": 2677
   },
   "init_balance_usa": {
-    "endpoint": "anor/mkw/init_balance/init_inventory_balance+add$save",
-    "payload": {
-      "balance_date": "{now}",
+    "variant_of": "init_balance_uzb",
+    "source_request_index": 2718,
+    "overrides": {
       "currency_id": "{currency_id}",
       "balance_number": "1{code}",
-      "warehouse_id": "{warehouse_id}",
-      "posted": "N",
-      "items": [
-        {
-          "product_id": "{product_id_usa}",
-          "price": "1",
-          "on_balance": "Y",
-          "quantity": 100,
-          "inventory_kind": "G"
-        }
-      ]
-    },
-    "source_request_index": 2718
+      "items.0.product_id": "{product_id_usa}",
+      "items.0.price": "1"
+    }
   },
   "quantity_discount": {
     "endpoint": "anor/mcg/action+add$save",
@@ -403,268 +330,48 @@
     "source_request_index": 2930
   },
   "quantity_bonus": {
-    "endpoint": "anor/mcg/action+add$save",
-    "payload": {
+    "variant_of": "quantity_discount",
+    "source_request_index": 2977,
+    "overrides": {
       "name": "action-quantity-bonus-pw{code}",
-      "start_date": "{today}",
-      "end_date": "{end_date}",
-      "bonus_warehouse_id": "{warehouse_id}",
       "code": "c_aqb_pw{code}",
-      "state": "A",
-      "calc_kind": "Q",
-      "weight_kind": "",
-      "condition_operator": "M",
-      "order_limit_kind": "N",
-      "with_period_limit": "N",
-      "with_period_calc": "N",
-      "forced": "N",
-      "fields": {
-        "filled_field_id": "",
-        "dynamic_fields": []
-      },
-      "calc_level": "1",
-      "conditions": [
-        {
-          "rules": [
-            {
-              "rule_kind": "S",
-              "calc_kind": "",
-              "weight_kind": "",
-              "required_count": 1,
-              "product_ids": [
-                "{product_id}"
-              ],
-              "inventory_kinds": [
-                "G"
-              ],
-              "main_value": "10"
-            }
-          ],
-          "bonuses": [
-            {
-              "bonus_kind": "Q",
-              "products": [
-                {
-                  "product_id": "{product_id}",
-                  "inventory_kind": "G",
-                  "value": "1",
-                  "max_value": ""
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "bonus_limits": [],
-      "person_types": [],
-      "price_type_id": [
-        "{price_type_id_uzb}"
-      ],
-      "warehouse_id": [],
-      "payment_type_id": [],
-      "room_ids": [
-        "{room_id}"
-      ]
-    },
-    "source_request_index": 2977
+      "conditions.0.bonuses.0.bonus_kind": "Q",
+      "conditions.0.bonuses.0.products.0.value": "1"
+    }
   },
   "amount_discount": {
-    "endpoint": "anor/mcg/action+add$save",
-    "payload": {
+    "variant_of": "quantity_discount",
+    "source_request_index": 3014,
+    "overrides": {
       "name": "action-amount-discount-pw{code}",
-      "start_date": "{today}",
-      "end_date": "{end_date}",
-      "bonus_warehouse_id": "{warehouse_id}",
       "code": "c_aad_pw{code}",
-      "state": "A",
       "calc_kind": "A",
-      "weight_kind": "",
-      "condition_operator": "M",
-      "order_limit_kind": "N",
-      "with_period_limit": "N",
-      "with_period_calc": "N",
-      "forced": "N",
-      "fields": {
-        "filled_field_id": "",
-        "dynamic_fields": []
-      },
-      "calc_level": "1",
-      "conditions": [
-        {
-          "rules": [
-            {
-              "rule_kind": "S",
-              "calc_kind": "",
-              "weight_kind": "",
-              "required_count": 1,
-              "product_ids": [
-                "{product_id}"
-              ],
-              "inventory_kinds": [
-                "G"
-              ],
-              "main_value": "100000"
-            }
-          ],
-          "bonuses": [
-            {
-              "bonus_kind": "D",
-              "products": [
-                {
-                  "product_id": "{product_id}",
-                  "inventory_kind": "G",
-                  "value": "5",
-                  "max_value": ""
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "bonus_limits": [],
-      "person_types": [],
-      "price_type_id": [
-        "{price_type_id_uzb}"
-      ],
-      "warehouse_id": [],
-      "payment_type_id": [],
-      "room_ids": [
-        "{room_id}"
-      ]
-    },
-    "source_request_index": 3014
+      "conditions.0.rules.0.main_value": "100000",
+      "conditions.0.bonuses.0.products.0.value": "5"
+    }
   },
   "amount_bonus": {
-    "endpoint": "anor/mcg/action+add$save",
-    "payload": {
+    "variant_of": "quantity_discount",
+    "source_request_index": 3051,
+    "overrides": {
       "name": "action-amount-bonus-pw{code}",
-      "start_date": "{today}",
-      "end_date": "{end_date}",
-      "bonus_warehouse_id": "{warehouse_id}",
       "code": "c_aab_pw{code}",
-      "state": "A",
       "calc_kind": "A",
-      "weight_kind": "",
-      "condition_operator": "M",
-      "order_limit_kind": "N",
-      "with_period_limit": "N",
-      "with_period_calc": "N",
-      "forced": "N",
-      "fields": {
-        "filled_field_id": "",
-        "dynamic_fields": []
-      },
-      "calc_level": "1",
-      "conditions": [
-        {
-          "rules": [
-            {
-              "rule_kind": "S",
-              "calc_kind": "",
-              "weight_kind": "",
-              "required_count": 1,
-              "product_ids": [
-                "{product_id}"
-              ],
-              "inventory_kinds": [
-                "G"
-              ],
-              "main_value": "100000"
-            }
-          ],
-          "bonuses": [
-            {
-              "bonus_kind": "Q",
-              "products": [
-                {
-                  "product_id": "{product_id}",
-                  "inventory_kind": "G",
-                  "value": "1",
-                  "max_value": ""
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "bonus_limits": [],
-      "person_types": [],
-      "price_type_id": [
-        "{price_type_id_uzb}"
-      ],
-      "warehouse_id": [],
-      "payment_type_id": [],
-      "room_ids": [
-        "{room_id}"
-      ]
-    },
-    "source_request_index": 3051
+      "conditions.0.rules.0.main_value": "100000",
+      "conditions.0.bonuses.0.bonus_kind": "Q",
+      "conditions.0.bonuses.0.products.0.value": "1"
+    }
   },
   "cyclic_bonus": {
-    "endpoint": "anor/mcg/action+add$save",
-    "payload": {
+    "variant_of": "quantity_discount",
+    "source_request_index": 3088,
+    "overrides": {
       "name": "action-cyclic-bonus-pw{code}",
-      "start_date": "{today}",
-      "end_date": "{end_date}",
-      "bonus_warehouse_id": "{warehouse_id}",
       "code": "c_acb_pw{code}",
-      "state": "A",
-      "calc_kind": "Q",
-      "weight_kind": "",
-      "condition_operator": "M",
-      "order_limit_kind": "N",
-      "with_period_limit": "N",
-      "with_period_calc": "N",
-      "forced": "N",
-      "fields": {
-        "filled_field_id": "",
-        "dynamic_fields": []
-      },
-      "calc_level": "1",
-      "conditions": [
-        {
-          "rules": [
-            {
-              "rule_kind": "C",
-              "calc_kind": "",
-              "weight_kind": "",
-              "required_count": 1,
-              "product_ids": [
-                "{product_id}"
-              ],
-              "inventory_kinds": [
-                "G"
-              ],
-              "main_value": "10",
-              "extra_value": ""
-            }
-          ],
-          "bonuses": [
-            {
-              "bonus_kind": "Q",
-              "products": [
-                {
-                  "product_id": "{product_id}",
-                  "inventory_kind": "G",
-                  "value": "1",
-                  "max_value": ""
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "bonus_limits": [],
-      "person_types": [],
-      "price_type_id": [
-        "{price_type_id_uzb}"
-      ],
-      "warehouse_id": [],
-      "payment_type_id": [],
-      "room_ids": [
-        "{room_id}"
-      ]
-    },
-    "source_request_index": 3088
+      "conditions.0.rules.0.rule_kind": "C",
+      "conditions.0.rules.0.extra_value": "",
+      "conditions.0.bonuses.0.bonus_kind": "Q",
+      "conditions.0.bonuses.0.products.0.value": "1"
+    }
   }
 }

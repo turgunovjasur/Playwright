@@ -5,15 +5,18 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.test_orders.helpers.flows.order import (
-    open_new_order, save_order_by_reference, select_client_product,
+    expect_uzs_draft,
+    fill_order_reference,
+    open_new_order,
+    save_order_by_reference,
+    select_client_product,
 )
+from tests.test_orders.helpers.flows.order_lines import expect_no_bonus_tab, single_order_line
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
+from tests.runners.helpers.preparation.stock_guard import require_available
 from utils.base_pages.auto_base_page import AutoBasePage
-
-
-def parse_amount(value):
-    return Decimal(re.sub(r"\s+", "", value).replace(",", "."))
 
 
 def set_line_discount_amount(case, row, amount):
@@ -59,8 +62,7 @@ def save_discount_draft(case, total, *, payment_type="Наличные день�
         base.b_input(label="Тип оплаты", value=payment_type, clear=True)
         actual_total = base.input(label="ИТОГО", expect_value=str(total), return_value=True)
         case.check("Saqlashdan oldingi jami", Decimal(total), parse_amount(actual_total))
-        base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-        base.ui_select(label="Статус", value="Черновик")
+        fill_order_reference(base, case.reference, "Черновик")
     order_id = save_order_by_reference(case.page, case.reference)
     case.remember_order(order_id)
     return order_id
@@ -69,26 +71,19 @@ def save_discount_draft(case, total, *, payment_type="Наличные день�
 def check_saved_amounts(case, quantity, line_discount, line_total, order_discount, total, bonus=False, *, unit_price=7000):
     """Viewdagi signed chegirmalar va ikki alohida hisoblash bazasini tekshirish."""
     page, base = case.page, AutoBasePage(case.page)
-    base.form_view(label="ИД заказа", expect_value=case.orders[-1])
-    base.form_view(label="Клиент", expect_value=case.client)
-    base.form_view(label="Статус", expect_value="Черновик")
-    base.form_view(label="Валюта", expect_value="Узбекский сум")
+    expect_uzs_draft(case, base)
     for label, expected in (("Сумма заказа", total), ("Сумма скидки/наценки на заказ", order_discount)):
         actual = base.form_view(label=label, expect_value=str(expected), return_value=True, remove_spaces=True)
         case.check(f"Saqlangan order: {label}", Decimal(expected), parse_amount(actual))
-    grid = page.locator("smt-table:visible").last
-    expect(grid.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.product, root=grid)
-    labels = [" ".join(value.split()) for value in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    row, labels = single_order_line(base, case.product)
     for label, expected in (("Количество заказа", quantity), ("Цена", unit_price), ("Сумма скидки/наценки", line_discount), ("Итого", line_total)):
         if labels.count(label) != 1:
             raise AssertionError(f"View goods ustuni topilmadi yoki takrorlangan: {label}")
-        cell = base.grid_cell(row, labels.index(label))
+        cell = base.grid_cell(row, column_index(labels, label))
         expect(cell).to_have_text(re.compile(r"^\s*" + r"\s*".join(re.escape(c) for c in str(expected)) + r"\s*$"))
-        case.check(f"Saqlangan mahsulot: {label}", Decimal(expected), parse_amount(base.grid_cell(row, labels.index(label), return_value=True)))
+        case.check(f"Saqlangan mahsulot: {label}", Decimal(expected), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     if not bonus:
-        expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
-        case.check("Saqlangan orderda bonus bo'limi soni", 0, page.get_by_role("tab", name="Акция", exact=True).count())
+        expect_no_bonus_tab(case, page, "Saqlangan orderda bonus bo'limi soni")
         return
     with allure.step("Saqlangan bepul bonus bo'limini ochish"):
         base.tab(name="Акция")
@@ -96,9 +91,14 @@ def check_saved_amounts(case, quantity, line_discount, line_total, order_discoun
         expect(grid.locator(".smt-data-row")).to_have_count(1)
         row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
     with allure.step("Aynan tayyorlangan aksiya: boshqa mahsulotdan 1 dona, narxi va summasi 0"):
-        labels = [" ".join(value.split()) for value in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         for label, expected in (("Количество продажи", 1), ("Цена", 0), ("Итого", 0)):
             if labels.count(label) != 1:
                 raise AssertionError(f"Bonus view ustuni topilmadi yoki takrorlangan: {label}")
-            expect(base.grid_cell(row, labels.index(label))).to_have_text(str(expected))
-            case.check(f"Saqlangan bonus: {label}", Decimal(expected), parse_amount(base.grid_cell(row, labels.index(label), return_value=True)))
+            expect(base.grid_cell(row, column_index(labels, label))).to_have_text(str(expected))
+            case.check(f"Saqlangan bonus: {label}", Decimal(expected), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
+
+
+def promotion_totals(case, *, quantity, rate):
+    gross = Decimal(quantity) * Decimal(case.promotions["unit_price"])
+    return gross, gross * Decimal(rate)

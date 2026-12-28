@@ -1,12 +1,12 @@
-from datetime import datetime
-from uuid import uuid4
 
 import allure
 import pytest
 
-from tests.shared.authorization import authorization
-from tests.test_reports.flow_report.report_helpers import generate_and_verify_download, open_report
-from utils.base_pages.auto_base_page import AutoBasePage
+from tests.test_reports.flow_report.report_helpers import (
+    start_admin_report,
+    generate_and_verify_download,
+    open_report,
+)
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -26,12 +26,7 @@ def run_report_optimum_check(page):
     3. Sozlamani saqlab main formaga qaytishni tekshirish.
     4. Optimum ZIP download nomi va fayl bo'sh emasligini tekshirish.
     """
-    base = AutoBasePage(page)
-    run_suffix = uuid4().hex[:8]
-    month_start = datetime.now().replace(day=1)
-
-    authorization(page, who="admin")
-    base.switch_filial(first_filial=True)
+    base, run_suffix, month_start = start_admin_report(page)
 
     with allure.step("1 - Optimum reporti va period defaultlarini tekshirish"):
         open_report(base, "optimum", "Интеграция OPTIMUM")
@@ -43,21 +38,25 @@ def run_report_optimum_check(page):
         base.click(name="Настройки", exact=True)
         base.b_input(label="Продуктовое группа", value="Группа", clear=True)
         base.checkbox(label="Подтипы характеристик", expect_checked=True)
-        base.input(label='Префикс для "Перемещение между складами (отгрузка)"', value="1")
-        base.input(label='Префикс для "Перемещение между складами (приход)"', value="2")
-        base.input(label='Префикс для "Инвентаризации: списание со склада"', value="3")
-        base.input(label='Префикс для "Инвентаризации: приход на склад"', value="4")
-        base.input(label='Префикс для "Перемещение между площадками дистрибутора (расход)"', value="5")
-        base.input(label='Префикс для "Перемещение между площадками дистрибутора (приход)"', value="6")
-        base.input(label='Префикс для "Списание со склада (производство, фасовка)"', value="7")
-        base.input(label='Префикс для "Приход на склад (производство, фасовка)"', value="8")
+        prefixes = (
+            ('Префикс для "Перемещение между складами (отгрузка)"', "1"),
+            ('Префикс для "Перемещение между складами (приход)"', "2"),
+            ('Префикс для "Инвентаризации: списание со склада"', "3"),
+            ('Префикс для "Инвентаризации: приход на склад"', "4"),
+            ('Префикс для "Перемещение между площадками дистрибутора (расход)"', "5"),
+            ('Префикс для "Перемещение между площадками дистрибутора (приход)"', "6"),
+            ('Префикс для "Списание со склада (производство, фасовка)"', "7"),
+            ('Префикс для "Приход на склад (производство, фасовка)"', "8"),
+        )
+        for label, value in prefixes:
+            base.input(label=label, value=value)
 
     with allure.step("3 - Sozlamani saqlab main formaga qaytishni tekshirish"):
         base.click(name="Сохранить", exact=True)
         base.expect_page(heading="Интеграция OPTIMUM", url="optimum")
         base.click(name="Настройки", exact=True)
-        base.input(label='Префикс для "Перемещение между складами (отгрузка)"', expect_value="1")
-        base.input(label='Префикс для "Приход на склад (производство, фасовка)"', expect_value="8")
+        for label, value in (prefixes[0], prefixes[-1]):
+            base.input(label=label, expect_value=value)
         base.click(name="Закрыть", exact=True)
 
     with allure.step("4 - Optimum ZIP downloadini tekshirish"):

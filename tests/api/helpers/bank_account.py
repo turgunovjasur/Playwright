@@ -34,18 +34,25 @@ def new_qa_account(api, code):
     }
 
 
+def verified_uzs_account(accounts, *, name, number, uzs_id):
+    """Return the ID and bank name of one active QA account on the owner's card."""
+    # Smartup returns positional rows: bank ID, name, MFO, account ID, number,
+    # account name, main flag, currency ID, currency name, state, note.
+    matches = [r for r in accounts if r[4] == number or r[5] == name]
+    if len(matches) != 1:
+        raise APIError(f"Bitta QA bank hisobi kerak, topildi: {len(matches)}")
+    row = matches[0]
+    if (str(row[2]), row[4], row[5], str(row[7]), row[9]) != (BANK_CODE, number, name, str(uzs_id), "A"):
+        raise APIError("QA bank hisobining MFO, raqam, nom, valyuta yoki faol holati mos emas")
+    return positive_id(row[3]), row[1]
+
+
 def read_qa_account(api, person_id, code, uzs_id, *, legacy=False):
     """Older signed setups used the branch ID as the account suffix."""
     owner = api.model("anor/mr/person/legal_person+edit", person_id=person_id)
     require_fields(owner, person_id=person_id)
     number = _account_number(person_id if legacy else code)
-    name = f"QA API18 {code}"
-    # Smartup returns positional rows: bank ID, name, MFO, account ID, number,
-    # account name, main flag, currency ID, currency name, state, note.
-    matches = [r for r in owner["bank_accounts"] if r[4] == number or r[5] == name]
-    if len(matches) != 1:
-        raise APIError(f"API-18 uchun bitta QA bank hisobi kerak, topildi: {len(matches)}")
-    row = matches[0]
-    if (str(row[2]), row[4], row[5], str(row[7]), row[9]) != (BANK_CODE, number, name, str(uzs_id), "A"):
-        raise APIError("QA bank hisobining MFO, raqam, nom, valyuta yoki faol holati mos emas")
-    return positive_id(row[3]), number
+    identity, _ = verified_uzs_account(
+        owner["bank_accounts"], name=f"QA API18 {code}", number=number, uzs_id=uzs_id,
+    )
+    return identity, number

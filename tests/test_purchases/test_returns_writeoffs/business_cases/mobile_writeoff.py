@@ -2,6 +2,7 @@
 from decimal import Decimal
 
 import allure
+from tests.test_purchases.flows.navigation import open_purchase_writeoffs, open_receipts, open_purchases
 from tests.shared.grid_columns import grid_columns
 from tests.shared.warehouse_reports import check_movement_totals, check_writeoff_report
 from tests.test_purchases.flows.reports import check_material_report
@@ -92,15 +93,12 @@ def mobile_writeoff(case):
             mobile.api.session.close()
 
     with allure.step("Webda kirim va hisobdan chiqarish hujjatlari yakunlanganini tekshirish"):
-        base.navigate_to(tab="Склад", name="Поступления ТМЦ на склад")
-        base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
+        open_receipts(base)
         grid_columns(case.page, {"number": "Номер"}, search_name="Номер")
         search_list_by_field(base, "input_list", "input_number", receipt)
         base.grid(receipt, supplier, WAREHOUSE, "Завершено", "50 000")
-        base.navigate_to(tab="Склад", name="Закупки")
-        base.expect_page(heading="Закупки", url="purchase_list")
-        base.click(role="link", name="Списания при закупке", exact=True)
-        base.expect_page(heading="Списания при закупке", url="purchase_writeoff_list")
+        open_purchases(base)
+        open_purchase_writeoffs(base)
         grid_columns(case.page, {"number": "Номер"}, search_name="Номер")
         search_list_by_field(base, "purchase_writeoff_list", "writeoff_number", purchase["invoice"])
         base.grid(purchase["invoice"], purchase["number"], supplier, "Завершено")

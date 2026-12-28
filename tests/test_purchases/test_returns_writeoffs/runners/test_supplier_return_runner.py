@@ -1,12 +1,12 @@
 """Purchase · Ikki donani original partiyadan qaytarish."""
 import pytest
 
+from tests.test_purchases.setup_cases.supplier import prepare_group_supplier
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case,
 )
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog
 from tests.test_purchases.test_returns_writeoffs.business_cases.supplier_return import supplier_return
-from tests.test_purchases.setup_cases.supplier import attach_supplier_to_room, run_prepare_supplier
 
 GROUP = "supplier_return"
 pytestmark = [pytest.mark.purchases, pytest.mark.order_positive, pytest.mark.order_group(GROUP)]
@@ -25,9 +25,7 @@ def test_000_catalog(business_baseline, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires("test_000_catalog")
 def test_01_prepare_supplier(purchase_case):
-    with purchase_case(GROUP) as case:
-        run_prepare_supplier(case)
-        attach_supplier_to_room(case)
+    prepare_group_supplier(purchase_case, GROUP, attach_room=True)
 
 
 @order_report_case(

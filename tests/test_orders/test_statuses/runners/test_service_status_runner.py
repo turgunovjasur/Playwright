@@ -1,9 +1,9 @@
 """SCN-025. Ikki xizmatli buyurtmaning statuslari va nazorat tovari qoldig‘i."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.test_statuses.business_cases.service_status import run_service_draft, run_service_status
 from tests.test_orders.helpers.flows.stock import read_stock
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import order_report_case
 from tests.test_orders.setup_cases.order_services import run_prepare_services
 
@@ -28,8 +28,9 @@ def test_00_services(business_baseline, workflow_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_01_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="service-status", kind="services", directory=module_case_dir)
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="service-status", kind="services", directory=module_case_dir,
+    )
 
 
 @order_report_case(

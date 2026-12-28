@@ -39,17 +39,26 @@ def extra_room(state, setup):
     return room
 
 
-def warehouse_type(state, setup):
-    code = "QA19T" + state.code
+def ensure_warehouse_type(setup, name, *, code=None):
+    """Create only if absent. Existing named types may have a different external code."""
     table = "anor/mkw/warehouse_type_list:table"
     cols = ["warehouse_type_id", "name", "state"]
-    filters = ["name", "=", code]
+    filters = ["name", "=", name]
     if not setup.table(table, cols, filters=filters):
-        setup.call("anor/mkw/warehouse_type+add:save", {"name": code, "code": code, "state": "A"})
+        code = code or name
+        setup.call("anor/mkw/warehouse_type+add:save", {"name": name, "code": code, "state": "A"})
     row = setup.one(table, cols, filters=filters)
-    require_fields(setup.model("anor/mkw/warehouse_type+edit", warehouse_type_id=row["warehouse_type_id"]),
-                   name=code, code=code, state="A")
-    return code
+    require_fields(row, name=name, state="A")
+    model = setup.model("anor/mkw/warehouse_type+edit", warehouse_type_id=positive_id(row["warehouse_type_id"]))
+    require_fields(model, name=name, state="A")
+    if code is not None:
+        require_fields(model, code=code)
+    return name
+
+
+def ensure_minor_warehouse_type(setup):
+    with allure.step("Minor ombor turini tekshirish, yetishmasa yaratish"):
+        return ensure_warehouse_type(setup, "Minor")
 
 
 def save_warehouse(external, data):
@@ -74,8 +83,10 @@ def read_warehouse(external, data, **filters):
 
 
 def warehouse_data(state, setup, code, name, rooms):
+    type_code = "QA19T" + state.code
+    ensure_warehouse_type(setup, type_code, code=type_code)
     return {"code": code, "name": name, "state": "A", "is_main": "N",
-            "warehouse_type_code": warehouse_type(state, setup), "infos": {},
+            "warehouse_type_code": type_code, "infos": {},
             "rooms": [{"room_code": r["code"]} for r in rooms]}
 
 

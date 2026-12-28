@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import UUID, uuid4 as random_uuid
 from zoneinfo import ZoneInfo
 
+from scripts.atomic_files import write_json_atomic
 from tests.test_orders.helpers.models import _json_value
 
 ACTIVE = ContextVar("order_retry_case", default=None)
@@ -22,9 +23,7 @@ def read(path):
 def write(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(json.dumps(_json_value(value), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temp.replace(path)
+    write_json_atomic(path, _json_value(value))
 
 
 def digest(value):

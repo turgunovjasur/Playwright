@@ -4,10 +4,27 @@ import re
 from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
+from tests.runners.helpers.preparation.stock_guard import require_available
+from tests.shared.list_search import search_list_by_field, find_list_record
+from tests.test_orders.helpers.navigation import open_order_list, open_order_view, order_view_route, OrderPage
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.shared.navigation import ORDER_VIEW_BUTTON_NAME, open_form_from_list
-from tests.shared.list_search import find_list_record
-from tests.test_orders.helpers.navigation import OrderPage
 from utils.base_pages.angular_base_page import _lookup_query_finished
+
+
+ORDER_EDIT_SAVE = "anor/mdeal/order/order+edit$save"
+
+
+def allow_order_edit_retry(order_id, *, delivery_number=None, operation=None):
+    """Only allow the identified edit during a retry, never an extra click."""
+    from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
+
+    if is_retry():
+        identity = {"deal_id": order_id}
+        if delivery_number is not None:
+            identity["delivery_number"] = delivery_number
+        allow_absent_ui_write(ORDER_EDIT_SAVE, identity=identity, operation=operation)
 
 
 def promotion_card(page, name):
@@ -21,8 +38,7 @@ def promotion_card(page, name):
 def open_new_order(page):
     base = OrderPage(page)
     with allure.step("Order ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+        open_order_list(base, a2=True)
     with allure.step("Oddiy order yaratish formasini ochish"):
         open_form_from_list(page, heading="Заказ (создание)",
                             url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)add(?:[?#]|$)"))
@@ -38,8 +54,7 @@ def existing_order(case):
     from tests.runners.helpers.retry.state import ACTIVE
     page, base = case.page, OrderPage(case.page)
     with allure.step("Yaratishdan oldin TTN bo‘yicha orderni qidirish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         base.grid_setting(menu_name="Настройка таблицы", field_name="Номер ТТН", search_name="Номер ТТН")
         row = find_list_record(base, "order_list", "delivery_number", case.reference)
         identity = str(row["deal_id"]) if row else None
@@ -59,7 +74,7 @@ def existing_order(case):
                 identity = str(saved["deal_id"]) if saved else None
         if not identity:
             return None
-        base.open_route("trade/tdeal/order/order_view?deal_id=" + str(identity), heading="Заказ / Просмотр")
+        open_order_view(base, identity)
         base.form_view(label="ИД заказа", expect_value=str(identity))
         base.form_view(label="Номер ТТН", expect_value=case.reference)
         base.form_view(label="Клиент", expect_value=case.client)
@@ -69,10 +84,9 @@ def existing_order(case):
 
 def saved_quantities(page, product, price_type, warehouses):
     """Read current saved quantities to distinguish pre-edit and post-edit states."""
-    from decimal import Decimal
     base = OrderPage(page)
     grid = page.locator("smt-table:visible").last
-    headers = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     if headers.count("Количество продажи") != 1:
         raise AssertionError("Saved order miqdor ustuni yagona emas")
     expect(grid.locator(".smt-data-row")).to_have_count(len(warehouses))
@@ -81,7 +95,7 @@ def saved_quantities(page, product, price_type, warehouses):
         row = grid.locator(".smt-data-row").filter(has=page.get_by_text(product, exact=True)).filter(
             has=page.get_by_text(price_type, exact=True)).filter(has=page.get_by_text(warehouse, exact=True))
         expect(row).to_have_count(1)
-        values.append(Decimal(base.grid_cell(row, headers.index("Количество продажи"), return_value=True, remove_spaces=True).replace(",", ".")))
+        values.append(parse_amount(base.grid_cell(row, column_index(headers, "Количество продажи"), return_value=True, remove_spaces=True)))
     return tuple(values)
 
 
@@ -111,15 +125,14 @@ def save_order_by_reference(page, reference, *, from_request=False):
             if row:
                 confirm_entity("order", reference, row["deal_id"])
                 from tests.runners.helpers.retry.state import ACTIVE
-                page.goto(ACTIVE.get().ui_root + "/a2/trade/tdeal/order/order_view?deal_id=" + str(row["deal_id"]))
+                page.goto(ACTIVE.get().ui_root + "/a2/" + order_view_route(row["deal_id"]))
                 base.expect_page(heading="Заказ / Просмотр", url="order_view")
                 base.form_view(label="Номер ТТН", expect_value=reference)
                 base.form_view(label="ИД заказа", expect_value=str(row["deal_id"]))
                 return str(row["deal_id"])
             allow_absent_ui_write("anor/mdeal/order/order+add$save", identity={"delivery_number": reference})
     with allure.step("Orderni saqlab ro'yxatga qaytish"):
-        base.click(name="Сохранить", exact=True)
-        base.confirm_biruni("Сохранить?")
+        _confirm_order_save(base)
         base.expect_page(heading="Заказы", url="order_list")
         saved = ui_row(page, "trade/tdeal/order/order_list:table", ["deal_id", "delivery_number"], "delivery_number", reference)
         if not saved:
@@ -167,6 +180,16 @@ def save_order_by_reference(page, reference, *, from_request=False):
         return identity
 
 
+def _confirm_order_save(base):
+    base.click(name="Сохранить", exact=True)
+    base.confirm_biruni("Сохранить?")
+
+
+def save_to_order_view(base):
+    _confirm_order_save(base)
+    base.expect_page(heading="Заказ / Просмотр", url="order_view")
+
+
 def save_edited_order(page, order_id, reference):
     """Viewdan ochilgan edit Save'dan keyin o'sha Viewga qaytadi.
 
@@ -176,9 +199,7 @@ def save_edited_order(page, order_id, reference):
     base = OrderPage(page)
     with allure.step("Tahrirlangan orderni saqlash va o‘sha order viewiga qaytish"):
         base.expect_page(heading="Заказ (изменение)", url=re.compile(r"/a2/anor/mdeal/order/order(?:%2[Bb]|\+)edit(?:[?#]|$)"))
-        base.click(name="Сохранить", exact=True)
-        base.confirm_biruni("Сохранить?")
-        base.expect_page(heading="Заказ / Просмотр", url="order_view")
+        save_to_order_view(base)
         base.form_view(label="Номер ТТН", expect_value=reference)
         return base.form_view(label="ИД заказа", expect_value=order_id, return_value=True).strip()
 
@@ -217,13 +238,10 @@ def select_order_client(page, client, *, room=re.compile(r"\S"), staff=re.compil
         base.b_input(label="Клиент", value=client, lookup_route="order+add:persons")
 
 
-def select_client_product(page, client, product, price_type):
+def select_client_product(page, client, product, price_type, *, room=re.compile(r"\S"), staff=re.compile(r"\S")):
     """Klientni tanlab, mahsulot bosqichida kerakli narxdagi qatorni ochadi."""
-    base = OrderPage(page)
     with allure.step("Klientni tanlab orderga mahsulot qo‘shish"):
-        select_order_client(page, client)
-        base.click(name="Далее", exact=True)
-        base.text("Название", "Кол-во")
+        open_goods_for_client(page, client, room=room, staff=staff)
         return select_order_product(page, product, price_type)
 
 
@@ -264,3 +282,118 @@ def select_order_product(page, product, price_type, *, warehouse="Основно
     expect(row).to_have_count(1)
     base.text(price_type, warehouse, root=row)
     return row
+
+
+def open_product_picker(base):
+    base.click(name="Подбор", exact=True)
+    heading = base.page.get_by_role("heading", name="Заказ (подбор)", exact=True)
+    expect(heading).to_be_visible()
+    return heading
+
+
+def open_goods_for_client(page, client, *, room=re.compile(r"\S"), staff=re.compile(r"\S")):
+    base = OrderPage(page)
+    select_order_client(page, client, room=room, staff=staff)
+    base.click(name="Далее", exact=True)
+    base.text("Название", "Кол-во")
+
+
+def open_new_order_goods(case):
+    open_new_order(case.page)
+    with allure.step("1 - Guruh mijozini tanlab ТМЦ bosqichini ochish"):
+        open_goods_for_client(case.page, case.client, room=case.room, staff=case.staff)
+
+
+def open_order_offers(case, *, caption):
+    page = case.page
+    base = OrderPage(page)
+
+    def offers_loaded(response):
+        return response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith(
+            "/order/order+add:find_extra_data"
+        )
+
+    with page.expect_response(offers_loaded) as offers:
+        open_promotions_tab(base)
+    finish_offers(case, base, offers, caption=caption)
+
+
+def finish_offers(case, base, offers, *, caption="Aksiyani hisoblash javobi"):
+    case.check(caption, 200, offers.value.status)
+    offers.value.finished()
+    base.wait_for_loader()
+
+
+def fill_order_reference(base, reference, status):
+    base.input(label="Номер товарно-транспортной накладной", value=reference)
+    base.ui_select(label="Статус", value=status)
+
+
+def fill_cash_order_summary(base, *, total, discount, reference, status):
+    base.click(name="Далее", exact=True)
+    base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
+    base.input(label="ИТОГО", expect_value=str(total))
+    base.input(label="Сумма скидки/наценки", expect_value=str(discount))
+    fill_order_reference(base, reference, status)
+
+
+def expect_order_identity(base, order_id, client):
+    base.form_view(label="ИД заказа", expect_value=order_id)
+    base.form_view(label="Клиент", expect_value=client)
+
+
+def open_promotions_tab(base):
+    base.tab(name=re.compile(r"^Акции"))
+
+
+def client_order_rows(case, base, *, count):
+    search_list_by_field(base, "order_list", "person_name", case.client)
+    rows = case.page.locator("smt-data-table:visible .smt-data-row")
+    expect(rows).to_have_count(count)
+    return rows
+
+
+def expect_uzs_draft(case, base):
+    expect_order_identity(base, case.orders[-1], case.client)
+    base.form_view(label="Статус", expect_value="Черновик")
+    base.form_view(label="Валюта", expect_value="Узбекский сум")
+
+
+def start_product_order(case, base, *, quantity, bonus_quantity, caption, unit_price=None, **selection):
+    require_available(case, quantity, bonus_quantity=bonus_quantity)
+    open_new_order(case.page)
+    with allure.step(caption):
+        enter_order_product(case, base, quantity=quantity, unit_price=unit_price, **selection)
+
+
+def enter_order_product(case, base, *, quantity, unit_price=None, **selection):
+    select_client_product(case.page, case.client, case.product, case.price_type, **selection)
+    base.input(label="Кол-во", value=str(quantity), press_tab=True)
+    if unit_price is not None:
+        price = case.page.locator("smt-table:visible .smt-data-row [data-smt-col-key=price]").first
+        expect(price).to_have_text(unit_price)
+
+
+def expect_selected_promotions(page, count):
+    expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(count)
+
+
+def select_promotions(case, base, *keys, verify=False):
+    for key in keys:
+        switch = promotion_card(case.page, case.promotions[key]["name"]).get_by_role("switch")
+        if verify:
+            base.checkbox(locator=switch, expect_checked=True)
+        else:
+            base.checkbox(locator=switch, checked=True)
+
+
+def check_saved_total(case, base, total, caption):
+    base.form_view(label="Сумма заказа", expect_value=total, remove_spaces=True)
+    actual = base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)
+    case.check(caption, total, actual)
+
+
+def fill_promoted_cash_draft(case, base, *, promotions, total, discount):
+    select_promotions(case, base, *promotions)
+    expect_selected_promotions(case.page, len(promotions))
+    fill_cash_order_summary(base, total=total, discount=discount, reference=case.reference, status="Черновик")

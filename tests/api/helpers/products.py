@@ -1,8 +1,9 @@
 """Inventory preparation shared by API setup and business groups."""
 import allure
 
+from tests.api.core.state import send_contract
+from tests.shared.inventory_routes import INVENTORY_TABLE, read_product
 from tests.api.core.client import APIError, positive_id, require_fields
-from tests.api.core.state import CONTRACTS
 from tests.api.helpers.prices import save_price, verify_price
 
 
@@ -14,12 +15,12 @@ def measure_id(api, short_name="шт", *, service=False):
 
 
 def create_product(api, payload, *, contract="product"):
-    result = api.call(CONTRACTS[contract]["endpoint"], payload)
+    result = send_contract(api, contract, payload)
     return positive_id(result["product_id"])
 
 
 def verify_product(api, product_id, *, name, code):
-    view = api.model("anor/mr/product/inventory_view", product_id=product_id)
+    view = read_product(api, product_id)
     require_fields(view, name=name, code=code, state="A")
 
 
@@ -30,7 +31,7 @@ def prepare_setup_product(state, *, contract, product_key, price_key, price):
         state.save_id("measure_id", measure_id(api))
     with allure.step("2 - Create the product in the setup TMC set"):
         payload = state.payload(contract)
-        existing = api.table("anor/mr/product/inventory_list:table", ["product_id", "name", "code"],
+        existing = api.table(INVENTORY_TABLE, ["product_id", "name", "code"],
                              filters=["code", "=", payload["code"]])
         if len(existing) > 1:
             raise APIError("Setup product code is not unique")

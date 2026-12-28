@@ -37,3 +37,62 @@ class OrderPage(AutoBasePage):
         menu.navigate_to(tab=tab, name=name, timeout=timeout)
         if route is not None:
             menu.expect_page(url=route, timeout=timeout)
+
+
+def open_order_list(base, *, a2=False):
+    base.navigate_to(tab="Продажа", name="Заказы")
+    route = MENU_ROUTES["Продажа", "Заказы"]
+    base.expect_page(heading="Заказы", url="/a2/" + route if a2 else route.rsplit("/", 1)[-1])
+
+
+def order_view_route(order_id):
+    return f"trade/tdeal/order/order_view?deal_id={order_id}"
+
+
+def open_order_view(base, order_id):
+    base.open_route(order_view_route(order_id), heading="Заказ / Просмотр")
+
+
+def view_selected_order(base):
+    base.click(name="Просмотр", exact=True)
+    base.expect_page(heading="Заказ / Просмотр", url="order_view")
+
+
+def open_returns_list(base):
+    base.navigate_to(tab="Продажа", name="Возвраты")
+    base.expect_page(heading="Возвраты", url="return_list")
+
+
+def open_order_archive(base):
+    base.navigate_to(tab="Продажа", name="Архив заказов")
+    base.expect_page(heading="Архив заказов", url="order_history_list")
+
+
+def open_client_payments(base):
+    base.navigate_to(tab="Финансы", name="Оплаты от клиентов")
+    base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+
+
+def close_client_payment(base):
+    base.click(name="Закрыть", exact=True)
+    base.expect_page(heading="Оплаты от клиентов", url="cashin_list")
+
+
+def save_warehouse(base):
+    base.click(name="Сохранить", exact=True)
+    base.expect_page(heading="Склады", url="warehouse_list")
+
+
+def close_order_view(base):
+    base.click(name="Закрыть", exact=True)
+    base.expect_page(heading="Заказы", url="order_list")
+
+
+def open_system_settings(base):
+    base.navigate_to(tab="Главное", name="Настройки системы")
+    base.expect_page(url="trade/pref/system_setting")
+
+
+def open_request_report(base):
+    base.navigate_to(tab="Продажа", name="Отчет по заявкам")
+    base.expect_page(heading="Отчет по заявкам", url="order_request_report")

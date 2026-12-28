@@ -15,6 +15,11 @@ pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Cu
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+def open_currency_view(base):
+    base.click(name="Просмотреть")
+    base.expect_page(heading="Валюта (просмотр)", url="currency_view?currency_id=")
+
+
 def run_currency(page, logger):
     """USD kursini yangilash va USD/UZS currency IDlarini saqlash.
 
@@ -37,8 +42,7 @@ def run_currency(page, logger):
 
     with allure.step("2 - USD valyutasining kurslar tabini ochish"):
         base.grid("840", "USD", "Доллар США", click=True)
-        base.click(name="Просмотреть")
-        base.expect_page(heading="Валюта (просмотр)", url="currency_view?currency_id=")
+        open_currency_view(base)
         base.click(name="Курсы", role="tab")
         base.text("Курсы")
 
@@ -109,8 +113,7 @@ def run_currency(page, logger):
         base.click(name="Закрыть", exact=True)
         base.expect_page(heading="Валюты", url="currency_list")
         base.grid("860", "сум", "Узбекский сум", click=True)
-        base.click(name="Просмотреть")
-        base.expect_page(heading="Валюта (просмотр)", url="currency_view?currency_id=")
+        open_currency_view(base)
         save_data("currency_id_uzb", query_int_from_url(page.url, "currency_id"))
 
     with allure.step("9 - Markaziy bank kursi natijasini tekshirish"):

@@ -5,21 +5,36 @@ limitdan ortiq miqdorni rad etish bu case qamroviga kirmaydi.
 """
 from decimal import Decimal
 
+from tests.test_orders.helpers.flows.order_lines import single_order_line
+from tests.test_orders.helpers.flows.order import (
+    fill_cash_order_summary,
+    select_order_client,
+    existing_order,
+    saved_quantities,
+    open_new_order,
+    select_order_product,
+    save_order_by_reference,
+    save_edited_order,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.navigation import (
+    open_order_list,
+    open_order_view,
+    view_selected_order,
+    OrderPage,
+)
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 import allure
 import pytest
 from playwright.sync_api import expect
 
 from tests.test_orders.helpers.flows.sales_report import check_order_report
-from tests.test_orders.helpers.flows.order import (select_order_client, existing_order, saved_quantities,
-    open_new_order, select_order_product, save_order_by_reference,
-    save_edited_order, reopen_order_goods,
-)
 from tests.test_orders.helpers.flows.order_status import cancel_order
 from tests.test_orders.helpers.flows.settlement import search_order_by_id
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.test_orders.test_limits.setup_cases.product_limit import persist
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.runners.helpers.preparation.stock_guard import require_available
@@ -51,15 +66,12 @@ def _saved(case, order, quantity, *, status="Новый"):
         base.form_view(label=label, expect_value=value)
     case.check("Saqlangan order summasi", amount,
                Decimal(base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True)))
-    grid = page.locator("smt-table:visible").last
-    expect(grid.locator(".smt-data-row")).to_have_count(1)
-    row = base.grid(case.product, case.price_type, "Основной склад", root=grid)
-    headers = [" ".join(text.split()) for text in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    row, headers = single_order_line(base, case.product, case.price_type, "Основной склад")
     for label, expected in (("Количество продажи", Decimal(quantity)), ("Цена", Decimal("7000")), ("Итого", amount)):
         if headers.count(label) != 1:
             raise AssertionError(f"TMZ limit orderida {label} ustuni yagona emas: {headers}")
-        raw = base.grid_cell(row, headers.index(label), return_value=True, remove_spaces=True)
-        case.check(f"Saqlangan mahsulot — {label}", expected, Decimal(raw.replace(",", ".")))
+        raw = base.grid_cell(row, column_index(headers, label), return_value=True, remove_spaces=True)
+        case.check(f"Saqlangan mahsulot — {label}", expected, parse_amount(raw))
     expect(page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
 
 
@@ -71,8 +83,7 @@ def run_create_limit_order(case, directory, *, key, quantity, reserved_before, r
     if key in data["orders"]:
         raise AssertionError("Bu runner bosqichi orderni takroran yaratmasligi kerak")
     with allure.step(f"1 - Yangi orderdan oldin own TMZ umumiy rezervi {reserved_before}"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         if not reuse("limit_before_create:" + key):
             _stock(case, reserved_before)
             verified("limit_before_create:" + key)
@@ -92,12 +103,7 @@ def run_create_limit_order(case, directory, *, key, quantity, reserved_before, r
             select_order_product(case.page, case.product, case.price_type)
             base.input(label="Кол-во", value=str(quantity), press_tab=True)
         with allure.step("3 - Chegirma va bonussiz Новый orderni saqlashga tayyorlash"):
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value=str(quantity * 7000))
-            base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Новый")
+            fill_cash_order_summary(base, total=str(quantity * 7000), discount="0", reference=case.reference, status="Новый")
         identity = save_order_by_reference(case.page, case.reference)
     order = {"id": identity, "reference": case.reference, "quantity": str(quantity),
              "amount": str(quantity * 7000), "status": "Новый", "stage": "saved"}
@@ -145,14 +151,12 @@ def run_reuse_released_product_limit(case, directory):
         raise AssertionError("Avval birinchi 6 dona order bekor qilinishi kerak")
     case.remember_order(second["id"])
     with allure.step("1 - Ikkinchi orderni aniq ID bilan topish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
         col = search_order_by_id(page, second["id"])["id"]
         row = base.grid(second["id"], click=True)
         expect(base.grid_cell(row, col)).to_have_text(second["id"])
     with allure.step("2 - Saqlangan ikkinchi order viewini ochish"):
-        base.click(name="Просмотр", exact=True)
-        base.expect_page(heading="Заказ / Просмотр", url="order_view")
+        view_selected_order(base)
     actual = saved_quantities(page, case.product, case.price_type, ["Основной склад"])
     if is_retry() and actual == (Decimal(10),):
         if not reuse("product_limit_before_edit"):
@@ -199,14 +203,13 @@ def verify_resume_state(case):
         first, second = data["orders"]["first"], data["orders"]["second"]
         if first["stage"] not in ("verified", "cancel_verified") or second["stage"] != "verified":
             raise AssertionError("Resume uchun order checkpoint bosqichlari mos emas")
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     with allure.step("Resume: aynan saqlangan limit, xona, sana va 10 dona saqlangan"):
         verify_saved_limit(case)
     for key, quantity in (("first", 6), ("second", 4)):
         order = data["orders"][key]
         with allure.step(f"Resume: {order['id']} orderning serverdagi saqlangan holati"):
-            base.open_route("trade/tdeal/order/order_view?deal_id=" + order["id"], heading="Заказ / Просмотр")
+            open_order_view(base, order["id"])
             if key == "first" and first["stage"] == "cancel_verified":
                 _saved(case, order, quantity, status="Отменен")
                 continue

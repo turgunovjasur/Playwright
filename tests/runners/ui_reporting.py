@@ -19,16 +19,19 @@ def ui_group_name(item):
     return str(marker.args[0])
 
 
+def _group_option(item, key):
+    marker = item.get_closest_marker("ui_group")
+    return bool(marker and marker.kwargs.get(key, False))
+
+
 def ui_group_independent(item):
     """Group ichidagi testlar bir-biridan mustaqil belgilanganini tekshiradi."""
-    marker = item.get_closest_marker("ui_group")
-    return bool(marker and marker.kwargs.get("independent", False))
+    return _group_option(item, "independent")
 
 
 def ui_group_setup_independent(item):
     """Setup failed bo'lsa ham group ishlashi kerakligini tekshiradi."""
-    marker = item.get_closest_marker("ui_group")
-    return bool(marker and marker.kwargs.get("setup_independent", False))
+    return _group_option(item, "setup_independent")
 
 
 def is_user_setup(item):

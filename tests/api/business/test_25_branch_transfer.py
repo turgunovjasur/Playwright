@@ -4,6 +4,7 @@ from contextlib import closing, contextmanager
 import allure
 import pytest
 
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.endpoints import warehouse as wh
 from tests.api.core.public_client import (
@@ -11,7 +12,9 @@ from tests.api.core.public_client import (
 )
 from tests.api.core.reporting import business_case
 from tests.api.core.state import SetupState
-from tests.api.helpers.branch_transfer import change_status, submit_draft, transfer_data, verify_transfer
+from tests.api.helpers.branch_transfer import (
+    change_status, ensure_receiver_inventory, submit_draft, transfer_data, verify_transfer,
+)
 from tests.api.helpers.inventory import balances, quantity, stock
 from tests.api.helpers.license import license_admin, members, receiver_license
 from tests.api.helpers.reservations import stocked_sale
@@ -72,18 +75,12 @@ def prepare_destination(state, goods):
     """Attach the new item to B's setup sector and select an isolated coded warehouse."""
     destination = state["receiver"]
     admin = state.admin(head_filial=True)
-    table = "anor/mr/sector_product_list"
-    sector = positive_id(destination["sector_id"])
+    ensure_receiver_inventory(admin, destination["sector_id"], goods["id"], goods["code"])
     item_filter = ["product_id", "=", goods["id"]]
-    data = {"sector_id": sector, "attached": "Y", "product_kind": "I"}
     columns = ["product_id", "name"]
-    if not admin.table(table + ":inventories", columns, data=data, filters=item_filter):
-        candidate = admin.one(table + ":inventories", columns, data=dict(data, attached="N"), filters=item_filter)
-        require_fields(candidate, name=goods["code"], product_id=goods["id"])
-        admin.call(table + "$attach", {"sector_id": sector, "product_ids": [goods["id"]]})
     with receiver(state) as (target, api):
         setup = target.user()
-        item = setup.one("anor/mr/product/inventory_list:table", columns, filters=item_filter)
+        item = setup.one(INVENTORY_TABLE, columns, filters=item_filter)
         require_fields(item, name=goods["code"], product_id=goods["id"])
         payment = setup.one("anor/mkr/payment_type_list:table", ["code", "state"],
                             filters=["payment_type_id", "=", target["payment_type_id"]])

@@ -1,11 +1,15 @@
 """Report group uchun umumiy route va download helperlari."""
 
+from datetime import datetime
 from pathlib import Path
+from uuid import uuid4
 from urllib.parse import unquote, urlsplit
 import xml.etree.ElementTree as ET
 
 import allure
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+from utils.base_pages.auto_base_page import AutoBasePage
+from tests.shared.authorization import authorization
 from tests.shared.list_search import find_list_record
 from utils.base_pages import UI_TIMEOUT_MS
 
@@ -14,6 +18,18 @@ REPORT_DOWNLOAD_TIMEOUT = UI_TIMEOUT_MS
 
 
 # ----------------------------------------------------------------------------------------------------------------------
+
+def start_admin_report(page, *, filial_name=None):
+    base = AutoBasePage(page)
+    run_suffix = uuid4().hex[:8]
+    month_start = datetime.now().replace(day=1)
+    authorization(page, who="admin")
+    if filial_name is None:
+        base.switch_filial(first_filial=True)
+    else:
+        base.switch_filial(name=filial_name)
+    return base, run_suffix, month_start
+
 
 def open_report(base, route, heading=None, timeout=UI_TIMEOUT_MS):
     """Menyuda yo'q integration reportni umumiy route API orqali ochadi."""
@@ -84,3 +100,8 @@ def generate_and_verify_download(base, button_name, expected_prefix, save_name, 
                 "integratsiya endpointi va server javobini tekshiring"
             )
     return suggested
+
+
+def fill_group_template(base, name):
+    base.input(label="Название", value=name)
+    base.b_input(label="Продуктовое направление", value="Группа")

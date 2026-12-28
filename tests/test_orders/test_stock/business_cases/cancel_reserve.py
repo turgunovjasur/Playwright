@@ -12,11 +12,19 @@ import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.flows.order import select_order_client, existing_order, select_order_product, open_new_order, save_order_by_reference
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    fill_order_reference,
+    open_goods_for_client,
+    existing_order,
+    select_order_product,
+    open_new_order,
+    save_order_by_reference,
+)
+from tests.test_orders.helpers.navigation import open_order_list, OrderPage
 from tests.test_orders.helpers.flows.stock import read_stock as _read_stock
 from tests.test_orders.helpers.flows.order_status import cancel_order, restore_order
 from tests.test_orders.helpers.flows.settlement import read_settlement
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import value as retry_value, reuse, verified, decimal_map
 
@@ -35,8 +43,7 @@ def run_cancel_reserve(case):
     warehouse, quantity = "Основной склад", Decimal("2")
     # Har qanday qo'shimcha forma readbackidan oldin asosiy order listdan boshlash.
     with allure.step("1 - Oddiy orderlar ro'yxatini ochish"):
-        base.navigate_to(tab="Продажа", name="Заказы")
-        base.expect_page(heading="Заказы", url="order_list")
+        open_order_list(base)
     with allure.step("2 - Ombordagi fresh boshlang'ich qoldiq va yetarli mahsulot"):
         retained = retry_value("reserve_initial_stock")
         if retained is None:
@@ -56,9 +63,7 @@ def run_cancel_reserve(case):
         require_available(case, quantity, bonus_quantity=0)
         open_new_order(page)
         with allure.step("3.1 - Setup klientidan mahsulotlar bosqichiga o'tish"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            base.text("Название", "Кол-во")
+            open_goods_for_client(case.page, case.client, room=case.room, staff=case.staff)
         with allure.step("3.2 - 2 dona mahsulot; baseline narx turi va omborni tasdiqlash"):
             goods_row = select_order_product(page, case.product, case.price_type)
             base.b_input(label="Название", expect_value=case.product)
@@ -74,14 +79,12 @@ def run_cancel_reserve(case):
             base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
             base.input(label="ИТОГО", expect_value="14000")
             base.input(label="Сумма скидки/наценки", expect_value="0")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Новый")
+            fill_order_reference(base, case.reference, "Новый")
         order_id = save_order_by_reference(page, case.reference)
     case.remember_order(order_id)
     if not reuse("reserve_new_verified"):
         with allure.step("4 - Saqlangan own order ID, klient, summa va Новый statusi"):
-            base.form_view(label="ИД заказа", expect_value=order_id)
-            base.form_view(label="Клиент", expect_value=case.client)
+            expect_order_identity(base, order_id, case.client)
             base.form_view(label="Статус", expect_value="Новый")
             base.form_view(label="Сумма заказа", expect_value="14000", remove_spaces=True)
             case.check("Saqlangan order summasi (so'm)", "14000", base.form_view(label="Сумма заказа", return_value=True, remove_spaces=True))

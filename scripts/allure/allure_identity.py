@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
+from scripts.atomic_files import write_json_atomic
 
 
 FORMS_FULL_NAME = "tests.test_forms.test_0_forms_runner#test_form_case"
@@ -142,7 +143,5 @@ def prepare_report_results(results_dir: Path):
         for path, original, _ in changes:
             archive.writestr(path.name, original)
     for path, _, result in changes:
-        temporary = path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(result, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(path)
+        write_json_atomic(path, result, indent=None, newline=False)
     return len(changes), backup

@@ -5,6 +5,7 @@ from uuid import uuid4
 import allure
 import pytest
 
+from tests.shared.inventory_routes import read_product
 from tests.api.core.client import positive_id, require_fields
 from tests.api.core.endpoints import products, warehouse as wh
 from tests.api.core.public_client import check, evidence, exported, now
@@ -54,7 +55,7 @@ def run_currency_lots(smartup):
         goods = create_goods(state, setup, "G" + ref, first, producer_id=first)
         other = create_goods(state, setup, "H" + ref, first, producer_id=second)
         for product, company in [(goods, producer), (other, control)]:
-            view = setup.model("anor/mr/product/inventory_view", product_id=product["id"])
+            view = read_product(setup, product["id"])
             require_fields(view, producer_name=company)
     with allure.step("2 · Bitta tovarning ikki xil partiyasi va alohida nazorat partiyasi"):
         uzs, usd, extra = ref + "U", ref + "D", ref + "C"

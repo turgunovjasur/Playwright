@@ -5,6 +5,7 @@ from __future__ import annotations
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
+from tests.test_forms.monitoring.headings import safe_document_title, safe_visible_headings
 from tests.test_forms.monitoring.checks.core import (
     OPENED_WITH_DEFECT,
     clean_text,
@@ -66,25 +67,6 @@ def _validate_contract(expected_title, shell, timeout):
     return expected, normalized_shell
 
 
-def _safe_document_title(page):
-    try:
-        return clean_text(page.title())
-    except (PlaywrightError, AttributeError, TypeError):
-        return ""
-
-
-def _safe_visible_headings(page):
-    try:
-        headings = (
-            page.get_by_role("heading")
-            .filter(visible=True)
-            .all_inner_texts()
-        )
-    except (PlaywrightError, AttributeError, TypeError):
-        return []
-    return [clean_text(heading) for heading in headings if clean_text(heading)]
-
-
 def _wait_for_expected_title(page, *, expected_title, shell, timeout):
     if shell == "a2":
         page.wait_for_function(
@@ -131,11 +113,11 @@ def check_title(page, *, expected_title, shell, timeout=DEFAULT_TITLE_TIMEOUT):
     else:
         passed = True
 
-    document_title = _safe_document_title(page)
+    document_title = safe_document_title(page)
     title_candidates = (
         [document_title]
         if normalized_shell == "a2" and document_title
-        else _safe_visible_headings(page)
+        else safe_visible_headings(page)
         if normalized_shell == "legacy"
         else []
     )
