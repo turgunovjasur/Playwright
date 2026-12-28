@@ -1,14 +1,20 @@
 import re
+import xml.etree.ElementTree as ET
 
 import allure
 import pytest
 
 from tests.test_reports.flow_report.report_helpers import (
+    archive_files,
+    export_summary,
     fill_group_template,
     start_admin_report,
     find_report_template,
     generate_and_verify_download,
     open_report,
+    report_request,
+    report_setup,
+    save_report_template,
 )
 
 pytestmark = [
@@ -24,21 +30,23 @@ pytestmark = [
 def run_report_saleswork_check(page):
     """Testcase: yangi SalesWork templatei bilan ZIP eksportini tekshirish.
 
-    1. Birinchi operatsion filialda SalesWork reportini ochib period defaultlarini tekshirish.
+    1. Setup filialida SalesWork reportini ochib period defaultlarini tekshirish.
     2. Har bir run uchun yangi template required maydon va defaultlari bilan yaratish.
     3. Template main formada tanlanganini tekshirish.
-    4. Export download nomi va fayl bo'sh emasligini tekshirish.
+    4. Tanlangan XML bo‘limlari va savdo nuqtalarining kompaniyalarga bog‘lanishini tekshirish.
     """
-    base, run_suffix, month_start = start_admin_report(page)
+    setup = report_setup()
+    base, run_suffix, today = start_admin_report(page, filial_name=setup["filial_name"])
     template_name = f"SalesWork-pw{run_suffix}"
 
     with allure.step("1 - SalesWork reporti va period defaultlarini tekshirish"):
         open_report(base, "saleswork", "Saleswork")
-        base.date_picker(label="Дата начала периода", date=month_start)
-        base.date_picker(label="Дата окончания периода", date="today")
+        base.date_picker(label="Дата начала периода", date=today.replace(day=1), auto_fill=True)
+        base.date_picker(label="Дата окончания периода", date=today, auto_fill=True)
 
     with allure.step("2 - Har bir run uchun yangi SalesWork templateini yaratish"):
-        if find_report_template(base, "saleswork_template_list", "Шаблоны SalesWorks", template_name) is None:
+        template = find_report_template(base, "saleswork_template_list", "Шаблоны SalesWorks", template_name)
+        if template is None:
             base.click(name="Создать", exact=True)
             base.expect_page(heading="Шаблон Saleswork (Создание)", url=re.compile(r"saleswork_template(?:\+|%2[bB])add(?:[?#]|$)"))
             fill_group_template(base, template_name)
@@ -53,7 +61,7 @@ def run_report_saleswork_check(page):
             base.checkbox(label="OutletDebts", expect_checked=False)
             base.checkbox(label="SalOuts", expect_checked=True)
             base.checkbox(label="SalIns", expect_checked=True)
-            base.click(name="Сохранить", exact=True)
+            template = save_report_template(base, "saleswork", template_name)
             base.expect_page(heading=re.compile(r"^\s*Saleswork\s*$"), url=re.compile(r"/trade/rep/integration/saleswork$"))
         else:
             base.click(name="Закрыть", exact=True, root=page.get_by_role("main").last)
@@ -63,8 +71,25 @@ def run_report_saleswork_check(page):
     with allure.step("3 - Template main formada tanlanganini tekshirish"):
         base.b_input(label="Шаблон", expect_value=template_name)
 
-    with allure.step("4 - SalesWork ZIP downloadini tekshirish"):
-        generate_and_verify_download(base, "Экспорт", "sales_work", f"sales_work_pw{run_suffix}.zip", expected_suffix=".zip")
+    with allure.step("4 - SalesWork XML bo‘limlari va savdo nuqtalarining kompaniyalarga bog‘lanishi"):
+        with report_request(page, "saleswork", setup, dates={"begin_date": today.replace(day=1), "end_date": today}, template=template):
+            path = generate_and_verify_download(base, "Экспорт", "sales_work", f"sales_work_pw{run_suffix}.zip", expected_suffix=".zip")
+        sections = ("ParentCompanies", "Outlets", "ArchivedStocks", "LocalProducts", "SalOuts", "SalIns")
+        files = archive_files(path, [f"{name}.xml" for name in sections])
+        groups = {}
+        for name in sections:
+            root = ET.fromstring(files[f"{name}.xml"])
+            tag = "ArchivedLocalStocks" if name == "ArchivedStocks" else name
+            if root.tag != "ROOT" or len(root) != 1 or root[0].tag != tag:
+                raise AssertionError(f"SalesWork {name}.xml: ROOT/{tag} bo‘limi kutilgan")
+            groups[name] = root[0]
+        export_summary({name: len(group) for name, group in groups.items()}, details=("SalOuts", "SalIns", "ArchivedStocks"))
+        companies = {item.get("PCOMP_CODE") for item in groups["ParentCompanies"] if item.tag == "ParentCompany"}
+        if not companies or not all(companies) or not len(groups["Outlets"]):
+            raise AssertionError("SalesWork: kompaniya kodi yoki savdo nuqtalari yo‘q")
+        for index, outlet in enumerate(groups["Outlets"], 1):
+            if outlet.tag != "Outlet" or not outlet.get("OL_ID") or outlet.get("PCOMP_CODE") not in companies:
+                raise AssertionError(f"SalesWork Outlets.xml: {index}-savdo nuqtasi IDsi yoki ParentCompanies bilan bog‘lanishi noto‘g‘ri")
 
 
 # ----------------------------------------------------------------------------------------------------------------------

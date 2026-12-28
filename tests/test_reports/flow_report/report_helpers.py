@@ -1,17 +1,27 @@
 """Report group uchun umumiy route va download helperlari."""
 
-from datetime import datetime
+import csv
+import io
+import json
+import os
+from contextlib import contextmanager
+from decimal import InvalidOperation
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
 from uuid import uuid4
-from urllib.parse import unquote, urlsplit
-import xml.etree.ElementTree as ET
+from zipfile import ZipFile
 
 import allure
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
-from utils.base_pages.auto_base_page import AutoBasePage
-from tests.shared.authorization import authorization
+
+from scripts.runner.api_setup_bridge import validate_api_baseline
+from tests.shared.amounts import parse_amount
+from tests.shared.authorization import authorization, current_company_code
 from tests.shared.list_search import find_list_record
 from utils.base_pages import UI_TIMEOUT_MS
+from utils.base_pages.auto_base_page import AutoBasePage
+from utils.data_store import load_data_file
+from utils.date_utils import resolve_date
 
 DOWNLOAD_DIR = Path("test-results/downloads")
 REPORT_DOWNLOAD_TIMEOUT = UI_TIMEOUT_MS
@@ -19,16 +29,33 @@ REPORT_DOWNLOAD_TIMEOUT = UI_TIMEOUT_MS
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-def start_admin_report(page, *, filial_name=None):
+def report_setup(*required):
+    """Faqat joriy muhitdagi setup. Boshqa guruh yaratgan hujjatlar talab qilinmaydi."""
+    data = load_data_file()
+    # Standalone API Setup writes to test-results/api. Do not replace an
+    # explicitly selected working copy or switch away from a mismatched one.
+    if not data and not os.getenv("SMARTUP_PLAN_STAGE") and os.environ["COMPANY_CODE"] != "1":
+        try:
+            data = validate_api_baseline(Path(__file__).resolve().parents[3], os.environ)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise AssertionError("Report uchun saqlangan UI setup yoki tasdiqlangan API setup kerak") from exc
+    if str(data.get("url", "")).rstrip("/") != os.environ["COMPANY_URL"].rstrip("/") or str(data.get("company_code")) != str(current_company_code()):
+        raise AssertionError("Report uchun joriy server va kompaniyaga mos UI yoki API setup kerak")
+    missing = [key for key in ("code", "filial_name", "filial_id", *required) if not data.get(key)]
+    if missing:
+        raise AssertionError("Report uchun setup ma’lumoti yetishmaydi: " + ", ".join(missing))
+    if data["filial_name"] != f"filial-pw{data['code']}":
+        raise AssertionError("Report uchun filial nomi setup kodiga mos kelmadi")
+    return data
+
+
+def start_admin_report(page, *, filial_name):
     base = AutoBasePage(page)
     run_suffix = uuid4().hex[:8]
-    month_start = datetime.now().replace(day=1)
+    today = resolve_date()
     authorization(page, who="admin")
-    if filial_name is None:
-        base.switch_filial(first_filial=True)
-    else:
-        base.switch_filial(name=filial_name)
-    return base, run_suffix, month_start
+    base.switch_filial(name=filial_name)
+    return base, run_suffix, today
 
 
 def open_report(base, route, heading=None, timeout=UI_TIMEOUT_MS):
@@ -53,10 +80,54 @@ def find_report_template(base, table, heading, name):
     return find_list_record(base, table, "name", name)
 
 
+def save_report_template(base, report, name):
+    """Yangi shablon IDsi aynan shu saqlash javobidan olinadi."""
+    endpoint = f"/trade/rep/integration/{report}_template+add$save"
+    with base.page.expect_response(lambda r: unquote(urlsplit(r.url).path).endswith(endpoint), timeout=UI_TIMEOUT_MS) as pending:
+        base.click(name="Сохранить", exact=True)
+    response = pending.value
+    if not response.ok:
+        raise AssertionError(f"{report}: shablonni saqlash HTTP {response.status} qaytardi")
+    saved = response.json()
+    if not isinstance(saved, dict) or saved.get("name") != name:
+        raise AssertionError(f"{report}: saqlangan shablon nomi so‘rovga mos emas")
+    return saved
+
+
+@contextmanager
+def report_request(page, report, setup, *, dates, template=None):
+    """UI eksportida tanlangan filial, davr va yangi shablon yuborilganini tekshiradi."""
+    endpoint = f"/trade/rep/integration/{report}:run"
+    expected = {key: day.strftime("%d.%m.%Y") for key, day in dates.items()}
+    if template is not None:
+        field = "spot_template_id" if report == "spot" else "template_id"
+        if not template.get(field):
+            raise AssertionError(f"{report}: saqlangan shablon IDsi yo‘q")
+        expected[field] = str(template[field])
+
+    # GET downloads can originate in a new tab. POST exports start on the form.
+    def outgoing(request):
+        return request.method in ("GET", "POST") and unquote(urlsplit(request.url).path).endswith(endpoint)
+
+    with page.context.expect_event("request", predicate=outgoing, timeout=UI_TIMEOUT_MS) as pending:
+        yield
+    request = pending.value
+    query = request.method == "GET"
+    expected["-filial_id" if query else "filial_id"] = str(setup["filial_id"])
+    if query:
+        params = parse_qs(urlsplit(request.url).query)
+        values = {key: items[0] for key, items in params.items() if len(items) == 1}
+    else:
+        values = request.post_data_json
+    for key, value in expected.items():
+        if str(values.get(key)) != value:
+            raise AssertionError(f"{report}: eksport so‘rovidagi {key} tanlangan qiymatga mos emas")
+
+
 # ----------------------------------------------------------------------------------------------------------------------
 
 def generate_and_verify_download(base, button_name, expected_prefix, save_name, timeout=REPORT_DOWNLOAD_TIMEOUT, expected_suffix=None):
-    """Download nomi, hajmi va XML bo'lsa haqiqiy XML kontentini tekshiradi."""
+    """Nom va hajmni tekshiradi, formatga xos tekshiruv uchun fayl yo‘lini qaytaradi."""
     if expected_prefix is None and expected_suffix is None:
         raise ValueError("Download uchun expected_prefix yoki expected_suffix berilishi kerak")
     DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -88,18 +159,62 @@ def generate_and_verify_download(base, button_name, expected_prefix, save_name, 
     allure.attach(str(size), name=f"{save_name}-size", attachment_type=allure.attachment_type.TEXT)
     if size <= 0:
         raise AssertionError(f"{save_name} bo'sh (0 bytes)")
-    if expected_suffix is not None and expected_suffix.lower() == ".xml":
+    return target
+
+
+def archive_files(path, expected):
+    """CRC va fayllar to‘plamini tekshiradi. Arxiv diskka ochilmaydi."""
+    with ZipFile(path) as archive:
+        entries = [item for item in archive.infolist() if not item.is_dir()]
+        names = [item.filename for item in entries]
+        if len(set(names)) != len(names):
+            raise AssertionError(f"{path.name}: ZIP ichida fayl nomi takrorlangan")
+        missing, extra = set(expected) - set(names), set(names) - set(expected)
+        if missing or extra:
+            raise AssertionError(f"{path.name}: ZIP tarkibi mos emas, yetishmaydi {sorted(missing)}, ortiqcha {sorted(extra)}")
+        # ZipFile.read() fayl oxirigacha o‘qib CRCni ham tekshiradi.
+        return {item.filename: archive.read(item) for item in entries}
+
+
+def delimited_rows(name, content, delimiter, required):
+    """CisLink ANSI TXT va Spot2D CSV. Ayrim ustun nomlari takrorlanishi mumkin."""
+    stream = io.TextIOWrapper(io.BytesIO(content), encoding="cp1251", newline="")
+    with stream:
+        reader = csv.reader(stream, delimiter=delimiter, strict=True)
+        header = next(reader, [])
+        missing = set(required) - set(header)
+        if len(header) < 2 or missing:
+            raise AssertionError(f"{name}: sarlavha yoki ustunlar yetishmaydi {sorted(missing)}")
+        rows = []
+        for line in reader:
+            if not line:
+                continue
+            if len(line) != len(header) or not any(field.strip() for field in line):
+                raise AssertionError(f"{name}, {reader.line_num}-qator: {len(header)} ustunli yozuv kutilgan, {len(line)} ta ustun keldi")
+            rows.append(line)
+    return header, rows
+
+
+def check_numbers(name, index, header, row, fields):
+    for field in fields:
+        if field not in header:
+            continue
         try:
-            xml_root = ET.parse(target).getroot().tag
-        except ET.ParseError as exc:
-            raise AssertionError(f"{save_name}: yuklangan fayl yaroqli XML emas") from exc
-        allure.attach(xml_root, name=f"{save_name}-xml-root", attachment_type=allure.attachment_type.TEXT)
-        if xml_root.rsplit("}", 1)[-1].lower() == "html":
-            raise AssertionError(
-                f"{save_name}: XML o'rniga HTML sahifa yuklandi; "
-                "integratsiya endpointi va server javobini tekshiring"
-            )
-    return suggested
+            number = parse_amount(row[header.index(field)])
+        except InvalidOperation as exc:
+            raise AssertionError(f"{name}, {index}-qator: {field} son bo‘lishi kerak") from exc
+        if not number.is_finite():
+            raise AssertionError(f"{name}, {index}-qator: {field} chekli son bo‘lishi kerak")
+
+
+def export_summary(counts, *, details, label="Eksport"):
+    """Allure’da texnik eksport bilan amalda ko‘rilgan qatorlarni ajratadi."""
+    allure.attach(json.dumps(counts, ensure_ascii=False, indent=2), name="Fayllardagi yozuvlar soni", attachment_type=allure.attachment_type.JSON)
+    total = sum(counts[name] for name in details)
+    scope = f"{total} ta operatsiya qatori" if total else "Operatsiya qatorlari yo‘q, ularning qiymatlari tekshirilmadi"
+    allure.dynamic.parameter(f"{label} qamrovi", scope, excluded=True)
+    with allure.step(scope):
+        allure.attach(", ".join(details), name="Operatsiya fayllari", attachment_type=allure.attachment_type.TEXT)
 
 
 def fill_group_template(base, name):

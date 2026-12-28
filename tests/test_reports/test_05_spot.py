@@ -1,15 +1,24 @@
 import re
+from datetime import datetime, timedelta
 
 import allure
 import pytest
 
 from tests.test_reports.flow_report.report_helpers import (
+    archive_files,
+    check_numbers,
+    delimited_rows,
+    export_summary,
     fill_group_template,
     start_admin_report,
     find_report_template,
     generate_and_verify_download,
     open_report,
+    report_request,
+    report_setup,
+    save_report_template,
 )
+from utils.date_utils import resolve_date
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -21,22 +30,50 @@ pytestmark = [
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+def _check_spot(path, end):
+    fields = {
+        "delivery.csv": ("Дата", "Количество", "Сумма отгрузки"),
+        "stocks.csv": ("Дата", "Количество", "Код склада"),
+        "clients.csv": ("Код клиента ERP", "Название клиента"),
+        "ttoptions.csv": ("Код клиента ERP", "Название ТТ"),
+        "ta.csv": ("Код ТА", "Имя ТА"),
+        "cancellations.csv": ("Дата", "Количество", "Номер документа"),
+        "receive.csv": ("Дата", "Количество", "ID прихода"),
+        "sku.csv": ("Код продукта дистрибьютора", "Название продукта"),
+        "warehouses.csv": ("Код склада", "Название склада"),
+    }
+    counts = {}
+    for name, content in archive_files(path, fields).items():
+        header, rows = delimited_rows(name, content, ";", ("ID дистрибьютора", *fields[name]))
+        counts[name] = len(rows)
+        if "Дата" not in fields[name]:
+            continue
+        for index, row in enumerate(rows, 2):
+            value = row[header.index("Дата")].strip()
+            day = datetime.strptime(value, "%Y%m%d").date() if value.isdigit() else resolve_date(value)
+            if not end - timedelta(days=45) <= day <= end:
+                raise AssertionError(f"Spot2D {name}, {index}-qator: {day} sana davrdan tashqarida")
+            check_numbers(name, index, header, row, ("Количество", "Сумма отгрузки", "Сумма в закупочных ценах"))
+    export_summary(counts, details=("delivery.csv", "stocks.csv", "cancellations.csv", "receive.csv"))
+
+
 def run_report_spot_check(page):
     """Testcase: Spot2D period/settings contracti va yangi template bilan ZIP downloadini tekshirish.
 
-    1. Birinchi operatsion filialda Spot2D reportini ochib period defaultlarini tekshirish.
+    1. Setup filialida Spot2D reportini ochib period defaultlarini tekshirish.
     2. Settings modalida VAT va optional flag defaultlarini tekshirish.
     3. Har bir run uchun yangi template required maydon va fayl kontrakti bilan yaratish.
-    4. Template tanlanganini va Spot2D ZIP downloadini tekshirish.
+    4. Bugunni qo‘shib, ZIP ichidagi CSV ustunlari, sana va miqdorlarni tekshirish.
     """
-    base, run_suffix, _ = start_admin_report(page)
+    setup = report_setup()
+    base, run_suffix, today = start_admin_report(page, filial_name=setup["filial_name"])
     template_name = f"Spot2D-pw{run_suffix}"
 
     with allure.step("1 - Spot2D reporti va period defaultlarini tekshirish"):
         open_report(base, "spot", re.compile(r"^\s*Spot2D\(\d+\)\s*$"))
         base.radio(label="Последние 45 дней", expect_checked=True)
         base.radio(label="Пользовательский период", expect_checked=False)
-        base.date_picker(label="Дата окончания периода", date="yesterday")
+        base.date_picker(label="Дата окончания периода", date=today - timedelta(days=1), auto_fill=True)
 
     with allure.step("2 - Settings VAT va optional flag defaultlarini tekshirish"):
         base.click(name=re.compile(r"^Настройк[аи]$"), exact=True)
@@ -48,23 +85,27 @@ def run_report_spot_check(page):
         base.click(name="Закрыть", exact=True)
 
     with allure.step("3 - Har bir run uchun yangi Spot2D templateini yaratish"):
-        if find_report_template(base, "spot_template_list", "Шаблоны Spot2D", template_name) is None:
+        template = find_report_template(base, "spot_template_list", "Шаблоны Spot2D", template_name)
+        if template is None:
             base.click(name="Добавить", exact=True)
             base.expect_page(heading="Шаблон Spot2D (создание)", root=page)  # navigation: same-url - A2 opens creation in a nested drawer.
             fill_group_template(base, template_name)
             base.checkbox(label="Подтипы характеристик", expect_checked=True)
             base.checkbox(label="Активный", expect_checked=True, root=page.get_by_role("main").last)
             base.text("Файл : delivery", "Файл : stocks", "Файл : clients", "Файл : receive", "Файл : warehouse", root=page)
-            base.click(name="Сохранить", exact=True)
+            template = save_report_template(base, "spot", template_name)
             base.expect_page(heading=re.compile(r"^\s*Spot2D\(\d+\)\s*$"), url="spot")
         else:
             base.click(name="Закрыть", exact=True, root=page.get_by_role("main").last)
             base.expect_page(heading=re.compile(r"^\s*Spot2D\(\d+\)\s*$"), url="spot")
             base.b_input(label="Шаблон", value=template_name, clear=True)
 
-    with allure.step("4 - Template tanlovi va Spot2D ZIP downloadini tekshirish"):
+    with allure.step("4 - Bugungi kunni ham qamrab olgan Spot2D CSV fayllarini tekshirish"):
         base.b_input(label="Шаблон", expect_value=template_name)
-        generate_and_verify_download(base, "Сформировать", "Spot2D", f"Spot2D_pw{run_suffix}.zip", expected_suffix=".zip")
+        base.date_picker(label="Дата окончания периода", date=today)
+        with report_request(page, "spot", setup, dates={"date": today}, template=template):
+            path = generate_and_verify_download(base, "Сформировать", "Spot2D", f"Spot2D_pw{run_suffix}.zip", expected_suffix=".zip")
+        _check_spot(path, today)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
