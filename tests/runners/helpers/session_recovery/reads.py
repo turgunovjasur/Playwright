@@ -108,9 +108,14 @@ def _layout_preference(request, page_url, settings):
 def _preference_read(request, page_url):
     if not request.path.endswith('/b/biruni/m:load_user_large_setting'):
         return False
-    # A visible list can continue with its default layout/sort. Match both
+    # A visible grid can continue with its default layout/sort. Match both
     # its current route and the exact preference being read.
     _, separator, route = unquote(urlsplit(page_url).path).rpartition('/a2/')
+    if not separator:
+        return False
+    if route == 'anor/mdeal/order/order+add':
+        # The order editor stores the goods grid sort without the +add suffix.
+        return json.loads(request.payload) == {'setting_code': '/anor/mdeal/order/order:goods_items&sort'}
     preferences = {
         INVENTORY_VIEW: (':balances',),
         'trade/tdeal/order/order_list': (':table&filter',),
@@ -118,7 +123,7 @@ def _preference_read(request, page_url):
         'anor/mdeal/return/return_reason_list': (':table',),
         'trade/tcs/cashin_list': (':table&sort',),
     }
-    if not separator or route not in preferences:
+    if route not in preferences:
         return False
     data = json.loads(request.payload)
     codes = {'/' + route + suffix for suffix in preferences[route]}
