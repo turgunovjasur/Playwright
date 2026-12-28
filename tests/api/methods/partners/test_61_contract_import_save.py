@@ -5,7 +5,7 @@ import pytest
 from tests.api.core.client import positive_id
 from tests.api.core.endpoints import partners
 from tests.api.core.endpoints.partners import contract_import
-from tests.api.core.public_client import accepted, one
+from tests.api.core.public_client import accepted, one, read_after_import, records
 from tests.api.core.reporting import method_case
 from tests.api.helpers.checks import today
 
@@ -22,7 +22,13 @@ def run_contract_import_save(api, smartup, qa_code):
         item = {"code": qa_code, "external_id": qa_code, "contract_number": qa_code, "contract_date": today(),
                 "person_code": client, "currency_code": "860", "state": "A", "name": qa_code}
         accepted(contract_import(api, {"contract": [item]}), code=qa_code)
-        reply = partners.contract_export(api, {"external_id": qa_code})
+
+        # Until the new contract is visible, the external ID filter can return unrelated rows.
+        # The export omits external_id. Wait for the code, then check the entire response.
+        reply = read_after_import(
+            lambda: partners.contract_export(api, {"external_id": qa_code}),
+            lambda data: any(row["code"] == qa_code for row in records(data, "contract", ("code",))),
+        )
         row = one(reply, "contract", code=qa_code, contract_number=qa_code, person_code=client, currency_code="860")
         positive_id(row["contract_id"])
 
