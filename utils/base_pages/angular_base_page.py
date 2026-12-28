@@ -1847,8 +1847,13 @@ class AngularBasePage(CommonPage):
             finally:
                 self.page.remove_listener("request", remember)
             response = refreshed.value.response()
+            # The original refresh may finish before the session lock is handled.
+            resolve = getattr(self.page, "_smartup_resolve_table_response", None)
+            if resolve is not None and response is not None and response.status == 401:
+                response = resolve(self.page, response)
             if response is None or response.status != 200:
                 raise AssertionError("grid_setting(): table refresh failed after Save")
+            response.finished()
             expect(dialog).not_to_be_visible(timeout=timeout)
             self._wait_for_loader(timeout=timeout, appear_timeout=0)
 

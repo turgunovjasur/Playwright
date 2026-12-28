@@ -310,6 +310,7 @@ def recover_session(page, **options):
         page.add_locator_handler(controller.password_input, controller.unlock)
         handling = True
         page._smartup_handle_pending_lock = controller.handle_pending_lock
+        page._smartup_resolve_table_response = resolve_table_response
         page._smartup_verify_report_session = controller.verify_report_session
         try:
             yield controller
@@ -334,4 +335,5 @@ def recover_session(page, **options):
         finally:
             if handling:
                 del page._smartup_handle_pending_lock
+                del page._smartup_resolve_table_response
                 del page._smartup_verify_report_session
