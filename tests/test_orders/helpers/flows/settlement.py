@@ -22,7 +22,7 @@ from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import expect
 
-from tests.runners.helpers.session_recovery.controller import resolve_table_response
+from utils.base_pages.angular_requests import resolve_table_response
 from tests.shared.grid_columns import require_single_page, grid_columns
 from tests.test_orders.helpers.navigation import (
     close_client_payment,

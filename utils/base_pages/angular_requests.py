@@ -14,6 +14,14 @@ from utils.base_pages.angular_page_errors import check_observed_error
 _GRID_OBSERVER = Path(__file__).with_name("angular_grid_render.js").read_text(encoding="utf-8")
 
 
+def resolve_table_response(page, response):
+    """Use a verified replacement only on pages with active session recovery."""
+    resolve = getattr(page, "_smartup_resolve_table_response", None)
+    if resolve is not None and response is not None and response.status == 401:
+        return resolve(response)
+    return response
+
+
 def a2_request_paths(page_path: str) -> tuple[str, ...]:
     """Keep the deployment prefix and form intact for both A2 request routes."""
     prefix, marker, form = page_path.partition("/a2/")

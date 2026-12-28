@@ -284,16 +284,14 @@ class SessionRecovery:
         if login.value.status != 200:
             raise SessionRecoveryError(f'Parol tasdig‘i HTTP {login.value.status} bilan tugadi')
 
-
-def resolve_table_response(page, response):
-    """A response waiter can finish before the next UI action handles the lock."""
-    controller = ACTIVE_SESSIONS.get(page)
-    if controller is None or response.status != 401 or response.text().strip() != LICENSE_DENIAL:
-        return response
-    if response in controller.rejected:
-        controller.handle_pending_lock(wait_for_prompt=True)
-    # Only the exact denied response can be replaced after verified recovery.
-    return controller.resumed_tables.get(response, response)
+    def resolve_table_response(self, response):
+        """A response waiter can finish before the next UI action handles the lock."""
+        if response.status != 401 or response.text().strip() != LICENSE_DENIAL:
+            return response
+        if response in self.rejected:
+            self.handle_pending_lock(wait_for_prompt=True)
+        # Only the exact denied response can be replaced after verified recovery.
+        return self.resumed_tables.get(response, response)
 
 
 @contextmanager
@@ -310,7 +308,7 @@ def recover_session(page, **options):
         page.add_locator_handler(controller.password_input, controller.unlock)
         handling = True
         page._smartup_handle_pending_lock = controller.handle_pending_lock
-        page._smartup_resolve_table_response = resolve_table_response
+        page._smartup_resolve_table_response = controller.resolve_table_response
         page._smartup_verify_report_session = controller.verify_report_session
         try:
             yield controller
