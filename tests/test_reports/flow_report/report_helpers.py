@@ -4,7 +4,7 @@ import csv
 import io
 import json
 import os
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from decimal import InvalidOperation
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -15,6 +15,10 @@ import allure
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from scripts.runner.api_setup_bridge import validate_api_baseline
+from tests.api.core.endpoints import orders, warehouse
+from tests.api.core.public_client import ExternalAPI
+from tests.api.core.state import SetupState
+from tests.api.helpers.inventory import balances
 from tests.shared.amounts import parse_amount
 from tests.shared.authorization import authorization, current_company_code
 from tests.shared.list_search import find_list_record
@@ -80,7 +84,7 @@ def find_report_template(base, table, heading, name):
     return find_list_record(base, table, "name", name)
 
 
-def save_report_template(base, report, name):
+def save_report_template(base, report, name, *, group_id=None):
     """Yangi shablon IDsi aynan shu saqlash javobidan olinadi."""
     endpoint = f"/trade/rep/integration/{report}_template+add$save"
     with base.page.expect_response(lambda r: unquote(urlsplit(r.url).path).endswith(endpoint), timeout=UI_TIMEOUT_MS) as pending:
@@ -88,6 +92,11 @@ def save_report_template(base, report, name):
     response = pending.value
     if not response.ok:
         raise AssertionError(f"{report}: shablonni saqlash HTTP {response.status} qaytardi")
+    if group_id is not None:
+        body = response.request.post_data_json
+        settings = json.loads(body["settings"]) if report == "saleswork" else body
+        if str(settings.get("product_group_id")) != str(group_id):
+            raise AssertionError(f"{report}: saqlangan shablonda setup mahsulot guruhi tanlanmagan")
     saved = response.json()
     if not isinstance(saved, dict) or saved.get("name") != name:
         raise AssertionError(f"{report}: saqlangan shablon nomi so‘rovga mos emas")
@@ -217,6 +226,75 @@ def export_summary(counts, *, details, label="Eksport"):
         allure.attach(", ".join(details), name="Operatsiya fayllari", attachment_type=allure.attachment_type.TEXT)
 
 
-def fill_group_template(base, name):
+def fill_group_template(base, name, group_name):
     base.input(label="Название", value=name)
-    base.b_input(label="Продуктовое направление", value="Группа")
+    base.b_input(label="Продуктовое направление", value=group_name, expect_value=group_name)
+
+
+def group_report_setup():
+    setup = report_setup()
+    required = ("product_group_name", "product_group_id", "product_type_id", "product_id", "product_id_usa", "user_id", "measure_id", "sector_id")
+    missing = [key for key in required if not setup.get(key)]
+    if missing:
+        raise RuntimeError(f"TEST_BLOCKED: guruhli API setup kerak. Yetishmaydi: {', '.join(missing)}")
+    return setup
+
+
+def check_report_stock(setup, day, *, names, quantities, codes=None, amounts=None):
+    """Compare the branch's two setup products by ID across warehouses and lots."""
+    state = SetupState(None, setup)
+    api = ExternalAPI(state)
+    with closing(api.session):
+        rows = balances(api, conditions=["F", "B"])
+    expected, actual = {}, {}
+    for contract, key in (("product", "product_id"), ("product_usa", "product_id_usa")):
+        item = state.payload(contract)
+        product_id = str(setup[key])
+        matches = [r for r in rows if str(r["product_id"]) == product_id]
+        for row in matches:
+            if row["product_code"] != item["code"] or row["date"] != day.strftime("%d.%m.%Y"):
+                raise AssertionError(f"{contract}: API qoldig‘i mahsulot kodi yoki hisobot sanasiga mos emas")
+        expected[product_id] = {"name": item["name"], "quantity": sum(parse_amount(r["quantity"]) for r in matches)}
+        actual[product_id] = {"name": names.get(product_id), "quantity": quantities.get(product_id, 0)}
+        if codes is not None:
+            expected[product_id]["code"] = item["code"]
+            actual[product_id]["code"] = codes.get(product_id)
+        if amounts is not None:
+            expected[product_id]["amount"] = sum(parse_amount(r["quantity"]) * parse_amount(r["input_price"]) for r in matches)
+            actual[product_id]["amount"] = amounts.get(product_id, 0)
+    evidence = {"date": day, "API": expected, "export": actual}
+    allure.attach(json.dumps(evidence, default=str, ensure_ascii=False, indent=2), name="API va eksport · filial qoldig‘i", attachment_type=allure.attachment_type.JSON)
+    if not any(item["quantity"] for item in expected.values()) and not quantities:
+        raise RuntimeError("TEST_BLOCKED: setup mahsulotlari uchun API va eksportda tekshiriladigan qoldiq yo‘q")
+    for product_id, fields in expected.items():
+        for field, value in fields.items():
+            if actual[product_id][field] != value:
+                raise AssertionError(f"{day} · {product_id} · {field}: API’da {value}, eksportda {actual[product_id][field]}")
+    if set(names) != set(expected) or set(quantities) - set(expected):
+        raise AssertionError("Eksportda tanlangan setup guruhidan tashqari mahsulot bor")
+
+
+def check_report_activity(setup, start, end, *, sales, receipts):
+    """Compare presence, not row counts. One document can have several product lines."""
+    state = SetupState(None, setup)
+    codes = {state.payload(key)["code"] for key in ("product", "product_usa")}
+    period = {"begin_date": start.strftime("%d.%m.%Y"), "end_date": end.strftime("%d.%m.%Y")}
+    api = ExternalAPI(state)
+    with closing(api.session):
+        documents = api.rows(orders.order_export, "order", period)
+        inputs = api.rows(warehouse.input_export, "input", period)
+    checks = (
+        ("Sotuv", documents, "A", "delivery_date", "order_products", sales),
+        ("Kirim", inputs, "C", "input_time", "input_items", receipts),
+    )
+    for label, rows, status, date_key, line_key, count in checks:
+        matching = 0
+        for row in rows:
+            if row["status"] != status or not any(item["product_code"] in codes for item in row[line_key]):
+                continue
+            if start <= resolve_date(row[date_key][:10]) <= end:
+                matching += 1
+        detail = f"{label} · API’da {matching} ta hujjat, eksportda {count} ta yozuv"
+        allure.dynamic.parameter(label, detail, excluded=True)
+        if bool(matching) != bool(count):
+            raise AssertionError(detail)

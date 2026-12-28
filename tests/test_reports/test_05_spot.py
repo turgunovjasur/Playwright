@@ -1,21 +1,25 @@
 import re
+from collections import Counter
 from datetime import datetime, timedelta
 
 import allure
 import pytest
 
+from tests.shared.amounts import parse_amount
 from tests.test_reports.flow_report.report_helpers import (
     archive_files,
     check_numbers,
+    check_report_activity,
+    check_report_stock,
     delimited_rows,
     export_summary,
     fill_group_template,
     start_admin_report,
     find_report_template,
     generate_and_verify_download,
+    group_report_setup,
     open_report,
     report_request,
-    report_setup,
     save_report_template,
 )
 from utils.date_utils import resolve_date
@@ -30,10 +34,10 @@ pytestmark = [
 
 # ----------------------------------------------------------------------------------------------------------------------
 
-def _check_spot(path, end):
+def _check_spot(path, end, setup):
     fields = {
         "delivery.csv": ("Дата", "Количество", "Сумма отгрузки"),
-        "stocks.csv": ("Дата", "Количество", "Код склада"),
+        "stocks.csv": ("Дата", "Количество", "Код склада", "Код продукта дистрибьютора", "Сумма в закупочных ценах"),
         "clients.csv": ("Код клиента ERP", "Название клиента"),
         "ttoptions.csv": ("Код клиента ERP", "Название ТТ"),
         "ta.csv": ("Код ТА", "Имя ТА"),
@@ -43,9 +47,16 @@ def _check_spot(path, end):
         "warehouses.csv": ("Код склада", "Название склада"),
     }
     counts = {}
+    names, quantities, amounts = {}, Counter(), Counter()
     for name, content in archive_files(path, fields).items():
         header, rows = delimited_rows(name, content, ";", ("ID дистрибьютора", *fields[name]))
         counts[name] = len(rows)
+        if name == "sku.csv":
+            for row in rows:
+                identity = row[header.index("Код продукта дистрибьютора")]
+                if not identity or identity in names:
+                    raise AssertionError("Spot2D sku.csv: mahsulot IDsi yo‘q yoki takrorlangan")
+                names[identity] = row[header.index("Название продукта")]
         if "Дата" not in fields[name]:
             continue
         for index, row in enumerate(rows, 2):
@@ -54,7 +65,15 @@ def _check_spot(path, end):
             if not end - timedelta(days=45) <= day <= end:
                 raise AssertionError(f"Spot2D {name}, {index}-qator: {day} sana davrdan tashqarida")
             check_numbers(name, index, header, row, ("Количество", "Сумма отгрузки", "Сумма в закупочных ценах"))
+            if name == "stocks.csv" and day == end:
+                identity = row[header.index("Код продукта дистрибьютора")]
+                quantities[identity] += parse_amount(row[header.index("Количество")])
+                amounts[identity] += parse_amount(row[header.index("Сумма в закупочных ценах")])
     export_summary(counts, details=("delivery.csv", "stocks.csv", "cancellations.csv", "receive.csv"))
+    with allure.step("Setup mahsulotlari, bugungi qoldiq va xarid qiymatini API bilan solishtirish"):
+        check_report_stock(setup, end, names=names, quantities=quantities, amounts=amounts)
+    with allure.step("delivery.csv va receive.csv yozuvlari bor-yo‘qligini API bilan solishtirish"):
+        check_report_activity(setup, end - timedelta(days=45), end, sales=counts["delivery.csv"], receipts=counts["receive.csv"])
 
 
 def run_report_spot_check(page):
@@ -63,9 +82,9 @@ def run_report_spot_check(page):
     1. Setup filialida Spot2D reportini ochib period defaultlarini tekshirish.
     2. Settings modalida VAT va optional flag defaultlarini tekshirish.
     3. Har bir run uchun yangi template required maydon va fayl kontrakti bilan yaratish.
-    4. Bugunni qo‘shib, ZIP ichidagi CSV ustunlari, sana va miqdorlarni tekshirish.
+    4. CSV sanalari, mahsulotlar, qoldiq, xarid qiymati hamda sotuv va kirim mavjudligini tekshirish.
     """
-    setup = report_setup()
+    setup = group_report_setup()
     base, run_suffix, today = start_admin_report(page, filial_name=setup["filial_name"])
     template_name = f"Spot2D-pw{run_suffix}"
 
@@ -89,11 +108,11 @@ def run_report_spot_check(page):
         if template is None:
             base.click(name="Добавить", exact=True)
             base.expect_page(heading="Шаблон Spot2D (создание)", root=page)  # navigation: same-url - A2 opens creation in a nested drawer.
-            fill_group_template(base, template_name)
+            fill_group_template(base, template_name, setup["product_group_name"])
             base.checkbox(label="Подтипы характеристик", expect_checked=True)
             base.checkbox(label="Активный", expect_checked=True, root=page.get_by_role("main").last)
             base.text("Файл : delivery", "Файл : stocks", "Файл : clients", "Файл : receive", "Файл : warehouse", root=page)
-            template = save_report_template(base, "spot", template_name)
+            template = save_report_template(base, "spot", template_name, group_id=setup["product_group_id"])
             base.expect_page(heading=re.compile(r"^\s*Spot2D\(\d+\)\s*$"), url="spot")
         else:
             base.click(name="Закрыть", exact=True, root=page.get_by_role("main").last)
@@ -105,7 +124,7 @@ def run_report_spot_check(page):
         base.date_picker(label="Дата окончания периода", date=today)
         with report_request(page, "spot", setup, dates={"date": today}, template=template):
             path = generate_and_verify_download(base, "Сформировать", "Spot2D", f"Spot2D_pw{run_suffix}.zip", expected_suffix=".zip")
-        _check_spot(path, today)
+        _check_spot(path, today, setup)
 
 
 # ----------------------------------------------------------------------------------------------------------------------
