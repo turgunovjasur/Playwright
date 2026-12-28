@@ -2,7 +2,7 @@
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 import json
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import expect
 
@@ -119,6 +119,7 @@ def _preference_read(request, page_url):
     preferences = {
         INVENTORY_VIEW: (':balances',),
         'trade/tdeal/order/order_list': (':table&filter',),
+        'trade/tdeal/order/order_view': (':goods_items_view',),
         'anor/mdeal/order/offset/offset_detail_list': (':table', ':table&sort', ':table&filter'),
         'anor/mdeal/return/return_reason_list': (':table',),
         'trade/tcs/cashin_list': (':table&sort',),
@@ -194,6 +195,14 @@ class ResumeRead:
     list_requests: tuple[ReadRequest, ...] = ()
 
     def run(self, page, successful, timeout, completed_forms):
+        if self.kind == 'order_view':
+            # The dashboard poll is independent of the order model. Verify the
+            # actual document loaded for this URL without replaying the poll.
+            ids = parse_qs(urlsplit(page.url).query).get('deal_id', [])
+            if len(ids) != 1 or not ids[0].isdigit():
+                raise SessionRecoveryError('Buyurtma kartasida yagona deal_id topilmadi')
+            AutoBasePage(page).form_view(label='ИД заказа', expect_value=ids[0], timeout=timeout)
+            return
         if self.kind == 'list_reload':
             check_observed_error(page)
             if all(request in successful for request in self.list_requests):
@@ -305,6 +314,10 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
             continue
         if path.endswith(('/biruni/m:session', '/util/session_info')):
             continue  # The controller verifies the authenticated user explicitly.
+        if (path.endswith('/b/anor/intro/dashboard:is_birthday') and request.payload == '{}'
+                and route.endswith('/a2/trade/tdeal/order/order_view')):
+            reads.append(ResumeRead('order_view', request))
+            continue
         if path.endswith('/b/biruni/m:announcements'):
             # Observed background shell poll, not the interrupted order action.
             # Do not replay it. Authentication, route/draft and the original
