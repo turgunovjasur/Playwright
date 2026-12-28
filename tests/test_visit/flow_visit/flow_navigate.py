@@ -5,6 +5,7 @@ from playwright.sync_api import expect
 
 from utils.data_store import load_data
 from tests.shared.authorization import authorization
+from tests.shared.nps_survey import handle_nps_survey
 from utils.helper_utils import query_int_from_url
 from utils.base_pages import UI_TIMEOUT_MS
 from utils.base_pages.auto_base_page import AutoBasePage
@@ -42,6 +43,7 @@ class VisitUser:
 def login_visit_user(page):
     with allure.step("3 - Web user sifatida login qilish"):
         code = load_data("code")
+        handle_nps_survey(page, action="close")
         authorization(page, who="user", code=code)
     return VisitUser(code, f"natural_client-pw{code}", f"natural_person-pw{code}", f"room-pw{code}")
 
