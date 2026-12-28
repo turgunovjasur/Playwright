@@ -10,7 +10,7 @@ pytestmark = pytest.mark.api_setup
 
 def run_product(api_setup):
     """1 - Resolve the unit of measure
-    2 - Create the product in the setup TMC set
+    2 - Create the product and verify its QA report group and subtype
     3 - Set the product price to 7000
     4 - Read back product fields and price
     """
