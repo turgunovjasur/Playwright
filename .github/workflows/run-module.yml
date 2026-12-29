@@ -6,7 +6,7 @@ on:
       suite:
         description: Test module (configured reads run_config.toml)
         required: true
-        default: forms
+        default: ui-regression
         type: choice
         options:
           - ui-regression
