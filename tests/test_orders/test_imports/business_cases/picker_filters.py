@@ -7,7 +7,7 @@ from playwright.sync_api import expect
 from tests.shared.amounts import parse_amount
 from tests.test_orders.helpers.flows.order import open_product_picker
 from tests.test_orders.helpers.flows.picker_import import OrderSelection, amount
-from tests.test_orders.setup_cases.picker_import import A, B, PRICES, USD
+from tests.test_orders.setup_cases.picker_import import A, B, PRICES, STOCK, USD
 
 
 class Picker(OrderSelection):
@@ -44,18 +44,21 @@ class Picker(OrderSelection):
         self.check_product(key, sku=4 if key == USD else 3)
         expect(self.row(3 if key == USD else 4)).to_have_count(0)
 
-    def add(self, key, sku=0, qty=1):
+    def add(self, key, sku=0, qty=1, *, selected_qty=0):
         with allure.step(f"{self.goods[sku]['code']} dan {qty} dona tanlash"):
-            row = self.check_product(key, sku=sku)
+            row = self.check_product(key, sku=sku, selected_qty=selected_qty)
             self.base.input(locator=row.locator('[data-smt-col-key="quantity"] input'), value=str(qty), press_tab=True)
             self.base.click(name="Выбранные", exact=True, root=row)
             expect(row).to_have_count(0)
 
     def selected(self, key=A, sku=0, qty=1):
         self.base.tab(name=re.compile("^Выбранные"), root=self.modal)
-        row = self.row(sku)
+        expect(self.row(sku)).to_have_count(1)
+        return self.check_selected_row(key, qty, sku)
+
+    def check_selected_row(self, key, qty, sku=0):
+        row = self.row(sku).filter(has_text=self.prices[key])
         expect(row).to_have_count(1)
-        expect(row).to_contain_text(self.prices[key])
         expect(row).to_contain_text(self.warehouses[0])
         self.base.input(locator=row.locator('[data-smt-col-key="quantity"] input'), expect_value=str(qty))
         expect(row.locator('[data-smt-col-key="price"]')).to_have_text(amount(PRICES[key][sku]))
@@ -67,6 +70,7 @@ class Picker(OrderSelection):
             row = self.selected()
             if all_rows:
                 expect(self.rows).to_have_count(2)
+                self.check_selected_row(A, qty=1, sku=1)
                 self.base.click(name="Удалить все?", exact=True, root=self.modal)
                 self.base.confirm_biruni("Удалить все?")
             else:
@@ -81,9 +85,10 @@ class Picker(OrderSelection):
             allure.attach("\n".join(matches.all_inner_texts()), "Bir xil kodli qatorlar", allure.attachment_type.TEXT)
             self.case.check("Filtrga mos mahsulot qatorlari soni", 1, matches.count())
 
-    def check_second_list(self):
+    def check_second_list(self, *, first_sku_selected=0):
         expect(self.rows).to_have_count(3)
-        for sku in (0, 2, 3):
+        self.check_product(B, selected_qty=first_sku_selected)
+        for sku in (2, 3):
             self.check_product(B, sku=sku)
 
     def transfer(self, key):
@@ -186,7 +191,7 @@ def run_remove_price(case):
     picker = Picker(case)
     picker.add(A)
     picker.change_price(B)
-    picker.check_product(B)
+    picker.check_product(B, selected_qty=1)
     picker.remove(B)
     picker.check_second_list()
 
@@ -203,23 +208,25 @@ def run_remove_warehouse(case):
 
 def run_joint_stock(case):
     picker = Picker(case)
-    picker.add(A)
+    stock = STOCK[0][0]
+    first_qty = 1
+    remaining = stock - first_qty
+    picker.add(A, qty=first_qty)
     picker.change_price(B)
-    row = picker.row()
-    expect(row).to_contain_text(picker.prices[B])
-    with allure.step("Avvalgi 1 dona ustiga ikkinchi narxda yana 100 dona tanlashga urinish"):
+    row = picker.check_product(B, selected_qty=first_qty)
+    with allure.step(f"{remaining} dona erkin bo‘lganda {remaining + 1} dona kiritish rad etiladi"):
         quantity = row.locator('[data-smt-col-key="quantity"] input')
-        picker.base.input(locator=quantity, value="100", press_tab=True)
-        picker.base.click(name="Выбранные", exact=True, root=row)
-        alert = picker.page.get_by_role("dialog").filter(has_text=re.compile("остатк|количество", re.I))
-        if alert.is_visible():
-            picker.base.close_biruni_alert()
+        picker.base.input(locator=quantity, value=str(remaining + 1), expect_value="", press_tab=True)
+        expect(row.locator('[data-smt-col-key="sold_amount"]')).to_have_text(amount(0))
+    with allure.step(f"Ikkinchi narxda qolgan {remaining} donani tanlash va jami {stock} donani tekshirish"):
+        picker.add(B, qty=remaining, selected_qty=first_qty)
         picker.base.tab(name=re.compile("^Выбранные"), root=picker.modal)
-        selected = picker.row()
-        expect(selected.filter(has_text=picker.prices[A])).to_have_count(1)
-        units = selected.locator('[data-smt-col-key="quantity"] input')
+        expect(picker.rows).to_have_count(2)
+        picker.check_selected_row(A, first_qty)
+        picker.check_selected_row(B, remaining)
+        units = picker.row().locator('[data-smt-col-key="quantity"] input')
         total = sum(parse_amount(field.input_value()) for field in units.all())
-        case.check(f"Ikki narxda jami {total} dona tanlandi, qoldiq 100 dona", True, 0 < total <= 100)
+        case.check("Ikki narxda tanlangan jami miqdor ombor qoldig‘iga teng", stock, total)
 
 
 def run_remove_all(case):
@@ -227,7 +234,7 @@ def run_remove_all(case):
     picker.add(A)
     picker.add(A, sku=1)
     picker.change_price(B)
-    picker.check_second_list()
+    picker.check_second_list(first_sku_selected=1)
     picker.remove(B, all_rows=True)
     picker.check_second_list()
 

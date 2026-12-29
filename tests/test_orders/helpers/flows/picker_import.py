@@ -63,17 +63,19 @@ class OrderSelection:
             self.base.b_input(label="Тип цены", expect_value=target, root=self.modal)
             return True
 
-    def check_product(self, key, warehouse=0, sku=0, *, imported=False):
+    def check_product(self, key, warehouse=0, sku=0, *, imported=False, selected_qty=0):
         price = PRICES[key][sku]
         stock = STOCK[warehouse][sku]
+        available = stock - selected_qty
+        expected_stock = str(stock) if imported else f"{available}/{stock}"
         product = self.goods[sku]
-        with allure.step(f"{product['code']} — {self.prices[key]}, narx {price}, qoldiq {stock}"):
+        with allure.step(f"{product['code']} — {self.prices[key]}, narx {price}, qoldiq {expected_stock}"):
             row = self.row(sku)
             expect(row).to_have_count(1)
             expect(row).to_contain_text(self.prices[key])
             expect(row).to_contain_text(self.warehouses[warehouse])
             expect(row.locator('[data-smt-col-key="price"]')).to_have_text(amount(price))
-            balance = amount(stock) if imported else re.compile(rf"^\s*{stock}\s*/\s*{stock}\s*$")
+            balance = amount(stock) if imported else re.compile(rf"^\s*{available}\s*/\s*{stock}\s*$")
             expect(row.locator('[data-smt-col-key="balance"]')).to_have_text(balance)
             return row
 

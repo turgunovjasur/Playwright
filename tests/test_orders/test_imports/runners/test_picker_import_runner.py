@@ -175,11 +175,11 @@ def test_p10_transfer(workflow_order):
 @order_report_case(
     "P11 · Narx o‘zgargach tanlovni qaytarish", kind="Biznes testi",
     purpose="Eski narxdagi qatorni tanlovdan chiqarish.",
-    expected="Dublikat yo‘q, faqat yangi narx 2 000 UZS.",
+    expected="1 dona tanlanganda 99/100, qaytarilganda 100/100. Mahsulot 2 000 UZS narxda bir marta chiqadi.",
 )
 @pytest.mark.order_requires("test_002_stock")
 def test_p11_remove_price(workflow_order):
-    """1. Eski narxdagi qatorni tanlovdan chiqarish. 2. Dublikat yo‘q, faqat yangi narx 2 000 UZS."""
+    """1. Narx o‘zgargach 99/100 ni tekshirish. 2. Tanlovni qaytarib, yangi narx va to‘liq qoldiqni tekshirish."""
     picker_filters.run_remove_price(workflow_order)
 
 
@@ -197,22 +197,22 @@ def test_p12_remove_warehouse(workflow_order):
 @order_report_case(
     "P13 · Ikki narx uchun umumiy qoldiq", kind="Biznes testi",
     purpose="Birinchi narxda bir donani tanlab ikkinchi narxga o‘tish.",
-    expected="Jami 100 donadan ko‘p tanlab bo‘lmaydi.",
+    expected="Ikkinchi narxda 100 dona rad etiladi, 99 dona qabul qilinadi. Jami 100 dona.",
 )
 @pytest.mark.order_requires("test_002_stock")
 def test_p13_joint_stock(workflow_order):
-    """1. Birinchi narxda bir donani tanlab ikkinchi narxga o‘tish. 2. Jami 100 donadan ko‘p tanlab bo‘lmaydi."""
+    """1. Birinchi narxda 1 dona tanlash. 2. Ikkinchi narxda 100 dona rad etilishini va 99 dona qabul qilinishini tekshirish."""
     picker_filters.run_joint_stock(workflow_order)
 
 
 @order_report_case(
     "P14 · Narx o‘zgargach barcha tanlovlarni bekor qilish", kind="Biznes testi",
     purpose="Ikki mahsulotni tanlash, narxni o‘zgartirish va tanlovni tozalash.",
-    expected="Faqat oxirgi narxdagi uchta mahsulot qoladi.",
+    expected="Tanlov tozalangach birinchi mahsulot qoldig‘i 100/100 bo‘ladi va faqat yangi narxdagi uchta mahsulot qoladi.",
 )
 @pytest.mark.order_requires("test_002_stock")
 def test_p14_remove_all(workflow_order):
-    """1. Ikki mahsulotni tanlash, narxni o‘zgartirish va tanlovni tozalash. 2. Faqat oxirgi narxdagi uchta mahsulot qoladi."""
+    """1. Ikki mahsulotni tanlab, narxni o‘zgartirish. 2. Tanlovni tozalab, qoldiq va uchta mahsulotni tekshirish."""
     picker_filters.run_remove_all(workflow_order)
 
 
