@@ -38,6 +38,7 @@ TARGETS = {
     "forms": ("tests/test_forms/test_0_forms_runner.py", ""),
     "action": ("tests/test_action", ""),
     "suppliers": ("tests/test_suppliers", ""),
+    "bugfix": ("tests/test_bugfix", ""),
     "retry-orders": (VERIFICATION_RUNNERS["recovery"], ""),
 }
 
@@ -173,7 +174,7 @@ def main():
     if args.clean_results:
         env["CLEAN_ALLURE_RESULTS"] = "1"
     new_ui_regression = bool(
-        plan and plan[0] == "setup" and plan[1:] and set(plan[1:]).issubset(BUSINESS_TARGETS)
+        plan and plan[0] == "setup" and plan[1:] and set(plan[1:]).issubset({*BUSINESS_TARGETS, "bugfix"})
         and env_flag(env, "NEW_CODE") and disable_license_policy
     )
     requires_company = (plan and not new_ui_regression) or business or (args.target in TARGETS and not TARGETS[args.target][1])

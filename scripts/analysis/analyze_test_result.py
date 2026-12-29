@@ -315,6 +315,7 @@ def _group_name(item, runner_test):
             "test_setup": "Setup", "test_visit": "Visit", "test_reports": "Reports",
             "test_forms": "Forms", "test_orders": "Orders", "test_purchases": "Purchases",
             "test_action": "Aksiyalar", "test_suppliers": "Yetkazib beruvchilar",
+            "test_bugfix": "Tuzatilgan xatolar",
         }.get(module[1])
         if group:
             return group
@@ -347,7 +348,7 @@ def _group_name(item, runner_test):
 def _trace_locations(trace):
     locations = []
     pattern = re.compile(
-        r"(?P<path>tests[/\\](?:test_(?:setup|visit|reports|forms|action|suppliers|orders|purchases)|runners)[/\\][^:\n]+?\.py):"
+        r"(?P<path>tests[/\\](?:test_(?:setup|visit|reports|forms|action|suppliers|bugfix|orders|purchases)|runners)[/\\][^:\n]+?\.py):"
         r"(?P<line>\d+)(?::\s+in\s+(?P<func>[A-Za-z_]\w*))?"
     )
     for line in trace.splitlines():

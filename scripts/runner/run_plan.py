@@ -22,6 +22,8 @@ SECTIONS = {
     "api": {"business": "api-business", "methods": "api-methods"},
     "forms": {"enabled": "forms"},
     "retry": {"orders": "retry-orders"},
+    # Tuzatilgan xatolar testlari barcha regression testlaridan keyin ishlaydi.
+    "bugfix": {"enabled": "bugfix"},
 }
 BUSINESS_TARGETS = ("orders", "purchases")
 MODULE_REPORTS = {*BUSINESS_TARGETS, "retry-orders"}

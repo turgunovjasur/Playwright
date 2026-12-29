@@ -17,6 +17,7 @@ on:
           - reports
           - action
           - suppliers
+          - bugfix
           - orders
           - purchases
       server:

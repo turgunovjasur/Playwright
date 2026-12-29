@@ -25,6 +25,7 @@ TARGET_LABELS = {
     "reports": "Reports",
     "action": "Action",
     "suppliers": "Suppliers",
+    "bugfix": "Bug fixes",
     "orders": "Orders",
     "purchases": "Purchases",
 }
