@@ -15,7 +15,6 @@ on:
           - setup
           - visit
           - reports
-          - forms
           - action
           - suppliers
           - orders
