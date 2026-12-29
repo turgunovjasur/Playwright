@@ -9,7 +9,7 @@ from tests.test_orders.setup_cases.catalog_stock import (
     run_prepare_catalog, run_prepare_prices, run_prepare_stock,
 )
 from tests.test_orders.test_imports.business_cases.goods_import import (
-    run_picker, run_invalid_rows, run_import_rows,
+    run_picker, run_invalid_rows, run_import_rows, run_price_type_changed_during_import,
 )
 
 GROUP = "goods_import"
@@ -107,3 +107,14 @@ def test_04_duplicate_rows(workflow_order):
 def test_05_first_row_only(workflow_order):
     """1. Yuklashni bir qator bilan cheklash. 2. Jami summani tekshirish."""
     run_import_rows(workflow_order, quantities=(1, 2), ending_row="1", expected=(1,))
+
+
+@order_report_case(
+    "Import paytida narx turi almashtirilsa, narx adashmaydi", kind="Biznes testi",
+    purpose="Import javobi kelguncha boshqa narx turini tanlash (greenwhite/anor-angular#751).",
+    expected="Qator fayl yuborilgan narx turida va 100 USD bilan saqlanadi.",
+)
+@pytest.mark.order_requires("test_002_stock", "test_00_prepare_client")
+def test_06_price_type_changed_during_import(workflow_order):
+    """1. Importni ushlab turib narx turini almashtirish. 2. Saqlangan narx turi va narxni tekshirish."""
+    run_price_type_changed_during_import(workflow_order)

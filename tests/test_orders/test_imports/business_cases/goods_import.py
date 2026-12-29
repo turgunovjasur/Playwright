@@ -2,6 +2,7 @@
 from contextlib import closing
 from io import BytesIO
 import re
+from urllib.parse import unquote, urlsplit
 
 import allure
 from openpyxl import Workbook
@@ -22,6 +23,9 @@ from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved
 from tests.test_orders.helpers.flows.order_goods_import import COLUMNS, client_order_ids, goods_import_settings
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
 from tests.test_orders.helpers.navigation import OrderPage
+
+
+IMPORT_REQUEST = "anor/mdeal/order/order_import:import"
 
 
 def _mapping(ending_row):
@@ -147,6 +151,60 @@ def run_invalid_rows(case, directory):
     with allure.step("8. Shu mijozga yangi buyurtma yozilmagan"):
         with closing(ModuleSetupState(directory / "after-import.json", dict(case.baseline))) as state:
             case.check("Mijozning buyurtma IDlari o‘zgarmadi", before, client_order_ids(state.user(), case.client_id))
+
+
+def _upload_and_change_price_type(case, modal, rows, *, other_price_type):
+    """Hold the import request, change the price type, then let the request go."""
+    page = case.page
+    held = []
+
+    def is_import(url):
+        return unquote(urlsplit(url).path).endswith(IMPORT_REQUEST)
+
+    def hold(route):
+        if route.request.method != "POST" or held:
+            return route.fallback()
+        held.append(route)
+
+    page.route(is_import, hold)
+    released = False
+    try:
+        with page.expect_response(lambda response: is_import(response.url)) as imported:
+            with page.expect_request(lambda request: is_import(request.url)):
+                _upload(case, modal, rows)
+            OrderPage(page).b_input(label="Тип цены", value=other_price_type, clear=True, root=modal)
+            held[0].fallback()
+            released = True
+        case.check("Import so‘rovi muvaffaqiyatli", True, imported.value.ok)
+        imported.value.finished()
+    finally:
+        if held and not released:
+            held[0].abort()
+        page.unroute(is_import, hold)
+
+
+def run_price_type_changed_during_import(case):
+    """1. USD narx turi bilan yuklash. 2. Javobgacha narx turini almashtirish. 3. Saqlangan narx turi va narx."""
+    page, base = case.page, OrderPage(case.page)
+    other = f"Price Type UZB-pw{case.code}"
+    identity = existing_order(case)
+    if not identity:
+        open_new_order_goods(case)
+        with goods_import_settings(case, _mapping("")) as modal:
+            with allure.step(f"4. Import javobi kelguncha narx turini «{other}»ga almashtirish"):
+                _upload_and_change_price_type(case, modal, [(case.baseline["product_id"], 1)], other_price_type=other)
+            with allure.step(f"5. Qatorda fayl yuborilgan narx turi «{case.price_type}» va 100 USD qoladi"):
+                _preview(case, modal, (1,))
+                expect(modal.locator(".smt-data-row").filter(has_text=other)).to_have_count(0)
+        _transfer(case, modal, (1,))
+        open_order_summary(page, expected_total=100)
+        identity = save_discount_draft(case, 100)
+    case.remember_order(identity)
+    with allure.step("7. Saqlangan buyurtmada ham narx turi va narx bir-biriga mos"):
+        open_saved(case, {"id": identity, "reference": case.reference})
+        base.form_view(label="Валюта", expect_value="Доллар США")
+        base.form_view(label="Сумма заказа", expect_value="100", remove_spaces=True)
+        check_line(case, case.product, case.price_type, quantity=1, price=100, discount=0, net=100)
 
 
 def run_picker(case):
