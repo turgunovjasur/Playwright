@@ -20,7 +20,7 @@ Telegram bot, kunlik scheduler va CI xabarlariga tegishli kod shu papkada.
 | `summaries.py` | System va AI summary fayllaridan ma'lumot olish |
 | `models.py`, `constants.py`, `paths.py`, `environment.py` | Umumiy turlar, konstantalar, yo'llar va environment helperlari |
 | `telegram_ci_config.json` | GitHub, serverlar va jadvalning maxfiy bo'lmagan sozlamalari |
-| [ui_regression.toml](ui_regression.toml) | `/run` uchun UI Setup → Orders → Purchases |
+| [ui_regression.toml](ui_regression.toml) | `/run` uchun UI Setup → Orders → Purchases → Bug fixes |
 | `telegram_ci_settings.py` | JSON konfiguratsiyasini o'qish va tekshirish |
 | `stop_ci_runs.py` | Faol GitHub Actions runlarini to'xtatish CLI'i |
 | `screenshots.py` | CI xatosida umumiy Telegram API orqali screenshot yuborish |

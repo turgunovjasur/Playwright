@@ -14,6 +14,7 @@ SETUP_GROUPS = {
     "visit": ("room_id", "robot_id", "user_person_id", "currency_id_uzb", "payment_type_id"),
     "Action": ("room_id", "price_type_name_UZB"),
     "Suppliers": (),
+    "BugFix": ("filial_id", "room_id", "product_id"),
     "Report": ("price_type_name_UZB",),
     "Forms": (),
 }
