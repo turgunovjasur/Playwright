@@ -16,7 +16,9 @@ def start_inventory_product(base, *, code, name, measure, sector):
     base.expect_page(heading="ТМЦ (создание)", url=re.compile(r"anor/mr/product/inventory(?:\+|%2[bB])add(?:[?#]|$)"))
     base.input(label="Код", value=code)
     base.input(label="Название", value=name)
-    base.b_input(label="Ед. изм.", value=measure, search_text="")
+    # The list opens with its first ten units only, sorted by short name, and the
+    # API tests add "QAI..." units that sort before "шт". Search for the unit instead.
+    base.b_input(label="Ед. изм.", value=measure)
     base.multiselect(label="Наборы ТМЦ", expect_value=sector)
 
 
