@@ -51,7 +51,7 @@ Bitta guruhni tanlash uchun SCN yoki Allure kodidan foydalaning, masalan
 | ORD-11 | [SCN-019](test_statuses/runners/test_archive_restore_runner.py) · S5-F2 | 1 | Arxivdagi 3 750 so‘mlik qarz, tiklash, bekor qilish va takroriy harakat yo‘qligi. |
 | TMZ-01, TMZ-02 | [SCN-052](test_products/runners/test_product_catalog_runner.py) · S19-F1 | 2 | Bitta mahsulot yaratish, beshtasini Excel orqali yuklash, UZS va USD narxlarini qayta ochib tekshirish. |
 | ORD-01–03 | [SCN-053](test_editing/runners/test_draft_actions_runner.py) · S8-F7 | 3 | USD qoralamasini tahrirlash, nusxalash, tahrirni bekor qilish, bo‘sh buyurtma, nol miqdor va to‘lov turisiz status o‘tishlari. |
-| ORD-05–07, ORD-08a, ORD-08b | [SCN-054](test_imports/runners/test_goods_import_runner.py) · S11-F2 | 5 | Mahsulotni qayta tanlash, to‘g‘ri, xato va takroriy Excel qatorlari, faqat birinchi qatorni yuklash. |
+| ORD-05–07, ORD-08a, ORD-08b | [SCN-054](test_imports/runners/test_goods_import_runner.py) · S11-F2 | 6 | Mahsulotni qayta tanlash, to‘g‘ri, xato va takroriy Excel qatorlari, faqat birinchi qatorni yuklash, import paytida narx turini almashtirish. |
 | ORD-12–14 | [SCN-055](test_promotions/runners/test_promotion_bounds_runner.py) · S2-F6 | 3 | 3–5 dona uchun bonus, 300–500 USD uchun chegirma va har uch donaga takroriy bonus. |
 | ORD-17 | [SCN-056](test_export/runners/test_invoice_four_runner.py) · S12-F2 | 1 | 4-sonli yukxatdagi TTN, mahsulot, miqdor, narx va jami summani buyurtma bilan solishtirish. |
 | ORD-15 | [SCN-057](test_payments/runners/test_payment_reversal_runner.py) · S4-F8 | 1 | Mijoz bilan hisob-kitobni va kassa kirimini bekor qilib, balansni tekshirish. |

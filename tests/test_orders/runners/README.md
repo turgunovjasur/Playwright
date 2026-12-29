@@ -50,7 +50,7 @@ Bitta guruhni SCN kodi bilan tanlash mumkin, masalan `./.venv/bin/python tests/t
 | SCN-051 | [test_bulk_ttn_runner.py](../test_editing/runners/test_bulk_ttn_runner.py) | 5 |
 | SCN-052 | [test_product_catalog_runner.py](../test_products/runners/test_product_catalog_runner.py) | 2 |
 | SCN-053 | [test_draft_actions_runner.py](../test_editing/runners/test_draft_actions_runner.py) | 7 |
-| SCN-054 | [test_goods_import_runner.py](../test_imports/runners/test_goods_import_runner.py) | 9 |
+| SCN-054 | [test_goods_import_runner.py](../test_imports/runners/test_goods_import_runner.py) | 10 |
 | SCN-055 | [test_promotion_bounds_runner.py](../test_promotions/runners/test_promotion_bounds_runner.py) | 8 |
 | SCN-056 | [test_invoice_four_runner.py](../test_export/runners/test_invoice_four_runner.py) | 5 |
 | SCN-057 | [test_payment_reversal_runner.py](../test_payments/runners/test_payment_reversal_runner.py) | 5 |
