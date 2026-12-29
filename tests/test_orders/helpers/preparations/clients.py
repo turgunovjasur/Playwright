@@ -22,6 +22,7 @@ from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 CLIENT_TYPES = {
     "draft_actions": ("Qoralamani tahrirlash mijozi", {"sale"}),
     "goods_import": ("Mahsulotlar importi mijozi", {"sale"}),
+    "picker_import": ("Ombor va narx tanlovi mijozi", {"sale"}),
     "promotion_bounds": ("Chegaraviy aksiya shartlari mijozi", {"sale"}),
     "invoice_four": ("4-sonli yukxat mijozi", {"sale"}),
     "payment_reversal": ("To‘lovni bekor qilish mijozi", {"sale"}),

@@ -6,7 +6,7 @@ on:
       suite:
         description: Test module (configured reads run_config.toml)
         required: true
-        default: forms
+        default: ui-regression
         type: choice
         options:
           - ui-regression
@@ -15,9 +15,9 @@ on:
           - setup
           - visit
           - reports
-          - forms
           - action
           - suppliers
+          - bugfix
           - orders
           - purchases
       server:
@@ -46,6 +46,9 @@ concurrency:
 jobs:
   module:
     name: ${{ inputs.suite }}
+    permissions:
+      contents: read
+      checks: write
     uses: ./.github/workflows/run-smartup-suite.yml
     with:
       target: ${{ inputs.suite }}

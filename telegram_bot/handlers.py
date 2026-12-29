@@ -159,7 +159,7 @@ def show_run_start(
             active_store.add_status_message(workflow_run.run_id, chat_id, message_id)
         return
     telegram.send_message(
-        chat_id, "UI Setup → Orders → Purchases\n\nServerni tanlang.",
+        chat_id, "UI Setup → Orders → Purchases → Bug fixes\n\nServerni tanlang.",
         reply_markup=server_keyboard(config),
     )
 

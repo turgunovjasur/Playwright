@@ -199,6 +199,7 @@ berilgan qiymatlar TOML sozlamalaridan ustun. `--dry-run` joriy qiymatlarni ko�
 | `forms` | [Formalar](tests/test_forms/test_0_forms_runner.py) | Mavjud kompaniya va admin |
 | `action` | [Aksiya](tests/test_action/) | UI tayyorlovi |
 | `suppliers` | [Yetkazib beruvchilar](tests/test_suppliers/) | UI tayyorlovi |
+| `bugfix` | [Tuzatilgan xatolar](tests/test_bugfix/) | UI tayyorlovi. `ui-regression`da oxirgi bosqich |
 | `orders` | [Buyurtmalar](tests/test_orders/run.py) | Tasdiqlangan API tayyorlovi |
 | `purchases` | [Xaridlar](tests/test_purchases/run.py) | Tasdiqlangan API tayyorlovi |
 | `retry-orders` | [Order Retry](tests/test_retry/test_orders/test_recovery_runner.py) | Tasdiqlangan API tayyorlovi |
@@ -234,8 +235,8 @@ Kompaniya yaratish qadami lokal tanlanadi.
 
 [Telegram bot](telegram_bot/README.md)da `/run` orqali Online yoki Xtrade serverini
 tanlab, parolni yuboring. `ui-regression` [bot rejasini](telegram_bot/ui_regression.toml)
-ishga tushiradi. UI Setup bir marta bajariladi, keyin Orders va Purchases shu
-ma’lumotlarni ishlatadi. Uchala bosqich uchun bitta Allure hisoboti yaratiladi.
+ishga tushiradi. UI Setup bir marta bajariladi, keyin Orders, Purchases va oxirida tuzatilgan
+xatolar testlari (`bugfix`) shu ma’lumotlarni ishlatadi. Barcha bosqichlar uchun bitta Allure hisoboti yaratiladi.
 
 ### Skriptlarni qayerdan topish mumkin?
 

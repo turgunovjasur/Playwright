@@ -55,6 +55,7 @@ FLOW_CATALOG = {
     "invoice_four": ("S12-F2", "SCN-056 · Buyurtma va 4-sonli yukxatni solishtirish"),
     "payment_reversal": ("S4-F8", "SCN-057 · Hisob-kitob va mijoz kirimini bekor qilish"),
     "return_reversal": ("S9-F4", "SCN-058 · Qaytarishni ikki marta arxivlash va qoralamaga tiklash"),
+    "picker_import": ("S11-F3", "SCN-060 · Подбор va importda ombor, narx va valyuta almashishi"),
 }
 
 
@@ -70,7 +71,7 @@ CATEGORIES = {
     "editing": ("Order + tahrirlash va tarix", ("delivery_address", "line_history", "original_quantity", "exchange_warehouse", "repeat_save", "bulk_ttn", "draft_actions")),
     "returns": ("Order + qaytarish", ("returns", "unpaid_return", "partial_refusal", "return_reversal")),
     "requests": ("Order + savdo arizasi", ("order_request", "partial_request")),
-    "imports": ("Order + import va tanlash", ("order_date_import", "goods_import")),
+    "imports": ("Order + import va tanlash", ("order_date_import", "goods_import", "picker_import")),
     "export": ("Order + eksport va yukxat", ("order_xml", "invoice_four")),
     "purchase_to_return": ("Xariddan qaytarishgacha", ("purchase_to_return",)),
     "products": ("Mahsulotlar va narxlar", ("product_catalog",)),

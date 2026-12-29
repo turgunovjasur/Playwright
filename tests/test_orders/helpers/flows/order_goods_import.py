@@ -80,7 +80,7 @@ def _workbook(product_code, quantity):
 
 
 @contextmanager
-def goods_import_settings(case, mapping, *, order_id=None):
+def goods_import_settings(case, mapping, *, order_id=None, price_type=None):
     """Yield the preview with the requested mapping and always restore user settings."""
     page = case.page
     base = OrderPage(page)
@@ -91,7 +91,7 @@ def goods_import_settings(case, mapping, *, order_id=None):
         modal = page.locator("main:visible").filter(has=page.get_by_role("tab", name="Настройки", exact=True))
         expect(modal).to_have_count(1)
         base.b_input(label="Склад", value="Основной склад", clear=True, root=modal)
-        base.b_input(label="Тип цены", value=case.price_type, clear=True, root=modal)
+        base.b_input(label="Тип цены", value=price_type or case.price_type, clear=True, root=modal)
     with allure.step("3 - Joriy foydalanuvchining import sozlamalarini qayd etish"):
         base.tab(name="Настройки", root=modal)
         current = _read_mapping(page, base, modal)

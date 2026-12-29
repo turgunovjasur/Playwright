@@ -57,6 +57,7 @@ READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/servi
                 "anor/mr/person/legal_person+edit:name_is_valid",
                 "anor/mdeal/order/change_price_type:price_type",
                 "anor/mdeal/order/order+add$get_last_purchase_prices",
+                "anor/mdeal/order/product_list:price_types",
                 "anor/mdeal/order/order+edit$get_last_purchase_prices", "biruni/m$telegram_channel_info",
                 "anor/mkw/purchase/purchase+add:currency_rate",
                 # Excel preview parses the workbook into editor rows before Order Save.

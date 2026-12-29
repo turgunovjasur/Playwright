@@ -22,3 +22,7 @@ enabled = 0
 
 [retry]
 orders = 0
+
+# Tuzatilgan xatolar testlari; barcha regression testlaridan keyin ishlaydi.
+[bugfix]
+enabled = 1
