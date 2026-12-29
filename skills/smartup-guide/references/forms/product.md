@@ -51,7 +51,7 @@ order testlari uchun ikkita product yaratiladi:
 |---|---|---|
 | Код | `BasePage.input(label="Код", ...)` | `c_p_pw{code}` yoki `c_p_usa_pw{code}` |
 | Название | `BasePage.input(label="Название", ...)` | `product-pw{code}` yoki `product-usa-pw{code}` |
-| Ед. изм. | `BasePage.b_input(label="Ед. изм.", value="шт", search_text="")` | `шт`; clickda ochilgan ro'yxatdan searchga yozmasdan tanlanadi |
+| Ед. изм. | `BasePage.b_input(label="Ед. изм.", value="шт")` | `шт`; nomi bo‘yicha qidirib tanlanadi, chunki ro‘yxat birinchi 10 ta birliknigina ko‘rsatadi va API testlar `QAI...` birliklarini qo‘shadi |
 | Наборы ТМЦ | `BasePage.multiselect(label="Наборы ТМЦ", expect_value=sector_name)` | auto-selected `sector-pw{code}` chipi |
 | Статус | `BasePage.checkbox(label="Активный", expect_checked=True)` | default checked |
 | Тип ТМЦ | `BasePage.checkbox(label="Товар", checked=True)` | checked |

@@ -121,7 +121,7 @@ Source: user; `utils/base_pages/base_page.py`; `utils/base_pages/angular_base_pa
 - Qoida: `b-input` uchun public API bitta bo'lsin: `BasePage.b_input(...)`.
 - Ishlatish:
   - `BasePage.b_input(label, value=option_text)` — tanlash
-  - `BasePage.b_input(label, value=option_text, search_text="")` — dropdown clickda kerakli variant allaqachon ko'rinsa, searchga yozmasdan tanlash (masalan Product `Ед. изм.` → `шт`)
+  - `BasePage.b_input(label, value=option_text, search_text="")` — dropdown clickda kerakli variant allaqachon ko'rinsa, searchga yozmasdan tanlash. Ro‘yxat birinchi 10 ta variantnigina yuklaydi: variantlar soni o‘sadigan maydonda ishlatma, `value`ning o‘zi bilan qidir (masalan Product `Ед. изм.`)
   - `BasePage.b_input(label, search_text=query, server_search=True)` yoki `AngularBasePage.b_input(...)` — qaytgan optionlardan query’ga mosini tanlash
   - `BasePage.b_input(label, select_first=True)` — qidiruvsiz birinchi ko'rinadigan optionni tanlash
   - `BasePage.b_input(ng_model="d.x", value=option_text)` — label ishonchsiz/yo'q bo'lsa fallback
