@@ -23,6 +23,7 @@ tests/
 ├── test_forms/                    ← formalar
 ├── test_action/                   ← aksiyalar
 ├── test_suppliers/                ← yetkazib beruvchilar
+├── test_bugfix/                   ← tuzatilgan xatolar (regressiondan keyin)
 ├── test_retry/test_orders/        ← SCN-015, Order uzilishlarini tekshirish
 ├── test_orders/
 │   ├── run.py                    ← faqat Order

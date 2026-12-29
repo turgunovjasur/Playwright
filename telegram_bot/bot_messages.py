@@ -12,7 +12,7 @@ from .constants import MANUAL_SUITE, TASHKENT_TZ
 def help_text():
     return (
         "/run — serverni tanlang va parolni yuboring.\n"
-        "UI Setup → Orders → Purchases. Tayyor Allure hisobotini "
+        "UI Setup → Orders → Purchases → Bug fixes. Tayyor Allure hisobotini "
         "yakuniy xabardagi tugma orqali oching.\n"
         "/status — oxirgi CI holati. /stop — parol bilan faol runlarni to‘xtatish."
     )

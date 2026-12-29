@@ -228,7 +228,7 @@ jobs:
 
       - name: Prepare UI data for a fresh checkout
         id: prepare
-        if: inputs.target == 'visit' || inputs.target == 'action' || inputs.target == 'suppliers' || inputs.target == 'reports'
+        if: inputs.target == 'visit' || inputs.target == 'action' || inputs.target == 'suppliers' || inputs.target == 'bugfix' || inputs.target == 'reports'
         env: *module_env
         run: |
           if [[ "$TEST_TARGET" == reports ]]; then
@@ -239,7 +239,7 @@ jobs:
             python -u scripts/run_tests.py setup --headless
           fi
 
-      - name: UI Setup, Orders and Purchases
+      - name: UI Setup, Orders, Purchases and Bug fixes
         id: regression
         if: inputs.target == 'ui-regression'
         env: *module_env
@@ -382,7 +382,7 @@ jobs:
           )
 
           if [[ "$TEST_TARGET" == ui-regression ]]; then
-            SUMMARY="UI Setup → Orders → Purchases ($JOB_STATUS)"
+            SUMMARY="UI Setup → Orders → Purchases → Bug fixes ($JOB_STATUS)"
           elif [[ "$TEST_TARGET" == orders || "$TEST_TARGET" == purchases ]]; then
             SUMMARY="API setup: ${API_STATUS}. $TEST_TARGET: ${MODULE_STATUS}."
             if [[ "$BROWSER_STATUS" == failure ]]; then

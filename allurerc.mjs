@@ -13,6 +13,7 @@ const businessPackages = /^(?:tests\.api\.)?(?:business|methods|external|contrac
 const moduleLabels = {
   setup: "UI setup", visit: "Visit", reports: "Reports", forms: "Forms",
   orders: "Orders", purchases: "Purchases", action: "Action", suppliers: "Suppliers",
+  bugfix: "Bug fixes",
 };
 // Setup and Orders both have "test_01_*" cases. Use the module, not
 // the display title, to preserve the same grouping across languages and retries.
