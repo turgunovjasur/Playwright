@@ -14,7 +14,7 @@
 | Order + tahrirlash va tarix | [test_editing/](test_editing/) | SCN-023, SCN-024, SCN-042, SCN-045, SCN-049, SCN-051, SCN-053 |
 | Order + qaytarish | [test_returns/](test_returns/) | SCN-007, SCN-038, SCN-044, SCN-058 |
 | Order + savdo arizasi | [test_requests/](test_requests/) | SCN-037, SCN-050 |
-| Order + import va tanlash | [test_imports/](test_imports/) | SCN-043, SCN-054 |
+| Order + import va tanlash | [test_imports/](test_imports/) | SCN-043, SCN-054, [SCN-060](test_imports/runners/test_picker_import_runner.py) |
 | Order + eksport va yukxat | [test_export/](test_export/) | SCN-027, SCN-056 |
 | Xariddan qaytarishgacha | [Order runneri](runners/test_purchase_to_return_runner.py) | SCN-029 |
 | Mahsulotlar va narxlar | [test_products/](test_products/) | SCN-052 |
@@ -22,6 +22,15 @@
 Masalan, aksiya guruhini `python tests/test_orders/run.py --category promotions` tanlaydi. `--group S2-F4` yoki `--group SCN-017` Excel va bonus ssenariysini bajaradi. Allure uni **S2 · Order + aksiya → S2-F4 · Excel importidan keyin bonus aksiyasi** ostida ko‘rsatadi.
 
 [Har bir SCN uchun runner va testlar soni](runners/README.md)
+
+## SCN-060 · Подбор va Excel import
+
+`./run_tests.sh orders --group SCN-060` tasdiqlangan setup asosida beshta tayyorlov va 34 ta mustaqil biznes testini bajaradi. Guruh o‘z mijozini, 13 ta mahsulotini, ikkinchi omborni, ikkita UZS va bitta USD narx turini yaratadi. Asosiy mahsulotning omborlardagi qoldig‘i 100 va 30 dona, narxlari 1 000 UZS, 2 000 UZS va 1 USD.
+
+- P01–P19 tanlovdagi narx, assortiment, qoldiq, qidiruv, sahifalash, tanlovdan chiqarish, valyuta va yakuniy summani tekshiradi.
+- I01–I15 Excel qatorlarini qayta yuklash, eskirgan natijalar, yetishmagan narx yoki qoldiq, valyuta va yakuniy summani tekshiradi. Har tekshiruvdan keyin import ustunlari avvalgi sozlamaga qaytariladi.
+
+Har bir test yangi buyurtma formasini ochadi. Yakuniy summa buyurtmani saqlashdan oldin tekshiriladi.
 
 ## SCN-059 · Mijoz bo‘yicha hisob-kitob
 

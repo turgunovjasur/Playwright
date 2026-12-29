@@ -40,7 +40,7 @@ BUDGETS = {"interorg_transfer": (10, 0), "stock_transfer": (10, 0), "stocktaking
     "purchase_writeoff": (0, 0), "purchase_draft": (0, 0),
     "automatic_receipt": (0, 0), "partial_receipts": (0, 0),
     "unpaid_return": (0, 0), "purchase_to_return": (0, 0),  # Qoldiq faqat web xaridi va ombor qabuli orqali keladi.
-    "bonus_recalculation": (16, 2)}
+    "picker_import": (100, 0), "bonus_recalculation": (16, 2)}
 
 
 def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, additional_goods=0):
