@@ -23,7 +23,6 @@ TARGET_LABELS = {
     "setup": "UI setup",
     "visit": "Visit",
     "reports": "Reports",
-    "forms": "Forms",
     "action": "Action",
     "suppliers": "Suppliers",
     "orders": "Orders",
