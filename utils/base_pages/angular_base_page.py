@@ -14,7 +14,7 @@ from utils.date_utils import resolve_date
 from utils.helper_utils import first_non_admin_filial
 from utils.base_pages.page_diagnostics import expectation_gate, report_page_expectation
 from utils.base_pages.page_errors import expect_no_application_error, load_a2_document
-from utils.base_pages.angular_requests import AngularPageRequests, a2_request_paths
+from utils.base_pages.angular_requests import AngularPageRequests, a2_request_paths, resolve_table_response
 from utils.base_pages.angular_page_errors import ERROR_MARKER, angular_action, check_observed_error, watch_errors
 from utils.report_context import record_filial
 
@@ -1846,9 +1846,10 @@ class AngularBasePage(CommonPage):
                     dialog.get_by_role("button", name="Сохранить", exact=True).filter(visible=True).first.click(timeout=timeout)
             finally:
                 self.page.remove_listener("request", remember)
-            response = refreshed.value.response()
+            response = resolve_table_response(self.page, refreshed.value.response())
             if response is None or response.status != 200:
                 raise AssertionError("grid_setting(): table refresh failed after Save")
+            response.finished()
             expect(dialog).not_to_be_visible(timeout=timeout)
             self._wait_for_loader(timeout=timeout, appear_timeout=0)
 

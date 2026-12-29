@@ -6,6 +6,7 @@ Consumers still run their saved-model/value assertions. Unknown writes stop.
 import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
+from tests.api.core.client import LicenseSessionDenied
 from tests.shared.inventory_routes import INVENTORY_TABLE, SECTOR_INVENTORIES
 from tests.shared.ui_read import ui_headers
 from utils.license_errors import is_license_denied
@@ -119,6 +120,14 @@ def exact_row(api, table, identity, field, value):
     return one_row(api.call(table, query_payload(columns, field, value)), columns, field, value)
 
 
+def _price_create_digest(api, endpoint, payload, form):
+    if endpoint != "anor/mkr/price_type+add:save" or form is not None or not isinstance(payload, dict):
+        return None
+    if not (payload.get("name") and payload.get("code") and api.company_id and api.filial_id and api.user_id):
+        return None
+    return digest([api.base_url, api.company_id, api.filial_id, api.user_id, api.project_code, payload])
+
+
 def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
     journal = ACTIVE.get()
     if journal is None or read_only(endpoint, payload=payload if form is None else None):
@@ -142,6 +151,13 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
                 "endpoint": endpoint, "expected": {k: payload[k] for k in fields if k in payload}}
             journal.save()
     prior = journal.source.get("operations", {}).get(key)
+    price_digest = _price_create_digest(api, endpoint, payload, form)
+    first_send = key not in journal.data["operations"]
+    if not prior and any(
+        op.get("endpoint") == endpoint and op.get("license_denied_digest") and old_key not in journal.data["operations"]
+        for old_key, op in journal.source.get("operations", {}).items()
+    ):
+        raise RetryBlocked("Litsenziya rad etgan narx turi o‘zgardi; yangi yozuv yaratilmaydi")
     absent_confirmed = False
     if journal.source and (prior or endpoint in CREATES or endpoint.startswith("anor/mrf/room_attachment$attach_")):
         if endpoint in CREATES:
@@ -163,7 +179,12 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
                     journal.confirm(key, entity_id=row[identity], reused=True)
                     response_identity = "person_id" if identity == "client_id" else identity
                     return {response_identity: row[identity]}
-                raise RetryBlocked("Oldingi Save yakuni noaniq; bo‘sh qidiruv yangi Save uchun yetarli emas: " + endpoint)
+                # Only the exact license refusal is definitive. Timeouts and
+                # changed payloads stay blocked even after two empty reads.
+                if not (first_send and price_digest and prior.get("state") == "intent"
+                        and prior.get("license_denied_digest") == price_digest):
+                    raise RetryBlocked("Oldingi Save yakuni noaniq; bo‘sh qidiruv yangi Save uchun yetarli emas: " + endpoint)
+                journal.event("retry_after_license_denial", endpoint=endpoint)
             journal.event("confirmed_absent", endpoint=endpoint)
             absent_confirmed = True
         elif endpoint == "anor/mkw/init_balance/init_inventory_balance_list:post":
@@ -200,8 +221,15 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
                                             for op in journal.source.get("operations", {}).values()):
         # Changed payload/identity is not permission to create another entity.
         raise RetryBlocked("Retrydagi yozish qiymatlari oldingi urinishdan farq qildi; yangi yozuv yaratilmaydi: " + endpoint)
+    if not first_send:
+        journal.data["operations"][key].pop("license_denied_digest", None)
     journal.intent(key, endpoint=endpoint, transport="api")
-    result = original(api, endpoint, payload=payload, form=form, timeout=timeout)
+    try:
+        result = original(api, endpoint, payload=payload, form=form, timeout=timeout)
+    except LicenseSessionDenied:
+        if first_send and price_digest and not journal.source:
+            journal.intent(key, license_denied_digest=price_digest)
+        raise
     journal.complete(key)
     if natural and isinstance(result, dict):
         identity = "person_id" if natural[1] == "client_id" else natural[1]

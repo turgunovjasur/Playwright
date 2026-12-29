@@ -27,6 +27,7 @@ case = method_case(
     run_return_reason_export, "Qaytarish sababi / Eksport",
     "POS-01 · Qaytarish sababi kodi va nomi mos",
     "https://api.greenwhite.uz/#/references/return-reason-export",
+    allure.tag("Devga yuborilgan"),
 )
 
 

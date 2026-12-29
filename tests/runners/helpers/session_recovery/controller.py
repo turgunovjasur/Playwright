@@ -27,13 +27,21 @@ def _draft_values(page, *, list_reload=False):
     return page.locator('main input:not([type="password"]):not([type="file"]), main textarea, main select').evaluate_all(
         """(elements, listReload) => elements.filter(e => !e.closest('app-session-lock')
             && !(listReload && e.type === 'checkbox' && !e.checked && e.closest('.smt-data-row')))
-            .map(e => ({name:e.name, type:e.type, value:e.value, checked:e.checked, disabled:e.disabled}))""",
+            .map(e => ({name:e.name, type:e.type, value:e.value, checked:e.checked,
+                disabled:e.disabled, readOnly:e.readOnly}))""",
         list_reload,
     )
 
 
-def _verify_draft(page, before, *, list_read, initial_grid=False):
+def _verify_draft(page, before, *, list_read, initial_grid=False, initial_order_view=False):
     after = _draft_values(page, list_reload=list_read)
+    if initial_order_view and not before:
+        # A first render of the saved order adds read-only values and an
+        # empty search. Editable inputs and non-empty searches still fail.
+        after = [item for item in after if not (
+            (item['type'] == 'text' and item.get('readOnly'))
+            or (item['type'] == 'search' and not item['value'])
+        )]
     if initial_grid and not before:
         # A late empty search and unchecked select-all are not edits.
         after = [item for item in after if not (
@@ -175,7 +183,8 @@ class SessionRecovery:
                 raise SessionRecoveryError('Qayta kirishda sahifa o‘zgardi; test davom ettirilmadi')
             self._verify_user()
             if plan is None or plan.kind != 'model':
-                _verify_draft(self.page, before_values, list_read=list_read, initial_grid=initial_grid)
+                _verify_draft(self.page, before_values, list_read=list_read, initial_grid=initial_grid,
+                              initial_order_view=plan is not None and plan.kind == 'order_view')
         # Initial model retry legitimately populates previously empty controls.
         # It still requires exact route/request200 and the test's form assertions.
         if self.on_authenticated is not None:
@@ -284,16 +293,14 @@ class SessionRecovery:
         if login.value.status != 200:
             raise SessionRecoveryError(f'Parol tasdig‘i HTTP {login.value.status} bilan tugadi')
 
-
-def resolve_table_response(page, response):
-    """A response waiter can finish before the next UI action handles the lock."""
-    controller = ACTIVE_SESSIONS.get(page)
-    if controller is None or response.status != 401 or response.text().strip() != LICENSE_DENIAL:
-        return response
-    if response in controller.rejected:
-        controller.handle_pending_lock(wait_for_prompt=True)
-    # Only the exact denied response can be replaced after verified recovery.
-    return controller.resumed_tables.get(response, response)
+    def resolve_table_response(self, response):
+        """A response waiter can finish before the next UI action handles the lock."""
+        if response.status != 401 or response.text().strip() != LICENSE_DENIAL:
+            return response
+        if response in self.rejected:
+            self.handle_pending_lock(wait_for_prompt=True)
+        # Only the exact denied response can be replaced after verified recovery.
+        return self.resumed_tables.get(response, response)
 
 
 @contextmanager
@@ -310,6 +317,7 @@ def recover_session(page, **options):
         page.add_locator_handler(controller.password_input, controller.unlock)
         handling = True
         page._smartup_handle_pending_lock = controller.handle_pending_lock
+        page._smartup_resolve_table_response = controller.resolve_table_response
         page._smartup_verify_report_session = controller.verify_report_session
         try:
             yield controller
@@ -334,4 +342,5 @@ def recover_session(page, **options):
         finally:
             if handling:
                 del page._smartup_handle_pending_lock
+                del page._smartup_resolve_table_response
                 del page._smartup_verify_report_session

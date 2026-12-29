@@ -81,6 +81,7 @@ def run_return_reason(smartup):
 
 case = business_case(
     run_return_reason, "API-40 · Yangilangan sabab bilan bir dona qaytarish va qarzni tekshirish",
+    allure.tag("Devga yuborilgan"),
 )
 
 
