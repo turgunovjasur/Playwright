@@ -13,6 +13,7 @@
 - [Company code](#company-code)
 - [Forma tuzilmasi](#forma-tuzilmasi-companyform-smt-control-elementlar)
 - [Saqlash](#saqlash)
+- [Kompaniya uchun qo‘shimcha ruxsatlar](#kompaniya-uchun-qoshimcha-ruxsatlar)
 - [Security sozlamalar](#company-viewda-security-sozlamalar-har-doim)
 - [Loyiha xususiyatlari](#loyiha-xususiyatlari-tasdiqlangan)
 - [Test](#test)
@@ -73,6 +74,8 @@
   — `trade` tanlangandan keyingi Products card holati.
 - `references/forms/screenshots/company/company__view-selected__desktop-1920x1080.png`
   — listdan company tanlangandan keyingi view holati.
+- [«Продукты → Дополнительный доступ»](screenshots/company/company__additional-access__desktop-1480x544.png)
+  — «Форма → Заказ / Импорт» qatori va «Сгенерировать доступ» tugmasi.
 
 ## Company code
 
@@ -150,6 +153,17 @@ Source: `screenshots/company/company__save-template-selection-not-committed__des
 - Saqlash paytida selectda `UZ Marking` matni turgan, lekin `Маркировка: ДА` toast chiqqan. Arxiv tavsifida confirm ochilmagani va save so‘rovi yuborilmagani qayd etilgan. Rasmning o‘zi model nega selectionni qabul qilmaganini aniqlamaydi.
 
 ## Business Rules
+
+### Kompaniya uchun qo‘shimcha ruxsatlar
+
+Tags: company, access, permissions, order, import
+Status: live-ui-confirmed
+Verified: 2026-12-25
+Source: Xtrade Head, kompaniya admini va user, «Заказы» menyusi va forma javoblari
+
+- Head’da «Администрирование → Главное → Компании»dan `<company_code>`ni top. «Просмотреть → Продукты»da tegishli mahsulot va modullarni, «Дополнительный доступ»da kerakli formani tekshir. «Выберите...» yangi ruxsatni tanlaydi. «Поиск...» biriktirilgan yozuvlarni qidiradi.
+- «Продажа → Заказы → Создать → Импорт по датам» uchun «Форма → Заказ / Импорт» kerak. «Импорт по датам» yo‘li `/trade/tdeal/order/import_many`, oddiy «Импорт» yo‘li `/anor/mdeal/order/import`. «Sales - Main» va «Sales - Advanced» yoqilgan bo‘lsa ham qo‘shimcha ruxsatni tekshir.
+- `company_view:get_private` javobida aynan tanlangan kompaniya va forma yo‘lini solishtir. Biriktirilgan forma tanlash ro‘yxatidan chiqariladi. Ruxsat berish topshirilgan bo‘lsa, yetishmayotgan formani tanla, «Сгенерировать доступ»ni bos va kompaniyani qayta ochib tekshir. Mavjud ruxsatni qaytadan biriktirma.
 
 ### Company viewda security sozlamalar (har doim)
 

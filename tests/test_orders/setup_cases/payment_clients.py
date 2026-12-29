@@ -10,18 +10,21 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive,
               allure.story("Payment klientlarini API orqali tayyorlash")]
 
 
+def _prepare_and_store(baseline, clients, directory, *, kind):
+    clients[kind] = {"status": "process"}
+    try:
+        clients[kind] = prepare_payment_client(baseline, kind=kind, directory=directory)
+    except Exception:
+        clients[kind]["status"] = "failed"
+        raise
+
+
 def run_ordinary_payment_client(business_baseline, payment_clients, module_case_dir):
     """1. Oddiy payment case uchun unique klient yaratish.
     2. Model va setup xona membershipini tekshirish.
     3. Faqat tekshirilgan klientni ordinary consumerga uzatish.
     """
-    payment_clients["ordinary"] = {"status": "process"}
-    try:
-        payment_clients["ordinary"] = prepare_payment_client(
-            business_baseline, kind="ordinary", directory=module_case_dir)
-    except Exception:
-        payment_clients["ordinary"]["status"] = "failed"
-        raise
+    _prepare_and_store(business_baseline, payment_clients, module_case_dir, kind="ordinary")
 
 
 def run_promoted_payment_client(business_baseline, payment_clients, module_case_dir):
@@ -29,10 +32,4 @@ def run_promoted_payment_client(business_baseline, payment_clients, module_case_
     2. Model va setup xona membershipini tekshirish.
     3. Faqat tekshirilgan klientni promoted consumerga uzatish.
     """
-    payment_clients["promoted"] = {"status": "process"}
-    try:
-        payment_clients["promoted"] = prepare_payment_client(
-            business_baseline, kind="promoted", directory=module_case_dir)
-    except Exception:
-        payment_clients["promoted"]["status"] = "failed"
-        raise
+    _prepare_and_store(business_baseline, payment_clients, module_case_dir, kind="promoted")

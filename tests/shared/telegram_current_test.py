@@ -1,8 +1,8 @@
 """Share the current pytest item and final outcomes with the CI progress process."""
 
-import json
 import os
 from pathlib import Path
+from scripts.atomic_files import write_json_atomic
 
 
 def pytest_configure(config):
@@ -29,9 +29,7 @@ class PhaseProgress:
             "last_failed": next((self.titles[node] for node in reversed(self.results)
                                  if self.results[node] == "failed"), ""),
         }
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(snapshot, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(self.path)
+        write_json_atomic(self.path, snapshot, indent=None, newline=False)
 
     def pytest_collection_finish(self, session):
         self.titles = {item.nodeid: getattr(item.obj, "__allure_display_name__", None) or item.name

@@ -4,14 +4,21 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    allow_order_edit_retry,
+    select_order_client,
+    existing_order,
+    open_new_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+    save_order_by_reference,
+    select_order_product,
+)
+from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount
-from tests.test_orders.helpers.flows.order import (
-    select_order_client, existing_order, open_new_order, open_order_summary, reopen_order_goods,
-    save_edited_order, save_order_by_reference, select_order_product,
-)
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.date_utils import format_date
 
@@ -65,11 +72,7 @@ def _set_amounts(case, dates, amounts):
 
 
 def _save_edit(case, order_id, operation):
-    if is_retry():
-        allow_absent_ui_write(
-            "anor/mdeal/order/order+edit$save", identity={"deal_id": order_id, "delivery_number": case.reference},
-            operation=operation + ":" + order_id,
-        )
+    allow_order_edit_retry(order_id, delivery_number=case.reference, operation=operation + ":" + order_id)
     save_edited_order(case.page, order_id, case.reference)
 
 
@@ -90,8 +93,7 @@ def _create_order(case, dates):
     open_order_summary(page, expected_total=2000)
     with allure.step("Ikki kelajak sanasi uchun 1 000 so‘mdan muddat belgilash"):
         base.b_input(label="Тип оплаты", value="Перечисление", clear=True)
-        base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-        base.ui_select(label="Статус", value="Черновик")
+        fill_order_reference(base, case.reference, "Черновик")
         for index, day in enumerate(dates):
             if index:
                 base.click(name="Создать", exact=True)

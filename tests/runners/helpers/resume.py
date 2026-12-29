@@ -14,6 +14,7 @@ import allure
 import pytest
 
 from scripts.allure.allure_identity import current_module_node
+from tests.runners.helpers.retry.planning import passed
 from tests.runners.helpers.runtime import ROOT, run_directory
 from tests.test_orders.groups import runner_path
 
@@ -42,13 +43,6 @@ class ResumePlan:
 
 def _read(path):
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _passed(result):
-    return result.get("status") == "passed" and all(
-        result.get("phases", {}).get(phase, {}).get("outcome") == "passed"
-        for phase in ("setup", "call", "teardown")
-    )
 
 
 def _current_node(node, group):
@@ -133,7 +127,7 @@ def apply_resume(config, items):
             results[node] = (path, result)
         if set(results) != {item.nodeid for item in items}:
             raise ValueError("Manbada guruhning barcha bosqich natijalari bo‘lishi kerak")
-        first = next((index for index, item in enumerate(items) if not _passed(results[item.nodeid][1])), len(items))
+        first = next((index for index, item in enumerate(items) if not passed(results[item.nodeid][1])), len(items))
         if first == len(items):
             raise ValueError("Guruh allaqachon PASS; davom ettiriladigan test yo‘q")
         if items[first].name not in ("test_06_cancel_first_order", "test_07_reuse_released_limit"):
@@ -148,7 +142,7 @@ def apply_resume(config, items):
         expected_stage = "verified" if items[first].name == "test_06_cancel_first_order" else "cancel_verified"
         if workflow["orders"]["first"].get("stage") != expected_stage or workflow["orders"]["second"].get("stage") != "verified":
             raise ValueError("Checkpoint bosqichi davom ettiriladigan testga mos emas")
-        if any(_passed(results[item.nodeid][1]) for item in items[first:]):
+        if any(passed(results[item.nodeid][1]) for item in items[first:]):
             raise ValueError("Resume suffixida avval PASS bo‘lgan test bor; uni avtomatik qaytarmaymiz")
         prefix, suffix = tuple(item.nodeid for item in items[:first]), tuple(item.nodeid for item in items[first:])
         paths = [source / "run.json", checkpoint_path, *(path for path, _ in results.values())]

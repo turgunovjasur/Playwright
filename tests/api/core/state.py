@@ -1,15 +1,19 @@
 """Isolated setup state and parameterized, network-derived request payloads."""
 
-import json
 import os
 from datetime import datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from scripts.atomic_files import write_json_atomic
+from tests.api.core.templates import load_contracts
 from tests.api.core.client import APIError, SmartupAPI, positive_id
 
 
-CONTRACTS = json.loads(Path(__file__).with_name("request_templates.json").read_text(encoding="utf-8"))
+CONTRACTS = load_contracts()
+
+
+def send_contract(api, name, payload):
+    return api.call(CONTRACTS[name]["endpoint"], payload)
 
 
 class SetupState:
@@ -31,9 +35,7 @@ class SetupState:
     def save(self, **values):
         self.values.update(values)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        temporary = self.path.with_suffix(".tmp")
-        temporary.write_text(json.dumps(self.values, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(self.path)
+        write_json_atomic(self.path, self.values)
 
     def save_id(self, key, value):
         self.save(**{key: positive_id(value)})
@@ -87,7 +89,7 @@ class SetupState:
         return render(CONTRACTS[name]["payload"])
 
     def send(self, api, contract_name, **overrides):
-        return api.call(CONTRACTS[contract_name]["endpoint"], {**self.payload(contract_name), **overrides})
+        return send_contract(api, contract_name, {**self.payload(contract_name), **overrides})
 
     def close(self):
         for client in self.clients.values():

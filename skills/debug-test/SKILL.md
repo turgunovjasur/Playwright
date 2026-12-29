@@ -41,6 +41,16 @@ Qayta urinish natijasini dastlabki xato bilan solishtir.
 - Fixture, runner va data-store muammosi uchun `skills/smartup-guide/references/testing-debug.md`ni o'qi.
 - Dossierdagi tasdiqlangan helper yoki locator mavjud bo'lsa, qayta ixtiro qilma.
 
+#### Smartup xatosida ruxsatlarni tekshirish
+
+Status: user-reported
+Verified: 2026-12-25
+Source: foydalanuvchi, Xtrade’da «Импорт по датам» ko‘rinmagan holat
+
+- Har bir Smartup muammosida server, kompaniya, filial va profilni aniqlab, tegishli amal uchun ruxsatlarni tekshir. Ayniqsa menyu yoki tugma yo‘qolsa, forma ochilmasa yoki HTTP 403 qaytsa, testni o‘zgartirishdan yoki Smartup xatosi deb belgilashdan oldin shu tekshiruvni bajar.
+- Avval Head’da aynan shu kompaniyaning [mahsulotlari va qo‘shimcha ruxsatlarini](../smartup-guide/references/forms/company.md#kompaniya-uchun-qoshimcha-ruxsatlar) tekshir. Keyin [rol va foydalanuvchiga biriktirilgan formalarni](../smartup-guide/references/forms/user.md) tekshir. Admin va userda bir xil muammo chiqsa ham kompaniya ruxsatini alohida tekshir.
+- Shu filialda tegishli profil bilan menyuni va aynan kerakli formaning ochilishini qayta tekshir. Hisobotda qaysi bosqichda ruxsat borligi, qayerda yetishmasligi yoki qaysi bosqichni tekshirib bo‘lmaganini yoz. Faqat diagnostika so‘ralganda ruxsatlarni o‘zgartirma.
+
 ### 4. Xavfsiz diagnostika
 
 - Avval read-only tekshiruvlar bilan sababni isbotla.

@@ -7,6 +7,7 @@ import argparse
 import fcntl
 import json
 import os
+import sys
 import threading
 import time
 import uuid
@@ -16,6 +17,11 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 from urllib.request import urlopen
+
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from scripts.atomic_files import write_json_atomic
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -90,6 +96,14 @@ class ReportHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_args):
         """Keep the test runner output focused on test/report status."""
 
+    def _send_bytes(self, encoded: bytes, content_type: str):
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(encoded)))
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        self.wfile.write(encoded)
+
     def do_GET(self):
         path = urlparse(self.path).path
         if path == SERVER_HEARTBEAT_PATH:
@@ -109,12 +123,7 @@ class ReportHandler(SimpleHTTPRequestHandler):
                     "report_dir": str(self.server.report_dir),
                 }
             ).encode("utf-8")
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(encoded)))
-            self.send_header("Cache-Control", "no-store")
-            self.end_headers()
-            self.wfile.write(encoded)
+            self._send_bytes(encoded, "application/json")
             return
 
         if path in REPORT_PAGES:
@@ -123,12 +132,7 @@ class ReportHandler(SimpleHTTPRequestHandler):
                 content = index.read_text(encoding="utf-8")
                 content = _inject_heartbeat(content)
                 encoded = content.encode("utf-8")
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(encoded)))
-                self.send_header("Cache-Control", "no-store")
-                self.end_headers()
-                self.wfile.write(encoded)
+                self._send_bytes(encoded, "text/html; charset=utf-8")
                 return
 
         super().do_GET()
@@ -192,9 +196,7 @@ def _server_is_healthy(state: dict, report_dir: Path) -> bool:
 
 def _write_server_state(state_path: Path, state: dict) -> None:
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = state_path.with_suffix(f"{state_path.suffix}.{os.getpid()}.tmp")
-    temporary_path.write_text(json.dumps(state), encoding="utf-8")
-    temporary_path.replace(state_path)
+    write_json_atomic(state_path, state, indent=None, ensure_ascii=True, newline=False)
 
 
 def _remove_owned_server_state(state_path: Path, server_id: str) -> None:

@@ -13,6 +13,7 @@ from allure_commons.utils import md5
 
 from scripts.allure.allure_identity import forms_history_id, previous_module_full_name
 from scripts.allure.report_lifecycle import ALLURE_RESULTS_DIR, TRACE_DIR
+from utils.license_errors import LICENSE_DENIAL
 from tests.shared.progress import emit_progress_event
 from tests.shared.config import env_flag
 from tests.shared.web_context_reporting import record_report as record_web_context_report
@@ -26,7 +27,6 @@ PROGRESS_TOTALS_ATTR = "_smartup_progress_totals"
 _FINAL_RESULT_ATTR = "_smartup_final_result"
 _AUTH_LISTENER_ATTR = "_smartup_auth_diagnostics_installed"
 _AUTH_RESPONSE_ATTR = "_smartup_first_unauthorized_response"
-_LICENSE_401_MESSAGE = "Нет лицензии для входа в систему!"
 
 
 class SmartupAllureIdentity:
@@ -127,8 +127,8 @@ def _safe_response_message(response):
     clean = " ".join(str(text or "").split())
     if not clean:
         return ""
-    if _LICENSE_401_MESSAGE.casefold() in clean.casefold():
-        return _LICENSE_401_MESSAGE
+    if LICENSE_DENIAL.casefold() in clean.casefold():
+        return LICENSE_DENIAL
     if clean.casefold() in {"unauthorized", "401 unauthorized", "статус филиала неактивный"}:
         return clean
     return ""
@@ -172,7 +172,7 @@ def auth_diagnostic_for_item(item):
 
     server_message = _safe_response_message(response)
     ui_state = _auth_ui_state(page)
-    is_license_401 = _LICENSE_401_MESSAGE.casefold() in server_message.casefold()
+    is_license_401 = LICENSE_DENIAL.casefold() in server_message.casefold()
     kind = (
         "license_session_unauthorized"
         if is_license_401

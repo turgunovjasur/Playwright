@@ -1,10 +1,10 @@
 """SCN-028. Eski narx turiga bog‘langan bonusning qayta hisoblanishi."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.test_promotions.business_cases.bonus_recalculation import (
     run_bonus_draft, run_list_price_change, run_recalculation,
 )
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case,
 )
@@ -62,8 +62,8 @@ def test_00_target_price(business_baseline, workflow_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="bonus-price", kind="promotion", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="bonus-price", kind="promotion", directory=module_case_dir,
     )
 
 

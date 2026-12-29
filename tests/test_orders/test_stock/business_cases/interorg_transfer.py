@@ -6,7 +6,9 @@ import re
 import allure
 from playwright.sync_api import expect
 
-from tests.api.core.client import positive_id, require_fields
+from tests.shared.inventory_routes import INVENTORY_TABLE
+from tests.api.core.client import positive_id
+from tests.api.helpers.branch_transfer import ensure_receiver_inventory
 from tests.api.helpers.license import receiver_license
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value, verified, reuse
@@ -22,6 +24,11 @@ WAREHOUSE = "Основной склад"
 SEND = "Межорг. перемещения: отправка"
 RECEIVE = "Межорг. перемещения: прием"
 VIEW = "Межорганизационные перемещения: прием (просмотр)"
+
+
+def open_sent_movements(base):
+    base.navigate_to(tab="Склад", name=SEND)
+    base.expect_page(heading=SEND, url="from_movement_list")
 
 
 @contextmanager
@@ -52,16 +59,8 @@ def attach_receiver_product(case, branch, directory):
         sector = recipient.one("anor/mr/sector_list:table", ["sector_id", "name"],
                                filters=["name", "=", f"sector-pw{branch}"])
         head = state.admin(head_filial=True)
-        route = "anor/mr/sector_product_list"
-        query = {"sector_id": sector["sector_id"], "attached": "Y", "product_kind": "I"}
-        if not head.table(route + ":inventories", columns, data=query, filters=product_filter):
-            available = head.one(route + ":inventories", columns, data={**query, "attached": "N"},
-                                 filters=product_filter)
-            require_fields(available, product_id=product_id, name=case.product)
-            head.call(route + "$attach", {"sector_id": sector["sector_id"], "product_ids": [product_id]})
-        attached = head.one(route + ":inventories", columns, data=query, filters=product_filter)
-        require_fields(attached, product_id=product_id, name=case.product)
-        catalog = head.use_filial(filial["filial_id"]).one("anor/mr/product/inventory_list:table",
+        ensure_receiver_inventory(head, sector["sector_id"], product_id, case.product)
+        catalog = head.use_filial(filial["filial_id"]).one(INVENTORY_TABLE,
                                                            columns, filters=product_filter)
         case.check(f"{sector['name']} · B katalogidagi tovar", (product_id, case.product),
                    (str(catalog["product_id"]), catalog["name"]))
@@ -108,13 +107,11 @@ def check_main(case, qty, stage):
 
 def send_four(case, data):
     base = OrderPage(case.page)
-    base.navigate_to(tab="Склад", name=SEND)
-    base.expect_page(heading=SEND, url="from_movement_list")
+    open_sent_movements(base)
     reference = "M" + case.reference[-8:]
     if not value("interorg_sent"):
         check_main(case, 10, "Yuborishdan oldin")
-        base.navigate_to(tab="Склад", name=SEND)
-        base.expect_page(heading=SEND, url="from_movement_list")
+        open_sent_movements(base)
         with allure.step("Tashkilotlararo jo‘natmaga 4 dona kiritish"):
             open_form_from_list(case.page, heading="Межорганизационное перемещение: отправка (создание)",
                                 url=re.compile(r"from_movement(?:%2[Bb]|\+)add"))

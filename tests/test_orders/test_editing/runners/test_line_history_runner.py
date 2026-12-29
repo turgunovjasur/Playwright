@@ -1,11 +1,11 @@
 """SCN-024. KG qatorining o‘zgarishlar tarixi."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.helpers.flows.fractional_quantity import (
     run_fractional_draft, run_rescale,
 )
 from tests.test_orders.test_editing.business_cases.line_history import run_line_history
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     order_report_case, stock_setup_case,
 )
@@ -50,8 +50,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="line-history", kind="audit", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="line-history", kind="audit", directory=module_case_dir,
     )
 
 
@@ -76,9 +76,9 @@ def test_02_discount_at_250(workflow_order):
 
 
 @order_report_case(
-    "KG qatori tahririning tarixini tekshirish", kind="Biznes testi",
-    purpose="Buyurtma tarixidan guruh mahsulotining yangilangan qatorini ochish.",
-    expected="Miqdor 1,25 → 2,5 kg, chegirma −125 → −250, jami 1 125 → 2 250 so‘m.",
+    "Zakaz tahririni «Основное» va «ТМЦ»da tekshirish", kind="Biznes testi",
+    purpose="Zakaz summasi bilan birga mahsulotning eski va yangi qiymatlari ham tarixga yozilishini tekshirish.",
+    expected="«Основное»da 2 250 so‘m. «ТМЦ»da «Количество продажи» 1,25 → 2,5 kg, chegirma −125 → −250, jami 1 125 → 2 250 so‘m.",
 )
 @pytest.mark.order_requires("test_02_discount_at_250")
 def test_03_line_history(workflow_order):

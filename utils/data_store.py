@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from scripts.atomic_files import write_json_atomic
 from utils.report_context import record_data
 
 
@@ -56,10 +57,7 @@ def write_data_file(data, file_name="data_store"):
     """
     path = data_file(file_name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = path.with_suffix(".json.tmp")
-    with temporary_path.open("w", encoding="utf-8") as data_output:
-        json.dump(data, data_output, indent=4, ensure_ascii=False)
-    temporary_path.replace(path)
+    write_json_atomic(path, data, indent=4, newline=False)
 
 
 # ----------------------------------------------------------------------------------------------------------------------

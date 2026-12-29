@@ -4,6 +4,7 @@ from urllib.parse import unquote, urlsplit
 import allure
 
 from utils.base_pages import UI_TIMEOUT_MS
+from utils.base_pages.angular_requests import resolve_table_response
 
 
 def _has_filter(node, field, pattern):
@@ -34,7 +35,7 @@ def search_list_by_field(base, table, field, value, *, search_field=None, settin
     def submit():
         with base.page.expect_response(searched, timeout=UI_TIMEOUT_MS) as pending:
             base.grid_controller(search=value)
-        response = pending.value
+        response = resolve_table_response(base.page, pending.value)
         if not response.ok:
             raise AssertionError(f"{table} qidiruvi HTTP {response.status} qaytardi")
         response.finished()

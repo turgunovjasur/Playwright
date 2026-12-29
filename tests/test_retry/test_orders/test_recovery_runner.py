@@ -6,7 +6,16 @@ Initial failures are expected evidence; final checks still must pass independent
 from copy import deepcopy
 import allure
 import pytest
-from tests.api.core.client import positive_id, require_fields
+from tests.api.helpers.products import verify_product
+from tests.shared.inventory_routes import INVENTORY_TABLE
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    select_client_product,
+    open_new_order,
+    save_order_by_reference,
+)
+from tests.test_orders.helpers.navigation import open_order_view, OrderPage
+from tests.api.core.client import positive_id
 from tests.api.core.state import CONTRACTS
 from tests.runners.helpers.group_runtime import _context
 from tests.runners.helpers.preparation.models import PreparationSpec, PreparationResult
@@ -19,8 +28,6 @@ from tests.test_orders.helpers.reporting import (
 )
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog, run_prepare_prices, run_prepare_stock
-from tests.test_orders.helpers.flows.order import select_order_client, open_new_order, select_order_product, save_order_by_reference
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.test_payments.business_cases import partial_full_payment as flow
 
 pytestmark = [pytest.mark.orders, pytest.mark.order_positive, pytest.mark.order_group("recovery")]
@@ -28,6 +35,19 @@ pytestmark = [pytest.mark.orders, pytest.mark.order_positive, pytest.mark.order_
 
 class VerificationInterruption(AssertionError):
     """An explicitly authorized integration failure; normal suites never raise it."""
+
+
+def _interrupt_payment(case, monkeypatch, *, checkpoint, message):
+    original = flow.verify_step
+
+    def interrupt(name):
+        original(name)
+        if name == checkpoint and not is_retry():
+            raise VerificationInterruption(message)
+
+    with monkeypatch.context() as context:
+        context.setattr(flow, "verify_step", interrupt)
+        flow.run_partial_full_payment(case)
 
 
 def _product(baseline, directory, key, *, interrupt=None, monkeypatch=None):
@@ -40,11 +60,11 @@ def _product(baseline, directory, key, *, interrupt=None, monkeypatch=None):
     try:
         api = state.user()
         def probe(entry):
-            row = exact_row(api, "anor/mr/product/inventory_list:table", "product_id", "code", code)
+            row = exact_row(api, INVENTORY_TABLE, "product_id", "code", code)
             if not row:
                 return PreparationResult("missing")
             identity = positive_id(row["product_id"])
-            require_fields(api.model("anor/mr/product/inventory_view", product_id=identity), name=name, code=code, state="A")
+            verify_product(api, identity, name=name, code=code)
             confirm_entity("product", code, identity, verified=True)
             return PreparationResult("ready", {"product_id": identity, "code": code}, "Exact code bo‘yicha aynan 1 ta TMZ")
         def prepare(entry):
@@ -162,19 +182,16 @@ def test_08_order_saved(ordinary_order):
     previous = journal.source.get("operations", {}).get(key)
     if previous:
         with allure.step("Retry: Add ochmasdan oldingi orderni aniq ID bilan ko‘rish"):
-            base.open_route("trade/tdeal/order/order_view?deal_id=" + previous["entity_id"], heading="Заказ / Просмотр")
+            open_order_view(base, previous["entity_id"])
             identity = base.form_view(label="ИД заказа", expect_value=previous["entity_id"], return_value=True).strip()
     else:
         open_new_order(page)
         with allure.step("2 dona × 7000 so‘mlik oddiy Draft"):
-            select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-            base.click(name="Далее", exact=True)
-            select_order_product(page, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="2", press_tab=True)
             base.click(name="Далее", exact=True)
             base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            fill_order_reference(base, case.reference, "Черновик")
         identity = save_order_by_reference(page, case.reference)
         confirm_entity("order", case.reference, identity)
         case.remember_order(identity)
@@ -228,14 +245,10 @@ def second_recovery_payment(order_user_page, business_baseline, payment_clients,
 )
 @pytest.mark.order_requires('test_002_stock', 'test_09_prepare_payment_client')
 def test_10_cashin_saved(ordinary_payment_order, workflow_data, monkeypatch):
-    original = flow.verify_step
-    def interrupt_after_cashin(name):
-        original(name)
-        if name == "payment_cashin_verified" and not is_retry():
-            raise VerificationInterruption("NAZORATLI UZILISH: 14000 so‘m cashin saqlandi; offset hali yuborilmadi")
-    with monkeypatch.context() as context:
-        context.setattr(flow, "verify_step", interrupt_after_cashin)
-        flow.run_partial_full_payment(ordinary_payment_order)
+    _interrupt_payment(
+        ordinary_payment_order, monkeypatch, checkpoint="payment_cashin_verified",
+        message="NAZORATLI UZILISH: 14000 so‘m cashin saqlandi; offset hali yuborilmadi",
+    )
     from tests.runners.helpers.retry.reconcile import ui_row
     payment = ordinary_payment_order.payments[-1]
     row = ui_row(ordinary_payment_order.page, "trade/tcs/cashin_list:table",
@@ -309,14 +322,10 @@ def test_13_ambiguous_lookup():
 )
 @pytest.mark.order_requires('test_002_stock', 'test_09b_prepare_second_client')
 def test_14_between_installments(second_recovery_payment, monkeypatch):
-    original = flow.verify_step
-    def interrupt_after_first_offset(name):
-        original(name)
-        if name == "payment_offset_verified:6000" and not is_retry():
-            raise VerificationInterruption("NAZORATLI UZILISH: birinchi 6000 to‘landi; qolgan 8000 hali yuborilmadi")
-    with monkeypatch.context() as context:
-        context.setattr(flow, "verify_step", interrupt_after_first_offset)
-        flow.run_partial_full_payment(second_recovery_payment)
+    _interrupt_payment(
+        second_recovery_payment, monkeypatch, checkpoint="payment_offset_verified:6000",
+        message="NAZORATLI UZILISH: birinchi 6000 to‘landi; qolgan 8000 hali yuborilmadi",
+    )
     if is_retry():
         offsets = [op for op in ACTIVE.get().data["operations"].values()
                    if op.get("endpoint") == "anor/mdeal/order/offset/offset$post"]

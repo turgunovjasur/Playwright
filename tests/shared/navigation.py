@@ -31,3 +31,43 @@ def open_form_from_list(page, *, heading, url, button="Создать", timeout=
         with allure.step("Forma moduli yuklanmadi — ro‘yxatni bir marta qayta ochish"):
             page.reload(wait_until="domcontentloaded", timeout=timeout)
             base.expect_page(url=re.compile("^" + re.escape(source) + "$"), timeout=timeout)
+
+
+def open_users(base):
+    base.navigate_to(tab="Главное", name="Пользователи")
+    base.expect_page(heading="Пользователи", url="anor/mr/user_list")
+
+
+def open_suppliers(base):
+    base.navigate_to(tab="Склад", name="Поставщики")
+    base.expect_page(heading="Поставщики", url="supplier_list")
+
+
+def open_rooms(base):
+    base.navigate_to(tab="Справочники", name="Рабочие зоны")
+    base.expect_page(heading="Рабочие зоны", url="trade/trf/room_list")
+
+
+def open_warehouses(base):
+    base.navigate_to(tab="Склад", name="Склады")
+    base.expect_page(heading="Склады", url="warehouse_list")
+
+
+def open_price_types(base):
+    base.navigate_to(tab="Справочники", name="Цены")
+    base.expect_page(heading="Цены", url="anor/mkr/price_type_list")
+
+
+def open_legal_persons(base):
+    base.navigate_to(tab="Справочники", name="Юридические лица")
+    base.expect_page(heading="Юридические лица", url="legal_person_list")
+
+
+def expect_room_attachment(base, room_name):
+    base.expect_page(heading=f"Рабочая зона (прикрепление): {room_name}", url="room_attachment")
+
+
+def open_room_attachment(base, room_name):
+    base.grid(room_name, click=True)
+    base.click(name="Прикрепление", exact=True)
+    expect_room_attachment(base, room_name)

@@ -7,14 +7,20 @@ from urllib.parse import unquote, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    expect_order_identity,
+    allow_order_edit_retry,
+    open_order_summary,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.flows.stock import create_warehouse
+from tests.test_orders.helpers.navigation import order_view_route, OrderPage
+from tests.shared.navigation import open_warehouses
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
-from tests.test_orders.helpers.navigation import OrderPage
+from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.setup_cases.vat_draft import open_vat_branch, prepare_vat_draft
-from tests.shared.navigation import open_form_from_list
 from utils.base_pages import UI_TIMEOUT_MS
 
 
@@ -22,24 +28,15 @@ def _return_warehouse(base, fixture):
     if fixture["return_warehouse"]:
         return fixture["return_warehouse"]
     name = fixture["return_name"]
-    if is_retry():
-        allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
-    base.navigate_to(tab="Склад", name="Склады")
-    base.expect_page(heading="Склады", url="warehouse_list")
-    open_form_from_list(base.page, heading="Склад (создание)", url="warehouse")
-    base.input(label="Название", value=name)
-    base.input(label="Код", value=name)
-    base.b_input(label="Тип склада", value="Minor")
-    base.multiselect(label="Рабочие зоны", value=fixture["room"])
-    base.click(name="Сохранить", exact=True)
-    base.expect_page(heading="Склады", url="warehouse_list")
+    open_warehouses(base)
+    create_warehouse(base.page, name=name, code=name, warehouse_type=fixture["return_warehouse_type"],
+                     room=fixture["room"])
     return name
 
 
 def _submit(base, order_id):
     open_order_summary(base.page)
-    if is_retry():
-        allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order_id})
+    allow_order_edit_retry(order_id)
     base.click(name="Сохранить", exact=True)
     base.confirm_biruni("Сохранить?")
 
@@ -89,7 +86,7 @@ def run_exchange_warehouse(page, baseline, directory):
     fixture = open_vat_branch(page, baseline, directory, exchange=True)
     warehouse = _return_warehouse(base, fixture)
     order_id = value("exchange_draft_id") or prepare_vat_draft(base, fixture, checkpoint="exchange_draft_id")
-    route = f"trade/tdeal/order/order_view?deal_id={positive_id(order_id)}"
+    route = order_view_route(positive_id(order_id))
     result = {"order_id": order_id, "branch": fixture["branch"], "return_warehouse": warehouse, "passed": []}
 
     def record():
@@ -104,8 +101,7 @@ def run_exchange_warehouse(page, baseline, directory):
     pending = page.expect_response(order_view, timeout=UI_TIMEOUT_MS) if is_retry() else nullcontext()
     with pending as loaded:
         base.open_route(route, heading="Заказ / Просмотр")
-    base.form_view(label="ИД заказа", expect_value=order_id)
-    base.form_view(label="Клиент", expect_value=fixture["client"])
+    expect_order_identity(base, order_id, fixture["client"])
     saved_return = _saved_return(loaded.value, order_id) if loaded is not None else 0
     if loaded is not None and saved_return == 0:
         base.form_view(label="Сумма заказа", expect_value=re.compile(r"^1\s*120(?:[.,]0+)?$"))

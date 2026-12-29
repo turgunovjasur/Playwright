@@ -1,17 +1,16 @@
 import allure
 
-from tests.shared.authorization import authorization
+from tests.shared.authorization import login_filial_admin
 from tests.test_setup.flow_setup.flow_natural_person import (
+    verify_person_and_read_id,
     close_natural_person_view,
     create_natural_person,
     open_natural_person_create,
     open_natural_person_list,
-    open_natural_person_view,
 )
 from utils.data_store import save_data
 from tests.shared.list_search import find_list_record
 from utils.base_pages.auto_base_page import AutoBasePage
-from utils.helper_utils import query_int_from_url
 
 pytestmark = [allure.epic("UI setup"), allure.feature("Setup"), allure.story("Natural Person")]
 
@@ -42,17 +41,9 @@ def run_natural_person(page, code):
         open_natural_person_create(page, step_name="2 - Yangi jismoniy shaxs formasini ochish")
         create_natural_person(page, person_name, person_code, step_name="3 - Jismoniy shaxs ma'lumotlarini kiritib saqlash")
 
-    with allure.step("4 - Ro'yxatda yaratilgan shaxsni tekshirish"):
-        base.grid_controller(search=person_code)
-        base.grid(person_name, "Активный")
-
-    open_natural_person_view(page, person_name, step_name="5 - Jismoniy shaxs view formasini ochish")
-
-    with allure.step("6 - View formasida nom va statusni tekshirish"):
-        base.text(person_name, "Активный", include_input_values=True)
-
-    with allure.step("7 - User person IDni olish va saqlash"):
-        save_data("user_person_id", query_int_from_url(page.url, "person_id"))
+    person_id = verify_person_and_read_id(page, person_code=person_code, person_name=person_name)
+    with allure.step("7 - User person IDni saqlash"):
+        save_data("user_person_id", person_id)
 
     close_natural_person_view(page, step_name="8 - View formasini yopib, ro'yxatga qaytish")
 
@@ -60,7 +51,5 @@ def run_natural_person(page, code):
 
 @allure.title("Xodim uchun jismoniy shaxs yaratish")
 def test_natural_person(page, code):
-    base = AutoBasePage(page)
-    authorization(page, who="admin")
-    base.switch_filial(name=f"filial-pw{code}")
+    login_filial_admin(page, code)
     run_natural_person(page, code)

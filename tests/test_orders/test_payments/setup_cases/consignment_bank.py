@@ -4,10 +4,12 @@ import json
 import re
 from urllib.parse import parse_qs, urlsplit
 
+from tests.test_orders.helpers.navigation import open_system_settings, OrderPage
 from tests.api.core.client import positive_id
+from tests.api.helpers.bank_account import verified_uzs_account
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
-from tests.test_orders.helpers.navigation import OrderPage
+from tests.shared.ui_read import read_ui_json, ui_headers
 from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
 from utils.base_pages.angular_requests import a2_request_paths
 
@@ -26,8 +28,7 @@ def _matches(response, endpoint):
 
 
 def _branch_headers(request, baseline):
-    headers = {k: v for k, v in request.all_headers().items()
-               if k in {"company_id", "filial_id", "user_id", "lang_code", "project_code", "x-requested-with"}}
+    headers = ui_headers(request)
     if (headers.get("filial_id") != str(baseline["filial_id"]) or headers.get("user_id") != str(baseline["user_id"])
             or headers.get("project_code") != "trade" or not headers.get("company_id")):
         raise AssertionError("Bank tayyorlovida faol filial yoki foydalanuvchi mos kelmadi")
@@ -45,14 +46,9 @@ def _model_object(raw, endpoint):
 def _read(page, baseline, endpoint, headers, data):
     # Finance preferences may include credentials. This unreported read returns only
     # to the caller's memory; do not include response bodies in errors or fixtures.
-    response = page.request.post(baseline["url"].rstrip("/") + "/b/" + endpoint,
-                                 headers=headers, data=data, max_retries=0)
-    try:
-        if response.status != 200:
-            raise RuntimeError(f"{endpoint} HTTP {response.status}")
-        return _model_object(response.json(), endpoint)
-    finally:
-        response.dispose()
+    session = baseline["url"].rstrip("/") + "/b/", headers
+    result = read_ui_json(page, session, endpoint, data, error=RuntimeError)
+    return _model_object(result, endpoint)
 
 
 def _rows(page, baseline, endpoint, headers, data, columns, filters=()):
@@ -78,6 +74,11 @@ def _open_room(case):
     return _branch_headers(pending.value.request, case.baseline)
 
 
+def _read_room_accounts(case):
+    headers = _open_room(case)
+    return headers, _room_accounts(case, headers, "Y"), _room_accounts(case, headers, "N")
+
+
 def _room_accounts(case, headers, attached):
     rows = _rows(case.page, case.baseline, ROOM_ACCOUNTS, headers,
                  {"room_id": case.baseline["room_id"], "attached": attached},
@@ -98,9 +99,7 @@ def run_prepare_consignment_bank(case):
     if (bank["filial_id"], bank["room_id"], bank["currency_id"]) != tuple(
             str(case.baseline[k]) for k in ("filial_id", "room_id", "currency_id_uzb")):
         raise AssertionError("Saqlangan bank hisobi boshqa filial, xona yoki valyutaga tegishli")
-    headers = _open_room(case)
-    attached = _room_accounts(case, headers, "Y")
-    available = _room_accounts(case, headers, "N")
+    _, attached, available = _read_room_accounts(case)
     original_attached = set(attached)
 
     def own_id():
@@ -128,15 +127,23 @@ def run_prepare_consignment_bank(case):
     if parse_qs(urlsplit(page.url).query).get("person_id") != [bank["filial_id"]]:
         raise AssertionError("Ochilgan yuridik shaxs shu filialga tegishli emas")
     previous_accounts = initial["bank_accounts"]
-    matches = [row for row in previous_accounts if bank["number"] in row or bank["name"] in row]
-    if identity and (len(matches) != 1 or not {identity, bank["number"], bank["name"]} <= set(map(str, matches[0]))):
-        raise AssertionError("Filial kartasida aynan tayyorlangan bank nomi va raqami topilmadi")
-    if not identity and matches:
+    def verify_owner_account(accounts):
+        account_id, bank_name = verified_uzs_account(
+            accounts, name=bank["name"], number=bank["number"], uzs_id=bank["currency_id"],
+        )
+        if account_id != identity or (bank.get("bank_name") and bank["bank_name"] != bank_name):
+            raise AssertionError("Filial kartasidagi bank hisobi yoki bank nomi tayyorlovga mos kelmadi")
+        return bank_name
+
+    if not identity and any(bank["number"] in row or bank["name"] in row for row in previous_accounts):
         raise AssertionError("Filialda shu nom yoki raqamli hisob bor, yangi hisob yaratilmadi")
     base.tab(name="Расчетный счет")
-    if not identity:
+    if identity:
+        # A retry retains the account key but not the failed attempt's workflow data.
+        bank["bank_name"] = verify_owner_account(previous_accounts)
+    else:
         bank["bank_name"] = add_settlement_account(page, base, name=bank["name"], number=bank["number"])
-    if not bank.get("bank_name", "").strip():
+    if not (bank["bank_name"] or "").strip():
         raise AssertionError("MFO bo‘yicha tanlangan bank nomi aniqlanmadi")
     base.grid(bank["name"], bank["number"], bank["bank_name"])
     if not identity:
@@ -149,16 +156,12 @@ def run_prepare_consignment_bank(case):
         base.expect_page(url=ROOM)
         actual = owner_model()
         saved_accounts = actual["bank_accounts"]
-        saved_own = [row for row in saved_accounts if bank["name"] in row and bank["number"] in row]
-        if (len(saved_own) != 1 or len(saved_accounts) != len(previous_accounts) + 1
+        if (len(saved_accounts) != len(previous_accounts) + 1
                 or any(row not in saved_accounts for row in previous_accounts)):
             raise AssertionError("Filial kartasida oldingi hisoblar va bitta yangi hisob tasdiqlanmadi")
-        headers = _open_room(case)
-        attached = _room_accounts(case, headers, "Y")
-        available = _room_accounts(case, headers, "N")
+        headers, attached, available = _read_room_accounts(case)
         identity = own_id()
-        if identity not in map(str, saved_own[0]):
-            raise AssertionError("Xonadagi hisob IDsi filial kartasidagi yangi hisobga mos kelmadi")
+        verify_owner_account(saved_accounts)
     else:
         headers = _open_room(case)
     if not identity or (available | attached)[identity]["currency_name"] != CURRENCY:
@@ -221,8 +224,7 @@ class ConsignmentBankBinding:
                 raise AssertionError("Moliya mappingi uchun filial mos emas")
         with self.open_page() as page:
             base = OrderPage(page)
-            base.navigate_to(tab="Главное", name="Настройки системы")
-            base.expect_page(url="trade/pref/system_setting")
+            open_system_settings(base)
             with page.expect_response(lambda r: _matches(r, FINANCE + ":model")) as pending:
                 page.get_by_role("tab", name="Финансы", exact=True).click()
             headers = _branch_headers(pending.value.request, self.baseline)

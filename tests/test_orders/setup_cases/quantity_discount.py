@@ -1,6 +1,6 @@
 """A10 → 10%: faqat iste’molchi Order guruhining alohida tayyorlov testi."""
 from copy import deepcopy
-import json
+from scripts.atomic_files import write_json_atomic
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -29,9 +29,7 @@ def run_prepare_quantity_discount(baseline, promotions, directory):
     path = directory / "discount-setup.json"
 
     def persist():
-        temporary = path.with_suffix(".json.tmp")
-        temporary.write_text(json.dumps(promotions, ensure_ascii=False, indent=2) + "\n")
-        temporary.replace(path)
+        write_json_atomic(path, promotions)
 
     persist()
     try:

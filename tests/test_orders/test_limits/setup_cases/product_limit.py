@@ -1,4 +1,5 @@
 """TMZ limiti uchun own mahsulot va klient; limitning o‘zi UI tayyorlovidir."""
+from scripts.atomic_files import write_atomic
 from tests.runners.helpers.retry.checkpoints import draft_or_reused_posted
 from copy import deepcopy
 from datetime import datetime
@@ -27,10 +28,8 @@ from tests.test_orders.helpers.flows.stock import read_stock
 def persist(data, directory):
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "product-limit-setup.json"
-    temporary = path.with_suffix(".tmp")
     content = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    temporary.write_text(content, encoding="utf-8")
-    temporary.replace(path)
+    write_atomic(path, content)
 
 
 def run_prepare_product(baseline, data, directory):
@@ -121,6 +120,18 @@ def run_prepare_stock(case, directory):
         state.close()
 
 
+def _open_quantity_dialog(base, case):
+    base.click(name="Количество", exact=True)
+    dialog = case.page.get_by_role("dialog")
+    expect(dialog.get_by_role("heading", name=case.product, exact=True)).to_be_visible()
+    return dialog
+
+
+def _check_room(dialog, room):
+    expect(dialog.get_by_text(room, exact=True)).to_be_visible()
+    expect(dialog.get_by_role("textbox")).to_have_count(1)
+
+
 def run_prepare_limit(case, directory):
     """1. Xona+kunlik limit10. 2. Own SKU. 3. UI Save va qayta ochish."""
     data, page, base = case.workflow, case.page, OrderPage(case.page)
@@ -151,12 +162,9 @@ def run_prepare_limit(case, directory):
                 base.input(label="Дата окончания", value=data["date"], press_tab=True)
                 base.b_input(placeholder="Подбор", value=case.product, exact=True)
             with allure.step("4 - Mahsulotning xona bo‘yicha miqdor modalini ochish"):
-                base.click(name="Количество", exact=True)
-                dialog = page.get_by_role("dialog")
-                expect(dialog.get_by_role("heading", name=case.product, exact=True)).to_be_visible()
+                dialog = _open_quantity_dialog(base, case)
             with allure.step("5 - Yagona test xonasiga 10 dona belgilash"):
-                expect(dialog.get_by_text(case.room, exact=True)).to_be_visible()
-                expect(dialog.get_by_role("textbox")).to_have_count(1)
+                _check_room(dialog, case.room)
                 base.input(locator=dialog.get_by_role("textbox"), value="10", press_tab=True)
                 base.click(name="Закрыть", exact=True, root=dialog, index=1)
                 expect(dialog).to_be_hidden()
@@ -211,10 +219,7 @@ def verify_saved_limit(case):
         base.input(label="Дата начала", expect_value=data["date"])
         base.input(label="Дата окончания", expect_value=data["date"])
         base.b_input(placeholder="Подбор", expect_value=case.product)
-        base.click(name="Количество", exact=True)
-        dialog = page.get_by_role("dialog")
-        expect(dialog.get_by_role("heading", name=case.product, exact=True)).to_be_visible()
-        expect(dialog.get_by_text(case.room, exact=True)).to_be_visible()
-        expect(dialog.get_by_role("textbox")).to_have_count(1)
+        dialog = _open_quantity_dialog(base, case)
+        _check_room(dialog, case.room)
         base.input(locator=dialog.get_by_role("textbox"), expect_value="10")
         base.click(name="Закрыть", exact=True, root=dialog, index=1)

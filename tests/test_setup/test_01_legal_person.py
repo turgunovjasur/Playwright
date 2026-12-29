@@ -1,8 +1,10 @@
+import os
 import re
 
 import allure
 from faker import Faker
 
+from tests.shared.navigation import open_legal_persons
 from tests.api.helpers.bank_account import qa_account_details
 from tests.shared.authorization import authorization
 from tests.test_setup.flow_setup.flow_bank_account import add_settlement_account
@@ -20,7 +22,7 @@ fake_ru = Faker("ru_RU")
 def run_legal_person(page, code, *, include_bank=False):
     """Testcase: yangi yuridik shaxs (legal person) yaratish.
 
-    1. Joriy company admini bilan authorization qilib, session code ni saqlash.
+    1. Company admini bilan kirish, talab qilinsa birinchi parolni almashtirish va session code ni saqlash.
     2. Юридические лица ro‘yxatida kodni qidirish. Topilsa, saqlangan nom bilan davom etish.
     3. "Создать" -> Код (c_l_p_pw{code}) va Полное название (faker nomi) ni kiritish,
        Статус = Активный bo'lishini tekshirish.
@@ -35,11 +37,12 @@ def run_legal_person(page, code, *, include_bank=False):
 
     with allure.step("1 - Company admini bilan authorization"):
         authorization(page, who="admin")
+        if os.environ["COMPANY_CODE"] == "1":
+            save_data("admin_login_completed", True)
         save_data("code", code)
 
     with allure.step("2 - Yuridik shaxslar ro'yxatiga o'tish"):
-        base.navigate_to(tab="Справочники", name="Юридические лица")
-        base.expect_page(heading="Юридические лица", url="legal_person_list")
+        open_legal_persons(base)
 
     existing = find_list_record(base, "legal_person_list", "code", legal_code)
     if existing is None:

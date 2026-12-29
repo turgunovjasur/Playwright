@@ -1,15 +1,20 @@
 """SCN-042. Eski Orderda tahrirdan keyin boshlang‘ich va joriy miqdor."""
 import allure
 
+from tests.test_orders.helpers.flows.order import (
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    product_loaded,
+    reopen_order_goods,
+    save_edited_order,
+)
+from tests.shared.amounts import parse_amount
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.checkpoints import reuse, verified
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
-from tests.test_orders.helpers.discounts import parse_amount
+from tests.runners.helpers.retry.reconcile import is_retry
 from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, save_draft, start_goods,
-)
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, product_loaded, reopen_order_goods, save_edited_order,
 )
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
 from tests.test_orders.helpers.navigation import OrderPage
@@ -40,8 +45,7 @@ def run_original_quantity(case):
             verified("original_quantity_before_edit")
             base.input(label="Кол-во", value="6", press_tab=True)
             open_order_summary(page, expected_total=9000)
-            if is_retry():
-                allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order_id})
+            allow_order_edit_retry(order_id)
             save_edited_order(page, order_id, case.reference)
 
     with allure.step("O‘sha buyurtmani qayta ochish va 6 dona × 1 500 = 9 000 so‘mni tekshirish"):

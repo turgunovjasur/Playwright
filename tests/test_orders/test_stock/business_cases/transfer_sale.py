@@ -11,6 +11,11 @@ from tests.shared.list_search import find_list_record
 from tests.shared.warehouse_reports import check_report_balances, check_internal_transfer_report, check_movement_totals
 
 
+def open_movements(base):
+    base.navigate_to(tab="Склад", name="Внутренние перемещения")
+    base.expect_page(heading="Внутренние перемещения", url="movement_list")
+
+
 def check_warehouses(case, source_qty, destination_qty, stage):
     names = [w["name"] for w in case.workflow["two_warehouses"]["warehouses"]]
     check_report_balances(case, {name: {"physical": qty, "booked": 0, "available": qty}
@@ -25,8 +30,7 @@ def transfer_three(case):
         check_warehouses(case, 10, 2, "Ko‘chirishdan oldin")
         verified("transfer_opening")
     with allure.step("Ichki ko‘chirishlar ro‘yxatini ochish"):
-        base.navigate_to(tab="Склад", name="Внутренние перемещения")
-        base.expect_page(heading="Внутренние перемещения", url="movement_list")
+        open_movements(base)
     if not value("transfer_sent"):
         with allure.step("Asosiy ombordan sotuv omboriga 3 dona jo‘natish"):
             open_form_from_list(page, heading="Внутреннее перемещение (создание)", url=re.compile(r"movement(?:%2[Bb]|\+)add"))
@@ -44,8 +48,7 @@ def transfer_three(case):
             base.expect_page(heading="Внутренние перемещения", url="movement_list")
     if not value("transfer_received"):
         check_movement_totals(case, {"Внутренние перемещения в пути": 3})
-        base.navigate_to(tab="Склад", name="Внутренние перемещения")
-        base.expect_page(heading="Внутренние перемещения", url="movement_list")
+        open_movements(base)
         find_list_record(base, "movement_list", "movement_number", reference, setting_label="Номер")
         with allure.step("Shu hujjat bo‘yicha sotuv omboriga qabul qilish"):
             row = base.grid(reference, source, destination, "Ожидает поступление")

@@ -3,6 +3,7 @@ import re
 
 import allure
 
+from tests.test_purchases.flows.navigation import open_purchase_writeoffs
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.test_orders.helpers.navigation import OrderPage
@@ -17,8 +18,7 @@ def purchase_writeoff(case):
     lot = "W" + case.reference
     check_stock(case, 0)
     number = post_purchase(case, supplier, lot, status="На таможне")
-    base.click(role="link", name="Списания при закупке", exact=True)
-    base.expect_page(heading="Списания при закупке", url="purchase_writeoff_list")
+    open_purchase_writeoffs(base)
 
     if not reuse("writeoff_saved"):
         with allure.step(f"Bojxonadagi {number} xarididan 2 dona hisobdan chiqarish"):

@@ -4,6 +4,7 @@ from copy import deepcopy
 from decimal import Decimal
 import allure
 
+from tests.shared.inventory_routes import INVENTORY_TABLE
 from tests.api.core.client import positive_id, require_fields
 from tests.api.helpers.prices import price_values, save_price
 from tests.api.helpers.products import create_product, measure_id, verify_product
@@ -67,7 +68,7 @@ def run_prepare_catalog(baseline, data, directory, group, *, kg_goods=False, add
         def probe(entry):
             found = {}
             for kind, target in wanted.items():
-                row = exact_row(api, "anor/mr/product/inventory_list:table", "product_id", "code", target["code"])
+                row = exact_row(api, INVENTORY_TABLE, "product_id", "code", target["code"])
                 if not row:
                     if kind in entry["entities"]:
                         raise RetryBlocked("Oldin tasdiqlangan own TMZ hozir topilmadi; yangi ID bilan almashtirilmadi")

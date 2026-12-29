@@ -3,24 +3,26 @@
 Room attachment API21 va kirim API23 kontraktlaridan foydalaniladi.
 Biznes order yaratilmaydi, mavjud fixturelar o'chirilmaydi.
 """
+from scripts.atomic_files import write_json_atomic
+from tests.test_orders.helpers.navigation import OrderPage
+from tests.shared.navigation import open_warehouses
 from tests.runners.helpers.retry.checkpoints import draft_or_reused_posted
 from copy import deepcopy
 from decimal import Decimal
 import json
 from pathlib import Path
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
-from tests.shared.navigation import open_form_from_list
 from tests.shared.list_search import find_list_record
-from tests.test_orders.helpers.navigation import OrderPage
 
 import allure
 
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.helpers.branches import warehouse_by_name
 from tests.api.helpers.rooms import room_rows
+from tests.api.helpers.warehouse_rooms import ensure_minor_warehouse_type
 from tests.api.helpers.stock import balance_by_number, opening_balance, post_and_verify, save_balance
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
-from tests.test_orders.helpers.flows.stock import read_stock
+from tests.test_orders.helpers.flows.stock import create_warehouse, read_stock
 from tests.test_orders.helpers.preparations.clients import prepare_order_client
 
 
@@ -35,9 +37,7 @@ def _persist(directory, metadata):
     directory = Path(directory)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / "two-warehouses-setup.json"
-    temporary = path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    write_json_atomic(path, metadata)
 
 
 def run_prepare_two_warehouses(case, directory):
@@ -62,23 +62,14 @@ def run_prepare_two_warehouses(case, directory):
         before = attached()
         metadata["room_warehouses_before"] = sorted(before)
         with allure.step("1 - Omborlar ro‘yxatini ochish"):
-            base.navigate_to(tab="Склад", name="Склады")
-            base.expect_page(heading="Склады", url="warehouse_list")
-        from tests.runners.helpers.retry.reconcile import is_retry, ui_row, allow_absent_ui_write
+            open_warehouses(base)
+        from tests.runners.helpers.retry.reconcile import is_retry, ui_row
         existing = find_list_record(base, "warehouse_list", "name", name)
         if existing is None and is_retry():
             existing = ui_row(case.page, "anor/mkw/warehouse_list:table", ["warehouse_id", "name"], "name", name)
         if not existing:
-            allow_absent_ui_write("anor/mkw/warehouse+add$save", identity={"name": name})
-            with allure.step("2 - Alohida ikkinchi ombor yaratish formasini ochish"):
-                open_form_from_list(base.page, heading="Склад (создание)", url="warehouse")
-            with allure.step("3 - Minor omborni setup xonasiga biriktirib saqlash"):
-                base.input(label="Название", value=name)
-                base.input(label="Код", value=code)
-                base.b_input(label="Тип склада", value="Minor", exact=True)
-                base.multiselect(label="Рабочие зоны", value=case.room)
-                base.click(name="Сохранить", exact=True)
-                base.expect_page(heading="Склады", url="warehouse_list")
+            warehouse_type = ensure_minor_warehouse_type(api)
+            create_warehouse(case.page, name=name, code=code, warehouse_type=warehouse_type, room=case.room)
         with allure.step("4 - Saved ombor IDsi, faol holati va xonadagi membershipni tekshirish"):
             saved = warehouse_by_name(api, name)
             identity = positive_id(saved["warehouse_id"])

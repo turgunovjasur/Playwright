@@ -2,9 +2,9 @@
 
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.business_cases.purchase_to_return import run_purchase_to_return
 from tests.test_orders.setup_cases.return_reason import run_prepare_reason
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, price_setup_case,
 )
@@ -35,8 +35,8 @@ def test_001_prices(business_baseline, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="purchase", kind="sale", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="purchase", kind="sale", directory=module_case_dir,
     )
 
 

@@ -1,11 +1,11 @@
 """SCN-030 · Xarid bilan birga va qisman ombor kirimi."""
 import pytest
 
+from tests.test_purchases.setup_cases.supplier import prepare_group_supplier
 from tests.test_orders.helpers.reporting import order_report_case
 from tests.test_orders.setup_cases.catalog_stock import run_prepare_catalog
 from tests.test_purchases.test_receipts.business_cases.receipts import automatic_receipt, partial_receipts
 from tests.test_purchases.groups import GROUP
-from tests.test_purchases.setup_cases.supplier import run_prepare_supplier
 
 FLOWS = ("automatic_receipt", "partial_receipts")
 pytestmark = [
@@ -32,8 +32,7 @@ def test_000_catalog(business_baseline, catalog_data, module_case_dir):
 @pytest.mark.order_requires("test_000_catalog")
 def test_01_prepare_suppliers(purchase_case):
     for flow in FLOWS:
-        with purchase_case(flow) as case:
-            run_prepare_supplier(case)
+        prepare_group_supplier(purchase_case, flow)
 
 
 @order_report_case(

@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from xml.etree import ElementTree
+from scripts.atomic_files import write_atomic, write_json_atomic
+from utils.helper_utils import setup_license_policy_disabled, verified_setup_company
 
 
 REQUIRED_KEYS = (
@@ -102,9 +104,7 @@ def record_setup_success(root, env, *, started_at, junit_path=None):
         "junit_path": str(junit.resolve()),
         "runner": str(runner.relative_to(root)), "steps": sorted(expected),
     }
-    temporary = manifest_path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    temporary.replace(manifest_path)
+    write_json_atomic(manifest_path, manifest, ensure_ascii=True)
     return manifest_path
 
 
@@ -157,18 +157,24 @@ def _ui_setup(root, env, junit, started_at):
         if source.stat().st_mtime < started_at:
             raise ValueError("Joriy UI Setup ma’lumotlari yangilanmagan")
         data = json.loads(source.read_text(encoding="utf-8"))
-    _verify_steps(root, env, junit, started_at or 0, ui=True)
-    _validate_data(data, env, "ui_setup")
+    # A fresh UI regression also has the Head step. Reuse must verify the same JUnit.
+    creating = env["COMPANY_CODE"] == "1"
+    company_step = creating if started_at is not None else record.get("company_step", False)
+    if creating and not company_step:
+        raise ValueError("Yangi kompaniya yaratish qadami tasdiqlanmagan")
+    company = verified_setup_company(data) if company_step else env["COMPANY_CODE"]
+    _verify_steps(root, dict(env, COMPANY_CODE="1") if company_step else env, junit, started_at or 0, ui=True)
+    target = dict(env, COMPANY_CODE=company) if creating else env
+    _validate_data(data, target, "ui_setup")
     if started_at is not None:
         record = {
             "junit": str(junit.relative_to(root)),
+            "company_step": company_step,
             "baseline": data,
             "baseline_sha256": hashlib.sha256(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest(),
             "junit_sha256": hashlib.sha256(junit.read_bytes()).hexdigest(),
         }
-        temporary = proof.with_suffix(".tmp")
-        temporary.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
-        temporary.replace(proof)
+        write_json_atomic(proof, record, indent=None, newline=False)
     return data
 
 
@@ -176,7 +182,9 @@ def _check_module_data(data, modules):
     integrations = {"api-business", "api-methods"}
     required = set()
     if modules & (integrations | {"orders", "purchases", "retry-orders"}):
-        required.update(("license_id", "sector_id", "measure_id", "role_id", "legal_person_id"))
+        required.update(("sector_id", "measure_id", "role_id", "legal_person_id"))
+        if modules & integrations or not setup_license_policy_disabled(data):
+            required.add("license_id")
     if modules & (integrations | {"orders"}):
         required.add("receiver")
     if modules & integrations:
@@ -197,6 +205,14 @@ def freeze_setup(root, env, work, ui_junit=None, started_at=None):
         if started_at is not None and source.stat().st_mtime < started_at:
             raise ValueError("Joriy API Setup ma’lumotlari yangilanmagan")
     _check_module_data(data, set(env["SMARTUP_PLAN_MODULES"].split(",")))
+    if env["COMPANY_CODE"] == "1" and env["SMARTUP_PLAN_SETUP"] == "setup":
+        from tests.shared.company_admin import saved_admin_password
+        company = data["company_code"]
+        password = saved_admin_password(company, data["url"]) or env["COMPANY_PASSWORD"]
+        env.update(COMPANY_CODE=company, COMPANY_PASSWORD=password, DISABLE_LICENSE_POLICY="0",
+                   SMARTUP_PLAN_CREATED_COMPANY=company)
+        env.pop("HEAD_ADMIN_EMAIL", None)
+        env.pop("HEAD_ADMIN_PASSWORD", None)
     snapshot = work / "baseline.json"
     contents = json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")
     snapshot.write_bytes(contents)
@@ -230,7 +246,5 @@ def select_setup_baseline(root, env, *, required_keys=()):
         backups.mkdir(exist_ok=True)
         digest = hashlib.sha256(target.read_bytes()).hexdigest()
         (backups / f"{digest}.json").write_bytes(target.read_bytes())
-    temporary = target.with_suffix(".json.tmp")
-    temporary.write_bytes(contents)
-    temporary.replace(target)
+    write_atomic(target, contents)
     return target

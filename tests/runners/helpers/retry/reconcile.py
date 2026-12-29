@@ -6,13 +6,17 @@ Consumers still run their saved-model/value assertions. Unknown writes stop.
 import hashlib
 import json
 from urllib.parse import parse_qs, unquote, urlsplit
+from tests.api.core.client import LicenseSessionDenied
+from tests.shared.inventory_routes import INVENTORY_TABLE, SECTOR_INVENTORIES
+from tests.shared.ui_read import ui_headers
+from utils.license_errors import is_license_denied
 from tests.runners.helpers.retry.state import ACTIVE, RetryBlocked, digest
 
 # These table/column contracts are already used by the preparation tests.
 CREATES = {
     "anor/mr/person/natural_person+add$save": ("anor/mrf/client_list:table", "client_id", "name", "first_name"),
     "anor/mr/product/service+add$save": ("anor/mr/product/service_list:table", "product_id", "code", "code"),
-    "anor/mr/product/inventory+add$save": ("anor/mr/product/inventory_list:table", "product_id", "name", "name"),
+    "anor/mr/product/inventory+add$save": (INVENTORY_TABLE, "product_id", "name", "name"),
     "anor/mcg/action+add$save": ("anor/mcg/action_list:table", "action_id", "name", "name"),
     "anor/mkr/price_type+add:save": ("anor/mkr/price_type_list:table", "price_type_id", "name", "name"),
     "anor/mkw/init_balance/init_inventory_balance+add$save": (
@@ -41,9 +45,17 @@ READ_ACTIONS.update({"items", "rooms", "inventory_products", "payment_type", "pe
                      "announcements", "notifications", "plugin_session", "extensions", "ui_pages",
                      "load_grid_data", "load_user_large_setting", "save_user_large_setting", "gen_delivery_date"})
 READ_SPECIAL = {"anor/mr/product/inventory+add:measures", "anor/mr/product/service+add:measures",
+                SECTOR_INVENTORIES, "biruni/m:load_user_setting",
+                "trade/tdeal/order/order_view:header_audits", "trade/tdeal/order/order_view:product_audits",
+                "anor/mkw/purchase/purchase+add:coa_template_info", "anor/mkw/purchase/purchase+add:origins",
+                "anor/mkw/input/input+add:purchases", "anor/mkw/input/input+add:purchase_items",
+                "anor/mkw/input/input+add:extra_costs",
+                "anor/mkw/extra_cost+add:articles", "anor/mkw/extra_cost+add:corr_templates",
+                "anor/mkw/extra_cost+add:template_info", "anor/mkw/extra_cost+add:origins",
                 "anor/mrf/robot+add:roles", "biruni/md/user_form_list:form_table",
                 "biruni/md/role_form_list:form_table",
                 "anor/mr/person/legal_person+edit:name_is_valid",
+                "anor/mdeal/order/change_price_type:price_type",
                 "anor/mdeal/order/order+add$get_last_purchase_prices",
                 "anor/mdeal/order/order+edit$get_last_purchase_prices", "biruni/m$telegram_channel_info",
                 "anor/mkw/purchase/purchase+add:currency_rate",
@@ -108,6 +120,14 @@ def exact_row(api, table, identity, field, value):
     return one_row(api.call(table, query_payload(columns, field, value)), columns, field, value)
 
 
+def _price_create_digest(api, endpoint, payload, form):
+    if endpoint != "anor/mkr/price_type+add:save" or form is not None or not isinstance(payload, dict):
+        return None
+    if not (payload.get("name") and payload.get("code") and api.company_id and api.filial_id and api.user_id):
+        return None
+    return digest([api.base_url, api.company_id, api.filial_id, api.user_id, api.project_code, payload])
+
+
 def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
     journal = ACTIVE.get()
     if journal is None or read_only(endpoint, payload=payload if form is None else None):
@@ -131,6 +151,13 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
                 "endpoint": endpoint, "expected": {k: payload[k] for k in fields if k in payload}}
             journal.save()
     prior = journal.source.get("operations", {}).get(key)
+    price_digest = _price_create_digest(api, endpoint, payload, form)
+    first_send = key not in journal.data["operations"]
+    if not prior and any(
+        op.get("endpoint") == endpoint and op.get("license_denied_digest") and old_key not in journal.data["operations"]
+        for old_key, op in journal.source.get("operations", {}).items()
+    ):
+        raise RetryBlocked("Litsenziya rad etgan narx turi o‘zgardi; yangi yozuv yaratilmaydi")
     absent_confirmed = False
     if journal.source and (prior or endpoint in CREATES or endpoint.startswith("anor/mrf/room_attachment$attach_")):
         if endpoint in CREATES:
@@ -152,7 +179,12 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
                     journal.confirm(key, entity_id=row[identity], reused=True)
                     response_identity = "person_id" if identity == "client_id" else identity
                     return {response_identity: row[identity]}
-                raise RetryBlocked("Oldingi Save yakuni noaniq; bo‘sh qidiruv yangi Save uchun yetarli emas: " + endpoint)
+                # Only the exact license refusal is definitive. Timeouts and
+                # changed payloads stay blocked even after two empty reads.
+                if not (first_send and price_digest and prior.get("state") == "intent"
+                        and prior.get("license_denied_digest") == price_digest):
+                    raise RetryBlocked("Oldingi Save yakuni noaniq; bo‘sh qidiruv yangi Save uchun yetarli emas: " + endpoint)
+                journal.event("retry_after_license_denial", endpoint=endpoint)
             journal.event("confirmed_absent", endpoint=endpoint)
             absent_confirmed = True
         elif endpoint == "anor/mkw/init_balance/init_inventory_balance_list:post":
@@ -189,8 +221,15 @@ def api_send(original, api, endpoint, *, payload=None, form=None, timeout=None):
                                             for op in journal.source.get("operations", {}).values()):
         # Changed payload/identity is not permission to create another entity.
         raise RetryBlocked("Retrydagi yozish qiymatlari oldingi urinishdan farq qildi; yangi yozuv yaratilmaydi: " + endpoint)
+    if not first_send:
+        journal.data["operations"][key].pop("license_denied_digest", None)
     journal.intent(key, endpoint=endpoint, transport="api")
-    result = original(api, endpoint, payload=payload, form=form, timeout=timeout)
+    try:
+        result = original(api, endpoint, payload=payload, form=form, timeout=timeout)
+    except LicenseSessionDenied:
+        if first_send and price_digest and not journal.source:
+            journal.intent(key, license_denied_digest=price_digest)
+        raise
     journal.complete(key)
     if natural and isinstance(result, dict):
         identity = "person_id" if natural[1] == "client_id" else natural[1]
@@ -295,8 +334,7 @@ def bind_browser(context, journal):
     def guard(route, request):
         endpoint = endpoint_path(request.url)
         journal.ui_root = request.url.split("/b/", 1)[0]
-        journal.ui_headers = {key: value for key, value in request.all_headers().items()
-                              if key.lower() in {"company_id", "filial_id", "user_id", "project_code", "lang_code", "x-requested-with"}}
+        journal.ui_headers = ui_headers(request)
         if _browser_read_only(endpoint, request):
             route.continue_()
             return
@@ -339,7 +377,7 @@ def bind_browser(context, journal):
                 acknowledged = response.status == 200 and response.text().strip() == ""
                 login_denied = (endpoint == "anor/mdeal/order/order+add$save"
                                 and response.status == 401
-                                and response.text().strip() == "Нет лицензии для входа в систему!")
+                                and is_license_denied(response.status, response.text()))
                 journal.complete(key, http_status=response.status, empty_success=acknowledged,
                                  login_denied=login_denied)
             except Exception:

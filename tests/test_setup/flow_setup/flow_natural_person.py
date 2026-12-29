@@ -3,6 +3,7 @@ import re
 import allure
 from playwright.sync_api import Page
 
+from utils.helper_utils import query_int_from_url
 from utils.base_pages.auto_base_page import AutoBasePage
 
 
@@ -63,3 +64,16 @@ def close_natural_person_view(page: Page, *, step_name: str) -> None:
     with allure.step(step_name):
         base.click(name="Закрыть")
         base.expect_page(heading="Физические лица", url="anor/mr/person/natural_person_list")
+
+
+def verify_person_and_read_id(page, *, person_code, person_name):
+    base = AutoBasePage(page)
+    with allure.step("4 - Ro'yxatda yaratilgan shaxsni tekshirish"):
+        base.grid_controller(search=person_code)
+        base.grid(person_name, "Активный")
+
+    open_natural_person_view(page, person_name, step_name="5 - Jismoniy shaxs view formasini ochish")
+
+    with allure.step("6 - View formasida nom va statusni tekshirish"):
+        base.text(person_name, "Активный", include_input_values=True)
+    return query_int_from_url(page.url, "person_id")

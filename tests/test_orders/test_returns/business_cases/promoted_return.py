@@ -6,19 +6,27 @@ Hisoblar: 10 × 7 000 − 10% = 63 000; bonus bepul. Qaytarish kreditlari
 """
 from decimal import Decimal
 import re
-from urllib.parse import unquote, urlsplit
 
 import allure
 import pytest
 from playwright.sync_api import expect
 
-from tests.shared.grid_columns import grid_columns
-from tests.test_orders.helpers.flows.order import existing_order, open_new_order, promotion_card, save_order_by_reference, select_client_product
+from tests.test_orders.helpers.flows.order import (
+    fill_promoted_cash_draft,
+    open_order_offers,
+    existing_order,
+    open_new_order,
+    save_order_by_reference,
+    select_client_product,
+)
+from tests.test_orders.helpers.flows.order_lines import single_order_line
+from tests.test_orders.helpers.navigation import open_returns_list, OrderPage
+from tests.shared.amounts import parse_amount
+from tests.shared.grid_columns import column_index, grid_labels, grid_columns
 from tests.test_orders.helpers.flows.returns import _return_lot_row, archive_return, fill_return_items, finish_return, open_return_from_order, open_return_view, save_return_draft
-from tests.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement, _number
+from tests.test_orders.helpers.flows.settlement import allocate_to_order, change_order_status, post_cashin, read_debts, read_settlement
 from tests.test_orders.helpers.flows.stock import read_stock
 from tests.shared.list_search import find_list_record
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.runners.helpers.retry.checkpoints import value as retry_value, reuse, verified
 from tests.runners.helpers.retry.state import RetryBlocked
 
@@ -52,8 +60,8 @@ def _saved_return_items(case, goods_quantity, bonus_quantity, net_amount, alloca
     for allocation in allocations:
         identity = {k: allocation[k] for k in ("card_code", "expiry_date", "serial_number")}
         row = _return_lot_row(page, grid, case.product, identity)
-        quantity = _number(row.locator('[data-smt-col-key="quantity"]').inner_text())
-        amount = _number(row.locator('[data-smt-col-key="amount_with_margin"]').inner_text())
+        quantity = parse_amount(row.locator('[data-smt-col-key="quantity"]').inner_text())
+        amount = parse_amount(row.locator('[data-smt-col-key="amount_with_margin"]').inner_text())
         case.check(f"Saved partiya {identity}: miqdor", Decimal(allocation["quantity"]), quantity)
         case.check(f"Saved partiya {identity}: sof summa", Decimal(allocation["quantity"]) * unit_net, amount)
         total_quantity += quantity
@@ -65,17 +73,17 @@ def _saved_return_items(case, goods_quantity, bonus_quantity, net_amount, alloca
     expect(grid.locator(".smt-data-row")).to_have_count(1 if bonus_quantity else 0)
     if bonus_quantity:
         row = base.grid(case.bonus_product, root=grid)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        labels = grid_labels(grid)
         for label, value in (("Кол-во", bonus_quantity),):
             if labels.count(label) != 1:
                 raise AssertionError(f"Saved Return bonus: {label} ustuni yagona emas: {labels}")
-            case.check(f"Saqlangan bepul bonus: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+            case.check(f"Saqlangan bepul bonus: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     # Возврат narxi va qayta baholash bir-birini qoplashi mumkin.
     # Bepul bonus uchun biznes kutilmasi — klientga qaytadigan sof pul 0.
     total = page.get_by_text(re.compile(r"Итого сумма:\s*[-\d\s,.]+$"))
     expect(total).to_have_count(1)
     match = re.search(r"Итого сумма:\s*([-\d\s,.]+)$", total.inner_text())
-    case.check("Qaytarilgan bepul bonusning sof summasi", Decimal("0"), _number(match.group(1)))
+    case.check("Qaytarilgan bepul bonusning sof summasi", Decimal("0"), parse_amount(match.group(1)))
 
 
 def run_create_promoted_order(case):
@@ -99,25 +107,13 @@ def run_create_promoted_order(case):
             case.checkpoint()
         open_new_order(page)
         with allure.step('2 - Test klientiga 10 dona mahsulotdan order yaratish'):
-            base.b_input(label="Рабочая зона", expect_value=case.room)
-            base.b_input(label="Штат", expect_value=case.staff)
-            select_client_product(page, case.client, case.product, case.price_type)
+            select_client_product(page, case.client, case.product, case.price_type, room=case.room, staff=case.staff)
             base.input(label="Кол-во", value="10", press_tab=True)
         with allure.step('3 - Boshqa mahsulotdan 1 dona bepul bonus va 10% chegirma aksiyalarini yoqish'):
-            with page.expect_response(lambda response: response.request.method == "POST" and unquote(urlsplit(response.url).path).endswith("/order/order+add:find_extra_data")) as offers:
-                base.tab(name=re.compile(r"^Акции"))
-            case.check("Aksiyalar yuklandi", 200, offers.value.status)
-            offers.value.finished()
-            base.wait_for_loader()
-            for key in ("bonus", "discount"):
-                base.checkbox(locator=promotion_card(page, case.promotions[key]["name"]).get_by_role("switch"), checked=True)
-            expect(page.locator("article [role='switch'][aria-checked='true']")).to_have_count(2)
-            base.click(name="Далее", exact=True)
-            base.b_input(label="Тип оплаты", value="Наличные деньги", clear=True)
-            base.input(label="ИТОГО", expect_value="63000")
-            base.input(label="Сумма скидки/наценки", expect_value="-7000")
-            base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-            base.ui_select(label="Статус", value="Черновик")
+            open_order_offers(case, caption="Aksiyalar yuklandi")
+            fill_promoted_cash_draft(
+                case, base, promotions=("bonus", "discount"), total="63000", discount="-7000",
+            )
         order_id = save_order_by_reference(page, case.reference)
     else:
         stock_before = retry_value("return_initial_stock")
@@ -131,19 +127,13 @@ def run_create_promoted_order(case):
         base.form_view(label="Клиент", expect_value=case.client)
         base.form_view(label="Статус", expect_value="Черновик")
         base.form_view(label="Сумма заказа", expect_value="63000", remove_spaces=True)
-        grid = page.locator("smt-table:visible").last
-        expect(grid.locator(".smt-data-row")).to_have_count(1)
-        row = base.grid(case.product, root=grid)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        row, labels = single_order_line(base, case.product)
         for label, value in (("Количество продажи", 10), ("Цена", 7000), ("Итого", 63000)):
-            case.check(f"Dastlabki order mahsuloti: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+            case.check(f"Dastlabki order mahsuloti: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
         base.tab(name="Акция")
-        grid = page.locator("smt-table:visible").last
-        expect(grid.locator(".smt-data-row")).to_have_count(1)
-        row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=grid)
-        labels = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+        row, labels = single_order_line(base, case.bonus_product, case.promotions["bonus"]["name"])
         for label, value in (("Количество продажи", 1), ("Цена", 0), ("Итого", 0)):
-            case.check(f"Dastlabki order bonusi: {label}", Decimal(value), _number(base.grid_cell(row, labels.index(label), return_value=True)))
+            case.check(f"Dastlabki order bonusi: {label}", Decimal(value), parse_amount(base.grid_cell(row, column_index(labels, label), return_value=True)))
     _stock(case, 0, 0)
 
 
@@ -200,8 +190,7 @@ def _return(case, *, key, goods, bonus, credit, previous_credit, goods_remaining
     from tests.runners.helpers.retry.reconcile import ui_row, confirm_entity
     base = OrderPage(case.page)
     with allure.step("Qaytarishni order IDsi orqali qidirish va TTN bo‘yicha tekshirish"):
-        base.navigate_to(tab="Продажа", name="Возвраты")
-        base.expect_page(heading="Возвраты", url="return_list")
+        open_returns_list(base)
         grid_columns(case.page, {"reference": "Номер товарно-транспортной накладной", "source_id": "ИД заказа"})
         saved = find_list_record(base, "return_list", "order_deal_id", source["id"],
                                  also_match={"delivery_number": reference}, setting_label="ИД заказа")

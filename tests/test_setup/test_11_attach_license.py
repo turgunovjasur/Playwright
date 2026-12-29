@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 import allure
 
+from tests.api.helpers.license import read_license_users, read_licenses
 from tests.api.core.client import SmartupAPI, positive_id, require_fields
 from tests.shared.authorization import authorization, current_company_code
 from tests.test_setup.flow_setup.flow_license import (
@@ -28,14 +29,14 @@ def _online_license(code):
     with closing(SmartupAPI(os.environ["COMPANY_URL"])) as api:
         api.login(f"admin@{company}", os.environ["COMPANY_PASSWORD"])
         api.use_filial(api.admin_filial_id)
-        rows = api.table("biruni/kl/license_list:table_license", ["license_id", "license_name", "status"], filters=["status", "=", ["A"]])
+        rows = read_licenses(api, ["A"])
         active = [row for row in rows if row["license_name"] == "ERP users" and row["status"] == "A"]
         if len(active) != 1:
             raise AssertionError(f"Smartup Online: bitta faol ERP users litsenziyasi kutilgan, topildi: {len(active)}")
         license_id = positive_id(active[0]["license_id"])
         target = api.model("anor/mr/user_view", user_id=positive_id(load_data("user_id")))
         require_fields(target, login=f"user-pw{code}", state="A")
-        attached = api.table("biruni/kl/license_user_list:table", ["name", "login"], data={"license_id": license_id, "attached": "Y", "filter_license_id": None})
+        attached = read_license_users(api, license_id, ["name", "login"])
         if not attached:
             return license_id, None
         if len(attached) != 1:

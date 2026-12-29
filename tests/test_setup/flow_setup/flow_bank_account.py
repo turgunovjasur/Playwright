@@ -19,7 +19,11 @@ def add_settlement_account(page, base, *, name, number):
             label="Банк", search_text=BANK_CODE, option_contains=BANK_CODE, return_value=True, root=modal,
         )
         base.input(label="МФО", expect_value=BANK_CODE, root=modal)
-        base.b_input(label="Валюта", expect_value="Узбекский сум", root=modal)
+        uzs = "Узбекский сум"
+        if not base.b_input(label="Валюта", return_value=True, root=modal).strip():
+            with allure.step("Bo‘sh valyuta maydonida so‘mni tanlash"):
+                base.b_input(label="Валюта", value=uzs, root=modal)
+        base.b_input(label="Валюта", expect_value=uzs, root=modal)
         base.click(name="Создать и закрыть", exact=True, root=modal)
         expect(modal).to_be_hidden()
         if not bank_name or not bank_name.strip():

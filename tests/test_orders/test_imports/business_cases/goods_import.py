@@ -7,24 +7,21 @@ import allure
 from openpyxl import Workbook
 from playwright.sync_api import expect
 
-from tests.test_orders.helpers.auth_recovery import ModuleSetupState
-from tests.test_orders.helpers.discounts import parse_amount, save_discount_draft
-from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved
 from tests.test_orders.helpers.flows.order import (
-    existing_order, open_new_order, open_order_summary, reopen_order_goods, select_order_client,
+    fill_order_reference,
+    open_new_order_goods,
+    open_product_picker,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
 )
+from tests.shared.amounts import parse_amount
+from tests.test_orders.helpers.auth_recovery import ModuleSetupState
+from tests.test_orders.helpers.discounts import save_discount_draft
+from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved
 from tests.test_orders.helpers.flows.order_goods_import import COLUMNS, client_order_ids, goods_import_settings
 from tests.test_orders.helpers.flows.price_draft import check_edit_price
 from tests.test_orders.helpers.navigation import OrderPage
-
-
-def _open_goods(case):
-    open_new_order(case.page)
-    select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-    base = OrderPage(case.page)
-    with allure.step("1. Tanlangan mijozning mahsulotlar bosqichiga o‘tish"):
-        base.click(name="Далее", exact=True)
-        base.text("Название", "Кол-во")
 
 
 def _mapping(ending_row):
@@ -89,7 +86,7 @@ def run_import_rows(case, *, quantities, ending_row, expected):
     total = sum(expected) * 100
     identity = existing_order(case)
     if not identity:
-        _open_goods(case)
+        open_new_order_goods(case)
         with goods_import_settings(case, _mapping(ending_row)) as modal:
             with allure.step(f"4. Excel’dan {quantities} yuklash va {expected} miqdorlarni kutish"):
                 _upload(case, modal, [(case.baseline["product_id"], qty) for qty in quantities])
@@ -126,7 +123,7 @@ def run_invalid_rows(case, directory):
     identity = case.baseline["product_id"]
     with closing(ModuleSetupState(directory / "before-import.json", dict(case.baseline))) as state:
         before = client_order_ids(state.user(), case.client_id)
-    _open_goods(case)
+    open_new_order_goods(case)
     with goods_import_settings(case, _mapping("")) as modal:
         with allure.step("4.1. Faylsiz yuklash rad etiladi"):
             base.click(name="Загрузить файл", exact=True, root=modal)
@@ -142,8 +139,7 @@ def run_invalid_rows(case, directory):
     _transfer(case, modal, (2, -1))
     open_order_summary(page, expected_total=100)
     with allure.step("7. Manfiy miqdorli buyurtmani saqlashga urinish"):
-        base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-        base.ui_select(label="Статус", value="Черновик")
+        fill_order_reference(base, case.reference, "Черновик")
         base.click(name="Сохранить", exact=True)
         base.confirm_biruni("Сохранить?")
         base.close_biruni_alert('Неверно указано значение "Кол-во заказов"', "-1")
@@ -158,11 +154,9 @@ def run_picker(case):
     page, base = case.page, OrderPage(case.page)
     identity = existing_order(case)
     if not identity:
-        _open_goods(case)
+        open_new_order_goods(case)
         with allure.step("2. Asosiy ombor va USD narx turi bilan tanlovni ochish"):
-            base.click(name="Подбор", exact=True)
-            heading = page.get_by_role("heading", name="Заказ (подбор)", exact=True)
-            expect(heading).to_be_visible()
+            heading = open_product_picker(base)
             picker = page.locator("main:visible").filter(has=page.get_by_role("tab", name=re.compile("^Доступные")))
             expect(picker).to_have_count(1)
             base.b_input(label="Склад", value="Основной склад", clear=True, root=picker)

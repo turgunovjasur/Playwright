@@ -4,6 +4,7 @@ import os
 from contextlib import contextmanager
 from functools import partialmethod
 from pathlib import Path
+from scripts.atomic_files import write_atomic
 from tests.runners.helpers.retry.state import stable_uuid as uuid4
 
 import allure
@@ -165,9 +166,7 @@ def _context(page, baseline, promotions, directory, node, *, client=None):
             "retention": "retained",
         }
         content = json.dumps(data, ensure_ascii=False, indent=2)
-        temporary = ledger_path.with_suffix(".json.tmp")
-        temporary.write_text(content, encoding="utf-8")
-        temporary.replace(ledger_path)
+        write_atomic(ledger_path, content)
 
     case.checkpoint = persist
     case.checkpoint()

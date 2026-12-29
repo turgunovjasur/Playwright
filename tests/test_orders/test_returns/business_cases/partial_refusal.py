@@ -6,6 +6,15 @@ from urllib.parse import urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    expect_selected_promotions,
+    open_promotions_tab,
+    existing_order,
+    open_order_summary,
+    promotion_card,
+    saved_quantities,
+)
+from tests.test_orders.helpers.navigation import open_system_settings, open_order_list, OrderPage
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.runners.helpers.retry.state import RetryBlocked
@@ -13,14 +22,10 @@ from tests.test_orders.helpers.discounts import (
     open_discount_goods, parse_amount, save_discount_draft,
 )
 from tests.test_orders.helpers.flows.mixed_units import open_saved, select_saved_order
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, promotion_card, saved_quantities,
-)
 from tests.test_orders.helpers.flows.settlement import (
     change_order_status, read_debts, read_settlement,
 )
 from tests.test_orders.helpers.flows.stock import read_stock
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.list_search import find_list_record
 from tests.shared.warehouse_reports import check_movement_totals
 
@@ -28,10 +33,10 @@ from tests.shared.warehouse_reports import check_movement_totals
 def _discounted_draft(case):
     base = OrderPage(case.page)
     open_discount_goods(case, 10)
-    base.tab(name=re.compile(r"^Акции"))
+    open_promotions_tab(base)
     offer = promotion_card(case.page, case.promotions["discount"]["name"])
     base.checkbox(locator=offer.get_by_role("switch"), checked=True)
-    expect(case.page.locator("article [role='switch'][aria-checked='true']")).to_have_count(1)
+    expect_selected_promotions(case.page, 1)
     open_order_summary(case.page, expected_total=63000)
     base.input(label="Сумма скидки/наценки", expect_value="-7000")
     return save_discount_draft(case, 63000)
@@ -40,8 +45,7 @@ def _discounted_draft(case):
 def _refuse_three(case, order):
     page, base = case.page, OrderPage(case.page)
     with allure.step("Filialda «Отказ» hujjati alohida yaratilishini sozlamadan o‘qish"):
-        base.navigate_to(tab="Главное", name="Настройки системы")
-        base.expect_page(url="trade/pref/system_setting")
+        open_system_settings(base)
         base.tab(name="Заказ")
         in_transit = base.checkbox(label="Разрешить сохранять отказы в пути", return_value=True)
         if not isinstance(in_transit, bool):
@@ -83,8 +87,7 @@ def _refuse_three(case, order):
 
 def _check_refusal_document(case, submission):
     page, base = case.page, OrderPage(case.page)
-    base.navigate_to(tab="Продажа", name="Заказы")
-    base.expect_page(heading="Заказы", url="/a2/trade/tdeal/order/order_list")
+    open_order_list(base, a2=True)
     base.page_link("Отказы")
     base.expect_page(heading="Отказы", url="anor/mdeal/order/sales_return_list")
     grid_columns(page, {"id": "ИД заказа", "client": "Клиент"})

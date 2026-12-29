@@ -9,16 +9,21 @@ from urllib.parse import parse_qs, urlsplit
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    save_to_order_view,
+    expect_order_identity,
+    allow_order_edit_retry,
+    open_order_summary,
+    reopen_order_goods,
+)
+from tests.test_orders.helpers.navigation import open_order_archive, open_order_view, OrderPage
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import positive_id
 from tests.api.core.state import SetupState
 from tests.runners.helpers.retry.checkpoints import value
-from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import stable_uuid
-from tests.test_orders.helpers.discounts import parse_amount
-from tests.test_orders.helpers.flows.order import open_order_summary, reopen_order_goods
 from tests.test_orders.helpers.flows.order_services import add_order_services
 from tests.test_orders.helpers.flows.settlement import change_order_status, search_order_by_id
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.test_orders.setup_cases.margin import run_prepare_margin
 from tests.test_orders.test_payments.setup_cases.markup_operator import prepare_operator, posting_session
 from tests.test_orders.setup_cases.order_services import run_prepare_services
@@ -40,7 +45,7 @@ def prepare_markup(page, baseline, data, directory):
         data["markup_fixture"] = fixture
     with allure.step("QQSli filialda hujjat o‘tkaza oladigan yagona QA operatori"):
         data["markup_operator"] = prepare_operator(local, branch, room, directory)
-    with allure.step("2 - Faqat QA filialida mavjud +20% ustamani tekshirish va biriktirish"):
+    with allure.step("2 - +20% ustamani tayyorlab, faqat QA filiali va ish zonasiga biriktirish"):
         run_prepare_margin(page, local, data, directory, percent="20", markup_branch=(branch, room))
     with allure.step("3 - Alohida xizmatga 1 000 so‘mlik narx belgilash"):
         run_prepare_services(local, data, directory, count=1, unit_price=1000, as_admin=True)
@@ -49,8 +54,7 @@ def prepare_markup(page, baseline, data, directory):
 def _journal(page, oid, client, directory):
     base = OrderPage(page)
     with allure.step(f"Buyurtma {oid} uchun arxivdagi provodkalarni ochish"):
-        base.navigate_to(tab="Продажа", name="Архив заказов")
-        base.expect_page(heading="Архив заказов", url="order_history_list")
+        open_order_archive(base)
         search_order_by_id(page, oid)
         base.grid(oid, client, click=True)
         with page.expect_popup() as popup:
@@ -95,9 +99,8 @@ def _save_markup_draft(page, data, directory, fixture):
     oid = positive_id(oid)
     preview = value("markup_preview")
     with allure.step("1 - Aynan shu yangi kartani ochish"):
-        base.open_route(f"trade/tdeal/order/order_view?deal_id={oid}", heading="Заказ / Просмотр")
-        base.form_view(label="ИД заказа", expect_value=oid)
-        base.form_view(label="Клиент", expect_value=fixture["client"])
+        open_order_view(base, oid)
+        expect_order_identity(base, oid, fixture["client"])
         status = base.form_view(label="Статус", return_value=True).strip()
         total = parse_amount(base.form_view(label="Сумма заказа", return_value=True))
     if status == "Черновик" and total == 1120:
@@ -118,11 +121,8 @@ def _save_markup_draft(page, data, directory, fixture):
             })
             page.screenshot(path=directory / "service-preview.png")
             allure.attach(json.dumps(preview), "Yakunlashdagi summa", allure.attachment_type.JSON)
-            if is_retry():
-                allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": oid})
-            base.click(name="Сохранить", exact=True)
-            base.confirm_biruni("Сохранить?")
-            base.expect_page(heading="Заказ / Просмотр", url="order_view")
+            allow_order_edit_retry(oid)
+            save_to_order_view(base)
     if status == "Черновик":
         base.form_view(label="ИД заказа", expect_value=oid)
         base.tab(name="Услуга")

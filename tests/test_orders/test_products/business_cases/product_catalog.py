@@ -5,6 +5,16 @@ import allure
 from openpyxl import Workbook, load_workbook
 from playwright.sync_api import expect
 
+from tests.shared.inventory import (
+    close_inventory_form,
+    enter_inventory_view,
+    open_inventory_list,
+    open_product_prices,
+    product_price,
+    save_product_prices,
+    start_inventory_product,
+    view_inventory_product,
+)
 from tests.runners.helpers.retry.reconcile import is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.navigation import OrderPage
@@ -16,7 +26,6 @@ REQUIRED_COLUMNS = {
     "ИД", "Код", "Название", "Товар", "Продукция", "Сырьё", "Оборудование",
     "Ед. изм.", "Вес нетто", "Вес брутто", "Литр", "Статус",
 }
-VIEW = re.compile(r"^\s*ТМЦ\s+\(просмотр\)(?:\s*:\s*\S.*)?\s*$")
 
 
 def _product(case, number):
@@ -28,11 +37,6 @@ def _product(case, number):
     }
 
 
-def _open_catalog(base):
-    base.navigate_to(tab="Справочники", name="ТМЦ")
-    base.expect_page(heading="ТМЦ", url="anor/mr/product/inventory_list")
-
-
 def _verify_card(case, product):
     base = OrderPage(case.page)
     with allure.step(f"{product['name']} mahsulotini kodi va nomidan topish"):
@@ -40,12 +44,9 @@ def _verify_card(case, product):
             base.grid_controller(search=product[key])
             base.grid(product["code"], product["name"], product["measure"], "Активный", click=key == "name")
     with allure.step("Kartadagi ID, nom, kod, vazn va hajmni tekshirish"):
-        base.click(name="Просмотреть", exact=True)
-        base.expect_page(heading=VIEW, url="inventory_view?product_id=")
+        view_inventory_product(base, code=product["code"], name=product["name"])
         product["id"] = query_int_from_url(case.page.url, "product_id")
         case.check("Mahsulot IDsi musbat", True, int(product["id"]) > 0)
-        base.form_view(label="Код", expect_value=product["code"])
-        base.form_view(label="Название", expect_value=product["name"])
         base.form_view(label="Тип ТМЦ", expect_value="Товар")
         for label, key in (("Вес нетто", "weight_netto"), ("Вес брутто", "weight_brutto"),
                            ("Литр/Дециметр куб", "volume")):
@@ -56,39 +57,24 @@ def _verify_card(case, product):
         base.expect_page(heading="ТМЦ (изменение)", url=re.compile(r"inventory(?:\+|%2[bB])edit"))
         base.b_input(label="Ед. изм.", expect_value=product["measure"])
         base.multiselect(label="Наборы ТМЦ", expect_value=product["sector"])
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading=VIEW, url="inventory_view?product_id=")
+        enter_inventory_view(base, "Закрыть")
     with allure.step("Mahsulot ro‘yxatiga qaytish"):
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="ТМЦ", url="inventory_list")
+        close_inventory_form(base)
 
 
 def _single_prices(case, product, *, verify):
     base = OrderPage(case.page)
     with allure.step("Mahsulotning ikkala valyutadagi narxini ochish"):
         base.grid_controller(search=product["code"])
-        action = case.page.get_by_role("button", name="Установить цены", exact=True).filter(visible=True)
-        base.grid(product["code"], product["name"], click=action.count() == 0)
-        base.click(name="Установить цены", exact=True)
-        base.expect_page(heading="ТМЦ (установка цен)", url="anor/mr/product/product_set_price")
+        open_product_prices(base, product["code"], product["name"])
         base.input(label="ТМЦ", expect_value=product["name"])
-        table = case.page.get_by_text("Цена с НДС и акцизом", exact=True).filter(visible=True).locator(
-            "xpath=ancestor::*[self::b-grid or self::b-pg-grid or self::table or self::smt-data-table or self::smt-table][1]"
-        )
         for kind, key in (("UZB", "price_uzs"), ("USA", "price_usd")):
-            row = base.grid(f"Price Type {kind}-pw{case.code}", root=table)
-            field = base.grid_cell(row, 4).locator("input:visible")
-            if verify:
-                base.input(locator=field, expect_value=product[key])
-            else:
-                base.input(locator=field, value=product[key], press_tab=True)
+            product_price(base, f"Price Type {kind}-pw{case.code}", product[key], verify=verify)
     with allure.step("Tekshiruvdan keyin yopish" if verify else "Ikkala narxni saqlash"):
         if verify:
-            base.click(name="Закрыть", exact=True)
+            close_inventory_form(base)
         else:
-            base.click(name="Сохранить", exact=True)
-            base.confirm_biruni("Сохранить?")
-        base.expect_page(heading="ТМЦ", url="inventory_list")
+            save_product_prices(base)
 
 
 def run_create_product(case):
@@ -99,16 +85,13 @@ def run_create_product(case):
     case.workflow["products"] = [product]
     case.checkpoint()
     with allure.step("1 - Mahsulot kodi band emasligini tekshirish"):
-        _open_catalog(base)
+        open_inventory_list(base)
         base.grid_controller(search=product["code"])
         base.grid(state="empty")
     with allure.step("2 - Filialda faol tovar yaratish"):
-        base.click(name="Создать", exact=True)
-        base.expect_page(heading="ТМЦ (создание)", url=re.compile(r"inventory(?:\+|%2[bB])add"))
-        base.input(label="Код", value=product["code"])
-        base.input(label="Название", value=product["name"])
-        base.b_input(label="Ед. изм.", value=product["measure"], search_text="")
-        base.multiselect(label="Наборы ТМЦ", expect_value=product["sector"])
+        start_inventory_product(
+            base, code=product["code"], name=product["name"], measure=product["measure"], sector=product["sector"],
+        )
         for label, checked in (("Активный", True), ("Товар", True), ("Продукция", False), ("Сырье", False)):
             base.checkbox(label=label, checked=checked)
         base.input(label="Вес нетто (кг)", value=product["weight_netto"])
@@ -206,11 +189,17 @@ def _import_excel(page, base, products, directory):
         base.grid(state="empty", root=errors)
 
     with allure.step("9 - Importni yopish va ro‘yxatda beshta mahsulotni tekshirish"):
-        base.click(name="Закрыть", exact=True)
-        base.expect_page(heading="ТМЦ", url="inventory_list")
+        close_inventory_form(base)
         for product in products:
             base.grid_controller(search=product["code"])
             base.grid(product["code"], product["name"], "Активный")
+
+
+def _find_sector_product(base, product, tab, *, click=False):
+    base.click(name=tab, exact=True)
+    base.expect_page(heading=f"{tab} ТМЦ", url="anor/mr/sector_product_list")
+    base.grid_controller(search=product["code"])
+    base.grid(product["code"], product["name"], click=click)
 
 
 def _attach_products(base, products, sector):
@@ -226,18 +215,12 @@ def _attach_products(base, products, sector):
 
     for product in products:
         with allure.step(f"12 - {product['name']} mahsulotini Доступные bo‘limidan biriktirish"):
-            base.click(name="Доступные", exact=True)
-            base.expect_page(heading="Доступные ТМЦ", url="anor/mr/sector_product_list")
-            base.grid_controller(search=product["code"])
-            base.grid(product["code"], product["name"], click=True)
+            _find_sector_product(base, product, "Доступные", click=True)
             base.click(name="Прикрепить", exact=True)
             base.confirm_biruni(expected_text=f"Прикрепить ТМЦ {product['name']}?")
             base.wait_for_loader()
         with allure.step(f"13 - {product['name']} biriktirilganini tekshirish"):
-            base.click(name="Прикрепленные", exact=True)
-            base.expect_page(heading="Прикрепленные ТМЦ", url="anor/mr/sector_product_list")
-            base.grid_controller(search=product["code"])
-            base.grid(product["code"], product["name"])
+            _find_sector_product(base, product, "Прикрепленные")
 
 
 def _bulk_prices(case, products, kind, currency, amount_key, *, verify):
@@ -284,7 +267,7 @@ def run_import_products(case, page, directory):
         authorization(page, who="admin")
         admin.switch_filial(name="Администрирование")
     with allure.step("2 - Yangi kodlarning har biri bo‘shligini tekshirish"):
-        _open_catalog(admin)
+        open_inventory_list(admin)
         for product in products:
             admin.grid_controller(search=product["code"])
             admin.grid(state="empty")
@@ -294,7 +277,7 @@ def run_import_products(case, page, directory):
     _import_excel(page, admin, products, directory)
     _attach_products(admin, products, products[0]["sector"])
     with allure.step("14 - Filial foydalanuvchisi sifatida import qilingan kartalarni ochish"):
-        _open_catalog(OrderPage(case.page))
+        open_inventory_list(OrderPage(case.page))
         for product in products:
             _verify_card(case, product)
         case.check("Beshta alohida mahsulot IDsi", 5, len({product["id"] for product in products}))

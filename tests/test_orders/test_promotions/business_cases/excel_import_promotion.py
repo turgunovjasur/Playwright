@@ -5,32 +5,26 @@ import re
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.bonus_order import bonus_switch
+from tests.test_orders.helpers.flows.order_goods_import import find_imported_goods_row, import_goods_row
+from tests.test_orders.helpers.flows.order import (
+    open_new_order_goods,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_order_by_reference,
+    select_order_product,
+)
+from tests.test_orders.helpers.navigation import order_view_route, OrderPage
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.test_orders.helpers.flows.sales_report import check_order_report
 from tests.test_orders.helpers.discounts import check_saved_amounts, set_line_discount_amount, set_order_discount_amount
 from tests.test_orders.helpers.flows.mixed_units import save_draft
-from tests.test_orders.helpers.flows.order_goods_import import import_goods_row
-from tests.test_orders.helpers.flows.order import (
-    select_order_client, existing_order, open_new_order, open_order_summary, promotion_card, reopen_order_goods,
-    save_order_by_reference, select_order_product,
-)
-from tests.test_orders.helpers.navigation import OrderPage
-
-
-def _open_goods(case):
-    base = OrderPage(case.page)
-    open_new_order(case.page)
-    with allure.step("1 - Guruh klientini tanlab ТМЦ bosqichini ochish"):
-        select_order_client(case.page, case.client, room=case.room, staff=case.staff)
-        base.click(name="Далее", exact=True)
-        base.text("Название", "Кол-во")
 
 
 def _eligible_bonus(case):
     base = OrderPage(case.page)
-    base.tab(name=re.compile(r"^Акции"))
-    card = promotion_card(case.page, case.promotions["bonus"]["name"])
-    base.grid(case.bonus_product, "1", root=card)
-    switch = card.get_by_role("switch")
+    switch = bonus_switch(case, base, quantity=1)
     base.checkbox(locator=switch, expect_checked=False)
     return switch
 
@@ -47,11 +41,11 @@ def _check_saved_draft(case, order_id, reference):
     grid = case.page.locator("smt-table:visible").last
     expect(grid.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.product, case.price_type, "Основной склад", root=grid)
-    headers = [" ".join(v.split()) for v in grid.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    headers = grid_labels(grid)
     for label, expected in (("Количество заказа", "5"), ("Цена", "1000"),
                             ("Сумма скидки/наценки", "-500"), ("Итого", "4500")):
         case.check(f"Saqlangan mahsulot: {label}", expected,
-                   base.grid_cell(row, headers.index(label), return_value=True, remove_spaces=True))
+                   base.grid_cell(row, column_index(headers, label), return_value=True, remove_spaces=True))
     expect(case.page.get_by_role("tab", name="Акция", exact=True)).to_have_count(0)
 
 
@@ -60,7 +54,7 @@ def run_direct_entry_control(case):
     base = OrderPage(case.page)
     order_id = existing_order(case)
     if not order_id:
-        _open_goods(case)
+        open_new_order_goods(case)
         with allure.step("Qo‘lda kiritilgan 5 × 1000 – 5 × 100 = 4500 so‘mlik mahsulot"):
             row = select_order_product(case.page, case.product, case.price_type)
             base.input(label="Кол-во", value="5", press_tab=True)
@@ -88,16 +82,14 @@ def run_promotion_after_excel_import(case, *, product_code):
     page = case.page
     base = OrderPage(page)
     draft = case.workflow["import_draft"]
-    view_route = "trade/tdeal/order/order_view?deal_id=" + draft["id"]
+    view_route = order_view_route(draft["id"])
     with allure.step("1 - Saqlangan qoralamada bonus borligini tekshirib yagona mahsulot qatorini o‘chirish"):
         base.open_route(view_route, heading="Заказ / Просмотр")
         _check_saved_draft(case, draft["id"], draft["reference"])
         reopen_order_goods(page)
         _eligible_bonus(case)
         base.tab(name="Товар")
-        row = page.locator(".smt-data-row:visible").filter(has_text=case.price_type).filter(has_text="Основной склад")
-        expect(row).to_have_count(1)
-        base.b_input(label="Название", expect_value=case.product)
+        row = find_imported_goods_row(case, base)
         base.click(name="Удалить", exact=True, root=row)
         expect(row).to_have_count(0)
     row = import_goods_row(case, product_code=product_code, quantity=3, order_id=draft["id"])
@@ -131,7 +123,7 @@ def run_saved_excel_bonus(case, *, product_code):
     """
     order_id = existing_order(case)
     if not order_id:
-        _open_goods(case)
+        open_new_order_goods(case)
         import_goods_row(case, product_code=product_code, quantity=5)
         with allure.step("5 dona uchun taklif qilingan 1 dona bonusni tanlash"):
             OrderPage(case.page).checkbox(locator=_eligible_bonus(case), checked=True)

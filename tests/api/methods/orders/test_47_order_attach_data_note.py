@@ -2,12 +2,12 @@
 import allure
 import pytest
 
+from tests.api.helpers.reservations import prepare_new_order, check_reservation
 from tests.api.core.client import require_fields
 from tests.api.core.endpoints.orders import order_attach_data
 from tests.api.core.public_client import accepted
 from tests.api.core.reporting import method_case
-from tests.api.helpers.reservations import check_reservation, stocked_sale
-from tests.api.helpers.sale import change_status, draft, verify_order
+from tests.api.helpers.sale import change_status, verify_order
 
 
 pytestmark = pytest.mark.api_external
@@ -16,9 +16,7 @@ pytestmark = pytest.mark.api_external
 def run_order_attach_data_note(api, smartup, qa_code):
     """1. Izoh saqlanganda buyurtma summasi va statusi saqlanadi."""
     with allure.step("1 · Izoh saqlanganda buyurtma summasi va statusi saqlanadi"):
-        prepared, sale = stocked_sale(smartup)
-        identity = draft(api, prepared, sale)
-        change_status(api, identity, "B#N")
+        prepared, sale, identity = prepare_new_order(api, smartup)
         item = {"deal_id": identity, "note": qa_code}
         accepted(order_attach_data(api, {"order": [item]}), code=identity)
         row = verify_order(api, prepared, sale, identity, "B#N", ready=lambda doc: doc["note"] == qa_code)

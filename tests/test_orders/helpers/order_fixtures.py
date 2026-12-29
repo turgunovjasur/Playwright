@@ -59,10 +59,9 @@ def ordinary_order(order_user_page, business_baseline, module_case_dir, request)
 
 
 @pytest.fixture
-def catalog_order(order_user_page, business_baseline, module_case_dir, request):
-    with _context(order_user_page, business_baseline, _base_promotions(business_baseline),
-                  module_case_dir, request.node) as case:
-        yield case
+def catalog_order(ordinary_order):
+    """Catalog cases use the same per-test lifecycle as ordinary orders."""
+    return ordinary_order
 
 
 @pytest.fixture

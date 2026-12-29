@@ -1,6 +1,7 @@
 """Kirimda order qarzini avtomatik yopish."""
 import pytest
 
+from tests.test_orders.helpers.preparations.clients import prepare_workflow_client
 from tests.test_orders.helpers.reporting import (
     catalog_setup_case, order_report_case, price_setup_case, stock_setup_case,
 )
@@ -9,7 +10,6 @@ from tests.test_orders.test_payments.business_cases.cashin_auto_offset import (
     run_archive_order,
     run_post_auto_offset,
 )
-from tests.test_orders.helpers.preparations.clients import prepare_order_client
 from tests.test_orders.setup_cases.catalog_stock import (
     run_prepare_catalog, run_prepare_prices, run_prepare_stock,
 )
@@ -43,8 +43,8 @@ def test_002_stock(catalog_order, catalog_data, module_case_dir):
 )
 @pytest.mark.order_requires()
 def test_00_prepare_client(business_baseline, workflow_data, module_case_dir):
-    workflow_data["client"] = prepare_order_client(
-        business_baseline, purpose="payment", kind="auto-offset", directory=module_case_dir,
+    prepare_workflow_client(
+        business_baseline, workflow_data, purpose="payment", kind="auto-offset", directory=module_case_dir,
     )
 
 

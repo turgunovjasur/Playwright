@@ -1,9 +1,10 @@
 """SCN-037 · Заявки на заказ → Заказы → Отчет по заявкам."""
 import allure
 
+from tests.test_orders.helpers.flows.order import expect_order_identity
+from tests.test_orders.helpers.navigation import open_request_report, open_order_view, OrderPage
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import value
-from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.report_exports import export_rows, records
 
 
@@ -62,8 +63,7 @@ def request_to_order(case):
             base.confirm_biruni("Изменить статус на Завершен для 1 заявок?")
 
     with allure.step(f"Yakunlangan ariza {request_id} va buyurtmani hisobotda solishtirish"):
-        base.navigate_to(tab="Продажа", name="Отчет по заявкам")
-        base.expect_page(heading="Отчет по заявкам", url="order_request_report")
+        open_request_report(base)
         fields = ("ID Заявки", "ID Заказа", "Рабочая зона", "Клиент", "ТМЦ", "Количество по заявке",
                   "Количество по Заказу", "Статус заявки", "Статус заказа")
         data = records(export_rows(case.page, "EXCEL"), fields)
@@ -74,9 +74,8 @@ def request_to_order(case):
                    [case.room, case.client, case.product, 2, 2, "Завершен", "Новый"],
                    [row[field] for field in fields[2:]])
         order_id = str(int(row["ID Заказа"]))
-        base.open_route("trade/tdeal/order/order_view?deal_id=" + order_id, heading="Заказ / Просмотр")
-        base.form_view(label="ИД заказа", expect_value=order_id)
-        base.form_view(label="Клиент", expect_value=case.client)
+        open_order_view(base, order_id)
+        expect_order_identity(base, order_id, case.client)
         base.form_view(label="Сумма заказа", expect_value="14000", remove_spaces=True)
         base.form_view(label="Статус", expect_value="Новый")
         base.grid(case.product, "Основной склад", case.price_type)

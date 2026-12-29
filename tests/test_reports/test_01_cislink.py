@@ -1,17 +1,23 @@
-import os
 import re
-from uuid import uuid4
-from zipfile import ZipFile
+from collections import Counter
+from datetime import datetime, timedelta
 
 import allure
 import pytest
 
-from tests.shared.authorization import authorization, current_company_code
 from tests.test_reports.flow_report.report_helpers import (
-    DOWNLOAD_DIR, find_report_template, generate_and_verify_download, open_report,
+    archive_files,
+    check_numbers,
+    delimited_rows,
+    export_summary,
+    find_report_template,
+    generate_and_verify_download,
+    open_report,
+    report_request,
+    report_setup,
+    save_report_template,
+    start_admin_report,
 )
-from utils.base_pages.auto_base_page import AutoBasePage
-from utils.data_store import load_data_file
 
 pytestmark = [
     pytest.mark.ui_group("Report", independent=True),
@@ -23,28 +29,57 @@ pytestmark = [
 
 # ----------------------------------------------------------------------------------------------------------------------
 
+CISLINK_FILES = {f"{name}.txt" for name in "catal gseria gdoc client credit sr wh plname pl plbycl sales order rest proutes eroutes promo disc discfact".split()}
+
+
+def _read_cislink(path, start, end, price_type, client, manfid):
+    files = archive_files(path, CISLINK_FILES)
+    required = {
+        "plname.txt": ("prname", "manfid"), "client.txt": ("clientname", "manfid"),
+        "order.txt": ("doc_number", "doc_date", "manfid"),
+        "sales.txt": ("doc_number", "doc_date", "quantity", "amount", "manfid"),
+    }
+    counts, orders = {}, Counter()
+    for name, content in files.items():
+        header, rows = delimited_rows(name, content, "\t", required.get(name, ()))
+        counts[name] = len(rows)
+        if name in required:
+            column = header.index("manfid")
+            if any(row[column] != manfid for row in rows):
+                raise AssertionError(f"CisLink {name}: manfid joriy shablonga mos emas")
+        if name == "plname.txt" and not any(row[header.index("prname")] == price_type for row in rows):
+            raise AssertionError("CisLink plname.txt ichida setup narx turi topilmadi")
+        if name == "client.txt" and not any(row[header.index("clientname")] == client for row in rows):
+            raise AssertionError("CisLink client.txt ichida setup mijozi topilmadi")
+        if name == "sales.txt":
+            for index, row in enumerate(rows, 2):
+                check_numbers(name, index, header, row, ("quantity", "amount"))
+        if name == "order.txt":
+            for index, row in enumerate(rows, 2):
+                day = datetime.strptime(row[header.index("doc_date")], "%Y%m%d").date()
+                number = row[header.index("doc_number")].strip()
+                if not number or not start <= day <= end:
+                    raise AssertionError(f"CisLink order.txt, {index}-qator: raqam yoki sana noto‘g‘ri ({day}, davr {start}–{end})")
+                orders[day, number] += 1
+    export_summary(counts, details=("order.txt", "sales.txt"), label=f"CisLink {end}")
+    return orders
+
+
 def run_report_cislink_check(page):
     """Testcase: yangi CisLink templatei bilan report ZIP downloadini tekshirish.
 
     1. Setup baseline'dagi filialda CisLink reportini ochish.
     2. Har bir run uchun setup narx turi bilan yangi template yaratish.
-    3. Main formada template tanlab, period va `До` sanasini sozlash.
-    4. CisLink reportini generate qilib non-empty ZIP downloadni tekshirish.
+    3. Shablonni tanlab, oxirgi 45 kun va avtomatik `До` sanasini tekshirish.
+    4. ZIP tarkibi, setup narxi, mijoz va buyurtma sanalarini tekshirish.
+    5. Davrni qo‘lda tanlab, ikki eksportdagi umumiy davr buyurtmalarini solishtirish.
     """
-    setup = load_data_file()
-    if (str(setup.get("url", "")).rstrip("/") != os.environ["COMPANY_URL"].rstrip("/")
-            or str(setup.get("company_code")) != current_company_code()):
-        raise AssertionError("CisLink uchun joriy server va kompaniyaga mos setup ma’lumoti kerak.")
-    filial_name = setup.get("filial_name")
-    price_type_name = setup.get("price_type_name_UZB")
-    if not filial_name or not price_type_name:
-        raise AssertionError("CisLink uchun setup yaratgan filial_name va price_type_name_UZB kerak.")
-    base = AutoBasePage(page)
-    run_suffix = uuid4().hex[:8]
+    setup = report_setup("price_type_name_UZB")
+    price_type_name = setup["price_type_name_UZB"]
+    client = f"natural_client-pw{setup['code']}"
+    base, run_suffix, today = start_admin_report(page, filial_name=setup["filial_name"])
     template_name = f"CisLink-pw{run_suffix}"
-
-    authorization(page, who="admin")
-    base.switch_filial(name=filial_name)
+    manfid = f"R{run_suffix[:3]}"
 
     with allure.step("1 - Setup filialida CisLink reportini ochish"):
         open_report(base, "cislink", re.compile(r"^\s*CisLink\(7008\)\s*$"))
@@ -53,11 +88,12 @@ def run_report_cislink_check(page):
         base.text("Сформировать", "Шаблоны", "Закрыть")
 
     with allure.step("2 - Har bir run uchun yangi CisLink templateini yaratish"):
-        if find_report_template(base, "cislink_template_list", "Шаблоны CisLink(7008)", template_name) is None:
+        template = find_report_template(base, "cislink_template_list", "Шаблоны CisLink(7008)", template_name)
+        if template is None:
             base.click(name="Добавить", exact=True)
             base.expect_page(heading="Шаблоны CisLink(7008) (создание)", root=page)  # navigation: same-url - A2 opens creation in a nested drawer.
             base.input(label="Название", value=template_name)
-            base.input(label=re.compile(r'^\s*Значение поля.*manfid.*'), value="test")
+            base.input(label=re.compile(r'^\s*Значение поля.*manfid.*'), value=manfid)
             base.checkbox(label="Активный", expect_checked=True, root=page.get_by_role("main").last)
             base.radio("Табуляция", expect_checked=True)
             base.radio("ANSI", expect_checked=True)
@@ -65,7 +101,7 @@ def run_report_cislink_check(page):
             base.b_input(label="Продуктовое направление", value="Группа")
             base.checkbox(label="Подтипы характеристик", expect_checked=True)
             base.b_input(label="Тип цены", value=price_type_name)
-            base.click(name="Сохранить", exact=True)
+            template = save_report_template(base, "cislink", template_name)
             base.expect_page(heading=re.compile(r"^\s*CisLink\(7008\)\s*$"), url=re.compile(r"/trade/rep/integration/cislink$"))
         else:
             base.click(name="Закрыть", exact=True, root=page.get_by_role("main").last)
@@ -73,7 +109,8 @@ def run_report_cislink_check(page):
             base.b_input(label="Шаблон", value=template_name, clear=True)
         base.b_input(label="Шаблон", expect_value=template_name)
         saved = find_report_template(base, "cislink_template_list", "Шаблоны CisLink(7008)", template_name)
-        assert saved is not None, f"Saqlangan CisLink shabloni topilmadi: {template_name}"
+        if not saved or str(saved["template_id"]) != str(template["template_id"]):
+            raise AssertionError(f"Ro‘yxatda aynan saqlangan CisLink shabloni topilmadi: {template_name}")
         base.grid(template_name, "Активный")
         base.click(name="Закрыть", exact=True, root=page.get_by_role("main").last)
         base.expect_page(heading=re.compile(r"^\s*CisLink\(7008\)\s*$"), url=re.compile(r"/trade/rep/integration/cislink$"))
@@ -81,15 +118,29 @@ def run_report_cislink_check(page):
     with allure.step("3 - Template, period va report sanasini sozlash"):
         base.b_input(label="Шаблон", value=template_name, clear=True)
         base.radio("Последние 45 дней", expect_checked=True)
-        base.date_picker(label="До", date="today", auto_fill=True)
+        base.date_picker(label="До", date=today, auto_fill=True)
         base.b_input(label="Шаблон", expect_value=template_name)
 
-    with allure.step("4 - CisLink ZIP downloadini tekshirish"):
-        filename = f"cislink_pw{run_suffix}.zip"
-        generate_and_verify_download(base, "Сформировать", "cislink", filename, expected_suffix=".zip")
-        with ZipFile(DOWNLOAD_DIR / filename) as archive:
-            assert any(not item.is_dir() for item in archive.infolist()), "CisLink ZIP ichida fayl yo‘q"
-            assert archive.testzip() is None, "CisLink ZIP ichidagi fayl buzilgan"
+    with allure.step("4 - CisLink TXT fayllari, setup ma’lumotlari va buyurtma sanalari"):
+        start = today - timedelta(days=45)
+        with report_request(page, "cislink", setup, dates={"begin_date": start, "end_date": today}, template=template):
+            path = generate_and_verify_download(base, "Сформировать", "cislink", f"cislink_pw{run_suffix}.zip", expected_suffix=".zip")
+        orders = _read_cislink(path, start, today, price_type_name, client, manfid)
+
+    with allure.step("5 - Oxirgi buyurtma kunini chiqarib, umumiy davrdagi buyurtmalarni solishtirish"):
+        earlier = max((day for day, _ in orders), default=today) - timedelta(days=1)
+        control_start = min(start, earlier)
+        base.radio("Пользовательский период", click=True, expect_checked=True)
+        base.date_picker(label="Начало", date=control_start)
+        base.date_picker(label="Конец", date=earlier)
+        base.b_input(label="Шаблон", expect_value=template_name)
+        with report_request(page, "cislink", setup, dates={"begin_date": control_start, "end_date": earlier}, template=template):
+            path = generate_and_verify_download(base, "Сформировать", "cislink", f"cislink_before_pw{run_suffix}.zip", expected_suffix=".zip")
+        previous = _read_cislink(path, control_start, earlier, price_type_name, client, manfid)
+        expected = {key: n for key, n in orders.items() if start <= key[0] <= earlier}
+        actual = {key: n for key, n in previous.items() if key[0] >= start}
+        if expected != actual:
+            raise AssertionError(f"CisLink: {start}–{earlier} oralig‘idagi buyurtma raqamlari yoki soni farq qildi")
 
 
 # ----------------------------------------------------------------------------------------------------------------------

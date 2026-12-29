@@ -7,6 +7,7 @@ from threading import Lock
 import time
 from zoneinfo import ZoneInfo
 
+from tests.test_visit.flow_visit.values import positive_int
 from tests.test_visit.flow_visit.base_api import APIError
 
 
@@ -73,13 +74,7 @@ class OrderVisit:
 
 
 def _positive_int(value, *, field):
-    try:
-        parsed = int(value)
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"Minimal visit {field} integer emas") from exc
-    if parsed <= 0:
-        raise ValueError(f"Minimal visit {field} musbat integer emas")
-    return parsed
+    return positive_int(value, f"Minimal visit {field}")
 
 
 def _positive_decimal_string(value, *, field):

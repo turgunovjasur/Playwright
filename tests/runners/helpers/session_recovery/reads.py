@@ -2,10 +2,11 @@
 from contextlib import ExitStack
 from dataclasses import dataclass, field
 import json
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import expect
 
+from tests.shared.inventory_routes import INVENTORY_VIEW
 from utils.base_pages.auto_base_page import AutoBasePage
 from utils.base_pages.angular_base_page import _lookup_query_finished
 from utils.base_pages.angular_page_errors import ERROR_ELEMENTS, check_observed_error, watch_errors
@@ -107,15 +108,23 @@ def _layout_preference(request, page_url, settings):
 def _preference_read(request, page_url):
     if not request.path.endswith('/b/biruni/m:load_user_large_setting'):
         return False
-    # A visible list can continue with its default layout/sort. Match both
+    # A visible grid can continue with its default layout/sort. Match both
     # its current route and the exact preference being read.
     _, separator, route = unquote(urlsplit(page_url).path).rpartition('/a2/')
+    if not separator:
+        return False
+    if route == 'anor/mdeal/order/order+add':
+        # The order editor stores the goods grid sort without the +add suffix.
+        return json.loads(request.payload) == {'setting_code': '/anor/mdeal/order/order:goods_items&sort'}
     preferences = {
+        INVENTORY_VIEW: (':balances',),
+        'trade/tdeal/order/order_list': (':table&filter',),
+        'trade/tdeal/order/order_view': (':goods_items_view',),
         'anor/mdeal/order/offset/offset_detail_list': (':table', ':table&sort', ':table&filter'),
         'anor/mdeal/return/return_reason_list': (':table',),
         'trade/tcs/cashin_list': (':table&sort',),
     }
-    if not separator or route not in preferences:
+    if route not in preferences:
         return False
     data = json.loads(request.payload)
     codes = {'/' + route + suffix for suffix in preferences[route]}
@@ -140,7 +149,7 @@ def dismiss_denied_read(page, response, timeout):
     if not dialog.count():
         return
     message = dialog.inner_text().strip()
-    dialog.get_by_role('button', name='Закрыть', exact=True).click(timeout=timeout)
+    dialog.get_by_test_id('smt-alert-dialog-close').click(timeout=timeout)
     expect(dialog).to_be_hidden(timeout=timeout)
     if page.locator(ERROR_ELEMENTS).filter(visible=True).count():
         raise SessionRecoveryError('401 oynasi yopilgach boshqa xato ko‘rinmoqda')
@@ -186,6 +195,14 @@ class ResumeRead:
     list_requests: tuple[ReadRequest, ...] = ()
 
     def run(self, page, successful, timeout, completed_forms):
+        if self.kind == 'order_view':
+            # The dashboard poll is independent of the order model. Verify the
+            # actual document loaded for this URL without replaying the poll.
+            ids = parse_qs(urlsplit(page.url).query).get('deal_id', [])
+            if len(ids) != 1 or not ids[0].isdigit():
+                raise SessionRecoveryError('Buyurtma kartasida yagona deal_id topilmadi')
+            AutoBasePage(page).form_view(label='ИД заказа', expect_value=ids[0], timeout=timeout)
+            return
         if self.kind == 'list_reload':
             check_observed_error(page)
             if all(request in successful for request in self.list_requests):
@@ -194,10 +211,17 @@ class ResumeRead:
             # must issue and consume its own reads; never replay a stored POST.
             if page.locator('[role="dialog"]:visible, [role="menu"]:visible').count():
                 raise SessionRecoveryError('Ochiq dialog yoki menyuli ro‘yxat qayta yuklanmadi')
+            search = page.locator('main input[type="search"]:visible')
+            query = search.input_value(timeout=timeout) if search.count() == 1 else ''
             with ExitStack() as stack:
                 pending = [stack.enter_context(page.expect_response(req.response_predicate(), timeout=timeout))
                            for req in self.list_requests]
                 page.goto(page.url, wait_until='domcontentloaded', timeout=timeout)
+                if query:
+                    # Reload clears the active list search. Restore it through
+                    # the grid before verifying the pending reads and draft.
+                    expect(search).to_have_count(1, timeout=timeout)
+                    AutoBasePage(page).grid_controller(search=query)
             for read in pending:
                 read.value.finished()
             if getattr(page, '_smartup_watching_page_errors', False):
@@ -276,6 +300,7 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
     form_paths = a2_request_paths(route)
     model_paths = a2_request_paths(unquote(urlsplit(expected_url).path)) if expected_url else form_paths
     reads = []
+    preferences = []
     for request, response in requests.items():
         path = unquote(request.path)
         form, _, operation = path.rpartition(':')
@@ -285,9 +310,14 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
             reads.append(ResumeRead('settings', request, settings=settings))
             continue
         if _preference_read(request, page.url):
+            preferences.append(request)
             continue
         if path.endswith(('/biruni/m:session', '/util/session_info')):
             continue  # The controller verifies the authenticated user explicitly.
+        if (path.endswith('/b/anor/intro/dashboard:is_birthday') and request.payload == '{}'
+                and route.endswith('/a2/trade/tdeal/order/order_view')):
+            reads.append(ResumeRead('order_view', request))
+            continue
         if path.endswith('/b/biruni/m:announcements'):
             # Observed background shell poll, not the interrupted order action.
             # Do not replay it. Authentication, route/draft and the original
@@ -323,6 +353,10 @@ def prepare_resume(page, responses, lookup, settings=None, *, expected_url=None)
             reads.append(ResumeRead('model', request))
         else:
             raise SessionRecoveryError(f'401 dan keyingi o‘qish hali qo‘llanmaydi: {operation}; avtomatik takrorlanmadi')
+    if preferences and not reads:
+        # The table may already be filling with rows while its layout loads.
+        # Verify the grid and selection without replaying a settings request.
+        return ResumeRead('list_preferences', list_requests=tuple(preferences))
     if any(read.kind == 'list_reload' for read in reads):
         # List navigation can reject its widget, grid and model together.
         # A request from another form must not be satisfied by this reload.

@@ -88,6 +88,12 @@ def start_run(
     thread.start()
 
 
+def _clear_active_run(telegram, active_store, run_id):
+    active = active_store.get()
+    active_store.clear(run_id)
+    safe_delete_transient_messages(telegram, active)
+
+
 def monitor_run(
     telegram,
     github,
@@ -118,9 +124,7 @@ def monitor_run(
                 file=sys.stderr,
             )
             if status_errors >= STATUS_POLL_ERROR_LIMIT:
-                active = active_store.get()
-                active_store.clear(workflow_run.run_id)
-                safe_delete_transient_messages(telegram, active)
+                _clear_active_run(telegram, active_store, workflow_run.run_id)
                 telegram.send_message(
                     chat_id,
                     (
@@ -136,9 +140,7 @@ def monitor_run(
         status_errors = 0
 
         if status == "completed":
-            active = active_store.get()
-            active_store.clear(workflow_run.run_id)
-            safe_delete_transient_messages(telegram, active)
+            _clear_active_run(telegram, active_store, workflow_run.run_id)
             return
 
         time.sleep(STATUS_POLL_INTERVAL_SECONDS)

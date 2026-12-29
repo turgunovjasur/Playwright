@@ -5,11 +5,18 @@ from dataclasses import replace
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.order import (
+    fill_order_reference,
+    ORDER_EDIT_SAVE,
+    open_order_summary,
+    product_loaded,
+    reopen_order_goods,
+    save_edited_order,
+)
 from tests.runners.helpers.preparation.stock_guard import require_available
 from tests.runners.helpers.retry.reconcile import endpoint_path, is_retry, ui_row
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import check_line, open_saved, start_goods
-from tests.test_orders.helpers.flows.order import open_order_summary, product_loaded, reopen_order_goods, save_edited_order
 from tests.test_orders.helpers.navigation import OrderPage
 from tests.shared.tabs import named_tab
 
@@ -37,8 +44,7 @@ def _double_confirm(case):
     base.input(label="Кол-во", value="10", press_tab=True)
     open_order_summary(page, expected_total=70000)
     base.b_input(label="Тип оплаты", value="Перечисление")
-    base.input(label="Номер товарно-транспортной накладной", value=case.reference)
-    base.ui_select(label="Статус", value="Черновик")
+    fill_order_reference(base, case.reference, "Черновик")
     base.click(name="Сохранить", exact=True)
     # confirm_biruni issues a single click. This case specifically exercises two clicks.
     expect(page.get_by_text("Сохранить?", exact=True)).to_be_visible()
@@ -51,7 +57,7 @@ def _double_confirm(case):
 
 def _lose_reply(page, base, note):
     def edit(url):
-        return endpoint_path(url) == "anor/mdeal/order/order+edit$save"
+        return endpoint_path(url) == ORDER_EDIT_SAVE
 
     responses = []
 

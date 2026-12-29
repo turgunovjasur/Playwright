@@ -2,6 +2,7 @@
 import allure
 from playwright.sync_api import expect
 
+from tests.test_purchases.flows.navigation import open_receipts
 from tests.shared.grid_columns import grid_columns
 from tests.runners.helpers.retry.checkpoints import reuse, value, verified
 from tests.test_orders.helpers.navigation import OrderPage
@@ -21,8 +22,7 @@ def check_exhausted(case, purchase):
 def check_automatic_document(case, supplier, amount, *, read_number=False):
     with allure.step(f"Yetkazib beruvchining yagona avtomatik kirimi {amount} so‘m"):
         base = OrderPage(case.page)
-        base.navigate_to(tab="Склад", name="Поступления ТМЦ на склад")
-        base.expect_page(heading="Поступления ТМЦ на склад", url="input_list")
+        open_receipts(base)
         fields = {"supplier": "Поставщик", "total": "Сумма"}
         if read_number:
             fields["number"] = "Номер"

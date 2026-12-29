@@ -3,18 +3,19 @@ from secrets import token_hex
 
 import allure
 
+from tests.shared.amounts import parse_amount
 from tests.api.core.client import APIError, positive_id, require_fields
 from tests.api.helpers.bank_account import currency_id
 from tests.api.helpers.branches import (
     attach_branch_price_type, ensure_branch_entity, ensure_cash_payment, legal_person_types,
     verify_branch, warehouse_by_name,
 )
-from tests.api.helpers.operators import staff_role, verify_operator
+from tests.api.helpers.operators import staff_role, verify_active_operator, verify_operator
 from tests.api.helpers.prices import price_values, save_price
 from tests.api.helpers.products import measure_id
 from tests.api.helpers.rooms import ensure_room_member, room_rows
+from tests.api.helpers.warehouse_rooms import ensure_minor_warehouse_type
 from tests.runners.helpers.retry.reconcile import is_retry
-from tests.test_orders.helpers.discounts import parse_amount
 from tests.test_orders.setup_cases.vat_stock import check_stock_role, prepare_stock
 
 
@@ -95,9 +96,7 @@ def _price(api, product, price_type):
 @allure.step("Test uchun 12% QQSli filialni yaratish va IDlarini tekshirish")
 def prepare_vat_branch(state, baseline, *, exchange):
     head = state.admin(head_filial=True)
-    if baseline.get("license_id"):
-        owner = head.model("anor/mr/user_view", user_id=positive_id(baseline["user_id"]))
-        require_fields(owner, login=f"user-pw{baseline['code']}", state="A")
+    verify_active_operator(head, baseline["user_id"], baseline["code"])
     branch = state["branch"]
     state.values["currency_id_uzb"] = currency_id(head, "860")
     table = "anor/mr/filial_list:table"
@@ -162,6 +161,8 @@ def _prepare_data(api, state, baseline, *, exchange):
         if len(attached) > 1:
             raise APIError(f"{name}: bir nechta qaytarim ombori topildi")
         fixture.update(swap=prefix + "-Swap", return_name=name, return_warehouse=name if attached else None)
+        if not attached:
+            fixture["return_warehouse_type"] = ensure_minor_warehouse_type(api)
     state.values.update(warehouse_id=warehouse_id, product_id=products["Base"])
     _staff(api, state, stock_role_id=positive_id(baseline.get("role_id")))
     prepare_stock(api, state, baseline, products, WAREHOUSE)

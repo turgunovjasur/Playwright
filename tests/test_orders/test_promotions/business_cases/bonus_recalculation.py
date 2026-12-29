@@ -1,17 +1,24 @@
 """Ro‘yxatdan narxni almashtirish va tahrirda aksiyani qayta hisoblash."""
-import re
 
 import allure
 from playwright.sync_api import expect
 
+from tests.test_orders.helpers.flows.bonus_order import bonus_switch
+from tests.test_orders.helpers.flows.order import (
+    open_product_picker,
+    allow_order_edit_retry,
+    existing_order,
+    open_order_summary,
+    reopen_order_goods,
+    save_edited_order,
+)
+from tests.test_orders.helpers.navigation import close_order_view
+from tests.shared.grid_columns import column_index, grid_labels
 from tests.runners.helpers.retry.checkpoints import reuse, verified
 from tests.runners.helpers.retry.reconcile import allow_absent_ui_write, is_retry
 from tests.runners.helpers.retry.state import RetryBlocked
 from tests.test_orders.helpers.flows.mixed_units import (
     check_line, open_saved, save_draft, select_saved_order, start_goods,
-)
-from tests.test_orders.helpers.flows.order import (
-    existing_order, open_order_summary, promotion_card, reopen_order_goods, save_edited_order,
 )
 from utils.base_pages.auto_base_page import AutoBasePage
 
@@ -22,9 +29,9 @@ def _saved_bonus(case):
     table = case.page.locator("smt-table:visible").last
     expect(table.locator(".smt-data-row")).to_have_count(1)
     row = base.grid(case.bonus_product, case.promotions["bonus"]["name"], root=table)
-    labels = [s.strip() for s in table.locator(".smt-grid-header [data-smt-col-key]").all_text_contents()]
+    labels = grid_labels(table)
     for label, value in (("Количество продажи", "1"), ("Цена", "0"), ("Итого", "0")):
-        expect(base.grid_cell(row, labels.index(label))).to_have_text(value)
+        expect(base.grid_cell(row, column_index(labels, label))).to_have_text(value)
 
 
 def run_bonus_draft(case, key):
@@ -38,15 +45,16 @@ def run_bonus_draft(case, key):
             base.ui_select(label="Скидка/наценка", value="-17")
             expect(row.locator("[data-smt-col-key=margin] input")).to_have_value("-17")
         with allure.step("Eski narx turiga tegishli aksiyadan bir dona bonusni tanlash"):
-            base.tab(name=re.compile(r"^Акции"))
-            card = promotion_card(case.page, case.promotions["bonus"]["name"])
-            base.grid(case.bonus_product, "1", root=card)
-            base.checkbox(locator=card.get_by_role("switch"), checked=True)
+            base.checkbox(locator=bonus_switch(case, base, quantity=1), checked=True)
         oid = save_draft(case, 4150)
     case.remember_order(oid)
     order = {"id": oid, "reference": case.reference}
     case.workflow[key] = order
     case.checkpoint()
+    _check_original_bonus(case, order)
+
+
+def _check_original_bonus(case, order):
     base = open_saved(case, order)
     base.form_view(label="Сумма заказа", expect_value="4150", remove_spaces=True)
     check_line(case, case.product, case.price_type, quantity=5, price=1000, discount=-850, net=4150)
@@ -80,12 +88,8 @@ def run_list_price_change(case, key):
         with allure.step("Narxni almashtirishni rad etganda eski summa va bonus saqlanadi"):
             _choose_target_price(case, order, target)
             base.confirm_biruni("Изменить типы цен?", button_name="Нет")
-            base.click(name="Закрыть", exact=True)
-            base.expect_page(heading="Заказы", url="order_list")
-            open_saved(case, order)
-            base.form_view(label="Сумма заказа", expect_value="4150", remove_spaces=True)
-            check_line(case, case.product, case.price_type, quantity=5, price=1000, discount=-850, net=4150)
-            _saved_bonus(case)
+            close_order_view(base)
+            _check_original_bonus(case, order)
             verified(cancelled)
         with allure.step("Barcha TMZ uchun yangi narx turini tasdiqlash"):
             _choose_target_price(case, order, target)
@@ -124,9 +128,7 @@ def run_recalculation(case, *, trigger):
         base.input(label="Кол-во", expect_value="5")
         if trigger == "picker":
             with allure.step("«Подбор»ni ochish"):
-                base.click(name="Подбор", exact=True)
-                heading = page.get_by_role("heading", name="Заказ (подбор)", exact=True)
-                expect(heading).to_be_visible()
+                heading = open_product_picker(base)
             with allure.step("Tanlovni o‘zgartirmasdan «Подбор»dan chiqish"):
                 picker = page.locator("app-type-d-drawer-host:visible").filter(has=heading)
                 base.click(name="Закрыть", exact=True, root=picker)
@@ -138,8 +140,7 @@ def run_recalculation(case, *, trigger):
             expect(page.get_by_role("tab", name="Акции", exact=True)).to_be_visible()
         open_order_summary(page, expected_total=total)
         verified(applied)
-        if is_retry():
-            allow_absent_ui_write("anor/mdeal/order/order+edit$save", identity={"deal_id": order["id"]})
+        allow_order_edit_retry(order["id"])
         save_edited_order(page, order["id"], order["reference"])
     with allure.step("Qayta ochilgan qoralamada tovar, yangi narx, jami va bonus olib tashlanganini tekshirish"):
         open_saved(case, order)

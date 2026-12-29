@@ -2,6 +2,7 @@
 from copy import deepcopy
 from decimal import Decimal
 import allure
+from tests.shared.inventory_routes import read_product
 from tests.api.core.client import require_fields
 from tests.api.helpers.clients import verify_person
 from tests.api.helpers.prices import PRICE_SAVE, price_rows
@@ -74,7 +75,7 @@ def verify_contract(api, baseline, contract):
     elif "service+add" in endpoint:
         require_fields(api.model("anor/mr/product/service_view", product_id=identity), **expected)
     elif "inventory+add" in endpoint:
-        require_fields(api.model("anor/mr/product/inventory_view", product_id=identity), **expected)
+        require_fields(read_product(api, identity), **expected)
     elif "price_type" in endpoint:
         # View exposes currency_name; the list exposes the persisted currency_id.
         saved = api.one(table, [id_field, *expected], filters=[id_field, "=", identity])

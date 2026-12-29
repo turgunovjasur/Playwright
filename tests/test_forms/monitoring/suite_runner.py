@@ -7,7 +7,8 @@ import time
 import allure
 from playwright.sync_api import Error as PlaywrightError
 
-from tests.test_forms.inventory import OPERATIONAL_PLACEHOLDER
+from tests.shared.authorization import authorization
+from tests.test_forms.inventory import OPERATIONAL_PLACEHOLDER, get_legacy_form_buckets
 from tests.test_forms.monitoring.cases import build_form_case_inventory
 from tests.test_forms.monitoring.monitor import FormMonitor
 from tests.test_forms.monitoring.navigation import first_operational_filial, run_form_cases, switch_forms_filial
@@ -105,3 +106,16 @@ def run_legacy_form_monitoring(page, *, suite_name, progress_test_id, navbar_tab
         with allure.step(f"{len(planned_cases)} ta forma natijasini jamlash"):
             results = monitor.finish()
     return results
+
+
+def run_navbar_suite(page, *, suite_name, navbar_tab, progress_test_id, terminal_reporter, checks, diagnostics):
+    with allure.step("1 - Company admini bilan authorization"):
+        authorization(page, who="admin")
+    with allure.step(f"2 - {navbar_tab} forma inventorysini olish"):
+        form_buckets = get_legacy_form_buckets(navbar_tab)
+    with allure.step(f"3 - {navbar_tab} formalarini markaziy monitoring qilish"):
+        return run_legacy_form_monitoring(
+            page, suite_name=suite_name, progress_test_id=progress_test_id,
+            navbar_tab=navbar_tab, form_buckets=form_buckets,
+            terminal_reporter=terminal_reporter, checks=checks, diagnostics=diagnostics,
+        )
