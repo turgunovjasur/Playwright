@@ -45,6 +45,9 @@ concurrency:
 jobs:
   module:
     name: ${{ inputs.suite }}
+    permissions:
+      contents: read
+      checks: write
     uses: ./.github/workflows/run-smartup-suite.yml
     with:
       target: ${{ inputs.suite }}

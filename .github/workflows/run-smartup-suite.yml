@@ -28,6 +28,9 @@ on:
 
 jobs:
   suite:
+    permissions:
+      contents: read
+      checks: write
     # Playwright 1.58 provides Chromium and native dependencies for Ubuntu 24.04.
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ (inputs.target == 'ui-regression' || inputs.target == 'configured' || inputs.target == 'orders' || inputs.target == 'purchases') && 350 || 90 }}
@@ -67,12 +70,22 @@ jobs:
 
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
+
+      - name: Start GitHub progress check
+        id: progress_check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -u -m scripts.ci_progress watch </dev/null >"$RUNNER_TEMP/ci-progress.log" 2>&1 &
 
       - name: Install Telegram routing dependency
         if: inputs.telegram_reply_route != ''
@@ -236,6 +249,8 @@ jobs:
         id: plan
         if: inputs.target == 'configured'
         env:
+          # This mode does not produce Telegram snapshots.
+          PYTEST_PLUGINS: scripts.runner.configured_progress
           SMARTUP_PAGE_NAVIGATION_OUTCOME: *smartup_page_navigation_outcome
           COMPANY_URL: *company_url
           COMPANY_CODE: *company_code
@@ -404,3 +419,12 @@ jobs:
             !test-results/api/
             !test-results/telegram-*.json
           retention-days: 7
+
+      - name: Finish GitHub progress check
+        if: always() && steps.progress_check.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+        run: python -m scripts.ci_progress finish
