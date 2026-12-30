@@ -21,20 +21,22 @@ AUTH_TIMEOUT = 30_000
 LOCK_PASSWORD = 'app-session-lock input:is([type="password"], [placeholder="Пароль"])'
 
 
-def _draft_values(page, *, list_reload=False):
+def _draft_values(page):
     # Values are compared only in memory, never written to Allure/logs. Exclude
     # the password modal and file inputs. This does not read Angular internals.
+    # An unchecked row selection box is not an edit: its row may appear or leave
+    # the list (an archived order) while the session is restored. Selected rows
+    # stay in the comparison.
     return page.locator('main input:not([type="password"]):not([type="file"]), main textarea, main select').evaluate_all(
-        """(elements, listReload) => elements.filter(e => !e.closest('app-session-lock')
-            && !(listReload && e.type === 'checkbox' && !e.checked && e.closest('.smt-data-row')))
+        """elements => elements.filter(e => !e.closest('app-session-lock')
+            && !(e.type === 'checkbox' && !e.checked && e.closest('.smt-data-row')))
             .map(e => ({name:e.name, type:e.type, value:e.value, checked:e.checked,
                 disabled:e.disabled, readOnly:e.readOnly}))""",
-        list_reload,
     )
 
 
-def _verify_draft(page, before, *, list_read, initial_grid=False, initial_order_view=False):
-    after = _draft_values(page, list_reload=list_read)
+def _verify_draft(page, before, *, initial_grid=False, initial_order_view=False):
+    after = _draft_values(page)
     if initial_order_view and not before:
         # A first render of the saved order adds read-only values and an
         # empty search. Editable inputs and non-empty searches still fail.
@@ -160,7 +162,7 @@ class SessionRecovery:
         # A list populating its rows adds unchecked selection boxes. Preserve
         # search, filters, selected rows, and all editable form inputs.
         list_read = plan is not None and plan.kind in {'list_reload', 'table', 'list_preferences'}
-        before_values = _draft_values(self.page, list_reload=list_read)
+        before_values = _draft_values(self.page)
         initial_grid = (plan is not None and plan.kind == 'none' and bool(batch)
                         and urlsplit(before_url).path.endswith('/a2/anor/mdeal/order/offset/offset_detail_list')
                         and all(urlsplit(r.url).path.endswith('/b/biruni/m:notifications') for r in batch))
@@ -183,7 +185,7 @@ class SessionRecovery:
                 raise SessionRecoveryError('Qayta kirishda sahifa o‘zgardi; test davom ettirilmadi')
             self._verify_user()
             if plan is None or plan.kind != 'model':
-                _verify_draft(self.page, before_values, list_read=list_read, initial_grid=initial_grid,
+                _verify_draft(self.page, before_values, initial_grid=initial_grid,
                               initial_order_view=plan is not None and plan.kind == 'order_view')
         # Initial model retry legitimately populates previously empty controls.
         # It still requires exact route/request200 and the test's form assertions.
@@ -209,7 +211,7 @@ class SessionRecovery:
                 denied = next(r for r in batch if ReadRequest.from_response(r) == plan.request)
                 finish_model_recovery(self.page, denied.text().strip(), AUTH_TIMEOUT)
             if list_read or plan.kind == 'lookup':
-                _verify_draft(self.page, before_values, list_read=list_read)
+                _verify_draft(self.page, before_values)
         # A second denial during login/reload must not disappear in clear().
         if len(self.rejected) != len(batch):
             raise SessionRecoveryError('Qayta kirish yoki o‘qishni tiklash vaqtida yana 401 qaytdi')
