@@ -20,6 +20,7 @@ import allure
 import pytest
 
 from tests.api.core.client import APIError, positive_id, require_fields
+from tests.api.core.qa_environment import qa_environment
 from tests.api.helpers.rooms import room_rows
 from tests.test_orders.helpers.auth_recovery import ModuleSetupState
 from tests.runners.helpers.environment import authorization
@@ -62,9 +63,10 @@ def _open_margin_list(page, filial_name, filial_id):
 
 def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_branch=None):
     """1. Filial va xonaning avvalgi skidka bog'lanishlarini qayd etish.
-    2. Mavjud faol foizli skidkani qayta ishlatish; yo'q bo'lsagina yaratish, ID/modelni tekshirish.
-    3. Faqat yangi skidkani setup filialiga biriktirish.
-    4. Xuddi shu skidkani setup xonasiga biriktirish.
+    2. Mavjud faol chegirma yoki ustamani ishlatish. Yetishmagan ustamani faqat yangi UI
+       kompaniyasida yoki ruxsat berilgan QA muhitida yaratish va qiymatlarini tekshirish.
+    3. Tanlangan yozuvni test filialiga biriktirish.
+    4. Shu yozuvni test ish zonasiga biriktirish.
     5. Har ikki ro'yxat eski bog'lanishlar + yangi ID ekanini tasdiqlash.
 
     Katalog, filial va xona mutatsiyalari UI orqali; mavjud skidkalar saqlanadi.
@@ -124,7 +126,9 @@ def run_prepare_margin(page, baseline, data, directory, *, percent="10", markup_
                 persist("existing_verified")
             else:
                 if markup and not is_ui_setup_company(baseline):
-                    raise APIError("20% ustama topilmadi. Umumiy katalog o‘zgartirilmadi.")
+                    environment = qa_environment(baseline)
+                    if environment is None or not environment.allow_service_markup_creation:
+                        raise APIError("20% ustama topilmadi. Umumiy katalog o‘zgartirilmadi.")
                 margin["preparation"] = "created_new"
         if markup and margin.get("id") in filial_before and margin["id"] in room_before:
             margin["status"] = "passed"

@@ -9,6 +9,7 @@ class QAEnvironment:
     name: str
     export_url: str
     equipment_requires_legal_person: bool = False
+    allow_service_markup_creation: bool = False
 
 
 # Match the full deployment path and tenant together before passing credentials.
@@ -16,7 +17,9 @@ class QAEnvironment:
 _QA_ENVIRONMENTS = {
     ("https://smartup.online", "autotest"): QAEnvironment("Smartup Online", "https://app-api.smartup.online"),
     ("https://app3.greenwhite.uz/xtrade", "red_test"): QAEnvironment(
-        "Xtrade", "https://app3.greenwhite.uz/xtrade", equipment_requires_legal_person=True
+        "Xtrade", "https://app3.greenwhite.uz/xtrade",
+        equipment_requires_legal_person=True,
+        allow_service_markup_creation=True,
     ),
 }
 
